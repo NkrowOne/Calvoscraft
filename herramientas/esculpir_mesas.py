@@ -4,7 +4,7 @@
   python3 esculpir_mesas.py [cual…]
 
 Lo que lleva volumen son esculturas; el tapete, el plato y el tablero van pintados en láminas finas.
-Todo mira hacia z negativa: ahí están los jugadores y, al otro lado, el crupier. El orden del plato y los colores se leen de MesaRuleta.java, y los cerdos, de CarreraCerdos.java.
+Todo mira hacia z negativa: ahí están los jugadores y, al otro lado, el crupier. El orden del plato y los colores se leen de Tapete.java, y los cerdos, de CarreraCerdos.java.
 """
 import json
 import math
@@ -118,7 +118,7 @@ def mesa_veintiuna():
 # --- La ruleta ----------------------------------------------------------------------------------------------------------------
 
 def color(n):
-    rojos = {int(v) for v in leer("MesaRuleta", "ROJOS").split(",")}
+    rojos = {int(v) for v in leer("Tapete", "ROJOS").split(",")}
     return (22, 128, 70) if n == 0 else (176, 28, 36) if n in rojos else (30, 28, 34)
 
 
@@ -160,9 +160,10 @@ def mesa_ruleta():
         q, r = divmod(n - 1, 3)
         casilla(k + q * k, (2 - r) * k, k, k, str(n), 36, color(n))
     for i in range(3):
+        casilla(13 * k, i * k, k, k, "2 a 1", 21, None, CREMA)
         casilla(k + i * 4 * k, 3 * k, 4 * k, k, f"{i + 1}.ª docena", 34, None, CREMA)
-    for i, (s, c) in enumerate((("PAR", None), ("ROJO", color(1)), ("NEGRO", color(2)), ("IMPAR", None))):
-        casilla(k + i * 3 * k, 4 * k, 3 * k, k, s, 32, c, CREMA)
+    for i, (s, c) in enumerate((("1 a 18", None), ("PAR", None), ("ROJO", color(1)), ("NEGRO", color(2)), ("IMPAR", None), ("19 a 36", None))):
+        casilla(k + i * 2 * k, 4 * k, 2 * k, k, s, 28, c, CREMA)
     elementos.append(encima(7.56, -21, -5.05, 7, 4.95, "f"))
     guardar("suerte/mesa_ruleta", elementos, {"t": im, "f": t.rotate(180)})
 
@@ -181,7 +182,7 @@ def plato():
     mirar(e, True)
     eje = (0, 1, 0)
     elementos, im = e.elementos(eje)
-    orden = [int(v) for v in leer("MesaRuleta", "ORDEN").split(",")]
+    orden = [int(v) for v in leer("Tapete", "ORDEN").split(",")]
     n = 1024
     w = Image.new("RGBA", (n, n))
     d = ImageDraw.Draw(w)

@@ -3631,5 +3631,61 @@
 				"preload": true
 			}
 		]
+	},
+	"viaje.sale": {
+		"sounds": [
+			{
+				"name": "calvoscraft:viaje/sale_0",
+				"attenuation_distance": 16
+			},
+			{
+				"name": "calvoscraft:viaje/sale_1",
+				"attenuation_distance": 16
+			},
+			{
+				"name": "calvoscraft:viaje/sale_2",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"viaje.llega": {
+		"sounds": [
+			{
+				"name": "calvoscraft:viaje/llega_0",
+				"attenuation_distance": 16
+			},
+			{
+				"name": "calvoscraft:viaje/llega_1",
+				"attenuation_distance": 16
+			},
+			{
+				"name": "calvoscraft:viaje/llega_2",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"base.alarma": {
+		"sounds": [
+			{
+				"name": "calvoscraft:base/alarma",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"base.observa": {
+		"sounds": [
+			{
+				"name": "calvoscraft:base/observa",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"base.saludo": {
+		"sounds": [
+			{
+				"name": "calvoscraft:base/saludo",
+				"attenuation_distance": 16
+			}
+		]
 	}
 }

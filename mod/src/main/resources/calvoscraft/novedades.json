@@ -20,6 +20,24 @@
      ]
     },
     {
+     "icono": "calvoscraft:premio_monedas",
+     "dibujo": "ruleta",
+     "titulo": "La ruleta, al completo",
+     "cambios": [
+      "Pon la ficha en un número o en la línea que separa varios: &edos juntos&f dan 18 veces lo apostado; &etres&f, 12; &ecuatro&f, 9, y &eseis&f, 6.",
+      "También puedes apostar a una fila entera, del 1 al 18 o del 19 al 36.",
+      {
+       "solo": "java",
+       "texto": "Con el modpack, la rueda gira dentro de la ventana y el número que sale se ilumina. Hay botones para deshacer, borrar, repetir y doblar la apuesta."
+      },
+      {
+       "solo": "bedrock",
+       "texto": "Para apostar a varios números, pulsa &eVarios&f y toca el primero y el último."
+      },
+      "En la mesa del Casino, las fichas de cada persona caen en su casilla y las ven las demás."
+     ]
+    },
+    {
      "icono": "calvoscraft:premio_tirada",
      "dibujo": "calvomatica",
      "titulo": "Más tiradas gratis",
@@ -59,7 +77,7 @@
      "dibujo": "juego_creeper",
      "titulo": "Contra el Rey Creeper",
      "cambios": [
-      "Levanta el escudo mirando a su dinamita: rebota contra él, le hace daño y lo marea.",
+      "Golpea los TNT con el escudo puesto: rebotan contra él, le hacen daño y lo marean.",
       "En la última fase hay tormenta. El rey se carga de electricidad y recibe la mitad de daño: llévalo a un círculo azul para que el rayo lo descargue."
      ]
     },
@@ -131,6 +149,17 @@
      ]
     },
     {
+     "icono": "shield",
+     "dibujo": "base",
+     "titulo": "El Centinela de tu base",
+     "cambios": [
+      "Tiene un diseño nuevo: una cabeza blindada con un foco que gira y vigila la base.",
+      "Encima lleva una señal para cada estado: un &eojo&f si te ve y te sigue con la mirada, una &cexclamación&f mientras da la alarma, una &amarca verde&f si te reconoce y una &bcruz&f si está pirateado.",
+      "Si alguien que no es tu amigo se acerca demasiado o intenta poner un bloque en tu base, el foco se pone rojo y suena una alarma. Si estás cerca, también la oyes.",
+      "A ti y a tus amigos os saluda con un arpa."
+     ]
+    },
+    {
      "icono": "saddle",
      "dibujo": "salvaje",
      "titulo": "Criaturas con más vida",
@@ -148,7 +177,7 @@
      "dibujo": "viaje",
      "titulo": "Otros cambios",
      "cambios": [
-      "Al teletransportarte, un aro de luz te acompaña durante la espera, al salir y al llegar.",
+      "Al teletransportarte, te deshaces en cubitos con los colores de tu ropa y te recompones al llegar.",
       "El aviso de que un amigo se ha conectado ocupa una sola línea.",
       "El restaurante de sushi tiene farolillos de papel, y la juguetería, globos de verdad.",
       {

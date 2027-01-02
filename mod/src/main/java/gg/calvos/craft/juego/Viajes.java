@@ -1,7 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
-import gg.calvos.craft.ciudad.AroViaje;
+import gg.calvos.craft.ciudad.EnCubos;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -30,7 +30,7 @@ public final class Viajes {
 	private static final int REPETIR = 15 * 20;
 
 	/** @param con con quién se reúne, si es una petición aceptada; si no, null */
-	private record Espera(Vec3 sitio, float vida, int cuando, Runnable salida, Acuerdo con, AroViaje aro) {
+	private record Espera(Vec3 sitio, float vida, int cuando, Runnable salida, Acuerdo con, EnCubos cubos) {
 	}
 
 	/** Una petición de teletransporte aceptada. Según cuál sea, viaja quien la pidió o quien la aceptó. */
@@ -66,10 +66,12 @@ public final class Viajes {
 			viajar(j, salida);
 		} else {
 			decir(j, "&fNo te muevas: viajas en &e5");
-			Espera nueva = new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida, con, AroViaje.espera(j, QUIETO)), antes = ESPERAS.put(j.getUUID(), nueva);
+			Espera antes = ESPERAS.remove(j.getUUID());
 			if (antes != null) {
-				antes.aro.cancela();
+				antes.cubos.cancela();
 			}
+			Espera nueva = new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida, con, EnCubos.espera(j, QUIETO));
+			ESPERAS.put(j.getUUID(), nueva);
 			if (antes != null && (con == null || !con.equals(antes.con))) {
 				cancelado(j, antes.con, DESTINO);
 			}
@@ -83,7 +85,7 @@ public final class Viajes {
 		salida.run();
 		// Algunos destinos se preparan en segundo plano: esos lo animan al llegar (Salvaje, ViajeTumba).
 		if (j.level() != nivel || j.position().distanceToSqr(desde) > 1) {
-			AroViaje.viaja(j, nivel, desde);
+			EnCubos.viaja(j, nivel, desde);
 		}
 	}
 
@@ -203,7 +205,7 @@ public final class Viajes {
 			ServerPlayer j = servidor.getPlayerList().getPlayer(e.getKey());
 			if (j == null || !j.isAlive()) {
 				i.remove();
-				v.aro.cancela();
+				v.cubos.cancela();
 				continue;
 			}
 			String[] impide = Combate.enCombate(j) ? new String[] {"estás en combate", "está en combate"}
@@ -211,7 +213,7 @@ public final class Viajes {
 				: j.position().distanceToSqr(v.sitio) > 0.6 ? new String[] {"te has movido", "se ha movido"} : null;
 			if (impide != null) {
 				i.remove();
-				v.aro.cancela();
+				v.cubos.cancela();
 				decir(j, "&cViaje cancelado: " + impide[0]);
 				cancelado(j, v.con, impide[1]);
 				continue;
@@ -223,12 +225,12 @@ public final class Viajes {
 				llega(j, v.con);
 				return; // La salida puede haber apuntado otra espera.
 			}
-			if (faltan == AroViaje.SUBE) {
-				v.aro.sale();
+			if (faltan == EnCubos.SUBE) {
+				v.cubos.sale();
 			}
 			if (faltan % 20 == 0) {
 				decir(j, "&fNo te muevas: viajas en &e" + faltan / 20);
-				AroViaje.sonar(j, SoundEvents.NOTE_BLOCK_HAT.value(), 0.4F, 1.4F);
+				EnCubos.sonar(j, SoundEvents.NOTE_BLOCK_HAT.value(), 0.4F, 1.4F);
 				contar(j, v, faltan / 20);
 			}
 		}
@@ -239,7 +241,7 @@ public final class Viajes {
 		Espera v = ESPERAS.remove(j.getUUID());
 		AVISADOS.remove(j.getUUID());
 		if (v != null) {
-			v.aro.cancela();
+			v.cubos.cancela();
 			cancelado(j, v.con, porque);
 		}
 	}
