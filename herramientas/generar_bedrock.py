@@ -1783,7 +1783,49 @@ def cordel():
                      "animate": ["tendido"]})
 
 
-FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador", "cordel")
+def aro_viaje():
+    """El aro de los teletransportes (generar_aro_viaje.py). El servidor solo dice la fase; los tiempos y las medidas son los de AroViaje.java. Cada fase sigue desde donde estaba la anterior."""
+    java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/AroViaje.java").read_text()
+    n = lambda q, de=java: float(re.search(rf"\b{q} = (-?[\d.]+)F?[,;]", de)[1])
+    sube, entra, cierra, abre, baja, se_va, alto, filo, crecido, suelo, hundido = (n(q) for q in ("SUBE", "ENTRA", "CIERRA", "ABRE", "BAJA", "SE_VA", "ALTO", "FILO", "CRECIDO", "SUELO", "HUNDIDO"))
+    crece = re.search(r"QUIETO = (\d+) \* 20", (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Viajes.java").read_text())
+    crece = int(crece[1]) * 20 - sube - entra
+    tramo = lambda desde, dura: f"math.clamp((v.t - {desde:g}) / {dura:g}, 0, 1)"
+    # Por fase, en el orden de la de Java: por dónde pasa cada medida, con lo que tarda en llegar a cada punto.
+    pasos = [
+        {"alto": ((entra, suelo), ), "ancho": ((entra, 1), ), "velo": ((entra, 0.1), (crece, crecido)), "gira": ((entra, 50), (crece, 215))},
+        {"alto": ((sube, alto - 0.15), (cierra, alto)), "ancho": ((sube, 0.92), (cierra, 0)), "velo": ((sube, filo), (cierra, 0.05)), "gira": ((sube, 265), (cierra, 300))},
+        {"alto": ((abre, alto - 0.1), (baja, suelo), (se_va, hundido)), "ancho": ((abre, 0.92), (baja, 1), (se_va, 1.3)), "velo": ((abre, filo), (baja, filo), (se_va, 0)), "gira": ((abre, 30), (baja, 90), (se_va, 130))},
+        {"alto": ((cierra, hundido), ), "ancho": ((cierra, 0.6), ), "velo": ((cierra, 0), ), "gira": ((cierra, 200), )}]
+    # Con qué medidas nace, si es la primera fase que se ve. La fase llega un momento después que la figura: hasta entonces, la primera.
+    nace = {"alto": (suelo, suelo, alto, suelo), "ancho": (0, 1, 0, 0), "velo": (0, filo, 0, 0), "gira": (0, 215, 0, 0)}
+    elige = lambda q: f"(v.fase == 0 ? ({q[0]}) : (v.fase == 1 ? ({q[1]}) : (v.fase == 2 ? ({q[2]}) : ({q[3]}))))"
+    cuentas = []
+    for que, inicial in nace.items():
+        cuentas.append(f"v.de_{que} = v.nueva ? (q.life_time < 0.15 ? {elige([f'{v:g}' for v in inicial]).replace('v.fase', P('fase'))} : v.{que}) : v.de_{que};")
+    cuentas += ["v.t = v.nueva ? 0 : v.t + q.delta_time * 20;", f"v.fase = {P('fase')};"]
+    for que in nace:
+        formulas = []
+        for fase in pasos:
+            desde, antes, suma = 0, f"v.de_{que}", f"v.de_{que}"
+            for dura, a in fase[que]:
+                suma += f" + ({a:g} - {antes}) * {tramo(desde, dura)}"
+                desde, antes = desde + dura, f"{a:g}" if a >= 0 else f"({a:g})"
+            formulas.append(suma)
+        cuentas.append(f"v.{que} = {elige(formulas)};")
+    atlas = Atlas()
+    huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": sum(cubos("viaje/aro", atlas).values(), [])}]
+    guardar(BEDROCK / "textures/entity/aro/todo.png", atlas.imagen())
+    luce(BEDROCK / "textures/entity/aro/todo.png", SALA)
+    guardar(BEDROCK / "models/entity/aro.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("aro.todo", atlas.ancho, atlas.alto, huesos, (3, 4, 1.2))]})
+    entidad("aro", ["todo"], ["todo"], {"todo": {"geometry": "Geometry.todo", "materials": [{"*": "Material.default"}], "textures": ["Texture.todo"], **brillo(1, 1)}},
+            materiales={"default": "entity_alphablend"},
+            animaciones={"recorre": {"loop": True, "bones": {"todo": {"position": [0, "v.alto * 16", 0], "rotation": [0, "v.gira", 0], "scale": ["v.ancho", "v.velo", "v.ancho"]}}}},
+            scripts={"initialize": ["v.fase = -1;", "v.t = 0;", *(f"v.{que} = 0; v.de_{que} = 0;" for que in nace)],
+                     "pre_animation": [f"v.nueva = v.fase != {P('fase')};", *cuentas], "animate": ["recorre"]})
+
+
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador", "cordel", "aro")
 
 if __name__ == "__main__":
     import bedrock_avance
@@ -1803,6 +1845,7 @@ if __name__ == "__main__":
     lluvia()
     mesas()
     cordel()
+    aro_viaje()
     bedrock_maquinas.todas()
     bedrock_avance.avance()
     guardar(DATOS / "bedrock.json", datos)

@@ -44,7 +44,7 @@ public final class FigurasBedrock {
 	/** Las esculturas mucho mayores que las demás van en otra entidad: Bedrock mide igual todas las de una, y con la medida de las pequeñas las grandes desaparecían al mirar hacia abajo. */
 	public static final String[] TALLAS = {"", "_grande", "_juego", "_rotulo", "_juguete"};
 
-	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, cielo, mueble, ruleta, tragaperras, rueda, bote, mano, plato, fichas, cerdo, pizarra, marcador, cordel o una de {@link Criatura#TODAS} */
+	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, cielo, mueble, ruleta, tragaperras, rueda, bote, mano, plato, fichas, cerdo, pizarra, marcador, cordel, aro o una de {@link Criatura#TODAS} */
 	public record Figura(String tipo, Map<String, Float> valores, Map<UUID, Map<String, Float>> propios) {
 		/** El de su talla. Los modelos por los que puede ir cambiando una escultura son de la misma. */
 		@Override

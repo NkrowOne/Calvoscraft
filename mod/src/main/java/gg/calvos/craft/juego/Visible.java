@@ -52,7 +52,7 @@ public final class Visible {
 	}
 
 	/** Un administrador en modo invisible, o quien aún no se ha identificado. */
-	static boolean oculto(ServerPlayer j) {
+	public static boolean oculto(ServerPlayer j) {
 		try {
 			return ESTA != null && (boolean) ESTA.invoke(null, j);
 		} catch (ReflectiveOperationException e) {
