@@ -20,6 +20,8 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
+import tocar_bedrock
+
 RAIZ = Path(__file__).resolve().parent.parent
 JAVA = RAIZ / "mod/src/main/java/gg/calvos/craft"
 JUEGO = JAVA / "juego"
@@ -695,6 +697,9 @@ def bedrock():
             fallo("Bedrock", f"el gesto «{n}», que hace un jugador, no está en el paquete: ejecutar gestos_bedrock.py.")
     if suyos and not any("GestosBedrock.cuerpo(" in t for t in codigo):
         fallo("Bedrock", "los gestos que hace un jugador no se ven allí: falta GestosBedrock.cuerpo(j, cual) al final de ciudad/Gestos.hacer.")
+    # Cómo se toca cada instrumento sale de su modelo: si cambia y no se rehace, se mete en el cuerpo.
+    if tocar_bedrock.texto() != lee(BEDROCK / "animations/tocar.animation.json"):
+        fallo("Bedrock", "ha cambiado cómo se sujeta un instrumento: ejecutar tocar_bedrock.py.")
 
 
 # ---- Límites ----------------------------------------------------------------------------------------------------------

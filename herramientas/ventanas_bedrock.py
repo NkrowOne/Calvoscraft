@@ -420,7 +420,11 @@ def perfil():
         """Una fila: a la izquierda, lo que es; a la derecha, su botón o lo que lleva."""
         return si_hay([
             *boton, avisa, bolita, a_un_lado("50%", -48), {"dibujo": dibujo(26, **en("left_middle", 6, 0))},
-            {"nombre": nombre(0.95, 38, -5, "100% - 100px")}, {"detalle": detalle(38, 6, "100% - 100px")},
+            # Con foto, la explicación no llega hasta ella: si no cabe en una línea, sigue debajo.
+            *({f"letras_{k}": {"type": "stack_panel", "orientation": "vertical", "size": [f"100% - {deja}px", "100%c"], **en("left_middle", 38, 0), "layer": 5, "bindings": [vista(f"({hay_foto_} = {k})")], "controls": [
+                {"arriba": {"type": "panel", "size": ["100%", 11], "controls": [DEL_BOTON, {"nombre": nombre(0.95, 0, 0, "100%")}]}},
+                {"debajo": {"type": "panel", "size": ["100%", "100%c"], "controls": [DEL_BOTON, {"detalle": detalle(0, 0, "100%", 18, size=["100%", "default"], text_alignment="left", **en("top_left"))}]}}]}}
+              for k, deja in (("true", 160), ("false", 100))),
             {"pastilla": {**imagen("casilla_encima", ("100%c + 12px", 15)), **en("right_middle", -8, 0), "layer": 5, "bindings": [vista(f"({como_} = 'p')")], "controls": [DEL_BOTON, {"letras": letra(cuenta_, BLANCO, 0.8, layer=2)}]}},
             {"cuenta": letra(cuenta_, ORO, 0.8, **en("right_middle", -10, -5), bindings=[vista(cuenta_, "#text"), vista(hay_precio_)])},
             {"barra": barra(46, **en("right_middle", -9, 5))},

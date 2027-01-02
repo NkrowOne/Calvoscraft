@@ -162,8 +162,12 @@ def animaciones():
     return todas
 
 
+def texto():
+    return json.dumps({"format_version": "1.8.0", "animations": animaciones()}, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
 def guardar():
-    (BEDROCK / "animations/tocar.animation.json").write_text(json.dumps({"format_version": "1.8.0", "animations": animaciones()}, ensure_ascii=False, separators=(",", ":")) + "\n")
+    (BEDROCK / "animations/tocar.animation.json").write_text(texto())
 
 
 if __name__ == "__main__":
