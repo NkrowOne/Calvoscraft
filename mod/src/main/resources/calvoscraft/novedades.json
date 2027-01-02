@@ -156,6 +156,30 @@
        "texto": "El cartel de las obras de la ciudad enseña cuánto falta para terminarlas."
       }
      ]
+    },
+    {
+     "icono": "anvil",
+     "dibujo": "mercado",
+     "titulo": "Correcciones",
+     "cambios": [
+      "Los &eescudos de Fausto&f se desgastan con cada golpe que paran, y su barra enseña cuánto les queda. Cuando uno se agota, Roque lo repara en &e/taller&f.",
+      "En &e/descubrir&f, cada lugar cuenta cuando llegas a él: acércate hasta verlo bien y, si es una tienda, entra.",
+      "En los gráficos, la calidad que eliges queda siempre marcada, aunque después cambies alguna opción por tu cuenta.",
+      "Al pasar de un menú a otro, la pantalla ya no parpadea.",
+      "Al entrar, los gráficos del servidor se descargan enteros, sin cortarse a medias.",
+      {
+       "solo": "java",
+       "texto": "Con la trompeta, mantén el clic y mueve el ratón para deslizarte de una nota a otra, o vuelve a pulsarlo para separarlas. La cámara ya no cambia sola al empezar una canción."
+      },
+      {
+       "solo": "java",
+       "texto": "El «Cancán» y la «Polca del puerro» se tocan con la melodía completa."
+      },
+      {
+       "solo": "java",
+       "texto": "Tu rango de vecino está en la cabecera del inventario. Haz clic en él para ver cómo subir."
+      }
+     ]
     }
    ]
   },
@@ -212,7 +236,6 @@
       "Báñate en la piscina de la azotea del Spa: te devuelve la vida y te quita los efectos malos.",
       "Nueve edificios tienen un libro abierto junto a la entrada. Haz clic en él para consultar, por ejemplo, los recados en el Café, tus casas en el Hotel o las recetas en la Librería.",
       "Las letras gigantes de Calvos.gg tienen ahora un fondo oscuro y se leen bien de día y de noche.",
-      "En &e/descubrir&f, cada lugar cuenta cuando llegas a él: acércate hasta verlo bien y, si es una tienda, entra.",
       "Los dos portales de la plaza son ahora más pequeños y están esculpidos con detalle: el de piedra y hiedra lleva al mundo salvaje; el blanco con rosas, a tu parcela."
      ]
     },
@@ -249,7 +272,7 @@
      "cambios": [
       {
        "solo": "java",
-       "texto": "La «Polca del puerro», el «Cancán» y «Mala leche» estrenan música, mucho más natural. Las dos primeras se tocan con la melodía completa."
+       "texto": "La «Polca del puerro», el «Cancán», «Trompetazo» y «Mala leche» estrenan música, mucho más natural."
       },
       {
        "solo": "java",
@@ -257,13 +280,17 @@
       },
       {
        "solo": "java",
-       "texto": "Con la trompeta, mantén el clic y mueve el ratón para deslizarte de una nota a otra, o vuelve a pulsarlo para separarlas. Con el saxofón, al tocar por tu cuenta, mantén pulsados los dos botones del ratón."
+       "texto": "Algunas notas se deslizan: sigue la cinta con el ratón, sin soltar el clic. Valen el doble."
+      },
+      {
+       "solo": "java",
+       "texto": "Al tocar por tu cuenta la trompeta o el saxofón, mantén pulsados los dos botones del ratón para deslizar la nota."
       },
       {
        "solo": "java",
        "texto": "Anda y salta mientras tocas. Agáchate para dejar de tocar."
       },
-      "El saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
+      "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
       "En las tiendas, la muestra de cada instrumento suena desde quien atiende y dura diez segundos como mucho.",
       {
        "solo": "bedrock",
@@ -290,7 +317,7 @@
      "titulo": "Escudos",
      "cambios": [
       "Los dieciocho escudos de Fausto son ahora objetos de verdad: compras uno, lo recibes en tu inventario y lo usas.",
-      "No los pierdes al morir. Se desgastan con cada golpe que paran, y su barra enseña cuánto les queda. Cuando uno se agota, Roque lo repara en &e/taller&f.",
+      "No los pierdes al morir. Se gastan como las armas especiales y, si uno se queda sin durabilidad, Roque lo repara en &e/taller&f.",
       "¿Ya tenías el aspecto de un escudo? Recibes el escudo al entrar, sin pagar nada.",
       {
        "texto": "En Minecraft Bedrock verás un escudo corriente. Los jugadores de Java sí verán el tuyo.",
@@ -351,9 +378,6 @@
       "Cambia tu título y tu aura en el inventario, con la tecla &eE&f. Los ves puestos en tu personaje, junto a los efectos activos y lo que les queda.",
       "El menú principal y el de &eEscape&f tienen diseño nuevo, con acceso directo a tu perfil, el mapa, tus amigos y las novedades.",
       "Las &eOpciones&f están en una sola ventana. Escribe en el buscador lo que necesites: el brillo, una tecla o el volumen de la música.",
-      "En los gráficos, la calidad que eliges queda siempre marcada, aunque después cambies alguna opción por tu cuenta.",
-      "Al pasar de un menú a otro, la pantalla ya no parpadea.",
-      "Al entrar, los gráficos del servidor se descargan enteros, sin cortarse a medias.",
       "Al morir, la pantalla te dice en qué coordenadas ha sido y si tus objetos están en la tumba.",
       "El aviso de asuntos pendientes ocupa mucho menos y te los enseña de uno en uno."
      ]
@@ -386,10 +410,6 @@
      "titulo": "Inventario",
      "cambios": [
       "Las armas, los juguetes, los instrumentos y los gorros se ven más nítidos en el inventario y en los cofres.",
-      {
-       "solo": "java",
-       "texto": "Tu rango de vecino está en la cabecera del inventario. Haz clic en él para ver cómo subir."
-      },
       {
        "solo": "bedrock",
        "texto": "Las ventanas del telar, la mesa de encantar, el cortapiedras y los aldeanos indican para qué sirve cada casilla."
@@ -581,7 +601,7 @@
      "cambios": [
       "Ahora tienes un rango de vecino, de «De paso» a «Patrimonio local». Escribe &e/rango&f para ver el tuyo y qué te falta para el siguiente.",
       "Sube con las misiones, los lugares que descubres, las semanas completas, los recados, las obras y los trofeos. Cuenta también lo que ya habías hecho.",
-      "Cada rango te da su título, que se ve sobre tu cabeza. Algunos dan además tiradas gratis en la Calvomática, y el último, el aura «Estrellas».",
+      "Cada rango te da su título, que se ve sobre tu cabeza. Algunos dan además tiradas gratis en la Calvomática, y el último, el Aura de estrellas.",
       "En «Mi perfil», tu rango sustituye al porcentaje completado. En la pestaña «Amigos» ves el de los tuyos."
      ]
     },
