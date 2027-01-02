@@ -604,13 +604,13 @@ final class Coleccion {
 		Predicate<ItemStack> es = Feria.es(o);
 		Expositor.Expuesto e = complemento ? null : Expositor.cual(j, o);
 		Sitio s = complemento ? Sitio.ENCIMA : e != null ? Sitio.EXPUESTO : donde(j, es);
-		Accion a = o.espalda() && (puesto || s == Sitio.ENCIMA) ? Accion.hacer(puesto ? "Quitármelo de la espalda" : "Llevarlo a la espalda", q -> {
+		Accion a = o.espalda() && (puesto || s == Sitio.ENCIMA) ? Accion.hacer(puesto ? "Quitar de la espalda" : "Llevar a la espalda", q -> {
 			Taller.aLaEspalda(q, o);
-			return puesto ? "Ya no lo llevas a la espalda." : Espalda.conCapa(q) ? "Ya lo llevas a la espalda, en lugar de tu capa." : "Ya lo llevas a la espalda. Los demás también lo ven.";
+			return Taller.espalda(q, o, puesto);
 		}) : segun(j, s, e, "f" + o.clave(), es, q -> Taller.devolver(q, o));
 		return new Pieza(
 			"arma/" + o.clave(), o.nombre(), o.rareza().tinte, o.rareza().color, Items.PAPER, s == Sitio.NINGUNO ? "Es tuyo, pero no está ni en tu inventario ni en tu baúl. Recupéralo: es gratis." : o.que(),
-			puesto ? "A tu espalda" : complemento ? "Es tuyo" : pie(s, e), puesto ? Estado.EN_USO : Estado.TIENE, a
+			puesto ? "A tu espalda" : complemento ? "En tu colección" : pie(s, e), puesto ? Estado.EN_USO : Estado.TIENE, a
 		);
 	}
 

@@ -392,7 +392,7 @@ public final class Taller {
 			if (o.espalda()) {
 				boolean puesto = o.clave().equals(cuenta(j).espalda);
 				como += (como.isEmpty() ? "" : "\n") + (puesto ? "&aLo llevas a la espalda." : "&7Lo verán los demás jugadores.");
-				l.add(boton("leather_chestplate", puesto ? "&fQuitármelo de la espalda" : "&fLlevarlo a la espalda", null, 220, orden("/taller espalda " + o.clave())));
+				l.add(boton("leather_chestplate", puesto ? "&fQuitar de la espalda" : "&fLlevar a la espalda", null, 220, orden("/taller espalda " + o.clave())));
 			}
 		}
 		if (o.clase() == Feria.Clase.INSTRUMENTO) {
@@ -450,6 +450,11 @@ public final class Taller {
 			Parcelas.cambiar(j.getUUID(), c -> c.espalda = o.clave().equals(c.espalda) ? null : o.clave());
 			sonar(j, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1);
 		}
+	}
+
+	/** @param antes si lo llevaba puesto */
+	static String espalda(ServerPlayer j, Feria.Objeto o, boolean antes) {
+		return antes ? "Te has quitado de la espalda «" + o.nombre() + "»." : "Llevas a la espalda «" + o.nombre() + (Espalda.conCapa(j) ? "», en lugar de tu capa." : "». También lo ven los demás.");
 	}
 
 	// --- Los vales --------------------------------------------------------------------------------------------------

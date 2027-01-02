@@ -212,9 +212,9 @@ final class Bazar {
 				return o.como() != null ? lista(new Accion(Botin.es(o.clave()) ? "Asalto del sábado" : o.como().replaceAll("\\.$", ""), Tono.GRIS, j -> this.contestar(o.como())), suena) : lista(this.conMonedas(o.clave()), o.enCapsula() ? this.conVales(o.clave()) : null, suena != null ? suena : o.enCapsula() ? this.capsula(Premios.Capsula.FERIA) : null);
 			}
 			boolean puesto = o.clave().equals(Parcelas.cuenta(this.jugador.getUUID()).espalda);
-			Accion espalda = o.espalda() ? new Accion(puesto ? "Quitármelo de la espalda" : "Llevarlo a la espalda", puesto ? Tono.AZUL : Tono.ORO, j -> {
+			Accion espalda = o.espalda() ? new Accion(puesto ? "Quitar de la espalda" : "Llevar a la espalda", puesto ? Tono.AZUL : Tono.ORO, j -> {
 				Taller.aLaEspalda(j, o);
-				this.contestar(puesto ? "Quitado." : Espalda.conCapa(j) ? "Puesto. Te queda muy bien." : "Puesto. Los demás ya lo ven.");
+				this.contestar(Taller.espalda(j, o, puesto));
 			}) : null;
 			if (o.clase() == Feria.Clase.ESPALDA) {
 				return List.of(espalda);

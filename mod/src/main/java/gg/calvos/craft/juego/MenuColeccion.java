@@ -68,6 +68,8 @@ final class MenuColeccion extends Compras {
 	static void abrir(ServerPlayer j, Apartado a) {
 		if (VentanaColeccion.usa(j)) {
 			VentanaColeccion.abrir(j, a, null, null);
+		} else if (!Apartado.de(j).contains(a)) {
+			Nombres.hacer(j, "taller feria");
 		} else {
 			abrir(j, a, 0, null);
 		}
@@ -77,6 +79,10 @@ final class MenuColeccion extends Compras {
 	static void pieza(ServerPlayer j, Apartado a, String orden) {
 		if (VentanaColeccion.usa(j)) {
 			VentanaColeccion.abrir(j, a, orden, null);
+			return;
+		}
+		if (!Apartado.de(j).contains(a)) { // «Objetos», en Java sin el modpack: sus fichas del Taller.
+			Nombres.hacer(j, "taller objeto " + orden.replaceFirst("^arma\\.", ""));
 			return;
 		}
 		String clave = orden.replace('.', '/');
