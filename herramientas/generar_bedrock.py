@@ -768,7 +768,7 @@ BASES_ARMA = {
 
 
 #: Dónde va cada complemento en la espalda: los mismos números que COLGADOS, en juego/Espalda.java.
-COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4), "manto": (0, 8, 2.4, 0, 0, 0.62), "mechita": (5.9, -4.7, 0.4, 180, 0, 0.38), "disfraz_dino": (0, 2.44, 0, 180, 0, 0.98)}
+COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "electrica": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4), "manto": (0, 8, 2.4, 0, 0, 0.62), "mechita": (5.9, -4.7, 0.4, 180, 0, 0.38), "disfraz_dino": (0, 2.44, 0, 180, 0, 0.98)}
 
 
 # El dibujo de objetos de Minecraft pide siempre las dos caras, la normal y la encantada; sin la segunda, Bedrock apunta un error por cada objeto.
