@@ -33,6 +33,8 @@ public record VestidorPayload(String dice, List<Pieza> auras, List<Pieza> titulo
 		}
 	}
 
+	/** La clave del título de su rango de vecino: va siempre, aunque aún no tenga ninguno, y dice en «que» lo que falta para el siguiente. */
+	public static final String RANGO = "titulo/rango";
 	public static final VestidorPayload NADA = new VestidorPayload("", List.of(), List.of());
 	public static final Type<VestidorPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "vestidor"));
 	public static final StreamCodec<FriendlyByteBuf, VestidorPayload> STREAM_CODEC = StreamCodec.composite(

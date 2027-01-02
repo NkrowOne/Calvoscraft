@@ -130,6 +130,13 @@ public final class Rango {
 		return sigue == null ? new int[] {1, 1} : new int[] {Math.clamp(puntos(id) - desde, 0, sigue.puntos - desde), sigue.puntos - desde};
 	}
 
+	/** Lo que le falta para el siguiente, en una frase. */
+	static String falta(UUID id) {
+		Escalon sigue = siguiente(id);
+		int faltan = sigue == null ? 0 : sigue.puntos - puntos(id);
+		return sigue == null ? "Has llegado al último rango" : faltan <= 0 ? "Enseguida subirás de rango" : (faltan == 1 ? "Te falta un punto" : "Te faltan " + faltan + " puntos") + " para «" + sigue.nombre() + "»";
+	}
+
 	// --- El título ------------------------------------------------------------------------------------------
 
 	/** Si esa clave es la del título de un rango. */
