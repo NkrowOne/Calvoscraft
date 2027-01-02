@@ -194,7 +194,7 @@ final class Actuacion {
 	/** Lo que se ve, igual con todos los instrumentos: sin tocar, la luz va con la mano; en una nota se queda, pero se nota hacia dónde tira; y si la altura va cambiando, sigue a lo que suena. */
 	private static void alumbra(int cual, boolean bien, float dt) {
 		boolean pegada = suena && (cae || resbala);
-		float va = mano.donde(), nota = !suena || timbre.vara() && !bien ? va : timbre.vara() ? altura(cual, pos) : dedo.nota(), adonde = !pegada ? nota + SE_VE * (va - nota) : cae ? mano.suena() : desliza(cual);
+		float va = mano.donde(), nota = !suena || timbre.vara() && !bien ? va : timbre.vara() ? altura(cual, pos) : dedo.nota(), adonde = !pegada ? nota + SE_VE * Math.clamp(va - nota, -cerca, cerca) : cae ? mano.suena() : desliza(cual);
 		luz += (adonde - luz) * (1 - (float) Math.exp(-dt / (pegada ? PEGADA : ALUMBRA)));
 	}
 
