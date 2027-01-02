@@ -91,13 +91,13 @@ final class Pulso {
 		return this.va == this.primera ? 100 : Math.round(100F * this.aciertos / (this.va - this.primera));
 	}
 
-	/** Lo que pone encima de las teclas: el título o, antes de la primera nota y al final de un silencio largo, la cuenta atrás. */
-	String dice(ServerPlayer j, String titulo) {
+	/** La cuenta atrás, antes de la primera nota y al final de un silencio largo: tres, dos, uno o, si no toca, cero. */
+	int cuenta(ServerPlayer j) {
 		if (!this.sigue(j) || this.va >= this.cuando.length || this.va > this.primera && this.cuando[this.va] - this.cuando[this.va - 1] < SILENCIO) {
-			return titulo;
+			return 0;
 		}
 		int falta = this.cuando[this.va] - this.ms(j);
-		return falta > 0 && falta <= 3 * NUMERO ? String.valueOf((falta + NUMERO - 1) / NUMERO) : titulo;
+		return falta > 0 && falta <= 3 * NUMERO ? (falta + NUMERO - 1) / NUMERO : 0;
 	}
 
 	/** Un tic. @param tarda lo que se tarda en saber que ha tocado una tecla, en milésimas @return si queda canción */

@@ -28,6 +28,8 @@ TECLAS = 8
 ALTO, DEBAJO, ENTRE, ANCHO = 53, 6, 4, "92%"
 #: El resplandor de la que toca, alrededor; el rótulo estrecho y el ancho, y lo que va encima de las teclas.
 BRILLA, ESTRECHO, LARGO, RENGLON, PASTILLA, SALIDA = 14, 64, 108, 24, (78, 18), (176, 18)
+#: La cuenta atrás: lo que mide cada número, lo que queda entre él y lo que va encima de las teclas, y dónde empieza el título, que pasa por debajo del cartel de la misión.
+CUENTA, AIRE, TITULO = (60, 52), 12, 52
 #: Más finos que el dibujo, para que las curvas salgan lisas.
 FINO = 4
 
@@ -147,6 +149,8 @@ def dibujos():
             guarda(im, f"tecla_{modo}{i}", corte, base)
     for i, texto in enumerate(ROTULOS):
         guarda(escrito(texto, ESTRECHO if i < ANCHOS else LARGO, RENGLON, 19.5), f"nota_{i:02}")
+    for i in range(4):  # El cero no se ve: es el que hay cuando no se cuenta.
+        guarda(escrito(str(i), *CUENTA, 50) if i else Image.new("RGBA", (4, 4)), f"cuenta_{i}")
     # Al pulsarla, antes de que llegue el sonido.
     tam = (28 * P, ALTO * P)
     forma = redonda(tam, (0, 0, *tam), 6 * P)
@@ -218,8 +222,10 @@ def piezas():
                 # Solo se puede pulsar con los dedos: con un teclado o un mando se abre el inventario, y lo dice el texto de arriba.
                 {"canciones@hud.calvos_teclas_canciones": {**esquina("left_middle"), "offset": [ENTRE / 2, 0], "bindings": [vista(es("DEDOS", "s"))]}},
                 {"salida": {"type": "image", "texture": "textures/ui/calvos/tecla_salida", "size": list(SALIDA), **esquina("right_middle")}}]}},
+            # A media altura, entre el mando de andar y los botones de saltar.
+            {"cuenta": {"type": "image", "size": list(CUENTA), "keep_ratio": True, **esquina("bottom_middle"), "offset": [0, -(ALTO + DEBAJO + 5 + PASTILLA[1] + AIRE)], "layer": 4, "bindings": [vista(trozo("CUENTA"), "#texture")]}},
             {"titulo": {"type": "label", "text": "#text", "color": [1.0, 1.0, 1.0], "font_scale_factor": 1.5, "shadow": True, "localize": False, "text_alignment": "center", "size": ["70%", "default"], "max_size": ["70%", 48],
-                        "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 44], "layer": 2, "bindings": [vista(trozo("TITULO"), "#text")]}}]}
+                        "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, TITULO], "layer": 2, "bindings": [vista(trozo("TITULO"), "#text")]}}]}
 
     sin = dato
     for letra in REPARTOS:

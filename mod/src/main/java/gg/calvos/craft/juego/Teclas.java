@@ -71,7 +71,7 @@ public final class Teclas {
 
 	/** Los campos del texto, en orden, y los bytes que ocupa cada uno, entre todas las teclas. Detrás del último va el nombre de la canción. */
 	private enum Campo {
-		REPARTO(1), LUZ(8), AGUDA(8), ROTULO(208), DEDOS(1);
+		REPARTO(1), LUZ(8), AGUDA(8), ROTULO(208), DEDOS(1), CUENTA(27);
 
 		final int mide;
 
@@ -834,18 +834,14 @@ public final class Teclas {
 			rotulo.append("textures/ui/calvos/nota_").append(String.format("%02d", hay ? teclas.get(i).rotulo : 0));
 		}
 		return PREFIJO + campo(Campo.REPARTO, teclas.size() > 4 ? "o" : teclas.size() > 2 ? "c" : "d") + campo(Campo.LUZ, luz.toString()) + campo(Campo.AGUDA, aguda.toString())
-			+ campo(Campo.ROTULO, rotulo.toString()) + campo(Campo.DEDOS, tablero.con(j.getUUID()) == Juega.DEDOS ? "s" : "n") + seLee(titulo(j, p));
-	}
-
-	/** Bedrock no escribe lo que empieza por una cifra, como la cuenta atrás: delante lleva un código que no se ve. */
-	private static String seLee(String t) {
-		return !t.isEmpty() && Character.isDigit(t.charAt(0)) ? "§r" + t : t;
+			+ campo(Campo.ROTULO, rotulo.toString()) + campo(Campo.DEDOS, tablero.con(j.getUUID()) == Juega.DEDOS ? "s" : "n")
+			+ campo(Campo.CUENTA, "textures/ui/calvos/cuenta_" + (p.pulso == null ? 0 : p.pulso.cuenta(j))) + titulo(j, p);
 	}
 
 	/** Lo que pone arriba. */
 	private static String titulo(ServerPlayer j, Puestas p) {
 		if (p.cancion != null) {
-			return p.pulso == null ? p.cancion.nombre : p.pulso.dice(j, p.cancion.nombre);
+			return p.cancion.nombre;
 		}
 		if (p.fiesta > 0) {
 			return p.bravo;
