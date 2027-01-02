@@ -193,6 +193,591 @@
    "chars": [
     "\ue366"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_7.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue367"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_8.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue368"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_9.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue369"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_10.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue36a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_11.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue36b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_12.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue36c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_13.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue36d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_14.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue36e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_15.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue36f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_16.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue370"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_17.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue371"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_18.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue372"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_19.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue373"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_20.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue374"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_21.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue375"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_22.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue376"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_23.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue377"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_24.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue378"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_25.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue379"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_26.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue37a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_27.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue37b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_28.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue37c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_29.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue37d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_30.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue37e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_31.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue37f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_32.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue380"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_33.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue381"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_34.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue382"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_35.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue383"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_36.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue384"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_37.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue385"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_38.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue386"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_39.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue387"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_40.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue388"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_41.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue389"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_42.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue38a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_43.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue38b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_44.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue38c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_45.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue38d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_46.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue38e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_47.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue38f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_48.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue390"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_49.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue391"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_50.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue392"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_51.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue393"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_52.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue394"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_53.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue395"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_54.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue396"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_55.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue397"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_56.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue398"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_57.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue399"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_58.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue39a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_59.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue39b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_60.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue39c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_61.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue39d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_62.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue39e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_63.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue39f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_64.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue3a0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_65.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue3a1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_66.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue3a2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_67.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue3a3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_68.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue3a4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_69.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue3a5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_70.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue3a6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_71.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue3a7"
+   ]
   }
  ]
 }

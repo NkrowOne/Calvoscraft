@@ -68,9 +68,9 @@ public final class Reinicio {
 	private static boolean actualiza, preguntado;
 	private static long consultando;
 	private static ServerBossEvent obra, hueco;
-	/** Lo que dura cada paso de sus gestos, en milisegundos, y la postura de cada uno: respira, parpadea, da dos golpes y descansa. Van en el orden de retrato_ivy_obras.py. */
-	private static final long GESTO = 100;
-	private static final String GESTOS = "0000000000001000000002223445622344560000000000010000000000";
+	/** Sus gestos, una letra por paso, y lo que dura cada paso, en milisegundos. El guion está en retrato_ivy_obras.py. */
+	private static final String GESTOS = OBRA.datos.get("ivy").getAsString();
+	private static final long GESTO = OBRA.datos.get("ivy_tic").getAsLong();
 	private static int paso;
 	private static final Component CUADROS = cuadros();
 
@@ -127,7 +127,8 @@ public final class Reinicio {
 				consultando = 0;
 				obra = vacia();
 				hueco = vacia();
-				ivy(0);
+				paso = 0;
+				ivy();
 				barra = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
 				sencilla = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
 			}
@@ -252,13 +253,13 @@ public final class Reinicio {
 	private static void gesto() {
 		paso = (paso + 1) % GESTOS.length();
 		if (GESTOS.charAt(paso) != GESTOS.charAt(paso == 0 ? GESTOS.length() - 1 : paso - 1)) {
-			ivy(GESTOS.charAt(paso) - '0');
+			ivy();
 		}
 	}
 
-	private static void ivy(int postura) {
+	private static void ivy() {
 		var sitio = OBRA.datos.getAsJsonArray("ivy_sitio");
-		hueco.setName(Component.empty().withStyle(Style::withoutShadow).append(OBRA.en(OBRA.datos.get("ivy").getAsString().substring(postura, postura + 1), sitio.get(0).getAsInt(), sitio.get(1).getAsInt(), 0xFFFFFF)).append(OBRA.pieza(Lamina.mover(ANCHO))));
+		hueco.setName(Component.empty().withStyle(Style::withoutShadow).append(OBRA.en(GESTOS.substring(paso, paso + 1), sitio.get(0).getAsInt(), sitio.get(1).getAsInt(), 0xFFFFFF)).append(OBRA.pieza(Lamina.mover(ANCHO))));
 	}
 
 	private static Component cara() {

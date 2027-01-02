@@ -5,13 +5,12 @@ Como generar_aviso_reinicio.py, va en letras propias en el nombre de una barra d
 La barra de verdad no se ve (sus dibujos, en rosa, van vacíos): la barra entera está en el panel y se tapa desde la derecha con piezas de 1, 2, 4… píxeles y una punta redonda.
 """
 import json
-import math
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import generar_chat
 from generar_menu_ivy import AZUL, AZUL2, E, ESPACIOS, FINO, LETRAS, NOCHE, ORO, ORO2, RAIZ, RES, SS, TITULO, Lienzo, piezas, tono
-from retrato_ivy_obras import golpes
+import retrato_ivy_obras as obras
 
 X, Y, ANCHO, ALTO = -20, 4, 256, 35
 #: Hasta dónde llega el hueco de Ivy, y dónde empieza el texto.
@@ -22,8 +21,6 @@ RELOJ = (197, 11, 33, 17)
 HUECO = (9, 15, 32)
 #: Ivy va aparte, en la barra que guarda el sitio: así se mueve sin enviar otra vez el panel. Cuánto más abajo está esa barra, y el trozo que ocupa Ivy.
 DEBAJO, IVY = 19, (X + 1, Y + 1, 53, 33)
-#: De dónde saltan las chispas.
-CHISPA = (-9, 33)
 
 
 def dentro(l, im, x, y, w, h, r):
@@ -49,26 +46,22 @@ def panel():
     l.caja(RETRATO - .5, Y + 1.5, 1, ALTO - 3, 0, (255, 204, 77, 150))
     x, y, w, h = BARRA
     l.caja(x, y, w, h, 2.5, HUECO)
-    l.caja(x + .8, y + .8, w - 1.6, h - 1.6, 1.7, tono(ORO, ORO2, y, y + h))
+    l.caja(x + 1, y + .8, w - 2, h - 1.6, 1.7, tono(ORO, ORO2, y, y + h))
     l.caja(*RELOJ, 5, tono((255, 220, 120), (196, 128, 34), RELOJ[1], RELOJ[1] + RELOJ[3]))
     l.caja(RELOJ[0] + .7, RELOJ[1] + .7, RELOJ[2] - 1.4, RELOJ[3] - 1.4, 4.4, HUECO)
     return l.lista()
 
 
-def posturas():
-    """Ivy en cada postura, recortada con la esquina del panel y con chispas cuando golpea."""
+def posturas(distintas):
+    """Ivy en cada postura, recortada con la esquina del panel."""
     interior = (X + 1.5, Y + 1.5, RETRATO - 2 - X, ALTO - 3, 5.6)
-    medio, abajo = (X + 1.5 + RETRATO) / 2, Y + ALTO - 1.5
-    for n, (ivy, (x0, y0, x1, y1)) in enumerate(golpes(round(31 * E * SS))):
+    px = E * SS
+    derecha, izquierda = obras.HUECO[:2]
+    for momento in distintas:
         l = Lienzo(*IVY)
-        px = E * SS
         capa = Image.new("RGBA", l.im.size)
-        capa.paste(ivy, (round((medio - IVY[0]) * px - (x0 + x1) / 2), round((abajo - IVY[1]) * px) - y1))
+        capa.paste(obras.gesto(momento, interior[2] * px / (izquierda - derecha)), (round((interior[0] - IVY[0]) * px), round((interior[1] - IVY[1]) * px)))
         dentro(l, capa, *interior)
-        for i in range(5 if n in (4, 5) else 0):
-            a, lejos = math.pi * (i + .5) / 5, 5 + 3.4 * (n - 4)
-            lado = 1.5 if n == 4 else 1
-            l.caja(CHISPA[0] - math.cos(a) * lejos - lado / 2, CHISPA[1] - math.sin(a) * lejos * .8 - lado / 2, lado, lado, 0, ((255, 255, 255), (255, 214, 100))[i % 2])
         im = l.lista()
         im.putpixel((im.width - 1, im.height - 1), (0, 0, 0, 3))  # el juego mide cada letra hasta su último punto
         yield im
@@ -107,7 +100,8 @@ def main():
     im.resize((2 * E, h * E), Image.Resampling.BOX).save(RES / "textures/font/actualizacion_punta.png", optimize=True)
     prov.append({"type": "bitmap", "file": "calvoscraft:font/actualizacion_punta.png", "height": h, "ascent": TITULO[1] - y, "chars": [chr(0xE350)]})
     ivy = ""
-    for i, im in enumerate(posturas()):
+    distintas, orden = obras.gestos()
+    for i, im in enumerate(posturas(distintas)):
         im.save(RES / f"textures/font/actualizacion_ivy_{i}.png", optimize=True)
         ivy += chr(0xE360 + i)
         prov.append({"type": "bitmap", "file": f"calvoscraft:font/actualizacion_ivy_{i}.png", "height": IVY[3], "ascent": TITULO[1] - IVY[1] + DEBAJO, "chars": [ivy[-1]]})
@@ -122,7 +116,7 @@ def main():
         f = ImageFont.truetype(str(RAIZ / "herramientas/letras/fredoka.ttf"), round(tam * FINO), layout_engine=ImageFont.Layout.BASIC)
         medidas[str(float(tam))] = {c: round(f.getlength(c)) for c in LETRAS}
     (RAIZ / "mod/src/main/resources/calvoscraft/aviso_actualizacion.json").write_text(json.dumps({
-        "panel": fondo, "ivy": ivy, "ivy_sitio": [IVY[0], IVY[2]], "tapas": tapas, "ancho": ANCHO, "texto": TEXTO, "punta": chr(0xE350), "barra": [BARRA[0] + 1, BARRA[2] - 2], "reloj": RELOJ[0] + RELOJ[2] / 2, "medidas": medidas, "cuadros": cuadros(),
+        "panel": fondo, "ivy": "".join(ivy[n] for n in orden), "ivy_tic": round(obras.TIC * 1000), "ivy_sitio": [IVY[0], IVY[2]], "tapas": tapas, "ancho": ANCHO, "texto": TEXTO, "punta": chr(0xE350), "barra": [BARRA[0] + 1, BARRA[2] - 2], "reloj": RELOJ[0] + RELOJ[2] / 2, "medidas": medidas, "cuadros": cuadros(),
     }) + "\n")
     # El rosa de las barras de jefe no lo usa nada más del servidor.
     barras = RES.parent / "minecraft/textures/gui/sprites/boss_bar"

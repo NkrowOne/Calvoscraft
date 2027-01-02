@@ -39,7 +39,7 @@ class Foto:
         self.escala = lado * 2 / alto
         self.camara = giro("x", cabeceo) @ giro("y", vuelta)
         self.puntos, self.colores = [], []
-        #: Un giro de lo que se añada a partir de ahora: matriz y punto sobre el que gira. Para mover un brazo con lo que lleve en la mano.
+        #: Un giro de lo que se añada a partir de ahora: matriz, punto sobre el que gira y lo que se desplaza después. Para mover un brazo con lo que lleve en la mano.
         self.postura = None
         #: Qué fotograma de la cara: 0, con los ojos abiertos; 1, cerrados.
         self.ojos = 0
@@ -51,8 +51,8 @@ class Foto:
         v, u = np.meshgrid((np.arange(nv) + 0.5) / nv, (np.arange(nu) + 0.5) / nu, indexing="ij")
         p = ((cara(nombre, a, b, u, v) - centro) @ matriz.T + centro) * tamano + sitio
         if self.postura:
-            gira, eje = self.postura
-            p, matriz = (p - eje) @ gira.T + eje, gira @ matriz
+            gira, eje, mueve = self.postura
+            p, matriz = (p - eje) @ gira.T + eje + mueve, gira @ matriz
         u0, v0, u1, v1 = uv
         tx = np.clip(((u0 + (u1 - u0) * u) * im.shape[1]).astype(int), 0, im.shape[1] - 1)
         ty = np.clip(((v0 + (v1 - v0) * v) * im.shape[0]).astype(int), 0, im.shape[0] - 1)

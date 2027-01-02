@@ -67,9 +67,9 @@ def chaleco(foto):
         caja(foto, (x0, 10.9, -2.5), (x1, 18.2, 2.5), NARANJA, tela)
 
 
-def mazo(foto, mano, gira):
+def mazo(foto, mano, gira, mueve=0):
     """Con el mango a lo largo de x desde la mano."""
-    foto.postura = (gira, mano)
+    foto.postura = (gira, mano, mueve)
     x, y, z = mano
     caja(foto, (x - 2.2, y - 0.45, z - 0.45), (x + 8.2, y + 0.45, z + 0.45), MANGO)
     caja(foto, (x + 5.6, y - 3.1, z - 1.7), (x + 9.0, y + 3.1, z + 1.7), HIERRO)
@@ -90,14 +90,14 @@ def figura(lado, alto, corte, brazo=138, mango=100, cara="contenta", vuelta=-18,
         pieza(foto, p, ejes)
     pieza(foto, "torso", ejes)
     chaleco(foto)
-    foto.postura = (giro("z", math.radians(otro)), HOMBRO * (-1, 1, 1))
+    foto.postura = (giro("z", math.radians(otro)), HOMBRO * (-1, 1, 1), 0)
     pieza(foto, "brazo_izquierdo", ejes)
     levanta = giro("z", math.radians(brazo))
-    foto.postura = (levanta, HOMBRO)
+    foto.postura = (levanta, HOMBRO, 0)
     pieza(foto, "brazo_derecho", ejes)
     mano = levanta @ np.array([0.45, -10.0, 0.0]) + HOMBRO
     mazo(foto, mano, giro("z", math.radians(mango)))
-    foto.postura = (giro("z", math.radians(ladea)), np.array([0, 22.5, 0]))
+    foto.postura = (giro("z", math.radians(ladea)), np.array([0, 22.5, 0]), 0)
     pieza(foto, f"cabeza_{cara}", ejes)
     casco(foto)
     foto.postura = None
@@ -263,16 +263,106 @@ def retrato(alto):
     return im.crop(im.getbbox())
 
 
-#: Las del aviso de arriba, con el mazo dentro de su hueco: en reposo, parpadeo, coge impulso, baja, golpea, rebota y sube.
-AVISO = [(112, 97, 0, "contenta", 0), (112, 97, 0, "contenta", 1), (124, 128, 5, "contenta", 0), (122, 52, 1, "contenta", 0), (112, -66, -6, "feliz", 0), (114, -62, -4, "feliz", 0), (122, 40, 0, "contenta", 0)]
+#: Lo que hace en el aviso de arriba, por momentos (en segundos). Entre uno y otro, lo numérico pasa poco a poco; la cara y las chispas, de golpe.
+#: brazo y mango, como en POSTURAS; otro, el brazo libre; ladea y asiente, la cabeza; cuerpo, lo que se inclina; baja, las rodillas; casco, lo que se le mueve; bloque, lo que se hunde.
+QUIETA = dict(brazo=106, mango=78, otro=-8, ladea=3, asiente=0, cuerpo=0, baja=0, casco=0, bloque=0, cara="contenta", ojos=0, chispas=0)
+IMPULSO = QUIETA | dict(brazo=128, mango=112, otro=-22, ladea=7, cuerpo=-6, baja=.4)
+GOLPE = QUIETA | dict(brazo=82, mango=-3, otro=-2, ladea=-5, asiente=9, cuerpo=8, baja=1.4, bloque=.9, cara="feliz", chispas=1)
+REBOTE = GOLPE | dict(brazo=92, mango=14, cuerpo=5, baja=.9, asiente=4, bloque=0, chispas=2)
+POSADO = GOLPE | dict(brazo=83, mango=0, cuerpo=5, baja=.9, asiente=3, bloque=0, chispas=3)
+TAPADA = QUIETA | dict(casco=-3, ladea=0, cara="sorpresa")
+SALUDO = QUIETA | dict(otro=-168, ladea=-5, cara="guino")
+GUION = [
+    (0, QUIETA), (.5, QUIETA | dict(baja=.3)), (1, QUIETA), (1.35, IMPULSO), (1.5, IMPULSO), (1.6, GOLPE), (1.7, REBOTE), (1.85, POSADO), (1.95, POSADO | dict(chispas=0)),
+    (2.3, IMPULSO), (2.45, IMPULSO), (2.55, GOLPE | dict(casco=.6)), (2.65, REBOTE | dict(casco=1.8)), (2.8, POSADO | dict(casco=-3, cara="sorpresa")), (2.95, POSADO | dict(casco=-3, cara="sorpresa", chispas=0)),
+    (3.25, TAPADA), (3.45, TAPADA | dict(ladea=-7)), (3.65, TAPADA | dict(ladea=7)), (3.85, TAPADA), (4.15, TAPADA | dict(otro=-166)), (4.3, TAPADA | dict(otro=-166)),
+    (4.4, QUIETA | dict(otro=-172, baja=-.3, ladea=0)), (4.6, QUIETA | dict(otro=-172, ladea=0)), (4.8, SALUDO), (4.95, SALUDO | dict(otro=-150)), (5.1, SALUDO), (5.25, SALUDO | dict(otro=-150)), (5.4, SALUDO),
+    (5.7, QUIETA), (6.4, QUIETA), (6.45, QUIETA | dict(ojos=1)), (6.55, QUIETA), (7, QUIETA | dict(baja=.3)), (7.5, QUIETA),
+]
+#: Cada cuánto cambia, y lo que se ve en su hueco, en unidades del modelo: de dónde a dónde, a lo ancho y a lo alto.
+TIC, HUECO = .05, (-10.4, 30.4, 12.7, 38.1)
 
 
-def golpes(alto):
-    """Las posturas del aviso de arriba, del mismo tamaño y con el mismo encuadre que retrato()."""
-    lado = round(alto * 30 / 16.4)
-    fotos = [figura(lado, 30, 16.6, b, m, g, vuelta=-16, ladea=la, ojos=o).revelar() for b, m, la, g, o in AVISO]
-    c = fotos[0].getbbox()
-    return [(f, c) for f in fotos]
+def _momento(t):
+    for (a, desde), (b, hasta) in zip(GUION, GUION[1:]):
+        if t < b - 1e-6:
+            k = (t - a) / (b - a)
+            k = k * k if "chispas" in hasta and hasta["chispas"] == 1 else k * k * (3 - 2 * k)  # el golpe acelera; lo demás arranca y frena con suavidad
+            paso = lambda n: 2 if n in ("brazo", "mango", "otro") else 1 if n in ("ladea", "asiente", "cuerpo") else .1
+            return tuple(round((v + (hasta[n] - v) * k) / paso(n)) * paso(n) if n not in ("cara", "ojos", "chispas") else v for n, v in desde.items())
+    return tuple(GUION[-1][1].values())
+
+
+def gestos():
+    """Las posturas distintas del aviso de arriba y, para cada paso, cuál toca."""
+    distintas, orden = [], []
+    for i in range(round(GUION[-1][0] / TIC)):
+        m = _momento(i * TIC)
+        if m not in distintas:
+            distintas.append(m)
+        orden.append(distintas.index(m))
+    return distintas, orden
+
+
+def gesto(momento, px):
+    """Una postura, con el bloque que golpea, recortada a HUECO. @param px puntos de imagen por unidad del modelo"""
+    brazo, mango, otro, ladea, asiente, cuerpo, baja, casco_y, hunde, cara, ojos, chispas = momento
+    lado = 64
+    ejes = json.loads((RAIZ / "mod/src/main/resources/calvoscraft/ivy.json").read_text())
+    foto = Foto(round(lado * px), lado, -99, **CAMARA)
+    px = foto.lado / lado
+    foto.ojos = ojos
+    gz = lambda g: giro("z", math.radians(g))
+    cadera, tronco, abajo = np.array([0, 11.25, 0]), gz(cuerpo), np.array([0, -baja, 0])
+
+    def con(gira, eje):
+        """Ese giro, y después el del cuerpo entero."""
+        return tronco @ gira, eje, tronco @ (eje - cadera) + cadera + abajo - eje
+    foto.postura = (np.eye(3), cadera, abajo)
+    for p in ("pierna_derecha", "pierna_izquierda"):
+        pieza(foto, p, ejes)
+    foto.postura = con(np.eye(3), cadera)
+    pieza(foto, "torso", ejes)
+    chaleco(foto)
+    foto.postura = con(gz(otro), HOMBRO * (-1, 1, 1))
+    pieza(foto, "brazo_izquierdo", ejes)
+    levanta = gz(brazo)
+    foto.postura = con(levanta, HOMBRO)
+    pieza(foto, "brazo_derecho", ejes)
+    mano = levanta @ np.array([0.45, -10.0, 0.0]) + HOMBRO
+    mazo(foto, *(lambda g, e, m: (e, g, m))(*con(gz(mango), mano)))
+    cabeza = con(gz(ladea) @ giro("x", math.radians(-asiente)), np.array([0, 22.5, 0]))
+    # Si el casco baja, la cabeza se mete dentro: no asoma por arriba.
+    foto.postura = (cabeza[0] @ np.diag([1 + min(casco_y, 0) / 40, 1 + min(casco_y, 0) / 8, 1 + min(casco_y, 0) / 40]), *cabeza[1:])
+    pieza(foto, f"cabeza_{cara}", ejes)
+    foto.postura = (cabeza[0], cabeza[1], cabeza[2] + cabeza[0] @ np.array([0, casco_y, -.35 if casco_y < 0 else 0]))
+    casco(foto)
+    foto.postura = None
+    _yunque(foto, hunde)
+    for i in range(8 if chispas else 0):
+        a, lejos, q = math.pi * (i + .5) / 8, 3.2 + 2.1 * chispas, (1.3, 1, .6)[chispas - 1]
+        x, y = YUNQUE[0] + math.cos(a) * lejos * 1.25, YUNQUE[1] + math.sin(a) * lejos * .8 - .5 * chispas
+        caja(foto, (x - q / 2, y - q / 2, -6), (x + q / 2, y + q / 2, -5.5), ((255, 255, 255), (255, 212, 90), (139, 208, 106))[i % 3])
+    im = foto.revelar()
+    fondo = float(np.concatenate(foto.puntos)[:, 1].min())
+    derecha, izquierda, bajo, alto = HUECO
+    cx, cy = foto.lado / 2, foto.lado + fondo * px
+    return im.crop((round(cx - izquierda * px), round(cy - alto * px), round(cx - derecha * px), round(cy - bajo * px)))
+
+
+#: El bloque que golpea: el centro de su cara de arriba.
+YUNQUE = (21.6, 18.2)
+
+
+def _yunque(foto, hunde):
+    hierba, tierra = (108, 186, 74), (134, 94, 62)
+
+    def lados(cara, i, j, an, al):
+        if cara == "up":
+            return hierba if (i * i * 7 + j * j * 5 + i * j) % 11 > 2 else (132, 208, 92)
+        return hierba if j < 2 + (i * 5 % 3 == 0) else ((146, 104, 70), (134, 94, 62), (122, 84, 56), (160, 118, 82))[(i * 31 + j * 17 + i * j * 7) % 11 % 4]
+    ancho = 4.6 + hunde * .35
+    caja(foto, (YUNQUE[0] - ancho, 5, -4.6), (YUNQUE[0] + ancho, YUNQUE[1] - hunde, 4.6), tierra, lados)
 
 
 if __name__ == "__main__":
