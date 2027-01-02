@@ -51,8 +51,11 @@ final class Pildoras {
 	/** Las que llegan: el cristal y, por fuera, su borde. */
 	static void dibuja(Pintor p, List<Pildora> l, float grosor, float izq, float der) {
 		for (Pildora b : l) {
-			pinta(p, b, b.x - .7F, b.fin() + .7F, grosor + 1.4F, .5F, .4F, izq, der);
-			pinta(p, b, b.x, b.fin(), grosor, 0, .5F, izq, der);
+			pinta(p, b, b.x - .7F, b.fin() + .7F, grosor + 1.4F, .5F, .6F, izq, der);
+			float perfil = p.perfil;
+			p.perfil = 0;
+			pinta(p, b, b.x, b.fin(), grosor, 0, .6F, izq, der);
+			p.perfil = perfil;
 		}
 	}
 
@@ -73,12 +76,15 @@ final class Pildoras {
 
 	/** Lo que se ha tocado de ellas, entre esos dos puntos. */
 	static void tocado(Pintor p, List<Pildora> l, float grosor, float desde, float hasta, float izq, float der) {
+		float perfil = p.perfil;
+		p.perfil = 0;
 		for (Pildora b : l) {
 			float a = Math.max(desde, b.x), z = Math.min(hasta, b.fin());
 			if (z - a > 2) {
 				pinta(p, b, a, z, grosor, .1F, .95F, izq, der);
 			}
 		}
+		p.perfil = perfil;
 	}
 
 	/** Lo que llevan dentro las que se deslizan, en lo que aún no ha pasado por la luz: un hilo y unas motas que corren hacia donde acaba. */

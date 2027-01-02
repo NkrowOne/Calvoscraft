@@ -155,6 +155,7 @@ final class Partitura {
 		encuadrar(v, dt);
 		boolean fuera = !Minecraft.getInstance().options.getCameraType().isFirstPerson();
 		p.velo(izq - 40, cima - 40, w + 80, NOTAS + 80, ARGB.color(fuera ? 90 : 120, Luces.VELO));
+		p.perfil = Luces.PERFIL;
 
 		boolean llegan = v.melodia() != null || cancion;
 		corre = cancion ? CORRE_TEMA : CORRE;
@@ -179,6 +180,7 @@ final class Partitura {
 		p.imagenDe("escena/brillo", linea - halo / 2F, cy - halo / 2F, halo, Luces.opaco(suyo, .3F + .5F * brilla));
 		p.imagenDe("escena/brillo", linea - cerca / 2F, cy - cerca / 2F, cerca, Luces.opaco(Luces.claro(suyo, .5F), .5F + .5F * brilla));
 		p.caja(linea - r, cy - r, 2 * r, 2 * r, r, Luces.opaco(Luces.claro(suyo, .35F + .6F * brilla), .85F + .15F * brilla));
+		p.perfil = 0;
 		nombres(p, v, cima, cy - r - 8);
 		if (anda) {
 			Puntuacion.dibuja(p, izq + 10, der - 10, cima + NOTAS / 2, ahora, dt);
@@ -272,12 +274,12 @@ final class Partitura {
 		return Luces.suave(Math.min(x - izq, der - x) / ORILLA);
 	}
 
-	/** Una línea por nota, casi invisible, que se enciende cerca de la luz. */
+	/** Una línea por nota, tenue, que se enciende cerca de la luz. */
 	private static void lineas(Pintor p, Solista.Vista v, float izq, float der, float arriba) {
 		float[] x = new float[TRAMOS + 1], y = new float[TRAMOS + 1], grosor = new float[TRAMOS + 1];
 		int[] color = new int[TRAMOS + 1];
 		for (int n : v.escala()) {
-			float cerca = Luces.suave(1 - Math.abs(n - v.altura()) / 2.6F) * (.45F + .55F * brilla), tenue = Math.floorMod(n, 12) == 0 ? .2F : .085F, cy = p.encajar(alto(n, arriba)) + .5F, ve = dentro(cy, arriba);
+			float cerca = Luces.suave(1 - Math.abs(n - v.altura()) / 2.6F) * (.45F + .55F * brilla), tenue = Math.floorMod(n, 12) == 0 ? .34F : .17F, cy = p.encajar(alto(n, arriba)) + .5F, ve = dentro(cy, arriba);
 			if (ve < .02F) {
 				continue;
 			}
@@ -286,7 +288,7 @@ final class Partitura {
 				y[k] = cy;
 				grosor[k] = 1;
 				float d = (x[k] - linea) / 120, luz = cerca * (float) Math.exp(-d * d);
-				color[k] = Luces.opaco(ARGB.srgbLerp(luz, Luces.CLARO, color(n)), ve * orilla(x[k], izq, der) * (tenue + .7F * luz));
+				color[k] = Luces.opaco(ARGB.srgbLerp(luz, Luces.CLARO, color(n)), ve * orilla(x[k], izq, der) * Math.min(1, tenue + .7F * luz));
 			}
 			p.cinta(x, y, grosor, color, TRAMOS + 1);
 		}
@@ -349,7 +351,10 @@ final class Partitura {
 		}
 		p.luz(X, Y, HALO, LUZ, van);
 		p.cinta(X, Y, CUERPO, COLOR, van);
+		float perfil = p.perfil;
+		p.perfil = 0;
 		p.cinta(X, Y, ALMA, BLANCO, van);
+		p.perfil = perfil;
 	}
 
 	/** Un punto de la estela. @param punta a qué parte del radio está del final: 0, en la misma punta; 1, ya en lo recto @return cuántos van */
@@ -477,7 +482,10 @@ final class Partitura {
 			guia(p, cy, b.alto(Math.clamp(linea, b.x(), b.fin())), junto, b.color(Math.clamp(linea, b.x(), b.fin())), ahora);
 		}
 		Pildoras.dibuja(p, l, h, izq, der);
+		float perfil = p.perfil;
+		p.perfil = 0;
 		Pildoras.hilos(p, l, h, linea, izq, der, ahora);
+		p.perfil = perfil;
 	}
 
 	/** Se llena lo que ya se ha tocado de ellas, entre esos dos puntos. */
@@ -534,6 +542,9 @@ final class Partitura {
 			terminada = antes;
 			iba = -1;
 		}
+		float perfil = p.perfil;
+		p.perfil = 0;
 		LUCES.dibuja(p, dt);
+		p.perfil = perfil;
 	}
 }
