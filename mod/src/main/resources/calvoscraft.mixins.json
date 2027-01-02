@@ -239,6 +239,7 @@
     "FloodgateEsperaMixin",
     "BedrockBarraMixin",
     "BedrockBloquesMixin",
+    "BedrockBrujulaMixin",
     "BedrockDespedidaMixin",
     "BedrockMuerteMixin",
     "BedrockBloquesPropiosMixin",
