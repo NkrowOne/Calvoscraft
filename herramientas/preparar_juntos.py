@@ -55,6 +55,9 @@ def preparar(carpeta, salida):
                 sys.exit(f"{clave}: «{p}» tiene {len(partes[p]['compases'])} compases, y la canción, {n['compases']}")
             suyo[p] = " ".join(partes[p]["compases"])
             suyo["dibujos_" + p] = [f"{k} {v}" for k, v in partes[p]["dibujos"].items()]
+    # Los acordes tal como los toca el piano de la grabación. Sin ellos, uno por cada medio compás.
+    if partes.get("acordes", {}).get("teclas"):
+        suyo["teclas"] = [x for nota in partes["acordes"]["teclas"] for x in nota]
     pistas = {p: carpeta / f"{p}.flac" for p in ("base", *PARTES) if (carpeta / f"{p}.flac").exists()}
     sube, suena, pico = mezcla(list(pistas.values()))
     destino = salida / "temas"

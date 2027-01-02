@@ -194,11 +194,11 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 	/** Los segundos que se aguanta una nota, soplando como de costumbre, hasta quedarse sin aire; 0, si no se acaba: la gaita lleva un odre, y el acordeón, un fuelle. */
 	public float aguanta() {
 		return switch (this.clave) {
-			case "trompeta" -> 11;
-			case "saxofon" -> 9;
-			case "silbato" -> 7;
+			case "trompeta" -> 8;
+			case "saxofon" -> 7;
+			case "silbato" -> 6;
 			// La pera es pequeña.
-			case "bocina" -> 3;
+			case "bocina" -> 2.8F;
 			default -> 0;
 		};
 	}

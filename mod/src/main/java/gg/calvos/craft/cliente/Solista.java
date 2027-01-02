@@ -816,7 +816,10 @@ public final class Solista {
 			if (aire > 0) {
 				seguirMelodia(dt, ahora);
 			}
-			if (aire <= 0 || ahora < calla) {
+			if (aire <= 0 && suena && timbre.clave().equals("bocina")) {
+				// La pera sigue apretada y vacía: se llena, y se oye, cuando se suelta.
+				suene(musico, dedo.nota(), 0, 0);
+			} else if (aire <= 0 || ahora < calla) {
 				silencio();
 			} else {
 				// Siempre se pregunta: al rato de no tocar, la orquesta lo olvida.
@@ -971,9 +974,9 @@ public final class Solista {
 		return timbre.vara() ? mano.donde() : dedo.luz();
 	}
 
-	/** Un instante más de una canción. @param dt en segundos @return con qué fuerza suena: la que se ha elegido con la rueda, o menos si se acaba el aire; 0, si ya no queda */
-	static float sopla(float dt) {
-		soplo = ALIENTO.sopla(fuerza, dt);
+	/** Un instante más de una canción. @param bien si es una de sus notas; @param dt en segundos @return con qué fuerza suena: la que se ha elegido con la rueda, o menos si se acaba el aire; 0, si ya no queda */
+	static float sopla(boolean bien, float dt) {
+		soplo = bien ? ALIENTO.sigue(fuerza, dt) : ALIENTO.sopla(fuerza, dt);
 		return soplo;
 	}
 

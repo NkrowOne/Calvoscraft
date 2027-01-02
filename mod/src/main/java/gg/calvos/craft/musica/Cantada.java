@@ -1,5 +1,7 @@
 package gg.calvos.craft.musica;
 
+import java.util.Random;
+
 /**
  * La parte grabada de un músico, nota a nota: se oye solo mientras se toca. Va siempre por donde va la canción, y la mano la dobla hasta su altura, sin escalones: si está en la nota,
  * suena la grabación tal cual. Si se entra un poco antes o un poco después, la nota empieza por su ataque y alcanza a la canción mientras se sostiene, sin que se note.
@@ -23,6 +25,8 @@ final class Cantada {
 	private static final float SALE = .012F, CALLA = .00028F, DESLIZA = .004F, ECO = .34F;
 	/** En semitonos: por debajo, la mano está en la nota; por encima, demasiado lejos para doblarla; y lo cerca que hay que estar de la que viene para empezarla ya. */
 	private static final float AFINADA = .02F, LEJOS = 7.5F, JUNTO = 1.5F;
+	/** Cuando se acaba el aire: la fuerza por debajo de la que ya se nota, y lo que baja hasta que no sostiene la nota, en decibelios. Y de decibelios a logaritmo natural. */
+	private static final float FALTA = .24F, CEDE = 6, DB = .1151293F;
 
 	private final short[] x;
 	private final Nota[] notas;
@@ -38,8 +42,11 @@ final class Cantada {
 	/** La nota de la grabación que está sonando. */
 	private int de;
 	/** Dónde está la mano, y la altura de lo que suena, que va hacia ella. */
-	private float pide, altura, fuerza = 1, sube, mojada;
+	private float pide, altura, sopla = 1, fuerza = 1, sube, mojada;
 	private final Desliza desliza = new Desliza(.004F, true);
+	private final Ahogo ahogo = new Ahogo(new Random());
+	/** Lo que pierde porque se acaba el aire, de 1 a 0, y cuánto brillo le queda. */
+	private float aire = 1, brillo = 1, izq, der;
 
 	/** @param x si son dos canales, alternas */
 	Cantada(short[] x, int canales, Nota... notas) {
@@ -90,6 +97,7 @@ final class Cantada {
 
 	void toca(float altura, float fuerza, int pos) {
 		this.pide = altura;
+		this.sopla = fuerza;
 		this.fuerza = .62F + .62F * fuerza;
 		if (!this.suena && this.notas.length > 0) {
 			this.suena = true;
@@ -103,16 +111,19 @@ final class Cantada {
 	}
 
 	void calla() {
+		if (this.suena) {
+			this.ahogo.corta();
+		}
 		this.suena = false;
 	}
 
 	boolean callada() {
-		return !this.suena && this.sube < 1e-4F && this.sala.callada();
+		return !this.suena && this.sube < 1e-4F && this.sala.callada() && !this.ahogo.jadea();
 	}
 
 	/** Cuánto hay que acelerar la grabación para que suene donde está la mano. */
 	private float dobla() {
-		float semitonos = this.altura - this.notas[this.de].nota;
+		float semitonos = this.altura - this.notas[this.de].nota - (this.suena ? this.ahogo.semitonos() : 0);
 		return Math.abs(semitonos) < AFINADA ? 1 : (float) Math.pow(2, semitonos / 12);
 	}
 
@@ -220,6 +231,11 @@ final class Cantada {
 			return;
 		}
 		this.altura = this.desliza.ve(this.pide, cuantas / (float) Instrumento.HZ);
+		if (this.suena) {
+			this.ahogo.sopla(this.sopla, cuantas / (float) Instrumento.HZ);
+			this.aire = (float) Math.exp(-DB * (CEDE * Math.clamp((FALTA - this.sopla) / (FALTA - Ahogo.FLOJO), 0, 1) + this.ahogo.decibelios()));
+			this.brillo = 1 - .78F * this.ahogo.cuanto();
+		}
 		if (this.suena && this.cruza == 0) {
 			this.canta(pos, cuantas);
 		}
@@ -232,7 +248,7 @@ final class Cantada {
 					this.lee = altura == 1 ? Math.rint(this.lee) : this.lee;
 				}
 			}
-			this.sube += ((this.suena ? this.fuerza : 0) - this.sube) * (this.suena ? SALE : CALLA);
+			this.sube += ((this.suena ? this.fuerza * this.aire : 0) - this.sube) * (this.suena ? SALE : CALLA);
 			float l = this.muestra(this.lee, 0), r = this.muestra(this.lee, 1);
 			if (this.cruza > 0) {
 				float w = this.cruce * this.cruce * (3 - 2 * this.cruce);
@@ -246,10 +262,13 @@ final class Cantada {
 			}
 			this.lee += this.va;
 			this.mojada += (moja - this.mojada) * .0008F;
+			l = this.izq += (l - this.izq) * this.brillo;
+			r = this.der += (r - this.der) * this.brillo;
 			l *= k * this.sube;
 			r *= k * this.sube;
-			izq[i] += l + this.sala.oido(0) * this.mojada;
-			der[i] += r + this.sala.oido(1) * this.mojada;
+			float jadeo = this.ahogo.bocanada();
+			izq[i] += l + this.sala.oido(0) * this.mojada + jadeo;
+			der[i] += r + this.sala.oido(1) * this.mojada + jadeo;
 			this.sala.pasa((l + r) / 2);
 		}
 	}

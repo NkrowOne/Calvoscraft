@@ -285,11 +285,11 @@ final class Actuacion {
 		}
 		repite &= pulsa && bien && pos < tema.empieza(cual);
 		boolean quiere = pulsa && !gastado && !(cual < 0 && sonaba || repite) && (suena || bien || dedo.llega());
-		float aire = quiere ? Solista.sopla(dt) : 0;
+		float aire = quiere ? Solista.sopla(bien, dt) : 0;
 		if (!pulsa) {
 			Solista.ALIENTO.suelta(dt);
 		} else if (!quiere) {
-			Solista.ALIENTO.respira(dt);
+			Solista.ALIENTO.espera(dt);
 		}
 		if (!pulsa || gastado) {
 			silencio();
