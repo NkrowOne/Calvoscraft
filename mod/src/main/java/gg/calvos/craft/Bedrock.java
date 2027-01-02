@@ -59,7 +59,21 @@ public final class Bedrock {
 	 * con el identificador de esta: entonces lo dice su conexión, que es lo único que no puede imitar alguien que use el mismo nombre.
 	 */
 	public static boolean es(ServerPlayer j) {
-		return j.getUUID().getMostSignificantBits() == 0 || (j.connection == null ? j == entrando && entraUnida : unida(j.connection.getPacketContext()));
+		if (j.getUUID().getMostSignificantBits() == 0) {
+			return true;
+		}
+		if (j.connection == null) {
+			return j == entrando && entraUnida;
+		}
+		// Se pregunta por cada figura de la ciudad con cada paso, y la respuesta no cambia mientras dura la conexión.
+		if (j instanceof Recordado r) {
+			Recordado.Datos d = r.calvoscraft$recordado();
+			if (d.bedrock == 0) {
+				d.bedrock = (byte) (unida(j.connection.getPacketContext()) ? 2 : 1);
+			}
+			return d.bedrock == 2;
+		}
+		return unida(j.connection.getPacketContext());
 	}
 
 	public static boolean es(PacketContext quien) {
