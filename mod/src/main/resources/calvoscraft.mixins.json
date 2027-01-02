@@ -8,6 +8,7 @@
   "client": [
     "AvisoDeAbajoMixin",
     "AvatarRendererMixin",
+    "ModelPartAccessor",
     "AbstractContainerScreenAccessor",
     "AbstractContainerScreenMixin",
     "SlotAccessor",
