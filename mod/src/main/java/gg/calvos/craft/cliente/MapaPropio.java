@@ -66,7 +66,7 @@ import xaero.map.radar.tracker.PlayerTrackerMapElement;
  * que admite coordenadas y nombres de jugadores. Los sitios se envían a los amigos, nunca al chat de todos. En otros servidores y en un mundo propio, Xaero queda como es.
  */
 public final class MapaPropio {
-	private static final String PISTA = "Busca un sitio, un jugador o X Z", NUEVA = "nueva", PISTA_AMIGO = "Escribe tres letras del nombre";
+	private static final String PISTA = "Busca un sitio, un jugador o X Z", NUEVA = "nueva", VERLOS = "verlos", PISTA_AMIGO = "Escribe tres letras del nombre";
 	/** Cuánto se espera tras la última letra antes de buscar, y cada cuánto se renueva la lista de amigos. */
 	private static final long LETRA = 200, RENUEVA = 2000;
 	/** Con más amigos sin conexión, salen todos juntos en una fila que se despliega; y los que caben en un menú. */
@@ -375,7 +375,7 @@ public final class MapaPropio {
 			}
 			return;
 		}
-		this.filas().stream().flatMap(g -> g.filas.stream()).filter(f -> f.centrar != null && !f.clave.equals(NUEVA)).findFirst().ifPresent(f -> f.centrar.run());
+		this.filas().stream().flatMap(g -> g.filas.stream()).filter(f -> f.centrar != null && !f.clave.equals(NUEVA) && !f.clave.equals(VERLOS)).findFirst().ifPresent(f -> f.centrar.run());
 	}
 
 	private boolean enElPanel(float x, float y) {
@@ -712,7 +712,7 @@ public final class MapaPropio {
 			botones.add(new Opcion("Que venga aquí", VentanaPropia.BLANCO, () -> this.pedirViaje("traer", n)));
 		}
 		if (a != null && a.mundo() == this.mundo() && Puntos.cabe(a.x(), a.z())) {
-			hace.add(new Accion("descubre", "Guíame hasta allí", () -> Puntos.ir(n, a.x(), a.y(), a.z())));
+			hace.add(new Accion("descubre", "Guíame hasta allí", () -> AmigosEnElMapa.guiar(a, n)));
 		}
 		if (p.parcela() != null && this.mundo() == Level.OVERWORLD) {
 			hace.add(new Accion("parcela", "Guíame a su parcela", () -> Puntos.ir("Parcela de " + n, p.parcela().getX(), p.parcela().getY(), p.parcela().getZ())));
@@ -815,8 +815,11 @@ public final class MapaPropio {
 		plegar(l, fin, esperan, this.enviadas, "enviadas", " solicitudes enviadas", "Sin respuesta", () -> this.enviadas = !this.enviadas); // De atrás adelante: así no se mueve lo que falta.
 		plegar(l, fin - fuera, fuera, this.ausentes, "ausentes", " sin conexión", "Tus otros amigos", () -> this.ausentes = !this.ausentes);
 		l.add(new Fila("anadir", "Añadir un amigo", "Busca su nombre", "", (p, x, y) -> p.figura("amigos", x - 16, y - 16, 32), null, "Buscar", todos.isEmpty(), () -> this.anadir(true), null));
-		boolean oculto = GentePropia.gente.oculto();
-		return new Grupo("Amigos", l, null, GentePropia.gente.amigos().stream().noneMatch(p -> p.trato() == Trato.MUTUO) ? null : new Lado(oculto ? "ocultar" : "ver", oculto ? "No me ven" : "Me ven", oculto, () -> this.pedir(Que.OCULTARME, null)));
+		boolean oculto = GentePropia.gente.oculto(), alguno = GentePropia.gente.amigos().stream().anyMatch(p -> p.trato() == Trato.MUTUO);
+		if (alguno) {
+			l.add(0, new Fila(VERLOS, "Verlos en el minimapa", oculto ? "Si nadie te ve, tú tampoco los ves" : AmigosEnElMapa.seVen() ? "Entre 100 y 1000 bloques de ti" : "Ahora solo salen en este mapa", "", (p, x, y) -> p.figura("descubre", x - 16, y - 16, 32), AmigosEnElMapa::alternar, null, false, null, null));
+		}
+		return new Grupo("Amigos", l, null, !alguno ? null : new Lado(oculto ? "ocultar" : "ver", oculto ? "No me ven" : "Me ven", oculto, () -> this.pedir(Que.OCULTARME, null)));
 	}
 
 	/** Si son muchas, esas filas se juntan en una que las despliega. */
@@ -1256,8 +1259,8 @@ public final class MapaPropio {
 		boolean encima = f.centrar != null && this.zona(x, arriba, w, alto, f.centrar, null);
 		VentanaPropia.tarjeta(p, x, y, w, FILA - 2, VentanaPropia.CARTA, VentanaPropia.CARTA2, VentanaPropia.FILO, this.suave(f.clave, encima), 0);
 		f.dibujo.pintar(p, x + 24, y + FILA / 2F - 1.5F);
-		boolean suma = f.clave.equals(NUEVA);
-		float bw = f.boton == null ? 0 : suma ? 26 : p.mide("gruesa_10", f.boton) + 20, mas = f.que != null && f.menu != null ? 30 : 0, cabe = w - 46 - bw - mas - 14;
+		boolean suma = f.clave.equals(NUEVA), ver = f.clave.equals(VERLOS);
+		float bw = ver ? 38 : f.boton == null ? 0 : suma ? 26 : p.mide("gruesa_10", f.boton) + 20, mas = f.que != null && f.menu != null ? 30 : 0, cabe = w - 46 - bw - mas - 14;
 		if (f.detalle.isEmpty()) { // Un nombre largo ocupa los dos renglones.
 			List<String> t = Tarjetas.partir(p, "gruesa_13", f.nombre, cabe, 2);
 			for (int i = 0; i < t.size(); i++) {
@@ -1267,6 +1270,9 @@ public final class MapaPropio {
 			p.texto("gruesa_13", p.recortar("gruesa_13", f.nombre, cabe), x + 46, y + 18, VentanaPropia.BLANCO);
 		}
 		p.texto("fina_10", p.recortar("fina_10", f.detalle, cabe), x + 46, y + 31, VentanaPropia.SUAVE);
+		if (ver) {
+			PerfilPropio.interruptor(p, x + w - bw - 8, y + 9, AmigosEnElMapa.seVen());
+		}
 		if (f.boton == null) {
 			return;
 		}

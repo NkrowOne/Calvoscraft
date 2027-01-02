@@ -334,8 +334,13 @@
 
 {"id": "mapa_amigos", "tema": "ver a tus amigos en el minimapa",
  "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa", "ocultarme de un solo amigo en el mapa"],
- "respuesta": "Envíales una solicitud con \"/amigos\" y verás su cara en el minimapa y en el mapa grande. No aparece quien combate o juega. Para ocultarte de todos, pulsa «Me ven» en el mapa de la tecla M; para ocultarte de uno, abre sus opciones.",
+ "respuesta": "Envíales una solicitud con \"/amigos\" y verás su cara en el mapa (tecla M) y, entre 100 y 1000 bloques, en el minimapa. No aparece quien combate o juega. Para ocultarte de todos, pulsa «Me ven» en el mapa; de uno solo, abre sus opciones.",
  "bedrock": "El minimapa es de CalvosCraft Launcher, para Java. Tus amigos de Java sí ven en él dónde estás. Para ocultarte, escribe \"/amigos mapa\"."},
+
+{"id": "mapa_sin_amigos", "tema": "quitar a tus amigos del minimapa",
+ "preguntas": ["quitar a mis amigos del minimapa", "no quiero ver a mis amigos en el minimapa", "que no salgan mis amigos en el minimapa", "esconder las caras de mis amigos en el minimapa", "las caras del minimapa me molestan", "dejar de ver a los amigos en el minimapa"],
+ "respuesta": "Pulsa M y desactiva «Verlos en el minimapa», en el apartado «Amigos». Seguirás viéndolos en el mapa grande, y ellos te seguirán viendo a ti.",
+ "bedrock": "En Bedrock, tus amigos no salen en el mapa pequeño de la ciudad. Para que tus amigos de Java no vean dónde estás, escribe \"/amigos mapa\"."},
 
 {"id": "mapa_quitar", "tema": "quitar el minimapa",
  "preguntas": ["cómo quito el minimapa", "ocultar el minimapa", "desactivar el mapa de la esquina", "quitar el mapa de la pantalla"],
