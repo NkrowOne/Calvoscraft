@@ -344,7 +344,7 @@ final class MenuPerfil extends Botonera {
 			MenuColeccion.resumen(t, "Tus progresos", total[0] * 100 / total[1] + " %", total[0] == total[1] ? "Todos conseguidos" : "Te faltan " + (total[1] - total[0]), "Cada progreso de Minecraft tiene su recompensa",
 				total[0], total[1], pagan == 0 ? "" : "Por ganar: ¤" + Texto.numero(pagan), de(total[0], total[1]));
 		}
-		return t.append(Pie.volver(this.entero(), this.tono()));
+		return t.append(this.pieSalir());
 	}
 
 	private Component casillas(MutableComponent t) {
@@ -359,7 +359,8 @@ final class MenuPerfil extends Botonera {
 			suyo ? "Conseguido" : "Recompensa: ¤" + paga(este), suyo);
 		int[] total = this.total();
 		t.append(Pie.rotulo(this.hojas() > 1 ? "Página " + (this.hoja + 1) + " de " + this.hojas() : this.abajo(), de(total[0], total[1])));
-		return this.hojas() > 1 ? t.append(Pie.volver(this.entero(), this.tono())).append(Pie.principal(this.entero(), Pie.ACEPTAR, this.abajo())) : t.append(Pie.volver(this.entero(), this.tono()));
+		t.append(this.pieSalir());
+		return this.hojas() > 1 ? t.append(Pie.principal(this.entero(), Pie.ACEPTAR, this.abajo())) : t;
 	}
 
 	private String leer(Component c) {
@@ -388,9 +389,19 @@ final class MenuPerfil extends Botonera {
 	}
 
 	@Override
+	protected Runnable atras() {
+		return this.pagina == null ? null : () -> this.ver(Vista.PROGRESOS, null);
+	}
+
+	@Override
+	protected String alVolver() {
+		return this.vista == Vista.SEMANA ? this.resumen() : "";
+	}
+
+	@Override
 	protected void rellenar() {
 		if (this.pagina == null) {
-			this.boton(this.pie(), this.entero() ? 3 : 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver));
+			this.boton(this.pie(), this.entero() ? 3 : 1, 1, this.iconoSalir(), x -> this.salir());
 			List<Renglon> l = this.renglones();
 			for (int i = 0; i < l.size(); i++) {
 				Renglon r = l.get(i);
@@ -414,7 +425,7 @@ final class MenuPerfil extends Botonera {
 		if (this.dibujado) {
 			this.poner(Toldo.PEANA, this.callado(Vitrina.poner(this.objeto(this.elegido()))));
 		}
-		this.boton(this.pie(), 3, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(Vista.PROGRESOS, null));
+		this.boton(this.pie(), 3, 1, this.iconoSalir(), x -> this.salir());
 		if (this.hojas() > 1) {
 			this.boton(this.pie() + 3, 6, 1, icono(Items.MAP, "&f&l" + this.abajo()), x -> {
 				this.pasar((this.hoja + 1) % this.hojas());

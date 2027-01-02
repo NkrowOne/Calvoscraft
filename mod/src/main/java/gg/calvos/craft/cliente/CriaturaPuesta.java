@@ -22,18 +22,23 @@ import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 
 /**
- * Una criatura que lleva puesta un jugador, como el búho del hombro o el disfraz de dinosaurio: no es una entidad, sino parte de su dibujo, y se mueve con lo que hace él (ver CapaEspalda).
+ * Una criatura que lleva puesta un jugador, como el búho o Mechita, en el hombro, o el disfraz de dinosaurio: no es una entidad, sino parte de su dibujo, y se mueve con lo que hace él (ver CapaEspalda).
  * Su figura y sus movimientos salen de herramientas/criaturas, como los de las que andan por el mundo.
  */
 final class CriaturaPuesta {
 	private record Clave(UUID quien, String figura) {
 	}
 
-	/** Los gestos que hace por su cuenta. @param cae mientras su dueño cae @param aburre cuando lleva un rato quieto @param agacha si se encoge con él */
-	private record Modo(String cae, String aburre, boolean agacha) {
+	/** Lo que gradúa el valor de una figura, si lo tiene: encogerse con quien la lleva o apartarse de su cabeza cuando la vuelve. */
+	private enum Nota {
+		NADA, AGACHA, APARTA
 	}
 
-	private static final Map<String, Modo> MODOS = Map.of("buho", new Modo("aletea", "ulula", false), "dinosaurio", new Modo("cae", "bosteza", true));
+	/** Los gestos que hace por su cuenta. @param cae mientras su dueño cae @param aburre cuando lleva un rato quieto */
+	private record Modo(String cae, String aburre, Nota nota) {
+	}
+
+	private static final Map<String, Modo> MODOS = Map.of("buho", new Modo("aletea", "ulula", Nota.NADA), "dinosaurio", new Modo("cae", "bosteza", Nota.AGACHA), "mechita", new Modo("patalea", "amaga", Nota.APARTA));
 
 	/** Desde qué velocidad se nota que cae, en bloques por segundo. */
 	private static final float CAE = -4;
@@ -46,6 +51,8 @@ final class CriaturaPuesta {
 	private final Esqueleto esqueleto;
 	private final Esqueleto.Viva viva;
 	private final Modo modo;
+	/** Cuándo se enciende y cuándo se apaga, en segundos de su gesto, o nulo si no tiene. */
+	private final float[] mecha;
 	private final ItemStack[] objetos;
 	private final ItemStackRenderState[] piezas;
 	private final Matrix4f matriz = new Matrix4f();
@@ -58,6 +65,7 @@ final class CriaturaPuesta {
 		this.esqueleto = Esqueleto.de(figura);
 		this.viva = this.esqueleto.new Viva();
 		this.modo = MODOS.get(figura);
+		this.mecha = figura.equals("mechita") ? new float[] {this.esqueleto.marca("amaga", "mecha"), this.esqueleto.marca("amaga", "pluf")} : null;
 		this.objetos = new ItemStack[this.esqueleto.piezas()];
 		this.piezas = new ItemStackRenderState[this.objetos.length];
 		for (int i = 0; i < this.objetos.length; i++) {
@@ -119,8 +127,9 @@ final class CriaturaPuesta {
 		// Mira hacia donde mira él.
 		this.viva.miraY += (-Mth.wrapDegrees(s.yRot) - this.viva.miraY) * vuelve;
 		this.viva.miraX += (-s.xRot - this.viva.miraX) * vuelve;
-		if (this.modo.agacha) {
-			this.viva.valores[0] += ((s.isCrouching ? 1 : 0) - this.viva.valores[0]) * suave;
+		if (this.modo.nota != Nota.NADA) {
+			float nota = this.modo.nota == Nota.APARTA ? estorba(s.yRot) : s.isCrouching ? 1 : 0;
+			this.viva.valores[0] += (nota - this.viva.valores[0]) * suave;
 		}
 		this.acaba -= dt;
 		this.aburrida = Math.abs(this.viva.frente) + Math.abs(this.viva.lado) > 0.5F ? ABURRE : this.aburrida - dt;
@@ -142,6 +151,21 @@ final class CriaturaPuesta {
 				this.hacer(this.modo.aburre);
 			}
 		}
+	}
+
+	/** De 0 a 1, lo que se acerca al hombro la cabeza de un jugador, que es un cubo, al volverla esos grados: lo que más, a 45. */
+	private static float estorba(float grados) {
+		float g = grados * Mth.DEG_TO_RAD;
+		return Math.min(1, (Math.abs(Mth.cos(g)) + Math.abs(Mth.sin(g)) - 1) / 0.4142F);
+	}
+
+	/** De 0 a 1, lo que blanquea mientras arde su mecha: parpadea como un creeper a punto de estallar. Solo en la figura que tenga esas marcas. */
+	float destello() {
+		if (this.mecha == null || !this.modo.aburre.equals(this.haciendo)) {
+			return 0;
+		}
+		float u = (this.esqueleto.dura(this.haciendo) - this.acaba - this.mecha[0]) / (this.mecha[1] - this.mecha[0]);
+		return u <= 0 || u >= 1 || (int) (u * 10) % 2 == 0 ? 0 : Math.max(0.5F, u);
 	}
 
 	private void hacer(String gesto) {

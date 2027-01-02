@@ -36,11 +36,20 @@ def saltos(*cuales):
     return s
 
 
+def pasos(dura, compas, giro, alto, lado):
+    """Baila sin parar quieto: en cada compás da un salto pequeño y cae al otro lado, girándose un poco."""
+    s, n = [(0, 0, 0, 0)], round(dura / compas)
+    for i in range(n):
+        va, de = (0 if i == n - 1 else 1 if i % 2 == 0 else -1), (0 if i == 0 else 1 if i % 2 else -1)
+        s += [(round(compas * (i + q), 3), round(giro * (de + (va - de) * q), 2), round(alto * 4 * q * (1 - q), 2), round(lado * (de + (va - de) * q), 2)) for q in (.25, .5, .75, 1)]
+    return s
+
+
 def brazos(claves):
     return {"derecho": claves, "izquierdo": claves}
 
 
-#: dura; derecho e izquierdo, los brazos; cabeza (abajo, a su derecha, ladeada); tronco (inclinado hacia delante); raiz (giro, sube en píxeles);
+#: dura; derecho e izquierdo, los brazos; cabeza (abajo, a su derecha, ladeada); tronco (inclinado hacia delante); raiz (giro, sube y se va a su derecha, en píxeles);
 #: piernas (abiertas, adelante la derecha). Para quien juega sin el modpack: golpes, cuándo mueve cada mano, y agacha, cuándo está agachado.
 ADEMANES = {
     "saluda": dict(
@@ -61,7 +70,8 @@ ADEMANES = {
         cabeza=[(0, 0, 0, 0), *ondas(.25, 1.75, 3, (7, 0, 5), (-3, 0, -5)), (2.1, 0, 0, 0)], raiz=saltos((.2, .26, 1.6), (.7, .26, 1.6), (1.2, .26, 1.6)), golpes=[(.1, 0), (.5, 1), (.9, 0), (1.3, 1)]),
     "oidos": dict(
         dura=2.4, **brazos([(0, 0, 0, 0), (.16, 150, 0, 30), (.26, 166, 8, 4), (2.0, 166, 8, 4), (2.4, 0, 0, 0)]),
-        cabeza=[(0, 0, 0, 0), (.2, 8, 0, 0), *ondas(.35, 1.9, 4, (8, 15, 4), (8, -15, -4)), (2.4, 0, 0, 0)], agacha=[(.1, 1.9)]),
+        cabeza=[(0, 0, 0, 0), (.2, 8, 0, 0), *ondas(.35, 1.9, 4, (8, 15, 4), (8, -15, -4)), (2.4, 0, 0, 0)],
+        tronco=[(0, 0, 0, 0), (.25, 10, 0, 0), *ondas(.5, 1.9, 2, (12, 0, 0), (4, 0, 0)), (2.4, 0, 0, 0)], raiz=[(0, 0, 0, 0), *ondas(.35, 1.95, 2, (14, 0, 1.5), (-14, 0, -1.5)), (2.4, 0, 0, 0)], agacha=[(.1, 1.9)]),
     "risa": dict(
         dura=2.3, derecho=[(0, 0, 0, 0), (.3, 38, 42, 0), (1.95, 38, 42, 0), (2.3, 0, 0, 0)], izquierdo=[(0, 0, 0, 0), (.3, 46, 44, 0), *ondas(.5, 1.7, 3, (46, 44, 0), (30, 20, 12)), (2.3, 0, 0, 0)],
         cabeza=[(0, 0, 0, 0), (.3, -24, 0, 0), *ondas(.45, 1.1, 3, (-26, 0, 0), (-14, 0, 0)), *ondas(1.25, 1.9, 3, (16, 0, 0), (26, 0, 0)), (2.3, 0, 0, 0)],
@@ -112,6 +122,31 @@ ADEMANES = {
         izquierdo=[(0, 0, 0, 0), (.2, 88, 34, 0), *ondas(.28, 1.18, 5, (106, 36, 0), (73, 34, 0)), (1.45, 16, 0, 10), (2.1, 0, 0, 0)],
         cabeza=[(0, 0, 0, 0), (.25, -4, -8, 6), *ondas(.35, 1.15, 4, (-5, -8, 8), (0, -8, 2)), (1.5, 18, 0, 0), (1.75, 10, 0, 0), (2.1, 0, 0, 0)],
         tronco=[(0, 0, 0, 0), (.25, -4, 0, 0), (1.15, -4, 0, 0), (1.5, 15, 0, 0), (1.75, 14, 0, 0), (2.1, 0, 0, 0)], golpes=[(.1, 0), (.35, 1), (.6, 0), (.85, 1), (1.4, 0)]),
+    # Los de la música, a dos golpes por segundo: los elige Vecinos.java según cómo suene (Oido.java).
+    "palmas": dict(
+        dura=3.0, **brazos([(0, 0, 0, 0), (.2, 138, -14, 0), *ondas(.25, 2.75, 5, (142, 22, 0), (138, -16, 0)), (3.0, 0, 0, 0)]),
+        cabeza=[(0, 0, 0, 0), *ondas(.25, 2.75, 5, (4, 0, 10), (-4, 0, -10)), (3.0, 0, 0, 0)], piernas=[(0, 0, 0, 0), *ondas(.25, 2.75, 5, (9, 0, 0), (0, 0, 0)), (3.0, 0, 0, 0)],
+        raiz=pasos(3.0, .5, 10, 1.4, 4), golpes=[(.2, 0), (.7, 1), (1.2, 0), (1.7, 1), (2.2, 0), (2.7, 1)]),
+    "menea": dict(
+        dura=4.0, derecho=[(0, 0, 0, 0), *ondas(.25, 3.75, 7, (118, 12, 8), (38, 20, 4)), (4.0, 0, 0, 0)], izquierdo=[(0, 0, 0, 0), *ondas(.25, 3.75, 7, (38, 20, 4), (118, 12, 8)), (4.0, 0, 0, 0)],
+        cabeza=[(0, 0, 0, 0), *ondas(.25, 3.75, 7, (8, 12, 6), (0, -12, -6)), (4.0, 0, 0, 0)], tronco=[(0, 0, 0, 0), (.25, 8, 0, 0), *ondas(.5, 3.5, 6, (10, 0, 0), (-4, 0, 0)), (4.0, 0, 0, 0)],
+        piernas=[(0, 0, 0, 0), *ondas(.25, 3.75, 7, (8, 20, 0), (8, -20, 0)), (4.0, 0, 0, 0)],
+        raiz=pasos(4.0, .5, 30, 1.8, 5), golpes=[(.2, 0), (.7, 1), (1.2, 0), (1.7, 1), (2.2, 0), (2.7, 1), (3.2, 0)]),
+    "compas": dict(
+        dura=3.0, izquierdo=[(0, 0, 0, 0), *ondas(.25, 2.75, 5, (96, 18, 4), (70, 24, 2)), (3.0, 0, 0, 0)], derecho=[(0, 0, 0, 0), (.3, -10, 0, 22), (2.6, -10, 0, 22), (3.0, 0, 0, 0)],
+        cabeza=[(0, 0, 0, 0), *ondas(.25, 2.75, 5, (17, 0, 5), (-4, 0, -3)), (3.0, 0, 0, 0)], piernas=[(0, 0, 0, 0), *ondas(.25, 2.75, 5, (4, 22, 0), (4, 0, 0)), (3.0, 0, 0, 0)],
+        raiz=pasos(3.0, 1.0, 8, .5, 2), golpes=[(.2, 1), (1.2, 1), (2.2, 1)]),
+    # La mano en el pecho, la cabeza gacha y un no muy despacio.
+    "pena": dict(
+        dura=3.2, izquierdo=[(0, 0, 0, 0), (.45, 62, 50, 0), *ondas(.8, 2.4, 1, (62, 50, 0), (68, 52, 0)), (3.2, 0, 0, 0)], derecho=[(0, 0, 0, 0), (.5, 12, 4, 2), (2.6, 12, 4, 2), (3.2, 0, 0, 0)],
+        cabeza=[(0, 0, 0, 0), (.45, 26, 0, 14), *ondas(.7, 2.5, 2, (28, 16, 14), (28, -16, 10)), (3.2, 0, 0, 0)], tronco=[(0, 0, 0, 0), (.5, 15, 0, 0), (1.2, 12, 0, 0), (1.9, 17, 0, 0), (2.6, 15, 0, 0), (3.2, 0, 0, 0)],
+        raiz=[(0, 0, 0, 0), *ondas(.6, 2.6, 1, (7, 0, 1.5), (-7, 0, -1.5)), (3.2, 0, 0, 0)], agacha=[(.5, 1.0)], golpes=[(.3, 1)]),
+    # Las manos a la cabeza, mirada al cielo y vuelta a hundirse.
+    "lamenta": dict(
+        dura=2.9, **brazos([(0, 0, 0, 0), (.3, 150, 0, 34), (.5, 172, 24, 0), (1.3, 172, 24, 0), (1.6, 110, -4, 40), (2.2, 40, 0, 24), (2.9, 0, 0, 0)]),
+        cabeza=[(0, 0, 0, 0), (.45, -30, 0, 0), *ondas(.6, 1.3, 2, (-30, 10, 0), (-30, -10, 0)), (1.7, 24, 0, 0), *ondas(1.8, 2.5, 1, (26, 10, 0), (26, -10, 0)), (2.9, 0, 0, 0)],
+        tronco=[(0, 0, 0, 0), (.45, -13, 0, 0), (1.3, -13, 0, 0), (1.75, 20, 0, 0), (2.4, 18, 0, 0), (2.9, 0, 0, 0)],
+        raiz=[(0, 0, 0, 0), *ondas(.5, 1.5, 1, (10, 0, 2), (-10, 0, -2)), (2.9, 0, 0, 0)], agacha=[(1.7, 2.3)], golpes=[(.3, 0), (.35, 1)]),
 }
 
 
@@ -175,7 +210,7 @@ def bedrock(primero):
             huesos["head"]["rotation"][t] = [c[0] - inclina, c[1], c[2]]
             huesos["cintura"]["rotation"][t] = [inclina, 0, 0]
             huesos["raiz"]["rotation"][t] = [0, giro, 0]
-            huesos["raiz"]["position"][t] = [0, ra[1], 0]
+            huesos["raiz"]["position"][t] = [-ra[2], ra[1], 0]
             huesos["rightLeg"]["rotation"][t] = [-pi[1], 0, pi[0]]
             huesos["leftLeg"]["rotation"][t] = [pi[1], 0, -pi[0]]
         limpio = {}
@@ -233,7 +268,7 @@ def lamina(archivo, pasos=6):
             caras = []
             for o, s, eje, g, col in cajas:
                 m = rot(*g)
-                v = [giro @ (m @ np.array([o[i] + s[i] * q[i] for i in range(3)]) + np.array(eje)) - np.array([0, ra[1], 0]) for q in [(x, y, z) for x in (0, 1) for y in (0, 1) for z in (0, 1)]]
+                v = [giro @ (m @ np.array([o[i] + s[i] * q[i] for i in range(3)]) + np.array(eje)) - np.array([ra[2], ra[1], 0]) for q in [(x, y, z) for x in (0, 1) for y in (0, 1) for z in (0, 1)]]
                 v = [ve @ p for p in v]
                 for cara, luz in (((0, 1, 3, 2), .8), ((4, 5, 7, 6), .8), ((0, 1, 5, 4), 1.1), ((2, 3, 7, 6), .6), ((0, 2, 6, 4), 1), ((1, 3, 7, 5), .7)):
                     caras.append((np.mean([v[i][2] for i in cara]), [v[i] for i in cara], tuple(min(255, int(x * luz)) for x in col)))

@@ -46,7 +46,7 @@ public final class Silbato implements Instrumento {
 		}
 		this.soplaba = sopla;
 		// Sin aire, la bolita ya casi no da vueltas y el pitido se cae.
-		float queda = 1 - this.ahogo.cuanto() * (.72F + .2F * (this.ahogo.decibelios() / 15 - 1));
+		float queda = (float) Math.exp(-.05756 * this.ahogo.decibelios());
 		float hasta = sopla ? (.3F + .7F * this.fuerza) * queda : 0, tarda = 1 - (float) Math.exp(-1 / ((sopla ? LLEGA : SE_VA) * HZ));
 		if (this.callada) {
 			Arrays.fill(izq, 0, cuantas, 0);

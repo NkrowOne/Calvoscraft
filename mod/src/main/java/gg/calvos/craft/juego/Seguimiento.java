@@ -297,7 +297,7 @@ public final class Seguimiento {
 			}
 			l.busca = null;
 		}
-		Meta plan = Recorrido.linea(j);
+		Meta plan = Lance.espera(j) && Misiones.activa(id) != null ? null : Recorrido.linea(j);
 		if (plan != null) {
 			return plan;
 		}

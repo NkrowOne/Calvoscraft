@@ -515,9 +515,10 @@ public final class AjustesPropios extends Screen {
 		VentanaPropia.cabecera(p, this.x, this.y, this.w, CABECERA, "taller", 780, 72);
 		p.sinRecortar();
 		VentanaPropia.bajoCabecera(p, this.x, this.y + CABECERA, this.w);
-		VentanaPropia.posada(p, this.seccion.figura, this.x + MARGEN + 27, this.y + CABECERA / 2F, 48, 0);
-		p.texto("gruesa_21", "Opciones", this.x + MARGEN + 62, this.y + 30, 0xFFFFFFFF);
-		p.texto("fina_14", this.seccion.frase, this.x + MARGEN + 62, this.y + 48, VentanaPropia.ACOMPANA);
+		float cx = this.x + MARGEN + (this.anterior == null ? 0 : 38);
+		VentanaPropia.posada(p, this.seccion.figura, cx + 27, this.y + CABECERA / 2F, 48, 0);
+		p.texto("gruesa_21", "Opciones", cx + 62, this.y + 30, 0xFFFFFFFF);
+		p.texto("fina_14", this.seccion.frase, cx + 62, this.y + 48, VentanaPropia.ACOMPANA);
 		// La columna de los apartados, algo más oscura.
 		p.caja(this.x + MARGEN + LADO + 7.5F, this.y + CABECERA + MARGEN, 1, this.h - CABECERA - 2 * MARGEN, 0, VentanaPropia.LINEA);
 		p.fin();
@@ -739,12 +740,12 @@ public final class AjustesPropios extends Screen {
 
 	private final class Cerrar extends Pulsable {
 		private Cerrar() {
-			super("Volver", AjustesPropios.this.x + AjustesPropios.this.w - MARGEN - 28, AjustesPropios.this.y + 17, 28, 28);
+			super("Volver", AjustesPropios.this.anterior == null ? AjustesPropios.this.x + AjustesPropios.this.w - MARGEN - 28 : AjustesPropios.this.x + MARGEN, AjustesPropios.this.y + 17, 28, 28);
 		}
 
 		@Override
 		void pintar(Pintor p) {
-			MapaPropio.cerrar(p, this.px, this.py, this.isHoveredOrFocused());
+			MapaPropio.salir(p, AjustesPropios.this.anterior == null ? "cerrar" : "flecha", this.px, this.py, this.isHoveredOrFocused());
 		}
 
 		@Override

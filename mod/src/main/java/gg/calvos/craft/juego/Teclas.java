@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Percusion;
 import gg.calvos.craft.red.GestosPayload.Gesto;
@@ -436,6 +437,9 @@ public final class Teclas {
 			p.toco = ahora;
 			SABEN.add(id);
 			Concierto.cuenta(j, p.clave);
+			if (p.cancion != null) {
+				Vecinos.acierto(j, p.toca(0) == cual ? 100 : 0);
+			}
 			if (p.toca(0) == cual) {
 				sigue(j, p);
 			} else {

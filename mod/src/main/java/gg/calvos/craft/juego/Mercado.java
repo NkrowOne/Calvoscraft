@@ -483,7 +483,7 @@ public final class Mercado {
 
 		/** Lo que se está viendo o, mientras se elige un color, el que hay puesto. */
 		private void ficha(MutableComponent t) {
-			t.append(Pie.cerrar(true, Toldo.color("mercado")));
+			t.append(this.pieSalir());
 			if (this.eligiendo) {
 				String color = COLORES.get(this.color);
 				Toldo.ficha(t, "mercado", Character.toUpperCase(color.charAt(0)) + color.substring(1), "El color de los muebles de salón y cocina.", "", "");
@@ -564,17 +564,32 @@ public final class Mercado {
 			this.jugador.sendSystemMessage(Chat.vecino("candela", frase));
 		}
 
+		@Override
+		protected int tono() {
+			return Toldo.color("mercado");
+		}
+
+		@Override
+		protected void soltar() {
+			this.armado = null;
+			this.eligiendo = false;
+		}
+
+		@Override
+		protected String alVolver() {
+			return switch (this.pestana) {
+				case COMPRAR -> this.pagina == 1 ? "Salón y cocina en " + COLORES.get(this.color) + "." : this.pagina == 2 ? "Baño, jardín y decoración." : "Hoy tienes dos muebles en oferta.";
+				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Candela ya no compra más hoy." : "Estos son los objetos que busco hoy.";
+				case JUGADORES -> this.tactil ? Puestos.hay(this.jugador.getUUID()) ? "Artículos de otros jugadores." : "No hay artículos a la venta." : Economia.veterano(this.jugador) ? "Haz clic en un objeto tuyo para venderlo." : "Podrás vender tras " + Economia.HORAS + " horas de juego.";
+			};
+		}
+
 		private void pasar(Pestana p, int pagina) {
 			this.pestana = p;
 			this.pagina = pagina;
-			this.armado = null;
 			this.elegida = null;
-			this.eligiendo = false;
-			this.contestar(switch (p) {
-				case COMPRAR -> pagina == 1 ? "Salón y cocina en " + COLORES.get(this.color) + "." : pagina == 2 ? "Baño, jardín y decoración." : "Hoy tienes dos muebles en oferta.";
-				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Candela ya no compra más hoy." : "Estos son los objetos que busco hoy.";
-				case JUGADORES -> this.tactil ? Puestos.hay(this.jugador.getUUID()) ? "Artículos de otros jugadores." : "No hay artículos a la venta." : Economia.veterano(this.jugador) ? "Haz clic en un objeto tuyo para venderlo." : "Podrás vender tras " + Economia.HORAS + " horas de juego.";
-			});
+			this.soltar();
+			this.contestar(this.alVolver());
 		}
 
 		/** Lo caro pide un segundo clic; con la ficha a la vista, elegirlo ya ha sido el primero. */
@@ -745,7 +760,7 @@ public final class Mercado {
 		private void escaparate() {
 			this.vistas.clear();
 			if (this.entero()) {
-				this.boton(PIE, 3, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar());
+				this.boton(PIE, 3, 1, this.iconoSalir(), x -> this.salir());
 			}
 			if (this.pagina == 1) {
 				this.bote(0);

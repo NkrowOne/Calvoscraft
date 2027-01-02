@@ -183,7 +183,8 @@ public final class Bedrock {
 				return c;
 			}
 			// Si el mensaje ya dice qué escribir, o el botón es el propio comando, no se repite.
-			if (entero.replace(texto, "").contains(orden)) {
+			// Entero: en «/casaa» no está dicho «/casa», que es justo lo que se propone.
+			if (Pattern.compile("(?<![\\w/])" + Pattern.quote(orden) + "(?!\\w)").matcher(entero.replace(texto, "")).find()) {
 				return Component.empty();
 			}
 			Component comando = Component.literal(orden).withStyle(ChatFormatting.YELLOW);

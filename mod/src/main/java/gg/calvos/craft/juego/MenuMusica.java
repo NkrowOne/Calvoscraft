@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
@@ -276,6 +277,7 @@ public final class MenuMusica {
 			return;
 		}
 		j.sendSystemMessage(Texto.aviso("&fAñadiendo tu canción..."));
+		Consumer<Runnable> luego = Camino.luego(j);
 		AudioPlayerApi.instance().importAudio(new DeFilebin(URI.create(FILEBIN + sitio)), j, false).whenComplete((audio, fallo) -> {
 			SUBIENDO.remove(quien);
 			ServerPlayer ahora = CalvosCraft.servidor().getPlayerList().getPlayer(quien);
@@ -297,9 +299,11 @@ public final class MenuMusica {
 				return;
 			}
 			ahora.sendSystemMessage(Texto.aviso("&aTu canción ya está en &e/musica mias"));
-			if (!Formularios.ocupado(ahora)) {
-				mias(ahora, 1);
-			}
+			CalvosCraft.servidor().execute(() -> {
+				if (!ahora.hasDisconnected() && !Formularios.ocupado(ahora)) {
+					luego.accept(() -> mias(ahora, 1));
+				}
+			});
 		});
 	}
 

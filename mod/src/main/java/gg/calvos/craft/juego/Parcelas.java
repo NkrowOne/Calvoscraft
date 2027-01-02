@@ -250,6 +250,10 @@ public final class Parcelas {
 		Set<UUID> escondidos = new HashSet<>();
 		/** Sus amigos. Siempre lo son los dos: cada uno está en la lista del otro (ver Amistades). */
 		Set<UUID> amistades = new HashSet<>();
+		/** Cuándo salió del servidor por última vez, y la skin que llevaba: lo que ven de él sus amigos mientras no está (ver Amistades y Pieles). */
+		long visto;
+		String piel;
+		boolean pielFina;
 		/** Las solicitudes de amistad, con la hora: las que tiene por contestar, las que ha enviado y las que ha rechazado. */
 		Map<UUID, Long> solicitudes = new HashMap<>();
 		Map<UUID, Long> pedidas = new HashMap<>();

@@ -32,6 +32,7 @@ import gg.calvos.craft.juego.Buscador;
 import gg.calvos.craft.juego.Cabecillas;
 import gg.calvos.craft.juego.Cabezas;
 import gg.calvos.craft.juego.Calvomatica;
+import gg.calvos.craft.juego.Camino;
 import gg.calvos.craft.juego.Carga;
 import gg.calvos.craft.juego.Citas;
 import gg.calvos.craft.juego.Consejos;
@@ -121,6 +122,7 @@ import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
 import gg.calvos.craft.juego.Zonas;
+import gg.calvos.craft.red.AciertoPayload;
 import gg.calvos.craft.red.AdemanPayload;
 import gg.calvos.craft.red.BandaPayload;
 import gg.calvos.craft.red.CubosPayload;
@@ -205,6 +207,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(EsqueletoPayload.TYPE, EsqueletoPayload.STREAM_CODEC);
 		Esqueleto.adelantar();
 		PayloadTypeRegistry.clientboundPlay().register(MareoPayload.TYPE, MareoPayload.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(AciertoPayload.TYPE, AciertoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AdemanPayload.TYPE, AdemanPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(MuestrarioPayload.TYPE, MuestrarioPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CubosPayload.TYPE, CubosPayload.STREAM_CODEC);
@@ -243,6 +246,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		}
 		Vida.registrar();
 		MapaBedrock.registrar();
+		Camino.registrar();
 		Amigos.registrar();
 		AccesoLauncher.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
@@ -448,7 +452,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Acceso.olvidar(j.getUUID());
 			AccesoLauncher.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());
-			Amigos.olvidar(j.getUUID());
+			Amigos.salir(j);
 			Necesita.olvidar(j.getUUID());
 			Lugares.olvidar(j.getUUID());
 			TituloVisible.salir(j);

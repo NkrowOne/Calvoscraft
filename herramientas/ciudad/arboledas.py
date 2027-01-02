@@ -6,6 +6,7 @@
 # 3. Donde se le quitaron hojas sin que nada ocupe su lugar, se reponen.
 # 4. Las ramas solo se ven dentro de la copa: las que asoman por debajo o por los lados pasan a ser hoja, o se quitan.
 # 5. Al final no queda ninguna hoja en el aire.
+# 6. Ninguno toca los carteles de las lomas ni el globo terráqueo: el que los toque se quita entero, con el tronco, y el suelo se rellena.
 azar_desde(990001)
 
 vetado = es_parcela | bajo_arco  # columnas en las que no entra ninguna copa
@@ -24,9 +25,13 @@ for q in meta["neones"]:
 
 es_hoja = lambda n: n.split("[")[0].endswith("_leaves")
 es_madera = lambda n: n.split("[")[0].endswith(("_log", "_wood")) and "stripped" not in n
-vivos, muertos = [], []
+junto_ = {(x + i, y + j, z + k) for x, y, z in letreros for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)}
+vivos, muertos, metidos = [], [], []
 for pie_, bloques in L.arboles:
     x, y, z = pie_
+    if junto_ & bloques.keys():
+        metidos.append((pie_, bloques))
+        continue
     tronco = sum(es_madera(L.ver(x, y + j, z)) for j in range(4))
     # Con el tronco donde no cabe la copa, el árbol no tiene arreglo.
     (vivos if tronco >= 3 and not (dentro(x, z) and vetado[idx(x, z)]) else muertos).append((pie_, bloques))
@@ -63,6 +68,11 @@ for _, bloques in muertos:
     for c, m in bloques.items():
         if c not in quedan and L.ver(*c) == m and (es_hoja(m) or es_madera(m) and c[1] > s(c[0], c[2]) + (0 if vetado[idx(c[0], c[2])] else 1)):
             L.pon(*c, "air")
+            quitadas += 1
+for _, bloques in metidos:
+    for c, m in bloques.items():
+        if c not in quedan and L.ver(*c) == m:
+            L.pon(*c, "air" if c[1] > s(c[0], c[2]) else "moss_block")
             quitadas += 1
 for antes_c, nueva_c in copas_:
     for c, m in antes_c.items():
@@ -160,4 +170,4 @@ for e in meta["entradas"]:
 alta_ = plano(lambda b, n: "half=upper" in b and not n.endswith("_door"))
 for n_ in {b.split("[")[0] for b, q in zip(L.paleta, alta_) if q}:  # la mitad de arriba de una planta alta que ha perdido la de abajo
     W[:, 1:][(alta_ & plano(lambda b, n: n == n_))[W[:, 1:]] & ~plano(lambda b, n: n == n_)[W[:, :-1]]] = 0
-print("árboles:", len(vivos), "enteros,", recogidas, "recogidos,", len(muertos), "sin tronco | hojas quitadas", quitadas, "| repuestas", repuestas, "| sueltas", int(al_aire.sum()), "| ramas a la vista", ramas_, "| pozos", int(pozo_.sum()), "| salidas abiertas", abiertas_, "| cantos de tierra", int(canto_.sum()))
+print("árboles:", len(vivos), "enteros,", recogidas, "recogidos,", len(muertos), "sin tronco,", len(metidos), "pegados a un cartel", [p for p, _ in metidos], "| hojas quitadas", quitadas, "| repuestas", repuestas, "| sueltas", int(al_aire.sum()), "| ramas a la vista", ramas_, "| pozos", int(pozo_.sum()), "| salidas abiertas", abiertas_, "| cantos de tierra", int(canto_.sum()))

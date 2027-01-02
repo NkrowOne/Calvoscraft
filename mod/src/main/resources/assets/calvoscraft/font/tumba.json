@@ -493,61 +493,61 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_abrir_00.png",
-   "height": 64,
-   "ascent": -21,
+   "file": "calvoscraft:font/tumba_lejos_viajar_abrir_volver_00.png",
+   "height": 18,
+   "ascent": -184,
    "chars": [
     "\ue334"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_abrir_01.png",
-   "height": 64,
-   "ascent": -21,
+   "file": "calvoscraft:font/tumba_lejos_viajar_abrir_volver_01.png",
+   "height": 18,
+   "ascent": -184,
    "chars": [
     "\ue335"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_abrir_02.png",
-   "height": 64,
-   "ascent": -21,
+   "file": "calvoscraft:font/tumba_lejos_viajar_abrir_volver_02.png",
+   "height": 18,
+   "ascent": -184,
    "chars": [
     "\ue336"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_abrir_10.png",
-   "height": 28,
-   "ascent": -85,
+   "file": "calvoscraft:font/tumba_lejos_viajar_eliminar_volver_00.png",
+   "height": 18,
+   "ascent": -184,
    "chars": [
     "\ue337"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_abrir_11.png",
-   "height": 28,
-   "ascent": -85,
+   "file": "calvoscraft:font/tumba_lejos_viajar_eliminar_volver_01.png",
+   "height": 18,
+   "ascent": -184,
    "chars": [
     "\ue338"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_abrir_12.png",
-   "height": 28,
-   "ascent": -85,
+   "file": "calvoscraft:font/tumba_lejos_viajar_eliminar_volver_02.png",
+   "height": 18,
+   "ascent": -184,
    "chars": [
     "\ue339"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_00.png",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_00.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -556,7 +556,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_01.png",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_01.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -565,7 +565,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_02.png",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_02.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -574,7 +574,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_10.png",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_10.png",
    "height": 28,
    "ascent": -85,
    "chars": [
@@ -583,7 +583,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_11.png",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_11.png",
    "height": 28,
    "ascent": -85,
    "chars": [
@@ -592,7 +592,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_12.png",
+   "file": "calvoscraft:font/tumba_pregunta_abrir_12.png",
    "height": 28,
    "ascent": -85,
    "chars": [
@@ -601,61 +601,61 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_abrir_00.png",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_00.png",
    "height": 64,
-   "ascent": -97,
+   "ascent": -21,
    "chars": [
     "\ue340"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_abrir_01.png",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_01.png",
    "height": 64,
-   "ascent": -97,
+   "ascent": -21,
    "chars": [
     "\ue341"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_abrir_02.png",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_02.png",
    "height": 64,
-   "ascent": -97,
+   "ascent": -21,
    "chars": [
     "\ue342"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_abrir_10.png",
-   "height": 40,
-   "ascent": -161,
+   "file": "calvoscraft:font/tumba_pregunta_soltar_10.png",
+   "height": 28,
+   "ascent": -85,
    "chars": [
     "\ue343"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_abrir_11.png",
-   "height": 40,
-   "ascent": -161,
+   "file": "calvoscraft:font/tumba_pregunta_soltar_11.png",
+   "height": 28,
+   "ascent": -85,
    "chars": [
     "\ue344"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_abrir_12.png",
-   "height": 40,
-   "ascent": -161,
+   "file": "calvoscraft:font/tumba_pregunta_soltar_12.png",
+   "height": 28,
+   "ascent": -85,
    "chars": [
     "\ue345"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_eliminar_00.png",
+   "file": "calvoscraft:font/tumba_lejos_abrir_00.png",
    "height": 64,
    "ascent": -97,
    "chars": [
@@ -664,7 +664,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_eliminar_01.png",
+   "file": "calvoscraft:font/tumba_lejos_abrir_01.png",
    "height": 64,
    "ascent": -97,
    "chars": [
@@ -673,7 +673,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_eliminar_02.png",
+   "file": "calvoscraft:font/tumba_lejos_abrir_02.png",
    "height": 64,
    "ascent": -97,
    "chars": [
@@ -682,7 +682,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_eliminar_10.png",
+   "file": "calvoscraft:font/tumba_lejos_abrir_10.png",
    "height": 40,
    "ascent": -161,
    "chars": [
@@ -691,7 +691,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_eliminar_11.png",
+   "file": "calvoscraft:font/tumba_lejos_abrir_11.png",
    "height": 40,
    "ascent": -161,
    "chars": [
@@ -700,7 +700,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_eliminar_12.png",
+   "file": "calvoscraft:font/tumba_lejos_abrir_12.png",
    "height": 40,
    "ascent": -161,
    "chars": [
@@ -709,7 +709,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_viajar_00.png",
+   "file": "calvoscraft:font/tumba_lejos_eliminar_00.png",
    "height": 64,
    "ascent": -97,
    "chars": [
@@ -718,7 +718,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_viajar_01.png",
+   "file": "calvoscraft:font/tumba_lejos_eliminar_01.png",
    "height": 64,
    "ascent": -97,
    "chars": [
@@ -727,7 +727,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_viajar_02.png",
+   "file": "calvoscraft:font/tumba_lejos_eliminar_02.png",
    "height": 64,
    "ascent": -97,
    "chars": [
@@ -736,7 +736,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_viajar_10.png",
+   "file": "calvoscraft:font/tumba_lejos_eliminar_10.png",
    "height": 40,
    "ascent": -161,
    "chars": [
@@ -745,7 +745,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_viajar_11.png",
+   "file": "calvoscraft:font/tumba_lejos_eliminar_11.png",
    "height": 40,
    "ascent": -161,
    "chars": [
@@ -754,7 +754,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_viajar_12.png",
+   "file": "calvoscraft:font/tumba_lejos_eliminar_12.png",
    "height": 40,
    "ascent": -161,
    "chars": [
@@ -763,11 +763,65 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_viajar_00.png",
+   "height": 64,
+   "ascent": -97,
+   "chars": [
+    "\ue352"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_viajar_01.png",
+   "height": 64,
+   "ascent": -97,
+   "chars": [
+    "\ue353"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_viajar_02.png",
+   "height": 64,
+   "ascent": -97,
+   "chars": [
+    "\ue354"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_viajar_10.png",
+   "height": 40,
+   "ascent": -161,
+   "chars": [
+    "\ue355"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_viajar_11.png",
+   "height": 40,
+   "ascent": -161,
+   "chars": [
+    "\ue356"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_lejos_viajar_12.png",
+   "height": 40,
+   "ascent": -161,
+   "chars": [
+    "\ue357"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/tumba_gris0.png",
    "height": 18,
    "ascent": -4,
    "chars": [
-    "\ue352"
+    "\ue358"
    ]
   },
   {
@@ -776,7 +830,7 @@
    "height": 18,
    "ascent": -22,
    "chars": [
-    "\ue353"
+    "\ue359"
    ]
   },
   {
@@ -785,7 +839,7 @@
    "height": 18,
    "ascent": -40,
    "chars": [
-    "\ue354"
+    "\ue35a"
    ]
   },
   {
@@ -794,7 +848,7 @@
    "height": 18,
    "ascent": -58,
    "chars": [
-    "\ue355"
+    "\ue35b"
    ]
   },
   {
@@ -803,7 +857,7 @@
    "height": 18,
    "ascent": -76,
    "chars": [
-    "\ue356"
+    "\ue35c"
    ]
   },
   {
@@ -812,7 +866,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue357"
+    "\ue35d"
    ]
   },
   {
@@ -821,7 +875,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue358"
+    "\ue35e"
    ]
   },
   {
@@ -830,7 +884,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue359"
+    "\ue35f"
    ]
   },
   {
@@ -839,7 +893,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue35a"
+    "\ue360"
    ]
   },
   {
@@ -848,7 +902,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue35b"
+    "\ue361"
    ]
   }
  ]

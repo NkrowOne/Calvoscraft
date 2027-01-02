@@ -1,5 +1,5 @@
-import socket,struct,sys
-s=socket.create_connection(("127.0.0.1",25575),5)
+import os,socket,struct,sys
+s=socket.create_connection(("127.0.0.1",int(os.environ.get("RCON",25575))),5) # RCON: el puerto, si hay dos servidores de pruebas a la vez
 def e(i,t,b):
     d=struct.pack("<ii",i,t)+b.encode()+b"\0\0"; s.sendall(struct.pack("<i",len(d))+d)
     n=struct.unpack("<i",s.recv(4))[0]; r=b""

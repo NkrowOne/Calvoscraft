@@ -80,7 +80,7 @@ final class PanelVestidor {
 	}
 
 	/** En otro servidor, o sin nuestro marco, no hay nada que elegir. */
-	private static boolean hay(InventoryScreen p) {
+	static boolean hay(InventoryScreen p) {
 		return Recipiente.lleva(p) && !tiene.auras().isEmpty() && ClientPlayNetworking.canSend(VestidorClic.TYPE);
 	}
 
@@ -214,9 +214,7 @@ final class PanelVestidor {
 
 	/** Lo que sigue está en una ventana del servidor. */
 	private static void ordenar(String orden) {
-		if (Minecraft.getInstance().getConnection() != null) {
-			Minecraft.getInstance().getConnection().sendCommand(orden);
-		}
+		Pantallas.orden(Pantallas.Cual.INVENTARIO, orden);
 	}
 
 	private static boolean rueda(InventoryScreen p, double x, double y, double cuanto) {
@@ -340,14 +338,14 @@ final class PanelVestidor {
 		p.borde(x, y, w, h, 6, a.puesta() || encima ? 2 : 1, a.puesta() ? Recipiente.ORO : encima ? 0xFFFFFFFF : ARGB.color(80, t.contorno));
 	}
 
-	/** Lo que se lee en la cabecera mientras se elige: así no hay un cartel encima del personaje ni de la lista. */
+	/** Lo que se lee en la cabecera mientras se elige: así no hay un cartel encima del personaje ni de la lista. Con los dos botones de la derecha caben unas veinticinco letras. */
 	static String frase() {
 		boolean aura = eligiendo == VestidorClic.AURA;
 		Pieza q = senalada;
 		if (q == null) {
-			return cerca == CERRAR ? "Volver a la fabricación" : cerca == TODOS ? "Los títulos que existen y cómo conseguirlos" : aura ? "Las partículas que te acompañan" : "Lo que se lee junto a tu nombre";
+			return cerca == CERRAR ? "Volver a la fabricación" : cerca == TODOS ? "Ver todos los títulos" : aura ? "Partículas a tu alrededor" : "Se lee junto a tu nombre";
 		}
-		return !q.suya() ? "Aún no la tienes: haz clic para verla" : q.puesta() ? "Haz clic para " + (aura ? "quitártela" : "quitártelo") : "Haz clic para " + (aura ? "ponértela" : "ponértelo");
+		return !q.suya() ? "Aún no es " + (aura ? "tuya" : "tuyo") + ": haz clic" : q.puesta() ? "Haz clic para " + (aura ? "quitártela" : "quitártelo") : "Haz clic para " + (aura ? "ponértela" : "ponértelo");
 	}
 
 	/** Las dos casillas, con la lista cerrada. */

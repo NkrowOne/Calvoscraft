@@ -183,6 +183,15 @@ def libro():
     return h.lista()
 
 
+def coleccion():
+    """El botón de «Mi colección»: un sombrero de copa, el que asoma por su cofre."""
+    h = Hoja(12, 12)
+    h.forma([(2.9, 1.3), (9.1, 1.3), (8.6, 9.2), (3.4, 9.2)], BLANCO, 0.3)
+    h.quitar(lambda d, k: d.rectangle((2 * k, 6.1 * k, 10 * k, 7.3 * k), fill=150))
+    h.caja(0.7, 8.5, 10.6, 2.2, 1.1, BLANCO)
+    return h.lista()
+
+
 def lupa():
     h = Hoja(12, 12)
     h.disco(5, 5, 3.9, BLANCO)
@@ -411,7 +420,7 @@ def corona():
 def main():
     for s in ESCALAS:
         casilla(s)
-    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, aviso, tablones, clavos, adorno, mochila, titulo, aura, marca, volver, deshacer, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
+    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, coleccion, lupa, mas, equis, aviso, tablones, clavos, adorno, mochila, titulo, aura, marca, volver, deshacer, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
         guardar(f(), f.__name__)
     guardar(corona(), "corona", False)
     # La letra de los títulos, entre las dos que ya había.

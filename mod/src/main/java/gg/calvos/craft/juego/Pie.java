@@ -53,6 +53,11 @@ final class Pie {
 		return boton(entero, OTRO, IZQUIERDA, 53, "Cerrar", tono);
 	}
 
+	/** @param vuelve si se ha llegado desde otra ventana (Botonera.salir) */
+	static MutableComponent salir(boolean entero, boolean vuelve, int tono) {
+		return vuelve ? volver(entero, tono) : cerrar(entero, tono);
+	}
+
 	/** En el azul de la casa. */
 	static MutableComponent cerrar(boolean entero) {
 		return cerrar(entero, MenuMisiones.AZUL);

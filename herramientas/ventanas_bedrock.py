@@ -21,8 +21,8 @@ UI = "textures/ui/calvos/"
 #: Lo que ocupa cada campo del título, con sus dos puntos.
 VENTANA, COLOR, HAY_SALDO, SALDO, PAISAJE, REPARTO, FIGURA = 7, 6, 1, 24, 1, 1, 45
 MARCA = VENTANA + COLOR + HAY_SALDO + SALDO + PAISAJE + REPARTO + FIGURA
-#: Los puestos de los botones: las pestañas y, en la tienda, cinco por artículo (la casilla, su ficha y tres cosas que hacer con él). El primero de ellos es el que sale al abrir.
-PESTANAS, ARTICULOS, POR_ARTICULO, COLUMNAS = 7, 48, 5, 4
+#: Los puestos de los botones: las pestañas, con el de volver el último, y, en la tienda, cinco por artículo (la casilla, su ficha y tres cosas que hacer con él). El primero de ellos es el que sale al abrir.
+PESTANAS, SALIDA, ARTICULOS, POR_ARTICULO, COLUMNAS = 8, 7, 48, 5, 4
 #: Las tarjetas de las demás listas, que llevan delante el botón de volver.
 SUELTAS, SUELTAS_POR_FILA = 50, 5
 VENTANAS = ("tienda", "perfil", "ruleta", "naipes", "fichas", "franja", "listas", "cortas", "partes")
@@ -162,13 +162,19 @@ def marco(cual, tam, tope, dentro, toldo=False, frase=True, arriba=(), nombre=(1
             *([{"toldo": {"type": "panel", "size": ["100% - 2px", 9], **en("top_middle"), "clips_children": True, "layer": 1, "controls": [{"rayas": imagen("toldo", (480, 9), **en("top_left"), layer=1)}]}}] if toldo else []),
             {"figura": {"type": "image", "size": [30, 30], "keep_ratio": True, "layer": 3, **en("left_middle", 8, 1), "bindings": [vista(figura_, "#texture")]}},
             {"nombre": letra(titulo_, BLANCO, nombre[0], **en("top_left", 44, 11 if toldo else 7 if frase else 13), max_size=[nombre[1], 13])},
-            *([{"frase": letra(F, CLARO, 0.75, **en("top_left", 44, 25 if toldo else 22), max_size=["62%", 8])}] if frase else []),
+            *([{"frase": letra(F, CLARO, 0.75, **en("top_left", 44, 25 if toldo else 22), max_size=["100% - 212px" if arriba else "62%", 8])}] if frase else []),
             {"monedero": {**imagen("monedero", (74, 15)), "layer": 3, **en("right_middle", -30, 2), "visible": False, "bindings": [vista(hay_saldo_)]}},
             {"monedas": letra(saldo_, ORO, **en("right_middle", -32, 2), size=[56, 10], text_alignment="center")},
             {"cerrar@server_form.calvos_cerrar": {}}, *arriba,
         ]}},
         {"cuerpo": {"type": "panel", "size": ["100% - 16px", f"100% - {alto + 12}px"], **en("bottom_middle", 0, -7), "layer": 2, "controls": dentro}},
     ]}
+
+
+def volver(puesto=0, cual="calvos_volver", **donde):
+    """El de la cabecera, que solo está si se viene de otra ventana."""
+    return {"volver": {"type": "stack_panel", "orientation": "horizontal", "size": [54, 17], **(donde or en("right_middle", -110, 2)), "layer": 4, "collection_name": "form_buttons",
+        "controls": [{f"boton@server_form.{cual}": {"size": ["100%", "100%"], "collection_index": puesto}}]}}
 
 
 def paisaje(ancho):
@@ -284,7 +290,7 @@ def tienda():
                     {"letras": letra(texto_, CLARO, 0.9, anchor_from="center", anchor_to="top_middle", offset=[0, 4], size=["70%", "default"], text_alignment="center", line_padding=2)},
                 ], size=["100%", "100%"], collection_index=ESTANTE_VACIO)}]}},
             {"fichas": {"type": "panel", "size": ["40% - 4px", "100% - 23px"], **en("bottom_right"), "controls": [ficha(k) for k in range(-1, ARTICULOS)]}},
-        ], toldo=True),
+        ], toldo=True, arriba=[volver(SALIDA)]),
         "calvos_estantes": en_filas(76, filas, lambda f: (puesto(f * COLUMNAS), [casilla(k) for k in range(f * COLUMNAS, (f + 1) * COLUMNAS)])),
         "calvos_articulo": articulo(), "calvos_pestana": pestana(), **piezas_de_ficha(), "calvos_boton": boton_de_color(),
         "calvos_interruptor@common.toggle": {
@@ -312,8 +318,8 @@ def tarjeta():
 
 #: Las pestañas, con el color de su página en Java (cliente/PerfilPropio.java). El último, el de «Fuera de la ciudad», que se abre desde Ciudad.
 SOLAPAS, DE_FUERA = ("2F65AE", "94582C", "367A47", "4D409A", "9E426B", "2B7380"), "367A47"
-#: Los puestos: las seis pestañas, la campana, el botón de arriba de una página y, desde aquí, lo de cada una.
-CAMPANA, ARRIBA, DENTRO = 6, 7, 8
+#: Los puestos: las seis pestañas, la campana, el de volver, el botón de arriba de una página y, desde aquí, lo de cada una.
+CAMPANA, ARRIBA, DENTRO = 6, 8, 9
 #: Las filas de la lista de fichas, cada una con su rótulo y tres fichas.
 FILAS = 14
 
@@ -507,6 +513,7 @@ def perfil():
                 {"monedero": {**imagen("monedero", (74, 15)), "layer": 3, **en("top_right", -50, 9), "visible": False, "bindings": [vista(hay_saldo_)]}},
                 {"monedas": letra(saldo_, ORO, **en("top_right", -58, 12), size=[56, 10], text_alignment="center")},
                 {"avisos": {"type": "stack_panel", "orientation": "horizontal", "size": [20, 20], **en("top_right", -26, 7), "layer": 4, "collection_name": "form_buttons", "controls": [{"campana@server_form.calvos_campana": {"size": ["100%", "100%"], "collection_index": CAMPANA}}]}},
+                volver(SALIDA, **en("top_right", -130, 8)),
                 {"cerrar@server_form.calvos_cerrar": {**en("top_right", -2, 6)}},
                 {"solapas": {"type": "stack_panel", "orientation": "horizontal", "size": ["100% - 14px", 21], **en("bottom_middle", 0, 1), "layer": 3, "collection_name": "form_buttons", "controls": [
                     {f"solapa_{k}@server_form.calvos_solapa_{k}": {"size": [f"{100 / len(SOLAPAS):.3f}%", "100%"], "collection_index": k}} for k in range(len(SOLAPAS))]}},
@@ -534,9 +541,6 @@ def fichas():
         {f"tarjeta_{k}@server_form.calvos_tarjeta": {"collection_index": 1 + k, "size": [f"{100 / SUELTAS_POR_FILA:.2f}%", "100%"]}} for k in range(f * SUELTAS_POR_FILA, (f + 1) * SUELTAS_POR_FILA)]))
     filas["controls"] = [DEL_TITULO, {"texto": {"type": "panel", "size": ["100%", "100%c + 9px"], "bindings": [vista(f"(not ({F} = ''))")], "controls": [
         DEL_TITULO, {"letras": letra(F, BLANCO, 0.9, **en("top_left", 3, 2), size=["100% - 6px", "default"], line_padding=1, text_alignment="left")}]}}, *filas["controls"]]
-    def volver(cual="calvos_volver"):
-        return {"volver": {"type": "stack_panel", "orientation": "horizontal", "size": [54, 17], **en("right_middle", -110, 2), "layer": 4, "collection_name": "form_buttons",
-            "controls": [{f"boton@server_form.{cual}": {"size": ["100%", "100%"], "collection_index": 0}}]}}
     boton_de_volver = [{"boton@common.button": tocar("volver", "volver_encima", "volver_encima")}, {"letras": letra(texto_, BLANCO, 0.9, max_size=["100% - 8px", 9])}]
     return {
         # «franja», si son pocas: una sola fila, en una ventana más baja.
@@ -556,7 +560,7 @@ def fichas():
                         {"foco": imagen("escena", (172, 62), **en("top_middle"))}, {"lo_suyo": {"type": "panel", "size": ["100%", 62], **en("top_middle"), "collection_index": 1, "controls": [{"dibujo": dibujo(44, **en("center", 0, -5))}]}}]}},
                     {"texto": con_scroll("server_form.calvos_lectura", ["100%", "fill"])}]}}]}},
             {"botones": con_scroll("server_form.calvos_botones", ["46%", "100%"], **en("top_right"))},
-        ], frase=False, arriba=[volver("calvos_volver_aparte")]),
+        ], frase=False, arriba=[volver(cual="calvos_volver_aparte")]),
         "calvos_lectura": {"type": "panel", "size": ["100% - 6px", "100%c + 8px"], **en("top_left"), "controls": [
             DEL_TITULO, {"letras": letra(F, CLARO, **en("top_left", 4, 4), size=["100% - 8px", "default"], line_padding=1, text_alignment="left")}]},
         "calvos_botones": {"type": "panel", "size": ["100% - 5px", "100%c"], **en("top_left"), "controls": [{"todos@server_form.long_form_dynamic_buttons_panel": {}}]},
@@ -792,10 +796,11 @@ def dibujos(g, raiz):
     for cual in PAISAJES.values():
         for corto in ("", "_c"):
             shutil.copyfile(texturas / f"gui/escena/{cual}{corto}.png", g.BEDROCK / f"{UI}e/{cual}{corto}.png")
+    SOLO_JAVA = ("op_", "end", "nether")  # De las Opciones y de la ventana de amigos de Java: aquí no las pide nadie.
     for ruta in sorted((texturas / "gui/foto").glob("*.png")):
         # Las que no caben en su campo no las pide nadie: Aspecto.java las cambia por otra o va sin foto.
         largo = FOTO - len(f"{UI}f/")
-        if ruta.stem.startswith(("mueble_", "juego_")) or len(ruta.stem) > largo:
+        if ruta.stem.startswith(("mueble_", "juego_", *SOLO_JAVA)) or len(ruta.stem) > largo:
             continue
         nombre, foto = ruta.stem, Image.open(ruta).convert("RGB")
         foto.quantize(160, method=Image.Quantize.MEDIANCUT).save(g.BEDROCK / f"{UI}f/{nombre:_<{largo}}.png", optimize=True)
@@ -882,7 +887,7 @@ def dibujos(g, raiz):
     from puesto import QUIENES
     titulos = raiz / "mod/src/main/resources/assets/calvoscraft/textures/gui/titulo"
     for ruta in sorted(titulos.glob("*.png")):
-        if not ruta.stem.startswith("juego_"):
+        if not ruta.stem.startswith(("juego_", *SOLO_JAVA)):
             guardar(Image.open(ruta), g.BEDROCK / f"{UI}figura-{ruta.stem.replace('_', '-')}.png")
     for cual, quien in QUIENES.items():
         guardar(Image.open(raiz / f"herramientas/retrato_{quien}.png"), g.BEDROCK / f"{UI}cara-{cual}.png")

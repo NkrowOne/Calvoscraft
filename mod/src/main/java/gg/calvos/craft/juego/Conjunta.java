@@ -94,7 +94,7 @@ public final class Conjunta {
 		}
 		this.voces(Parte.MELODIA, melodia, canta);
 		if (this.acordes != null) {
-			int[] enTeclas = this.enTeclas();
+			int[] enTeclas = o.has("teclas") ? notas(o, "teclas") : this.enTeclas();
 			this.parte(Parte.ACORDES, List.of("guitarra"), Tema.Parte.ACORDES, melodia);
 			for (String t : TECLAS) {
 				this.parte(Parte.ACORDES, List.of(t), this.grabada(Parte.ACORDES, t) ? Tema.Parte.RITMO : Tema.Parte.INSTRUMENTO, enTeclas);
