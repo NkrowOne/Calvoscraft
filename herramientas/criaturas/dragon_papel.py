@@ -42,13 +42,13 @@ def cara(P, N):
     c = _papel(P, ROJO)
     c = tono(c, c * 0.82, suave(0.5, 3.0, z + 9 - 0.6 * y) * suave(0.0, -0.9, N[..., 1]))
     # Escamas montadas unas sobre otras hacia la cola.
-    w = np.arctan2(x, y - 0.9) * 9 / (2 * np.pi)
-    for k in range(6, -3, -1):
+    w = np.arctan2(x, y - 0.9) * 6 / (2 * np.pi)
+    for k in range(4, -2, -1):
         q = w - k % 2 / 2
-        d = np.hypot((q - np.round(q)) * 2.7, z - k * 1.25)
-        dentro = (d < 1.6) & (z > k * 1.25) & (z > -1.6)
-        c[dentro] = _papel(P[dentro], ROJO)
-        c[dentro & (d > 1.16)] = ORO
+        d = np.hypot((q - np.round(q)) * 4.05, z - k * 1.9)
+        dentro = (d < 2.4) & (z > k * 1.9) & (z > -1.6)
+        c[dentro] = _papel(P[dentro], ROJO) * (1.10 - 0.12 * d[dentro])[:, None]
+        c[dentro & (d > 1.86)] = ORO
     # El borde del labio, y dos volutas a los lados del morro.
     c = np.where((z < 0.6)[..., None], _dorado(c, np.abs(y + 0.95 - 0.10 * np.maximum(-z - 7, 0)) + 9 * (N[..., 1] < -0.6), 0.34, P), c)
     r, t = np.hypot(z + 5.0, y - 0.95), np.arctan2(y - 0.95, z + 5.0)
@@ -58,16 +58,17 @@ def cara(P, N):
     return np.where((N[..., 1] < -0.6)[..., None], _papel(P, GRANATE), c)
 
 
-def escamas(w, z, P):
-    """La piel del cuerpo: escamas de borde dorado, montadas unas sobre otras hacia la cola, y la panza a franjas. @param w la vuelta, en octavos, desde el lomo @param z a lo largo, hacia la cola"""
+def escamas(w, z, P, talla=1.55):
+    """La piel del cuerpo: escamas de borde dorado, montadas unas sobre otras hacia la cola, y la panza a franjas.
+    @param w la vuelta, en octavos, desde el lomo @param z a lo largo, hacia la cola @param talla lo grandes que son: con menos, el borde mide menos de un punto y de lejos se rompe en cuadraditos"""
     w, z, P = w.ravel(), z.ravel(), P.reshape(-1, 3)
     rojo = _papel(P, ROJO)
-    c = rojo
-    for k in (np.floor(z / 1.4), np.floor(z / 1.4) - 1):
-        q = w - k % 2 / 2
-        d = np.hypot((q - np.round(q)) * 2.75, z - k * 1.4)
-        c = np.where((d < 1.7)[:, None], tono(rojo * (1.10 - 0.16 * d)[:, None], ORO, suave(1.34, 1.46, d)), c)
-    panza = tono(_papel(P, (255, 222, 150)), (214, 156, 84), suave(0.26, 0.12, np.abs(z % 1.9 - 0.95)))
+    c, a, b = rojo, w / talla, z / talla
+    for k in (np.floor(b / 1.4), np.floor(b / 1.4) - 1):
+        q = a - k % 2 / 2
+        d = np.hypot((q - np.round(q)) * 2.75, b - k * 1.4)
+        c = np.where((d < 1.7)[:, None], tono(rojo * (1.12 - 0.20 * d)[:, None], ORO, suave(1.27, 1.35, d)), c)
+    panza = tono(_papel(P, (255, 222, 150)), (214, 156, 84), suave(0.36, 0.18, np.abs(z % 2.4 - 1.2)))
     return tono(np.where((np.abs(w) > 2.75)[:, None], panza, c), ORO, suave(0.16, 0.08, np.abs(np.abs(w) - 2.75)))
 
 
@@ -256,7 +257,7 @@ def desfile():
     def piel(u, v, P):
         cual = ((P[..., None, :] - c.p) ** 2).sum(-1).argmin(-1)
         q = P - c.p[cual]
-        return escamas(np.arctan2((q * c.l[cual]).sum(-1), -(q * c.b[cual]).sum(-1)) * 4 / np.pi, (c.largo[-1] - c.largo[cual] - (q * c.t[cual]).sum(-1)) / 0.84, P).reshape(P.shape)
+        return escamas(np.arctan2((q * c.l[cual]).sum(-1), -(q * c.b[cual]).sum(-1)) * 4 / np.pi, (c.largo[-1] - c.largo[cual] - (q * c.t[cual]).sum(-1)) / 0.84, P, 1.8).reshape(P.shape)
 
     de = np.linspace(0, len(c.p) - 1, 17).round().astype(int)
     r.tubo(c.p[de], c.r[de], dict(CARTON, pinta=piel), 8, "")

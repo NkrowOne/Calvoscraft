@@ -45,6 +45,13 @@ def paleta(cual):
         c = mezcla(q["pelo"], 0.05, 1.2, P, 73)
         return tono(c, q["mancha"], suave(0.02, 0.22, b - a) * suave(0.2, 1.6, P[..., 2]) * suave(-3.6, -2.2, P[..., 1]) * 0.85)
 
+    def casco(P, N):
+        """De oro, con la herradura alrededor de la planta."""
+        delante = (P[..., 2] < 0)[..., None]
+        planta = suave(0.80, 0.92, (N * np.where(delante, unitario((0, -0.70, 0.20)), unitario((0, -0.42, 0.71)))).sum(-1))
+        dentro = np.linalg.norm(np.abs(P * (1, 0, 0)) + P * (0, 1, 1) - np.where(delante, _en(0.8, -3.42, -3.08), _en(0.8, -3.42, 4.38)), axis=-1)
+        return tono(oro(P), (104, 62, 30), planta * suave(0.44, 0.36, dentro))
+
     def cuerpo(P, N):
         """Con la cincha y el petral de oro."""
         x, y, z = P.T
@@ -82,7 +89,7 @@ def paleta(cual):
     laca = dict(c=(1, 1, 1), brillo=0.34, filo=0.16, parejo=0.4)
     return {
         "pelo": dict(laca, pinta=pelo), "cuerpo": dict(laca, pinta=cuerpo), "cabeza": dict(laca, pinta=cabeza), "crin": dict(laca, pinta=crin, filo=0.3), "manta": dict(laca, pinta=manta, brillo=0.12),
-        "cuero": liso((122, 66, 40)), "oro": dict(laca, pinta=lambda P, N: oro(P), filo=0.35), "pluma": liso(q["pluma"], filo=0.35), "oreja": liso(q["pelo"]),
+        "cuero": liso((122, 66, 40)), "oro": dict(laca, pinta=lambda P, N: oro(P), filo=0.35), "casco": dict(laca, pinta=casco, filo=0.35), "pluma": liso(q["pluma"], filo=0.35), "oreja": liso(q["pelo"]),
     }
 
 
@@ -162,14 +169,14 @@ def esculpir(cual=0, basta=False):
     pon("mano0a", e)
     e = caja((-0.5, -5, -5), (2.2, 0.2, -1.6))
     tramo(e, (0.8, -1.45, -3.66), (0.8, -2.85, -3.24), ((0, 0.28), (0.22, 0.49), (0.60, 0.34), (1, 0.44)), "pelo")
-    tramo(e, (0.8, -2.72, -3.28), (0.8, -3.42, -3.08), ((0, 0.44), (0.25, 0.50), (1, 0.62)), "oro")
+    tramo(e, (0.8, -2.72, -3.28), (0.8, -3.42, -3.08), ((0, 0.44), (0.25, 0.50), (1, 0.62)), "casco")
     pon("mano0b", e)
     e = caja((-0.5, -5, 0.2), (2.4, 0.8, 4.2))
     tramo(e, (0.8, -0.45, 1.75), (0.8, -2.4, 2.6), ((0, 0.95), (0.35, 0.86), (0.85, 0.48), (1, 0.50)), "pelo")
     pon("pie0a", e)
     e = caja((-0.5, -5.2, 1.2), (2.2, -0.8, 6))
     tramo(e, (0.8, -2.3, 2.43), (0.8, -3.08, 3.80), ((0, 0.28), (0.22, 0.49), (0.60, 0.34), (1, 0.44)), "pelo")
-    tramo(e, (0.8, -3.0, 3.67), (0.8, -3.42, 4.38), ((0, 0.44), (0.25, 0.50), (1, 0.62)), "oro")
+    tramo(e, (0.8, -3.0, 3.67), (0.8, -3.42, 4.38), ((0, 0.44), (0.25, 0.50), (1, 0.62)), "casco")
     pon("pie0b", e)
     for h in ("manoZa", "manoZb", "pieZa", "pieZb"):
         m.espeja(h.replace("Z", "1"), h.replace("Z", "0"), HUESOS[h.replace("Z", "1")][1])

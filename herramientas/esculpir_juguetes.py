@@ -312,14 +312,15 @@ def tiovivo(solo=False):
     # La tarima, en dos escalones.
     l.torno([(-17.4, 15.9), (-16.7, 15.9), (-16.6, 15.5)], dorado, 24).torno([(-16.6, 15.5), (-14.6, 15.5)], M((255, 255, 255), .2), 24, pinta=friso, px=5)
     l.torno([(-14.65, 15.5), (-14.6, 15.9), (-14.1, 15.9), (-13.95, 14.2)], dorado, 24).torno([(-13.95, 14.2), (-12.0, 14.2)], M((168, 108, 62), .15), 24, pinta=lambda v, h: 1 - .28 * (np.abs(lado(v, 24)) > .46) - .2 * (h > .82))
-    l.poligono((0, -12, 0), (0, 1, 0), (1, 0, 0), [(14.2 * np.cos(t), 14.2 * np.sin(t)) for t in (np.arange(24) + .5) * np.pi / 12], (0, 0, 1), suelo, tablas, 1.5)
+    l.poligono((0, -12, 0), (0, 1, 0), (1, 0, 0), [(14.0 * np.cos(t), 14.0 * np.sin(t)) for t in (np.arange(24) + .5) * np.pi / 12], (0, 0, 1), suelo, tablas, 1.5)
+    l.torno([(-12.1, 14.3), (-11.78, 14.3), (-11.72, 13.3)], dorado, 24)
     l.poligono((0, -17.4, 0), (0, -1, 0), (1, 0, 0), [(15.2 * np.cos(t), 15.2 * np.sin(t)) for t in (np.arange(24) + .5) * np.pi / 12], (0, 0, 1), M((120, 74, 44), .05), None, .5)
     # La columna de espejos.
     l.torno([(-12, 4.5), (-10.9, 4.5), (-10.4, 3.7)], dorado, 8).torno([(-10.4, 3.6), (6.5, 3.6)], M((255, 255, 255), .3), 8, pinta=espejos, suave=False, px=3.5)
     l.torno([(-2.5, 3.6), (-2.3, 4.1), (-1.6, 4.1), (-1.4, 3.6)], dorado, 8).torno([(6.5, 3.6), (7.2, 4.8), (8.3, 5.1)], dorado, 8)
     # El toldo, con el techo estrellado, el faldón de ondas y las bombillas.
     l.torno([(9.5, 16.5), (11.6, 11.5), (13.8, 7.6), (15.8, 4.1), (17.3, 1.1)], tela, N, pinta=lona)
-    l.poligono((0, 8.3, 0), (0, -1, 0), (1, 0, 0), [(16.4 * np.cos(t), 16.4 * np.sin(t)) for t in (np.arange(N) + .5) * np.pi / 8], (0, 0, 1), suelo, techo, 1.2)
+    l.poligono((0, 8.3, 0), (0, -1, 0), (1, 0, 0), [(15.9 * np.cos(t), 15.9 * np.sin(t)) for t in (np.arange(N) + .5) * np.pi / 8], (0, 0, 1), suelo, techo, 1.5)
     l.torno([(8.5, 16.6), (8.9, 17.1), (9.5, 17.1), (9.9, 16.2)], dorado, N)
     ancho, alto = 2 * 16.5 * np.sin(np.pi / N) + .1, 4.3
     onda = lambda a: alto / 2 - 1.9 * (np.abs(a) * 2 / ancho) ** 2.2
@@ -333,12 +334,15 @@ def tiovivo(solo=False):
         # Las caras de un torno de eje vertical empiezan en -z y van hacia -x.
         fuera = np.array((-np.sin(t), 0, -np.cos(t)))
         l.hoja(fuera * 16.5 * np.cos(np.pi / N) + (0, 6.7, 0), fuera, ancho, alto, tela, panel, lambda a, b: b < onda(a))
-    luz = M((255, 232, 150), 0, luz=True)
+    # Cada bombilla, con su casquillo y más clara hacia la punta.
+    luz, vidrio = M((255, 255, 255), 0, luz=True), lambda v, h: mezcla(color((255, 186, 62), h), (255, 248, 206), h ** .7)
     for n, r, y in ((N, 17.1, 9.2), (24, 15.9, -14.35)):
         for k in range(0, n, 1 if n == N else 2):
             t = 2 * np.pi * (k + .5) / n
             d = np.array((-np.sin(t), 0, -np.cos(t)))
-            l.tronco(d * (r - .3) + (0, y, 0), d * (r + .75) + (0, y, 0), .85, .6, luz, 6, "b")
+            p = d * r + (0, y, 0)
+            l.tronco(p - d * .3, p + d * .25, .62, .62, dorado, 6, "").tronco(p + d * .2, p + d * .55, .6, .92, luz, 6, "", lambda v, h: color((255, 178, 56), h))
+            l.tronco(p + d * .55, p + d * 1.15, .92, .5, luz, 6, "b", vidrio)
     # El remate y la bandera.
     l.bola((0, 18.0, 0), 1.5, dorado, 4, 8).tronco((0, 19, 0), (0, 22.6, 0), .32, .32, dorado, 5)
     pico = lambda a, b: np.abs(b) < 1.45 - .9 * np.clip((a + 2.7) / 5.4, 0, 1) - 9 * np.maximum(np.abs(a) - 2.7, 0)

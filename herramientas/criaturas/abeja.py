@@ -3,7 +3,7 @@ import numpy as np
 
 from criaturas.criatura import junta, montar
 from criaturas.pelaje import hebras, ruido, suave, tono, tonos
-from criaturas.redondas import Redonda, Redondas, flecos, iguala, redondo
+from criaturas.redondas import Redonda, Redondas, flecos, redondo
 from escultor import giro
 from liso import unitario
 
@@ -121,7 +121,9 @@ def esculpir():
             delante = np.cross(a_lo_largo, n) * s
             dibujos += [dict(c=np.array(HUESOS[f"ala{j}"][1]) + (0, 0.1 * z0, z0) + a_lo_largo * (largo / 2 - 0.6), mira=n * lado, medida=(largo, ancho), pinta=ala(largo, ancho, nervios, s * lado), px=3.5, arriba=delante) for lado in (1, -1)]
         m.planos(f"ala{j}", HUESOS[f"ala{j}"][1], *dibujos)
-        iguala(m.piezas[f"ala{j}"].caras)
+        for q in m.piezas[f"ala{j}"].caras:  # la cara de abajo toma la luz a lo largo del ala: si mirara al suelo, el cristal se vería gris oscuro
+            n, punta = np.cross(q["v"], q["u"]), q["u"] * np.sign(q["u"][0] * s)
+            q["hacia"] = np.tile(unitario(punta + 0.1 * n if n[1] < 0 else n * 0.2 + (0, 1, 0)), (2, 2, 1))
     for i in range(3):
         z = HUESOS[f"patas{i}"][1][2]
         e = Redonda(((-9, -1, z - 5), (9, 8, z + 5)), 0.35, 1.6)
