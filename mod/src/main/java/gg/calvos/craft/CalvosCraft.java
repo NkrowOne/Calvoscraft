@@ -88,6 +88,7 @@ import gg.calvos.craft.juego.Paqueteria;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.Paseo;
 import gg.calvos.craft.juego.PiezaBase;
+import gg.calvos.craft.juego.Pirateo;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Perfil;
 import gg.calvos.craft.juego.Personales;
@@ -231,6 +232,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Vestidor.registrar();
 		VentanaRuleta.registrar();
 		VentanaVeintiuna.registrar();
+		Pirateo.registrar();
 		Espalda.registrar();
 		Senales.registrar();
 		Rehechos.registrar();

@@ -17,6 +17,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -74,6 +75,11 @@ public final class Encargos {
 		Encargo.picar("Extrae 16 menas de oro", 16, de(BlockTags.GOLD_ORES)),
 		new Encargo("Derrota a 8 arañas", 8, "", matados(EntityTypes.SPIDER)),
 		Encargo.plantar("Planta 16 árboles", 16)
+	);
+	/** Con qué se dibuja cada uno, en el mismo orden. */
+	private static final List<Item> DIBUJOS = List.of(
+		Items.CREEPER_HEAD, Items.OAK_LOG, Items.COD, Items.IRON_ORE, Items.LEATHER_BOOTS, Items.ZOMBIE_HEAD, Items.EGG, Items.COAL_ORE, Items.OAK_BOAT, Items.WHEAT, Items.SKELETON_SKULL, Items.BREAD, Items.DIAMOND_ORE, Items.EMERALD,
+		Items.GOLD_ORE, Items.SPIDER_EYE, Items.OAK_SAPLING
 	);
 	private static final List<Item> BROTES = List.of(
 		Items.OAK_SAPLING, Items.SPRUCE_SAPLING, Items.BIRCH_SAPLING, Items.JUNGLE_SAPLING, Items.ACACIA_SAPLING, Items.DARK_OAK_SAPLING, Items.CHERRY_SAPLING, Items.PALE_OAK_SAPLING, Items.MANGROVE_PROPAGULE
@@ -141,8 +147,17 @@ public final class Encargos {
 	}
 
 	private static Encargo delDia(long dia) {
+		return LISTA.get(cual(dia));
+	}
+
+	private static int cual(long dia) {
 		// 7 no divide al tamaño de la lista: pasan todos antes de repetir y no salen en orden.
-		return LISTA.get((int) Math.floorMod(dia * 7, LISTA.size()));
+		return (int) Math.floorMod(dia * 7, LISTA.size());
+	}
+
+	/** El dibujo del de hoy. */
+	static ItemStack dibujo() {
+		return new ItemStack(DIBUJOS.get(cual(Economia.hoy())));
 	}
 
 	/** Lo que lleva hecho hoy, sin pasar del total. */

@@ -68,6 +68,8 @@ abstract class MenuPropio extends VitrinaPropia {
 			case "sebusca" -> new SeBuscaPropia(v, marcas);
 			case "obra" -> new ObraPropia(v, marcas);
 			case "buzon" -> new BuzonPropio(v, marcas);
+			case "ivy" -> new IvyPropia(v, marcas);
+			case "botin" -> new BotinPropio(v, marcas);
 			case "recetas" -> new RecetasPropias(v, marcas);
 			case "misiones" -> new MisionesPropias(v, marcas);
 			case "mision" -> new MisionPropia(v, marcas);

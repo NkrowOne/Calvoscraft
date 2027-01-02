@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
 
 /**
@@ -273,7 +274,7 @@ public final class ListaJugadores {
 		int fondo = propia ? PROPIA : CARTA, cara = h > 24 ? h - 10 : h - 5;
 		p.caja(x, y, w, h, 7, fondo);
 		if (propia) {
-			p.borde(x, y, w, h, 7, 1, ORO);
+			p.borde(x, y, w, h, 7, 1, ARGB.srgbLerp(.45F, fondo | 0xFF000000, 0xFFFFFFFF));
 		}
 		float centro = y + h / 2F, tx = x + 6 + cara + 8;
 		p.cara(j.getSkin().body().texturePath(), j.showHat(), x + 6, y + (h - cara) / 2F, cara, 4, fondo);

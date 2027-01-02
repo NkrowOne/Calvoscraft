@@ -120,8 +120,11 @@ final class VentanaColeccion {
 		return m == null || !m.find() ? "" : ";van=" + m.group(1) + ";todos=" + m.group(2).replaceAll("\\D", "");
 	}
 
-	/** Lo que lleva de lo que se pide, para leerlo bajo su dibujo en Bedrock, donde no hay barra: «3 de 12»; de lo que va por cientos, «40 %». O null si no se cuenta. */
+	/** Lo que lleva de lo que se pide, para leerlo bajo su dibujo en Bedrock, donde no hay barra: «3 de 12»; de lo que va por cientos, «40 %»; de lo que se gana con un puesto, «1.º a 5.º». O null si no se cuenta. */
 	static String cuanto(ServerPlayer j, Pieza p) {
+		if (!p.suya() && p.pie().startsWith("Del 1.º al ")) {
+			return p.pie().substring(4).replace(" al ", " a ");
+		}
 		Matcher m = Pattern.compile("van=(\\d+);todos=(\\d+)").matcher(avance(j, p));
 		if (!m.find()) {
 			return null;

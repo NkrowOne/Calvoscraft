@@ -4,6 +4,7 @@ import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Recompensas.Premio;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -169,12 +170,14 @@ final class MenuMonedas extends Compras {
 		}
 		List<Aspecto.Toque> toques = new ArrayList<>();
 		if (abierta) {
-			for (int n : this.importes()) {
+			// El primero, más ancho, dice qué hace; en los otros basta la cantidad. El que espera el segundo toque pasa a ser el primero.
+			int espera = this.seguro ? this.aporte : 0;
+			for (int n : Arrays.stream(this.importes()).boxed().sorted(Comparator.comparing(n -> n != espera)).toList()) {
 				boolean antes = this.seguro;
-				this.seguro = antes && n == this.aporte;
+				this.seguro = n == espera;
 				Orden o = this.compra(rotulo("Aportar", n), n, Compras.quedaran(j, n) + " No se devuelven.", () -> this.aportar(n));
 				this.seguro = antes;
-				toques.add(new Aspecto.Toque(MenuColeccion.papel(o.dibujo()), o.texto(), () -> {
+				toques.add(new Aspecto.Toque(MenuColeccion.papel(o.dibujo()), toques.isEmpty() ? o.texto() : "¤" + Texto.numero(n), () -> {
 					this.seguro &= n == this.aporte;
 					this.aporte = n;
 					o.accion().run();
@@ -188,7 +191,7 @@ final class MenuMonedas extends Compras {
 		for (Premio p : Premio.values()) {
 			boolean tiene = Recompensas.tiene(this.id, m, p);
 			String clave = clave(m, p), como = como(p);
-			l.articulo(tiene ? 't' : p.precio > 0 ? 'a' : 'x', tiene ? "Tuyo" : p.precio > 0 ? Texto.numero(p.precio) : p.puestos + " puestos", nombre(m, p), Formularios.imagen(j, Formularios.dibujo(icono(p.icono(m), ""), clave)),
+			l.articulo(tiene ? 't' : p.precio > 0 ? 'a' : 'x', tiene ? "Tuyo" : p.precio > 0 ? Texto.numero(p.precio) : "1.º a " + p.puestos + ".º", nombre(m, p), Formularios.imagen(j, Formularios.dibujo(icono(p.icono(m), ""), clave)),
 				List.of(linea(tiene ? "&aConseguido" : "&e" + Character.toUpperCase(como.charAt(0)) + como.substring(1)), linea("&7" + p.que(m))), List.of(new Aspecto.Toque(Aspecto.Papel.AZUL, "Ver en mi colección", () -> MenuColeccion.obra(j, m, clave))), false);
 		}
 		return l;

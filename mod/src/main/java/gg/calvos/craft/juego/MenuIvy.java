@@ -15,7 +15,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -38,7 +37,7 @@ public final class MenuIvy {
 	}
 
 	public static void abrir(ServerPlayer j) {
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Botones(id, inventario, j), titulo(j, saludo(j))), saludo(j));
+		Botonera.mostrar(j, saludo(j), (id, inventario) -> new Botones(id, inventario, j));
 	}
 
 	private static String saludo(ServerPlayer j) {
@@ -153,6 +152,64 @@ public final class MenuIvy {
 		Botones(int id, Inventory inventario, ServerPlayer j) {
 			super(id, inventario, j);
 			this.colocar();
+		}
+
+		// --- Con el modpack, su ventana (cliente/IvyPropia.java) ---
+
+		@Override
+		protected boolean enVentana() {
+			return true;
+		}
+
+		@Override
+		protected VentanaDeMenu ventana(String frase) {
+			ServerPlayer j = this.jugador;
+			UUID id = j.getUUID();
+			VentanaDeMenu v = new VentanaDeMenu(j, "ivy", "ivy", "Ivy").dato("monedas", Parcelas.cuenta(id).monedas);
+			if (this.recibo != null) {
+				Economia.Recibo r = this.recibo;
+				List<Pieza> l = piezas(r.regalo());
+				for (int i = 0; i < l.size(); i++) {
+					Pieza q = l.get(i);
+					v.cosa("r" + i, q.que, null, q.icono.is(Items.NAME_TAG) ? con(q.icono.copy(), "premio_tirada") : i == 0 ? con(q.icono.copy(), "premio_monedas") : q.icono.copyWithCount(1), VentanaDeMenu.marca("cuanto", q.cuanto), List.of());
+				}
+				return v.dato("habla", r.frase()).dato("recibo", r.titulo()).dato("pie", r.pie()).dato("extra", r.extra() ? 1 : 0).hace("continuar", () -> {
+					this.recibo = null;
+					this.contestar(saludo(j));
+				});
+			}
+			v.dato("habla", frase.isEmpty() ? saludo(j) : frase);
+			boolean hay = Economia.pendiente(id);
+			int dia = Economia.diaDeRacha(id), primero = dia - (dia - 1) % 7;
+			v.dato("dia", dia).dato("regalo", hay ? 1 : 0);
+			for (int i = 0; i < 7; i++) {
+				int d = primero + i;
+				long fecha = Economia.hoy() + d - dia;
+				Economia.Regalo r = Economia.regalo(id, d, fecha);
+				List<Pieza> l = piezas(r);
+				Pieza gordo = l.getLast();
+				v.cosa("d" + i, "Día " + d, sinColor(String.join(", ", premios(r))), gordo.icono.is(Items.NAME_TAG) ? con(gordo.icono.copy(), "premio_tirada") : gordo.icono.copyWithCount(1), VentanaDeMenu.marcas(
+					"semana", d, "gana", r.monedas(), "uds", gordo.cuanto, "doble", Monumento.fiesta(fecha) ? 1 : null, "estado", d < dia || d == dia && !hay ? "hecho" : d == dia ? "hoy" : "luego"
+				), List.of(this::regalo));
+			}
+			Encargos.Encargo e = Encargos.hoy();
+			boolean cobrado = Encargos.cobrado(id);
+			int llevo = cobrado ? e.cuanto() : Encargos.llevo(j);
+			v.cosa("encargo", e.que(), null, Encargos.dibujo(), VentanaDeMenu.marcas(
+				"lleva", Texto.numero(llevo) + " de " + Texto.numero(e.cuanto()) + e.unidad(), "lleno", 100 * llevo / e.cuanto(), "paga", Encargos.PAGA, "estado", cobrado ? "hecho" : llevo >= e.cuanto() ? "listo" : "curso"
+			), List.of(() -> this.cobrar(Encargos.cobrar(j), Encargos.estado(j))));
+			Plano.Tamano falta = Parcelas.siguiente(id);
+			v.dato("parcela", falta == null ? "Ya tienes las tres" : "Siguiente: " + falta.nombre.toLowerCase());
+			if (falta != null) {
+				v.dato("cuesta", falta.precio);
+			}
+			int espera = CURA.getOrDefault(id, 0) - CalvosCraft.servidor().getTickCount();
+			return v.dato("cura", espera > 0 ? espera / 1200 + 1 : 0).hace("cura", () -> this.hacer(MenuIvy::curar)).hace("parcelas", () -> this.irse(Ventanas::parcelas))
+				.hace("salvaje", () -> this.irse(Salvaje::viajar)).hace("combates", () -> this.irse(Ventanas::calvas)).hace("ayuda", () -> this.irse(Ventanas::ayuda));
+		}
+
+		private static String sinColor(String t) {
+			return t.replaceAll("&[0-9a-fk-or]", "");
 		}
 
 		@Override

@@ -141,11 +141,19 @@ def si_hay(dentro, cuando=HAY, **mas):
 
 
 def boton_de_color(talla=1.0):
-    """Un botón de texto que cambia de color según su papel."""
+    """Un botón de texto que cambia de color según su papel. Si lleva precio, va aparte: a la derecha, sobre oscuro, con su moneda; si solo lleva precio, en el centro."""
+    ancho, dice = 52 if talla == 1 else 41, f"(not ({texto_} = ''))"
+    sin_, con_, solo = f"(not {hay_precio_})", f"({hay_precio_} and {dice})", f"({hay_precio_} and ({texto_} = ''))"
+    tintas = (("claro", BLANCO, f"(not ({papel_} = 'o'))"), ("oscuro", TINTA, f"({papel_} = 'o')"))
+    precio = lambda cual, cuando, **donde: [
+        {f"capsula{cual}": imagen("capsula" if talla == 1 else "capsula_menor", (ancho, 15 if talla == 1 else 11), **donde, layer=6, bindings=[vista(cuando)])},
+        {f"cifra{cual}": {"type": "panel", "size": [ancho - 12, "100%"], **donde, "layer": 7, "controls": [DEL_BOTON, {"texto": letra(precio_, ORO, 0.95 * talla, bindings=[vista(precio_, "#text"), vista(cuando)])}]}}]
     return si_hay([
         *({f"fondo_{p}": {"type": "panel", "size": ["100%", "100%"], "bindings": [vista(f"({papel_} = '{p}')")], "controls": [{"boton@common.button": tocar(d, d + "_encima", d + "_pulsado")}]}} for p, d in CLASES.items()),
-        {"claro": letra(texto_, BLANCO, talla, max_size=["100% - 8px", 10], bindings=[vista(texto_, "#text"), vista(f"(not ({papel_} = 'o'))")])},
-        {"oscuro": letra(texto_, TINTA, talla, max_size=["100% - 8px", 10], bindings=[vista(texto_, "#text"), vista(f"({papel_} = 'o')")])},
+        *({c: letra(texto_, tinta, talla, max_size=["100% - 8px", 10], bindings=[vista(texto_, "#text"), vista(f"({suyo} and {sin_})")])} for c, tinta, suyo in tintas),
+        {"al_lado": {"type": "panel", "size": [f"100% - {ancho + 6}px", "100%"], **en("left_middle", 2, 0), "layer": 5, "controls": [
+            DEL_BOTON, *({c: letra(texto_, tinta, talla, max_size=["100% - 3px", 10], bindings=[vista(texto_, "#text"), vista(f"({suyo} and {con_})")])} for c, tinta, suyo in tintas)]}},
+        *precio("", con_, **en("right_middle", -5 if talla == 1 else -4, -1)), *precio("_sola", solo, **en("center", 0, -1)),
     ])
 
 
@@ -778,13 +786,16 @@ def dibujos(g, raiz):
     fondo("etiqueta_tuyo", (0x2F, 0x96, 0x58, 255), radio=3.5, alto=11, ancho=16, corte=[4, 4, 4, 4])
     fondo("etiqueta_precio", (8, 10, 20, 190), radio=3.5, alto=11, ancho=24, corte=[14, 4, 4, 4])
     fondo("etiqueta_viva", (0xFF, 0xF6, 0xE0, 255), radio=3.5, alto=11, ancho=24, corte=[14, 4, 4, 4])
+    # Las de los botones: más oscuras, para que la moneda luzca también sobre el dorado.
+    fondo("capsula", (0x24, 0x0A, 0x14, 205), radio=5, alto=15, ancho=30, corte=[17, 6, 6, 6])
+    fondo("capsula_menor", (0x24, 0x0A, 0x14, 205), radio=4, alto=11, ancho=24, corte=[13, 4, 5, 4])
     moneda = Image.open(raiz / "mod/src/main/resources/assets/calvoscraft/textures/item/premio_monedas.png").convert("RGBA")
     moneda = moneda.crop(moneda.getbbox())
-    for nombre in ("etiqueta_precio", "etiqueta_viva"):
+    for nombre, lado, x in (("etiqueta_precio", 8, 3.5), ("etiqueta_viva", 8, 3.5), ("capsula", 10, 4), ("capsula_menor", 8, 3)):
         ruta = g.BEDROCK / f"{UI}{nombre}.png"
         im, chica = Image.open(ruta).convert("RGBA"), moneda.copy()
-        chica.thumbnail((8 * P, 8 * P), Image.Resampling.LANCZOS)
-        im.alpha_composite(chica, (round(3.5 * P), (im.height - chica.height) // 2))
+        chica.thumbnail((lado * P, lado * P), Image.Resampling.LANCZOS)
+        im.alpha_composite(chica, (round(x * P), (im.height - chica.height) // 2))
         im.save(ruta, optimize=True)
     fondo("ficha", (0x10, 0x12, 0x1E, 255), (0x35, 0x3A, 0x52, 255), radio=5)
     fondo("pestana", (0, 0, 0, 80), (255, 255, 255, 52), radio=5)

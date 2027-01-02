@@ -534,9 +534,10 @@ public final class Recipiente {
 
 	private void botonRecetas(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean encima) {
 		Pintor q = Pintor.enPuntos(g);
-		boton(q, "libro", 2 * x, 2 * y, 2 * w, 2 * h, this.tinte, encima);
-		if (Libro.abierto(this.pantalla) != null) {
-			q.borde(2 * x, 2 * y, 2 * w, 2 * h - 1, 9, 2.5F, ORO);
+		boolean abierto = Libro.abierto(this.pantalla) != null;
+		boton(q, "libro", 2 * x, 2 * y, 2 * w, 2 * h, this.tinte, encima || abierto);
+		if (abierto) { // Con él abierto, el botón se queda encendido.
+			q.borde(2 * x, 2 * y, 2 * w, 2 * h - 1, 9, 1, 0xC0FFFFFF);
 		}
 		q.fin();
 	}

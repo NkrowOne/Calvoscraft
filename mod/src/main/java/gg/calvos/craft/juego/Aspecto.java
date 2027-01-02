@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.juego.Formularios.Boton;
 import java.util.ArrayList;
 import java.util.List;
@@ -297,9 +298,17 @@ final class Aspecto {
 			})
 		));
 		for (int n = 0; n < ACCIONES; n++) {
-			l.add(n < toques.size() ? boton(toques.get(n).papel.letra, "", this.liso(toques.get(n).texto), null, toques.get(n).accion) : VACIO);
+			l.add(n < toques.size() ? this.conPrecio(toques.get(n)) : VACIO);
 		}
 		return l;
+	}
+
+	/** Un botón de una ficha. Su precio viaja aparte, sin la moneda: se dibuja a la derecha, sobre oscuro. */
+	private Boton conPrecio(Toque t) {
+		String[] partes = Precio.partes(t.texto);
+		String cuesta = partes == null ? t.texto : partes[1], que = partes == null ? "" : partes[0];
+		boolean monedas = cuesta.matches("¤\\d[\\d \u202F]*");
+		return boton(t.papel.letra, monedas ? cuesta.substring(1) : "", this.liso(monedas ? que : partes == null ? t.texto : que + " " + cuesta), null, t.accion);
 	}
 
 	/** En el estante, algo que no se vende: al tocarlo se hace en el momento. */
@@ -462,7 +471,7 @@ final class Aspecto {
 	}
 
 	Aspecto toque(Toque t) {
-		this.puestos.add(boton(t.papel.letra, "", this.liso(t.texto), null, t.accion));
+		this.puestos.add(this.conPrecio(t));
 		return this;
 	}
 

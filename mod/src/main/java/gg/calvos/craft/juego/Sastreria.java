@@ -43,6 +43,8 @@ final class Sastreria {
 
 	private static final class Tienda extends Bazar.Tiendas {
 		private static final List<String> ESTILOS = List.copyOf(Mochila.ESTILOS.keySet()), COLORES = List.copyOf(Mochila.COLORES.keySet());
+		/** La que lleva el jugador: va la primera del estante mientras se pueda mejorar. */
+		private static final String SUYA = "suya";
 		private int color;
 		/** Las que ha perdido. El escaparate gira en cada tic: basta con volver a mirarlas de vez en cuando. */
 		private List<Personales.Perdida> perdidas;
@@ -103,6 +105,12 @@ final class Sastreria {
 				return Feria.TODOS.stream().filter(Feria.Objeto::espalda).map(o -> this.de(o, true)).toList();
 			}
 			List<Articulo> l = new ArrayList<>();
+			if (!this.propia().isEmpty()) {
+				Mochila.Aspecto a = this.deLaClave(SUYA);
+				String que = (Mochila.ampliable(this.jugador).isEmpty() ? "" : "Al ampliarla, conserva su estilo, su color y lo que lleva dentro.")
+					+ (Mochila.mejorable(this.jugador).isEmpty() ? "" : " Con «Recoger objetos», lo que recojas del suelo irá directamente a ella.");
+				l.add(new Articulo(SUYA, "La tuya", a.huecos() + " huecos · " + a.color(), 0xFFD66E, que.strip(), Mochila.expuesta(Mochila.crear(a), a, true), "mochila_" + a.estilo() + "_" + a.talla(), a.tela(), true));
+			}
 			for (String estilo : ESTILOS) {
 				for (int talla = 0; talla < Mochila.HUECOS.length; talla++) {
 					Mochila.Aspecto a = this.aspecto(estilo, talla);
@@ -114,7 +122,7 @@ final class Sastreria {
 
 		@Override
 		protected int cuesta(Articulo a) {
-			return this.pestana == PERDIDAS ? Expositor.cual(this.jugador, this.perdida(a).numero()) != null ? -1 : this.perdida(a).precio() : this.pestana == COMPLEMENTOS ? super.cuesta(a) : MenuMochila.precio(a.clave().charAt(a.clave().length() - 1) - '0');
+			return this.pestana == PERDIDAS ? Expositor.cual(this.jugador, this.perdida(a).numero()) != null ? -1 : this.perdida(a).precio() : this.pestana == COMPLEMENTOS ? super.cuesta(a) : a.clave().equals(SUYA) ? -1 : MenuMochila.precio(a.clave().charAt(a.clave().length() - 1) - '0');
 		}
 
 		@Override
@@ -143,8 +151,13 @@ final class Sastreria {
 			return this.perdidas().stream().filter(q -> a.clave().equals(String.valueOf(q.numero()))).findFirst().orElseThrow();
 		}
 
+		private ItemStack propia() {
+			ItemStack i = Mochila.ampliable(this.jugador);
+			return i.isEmpty() ? Mochila.mejorable(this.jugador) : i;
+		}
+
 		private Mochila.Aspecto deLaClave(String clave) {
-			return this.aspecto(clave.substring(0, clave.length() - 2), clave.charAt(clave.length() - 1) - '0');
+			return clave.equals(SUYA) ? Mochila.aspecto(this.propia()) : this.aspecto(clave.substring(0, clave.length() - 2), clave.charAt(clave.length() - 1) - '0');
 		}
 
 		private Mochila.Aspecto aspecto(String estilo, int talla) {
@@ -168,19 +181,24 @@ final class Sastreria {
 						return Personales.recuperar(this.jugador, q.numero(), q.precio());
 					}));
 			}
+			if (a.clave().equals(SUYA)) {
+				return this.mejoras();
+			}
 			Mochila.Aspecto cual = this.deLaClave(a.clave());
 			int precio = MenuMochila.precio(cual.talla());
-			ItemStack suya = Mochila.ampliable(this.jugador);
-			Accion comprar = this.pagar(Compras.rotulo("Comprar", precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
-			List<Accion> l = new ArrayList<>(List.of(comprar));
-			ItemStack mejorable = Mochila.mejorable(this.jugador);
-			boolean dos = this.tactil || !suya.isEmpty() && !mejorable.isEmpty(); // En Bedrock van siempre a media altura.
-			if (!suya.isEmpty()) {
-				int talla = Mochila.aspecto(suya).talla() + 1, otro = Mochila.PRECIOS[talla];
-				l.add(this.pagar(Compras.rotulo(dos ? "Ampliar a " + Mochila.HUECOS[talla] : "Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos", otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));
+			return List.of(this.pagar(Compras.rotulo("Comprar", precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual)));
+		}
+
+		/** Lo que se le puede hacer a la suya. */
+		private List<Accion> mejoras() {
+			List<Accion> l = new ArrayList<>();
+			ItemStack ampliable = Mochila.ampliable(this.jugador), mejorable = Mochila.mejorable(this.jugador);
+			if (!ampliable.isEmpty()) {
+				int talla = Mochila.aspecto(ampliable).talla() + 1, precio = Mochila.PRECIOS[talla];
+				l.add(this.pagar(Compras.rotulo("Ampliar a " + Mochila.HUECOS[talla] + (this.tactil ? "" : " huecos"), precio), "mochila ampliar " + talla, precio, () -> MenuMochila.ampliar(this.jugador, ampliable)));
 			}
 			if (!mejorable.isEmpty()) {
-				l.add(this.pagar(Compras.rotulo(dos ? "Recoger objetos" : "Que la mía recoja objetos", Mochila.MEJORA), "mejora", Mochila.MEJORA, () -> MenuMochila.mejorar(this.jugador, mejorable)));
+				l.add(this.pagar(Compras.rotulo("Recoger objetos", Mochila.MEJORA), l.isEmpty() ? "mochila mejora" : "mejora", Mochila.MEJORA, () -> MenuMochila.mejorar(this.jugador, mejorable)));
 			}
 			return l;
 		}

@@ -478,7 +478,7 @@ abstract class MenuEscaparate extends Botonera {
 					x.hacer.accept(this.jugador);
 				}));
 			}
-			if (this.tinte() >= 0 && toques.size() < 3) {
+			if (this.tinte() >= 0 && !a.suyo && toques.size() < 3) {
 				toques.add(new Aspecto.Toque(Aspecto.Papel.AZUL, "Cambiar el color", () -> {
 					this.elegido = a.clave;
 					this.colores = true;

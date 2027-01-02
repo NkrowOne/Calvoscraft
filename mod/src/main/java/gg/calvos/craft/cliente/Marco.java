@@ -121,15 +121,15 @@ public final class Marco {
 		return Piel.activa() && dibujo.getPath().endsWith("_separator.png") && dibujo.getPath().startsWith("textures/gui/");
 	}
 
-	/** La fila elegida de una lista. */
+	/** La fila elegida de una lista: encendida con el color de la ventana. */
 	public static boolean elegida(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		if (!Piel.activa()) {
 			return false;
 		}
 		VentanaPropia.tintar(Tinte.AZUL);
 		Pintor p = Pintor.enPuntos(g);
-		p.caja(2 * x, 2 * y, 2 * w, 2 * h, 8, VentanaPropia.CARTA2, VentanaPropia.CARTA, false);
-		p.borde(2 * x, 2 * y, 2 * w, 2 * h, 8, 1.5F, VentanaPropia.ORO);
+		p.caja(2 * x, 2 * y, 2 * w, 2 * h, 8, ARGB.srgbLerp(.12F, VentanaPropia.OTRO, 0xFFFFFFFF), VentanaPropia.OTRO2, false);
+		p.borde(2 * x, 2 * y, 2 * w, 2 * h, 8, 1, ARGB.srgbLerp(.5F, VentanaPropia.OTRO, 0xFFFFFFFF));
 		p.fin();
 		return true;
 	}

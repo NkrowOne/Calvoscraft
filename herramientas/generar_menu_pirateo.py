@@ -8,7 +8,7 @@ import math
 import sys
 
 import numpy as np
-from PIL import Image, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from generar_iconos_titulo import CREMA, MADERA, MADERA2, ORO as DORADO, Mini
 from generar_menu_ivy import ALTO, ANCHO, BLANCO, E, ESPACIOS, LETRAS, ORO, ORO2, RAIZ, RES, SS, TINTA, TITULO, X0, Y0, Lienzo, piezas, tono
@@ -320,7 +320,36 @@ def escritura(nombre, tam, y):
     return str(float(tam)), {c: round(f.getlength(c)) for c in LETRAS}
 
 
+def formas(lado=192):
+    """Las cuatro figuras de la ventana del modpack (cliente/PirateoPropio.java), en blanco y con relieve: el color se lo da ella."""
+    g = lado * 4
+    c, r = g / 2, g * 0.40
+    for nombre in COLORES:
+        m = Image.new("L", (g, g))
+        d = ImageDraw.Draw(m)
+        if nombre == "rojo":
+            d.polygon([(c, c - r * 1.08), (c + r * 1.08, c), (c, c + r * 1.08), (c - r * 1.08, c)], 255)
+        elif nombre == "verde":
+            d.polygon([(c, c - r), (c + r * 1.12, c + r * 0.88), (c - r * 1.12, c + r * 0.88)], 255)
+        elif nombre == "azul":
+            d.ellipse([c - r, c - r, c + r, c + r], 255)
+        else:
+            d.rectangle([c - r * 0.9, c - r * 0.9, c + r * 0.9, c + r * 0.9], 255)
+        # Las esquinas, redondeadas: se difumina y se vuelve a cortar por la mitad.
+        m = m.filter(ImageFilter.GaussianBlur(g * 0.022)).point(lambda v: 255 if v > 127 else 0)
+        dentro = np.asarray(m.filter(ImageFilter.GaussianBlur(g * 0.030)), float) / 255
+        alto = np.linspace(0, 1, g)[:, None]
+        # El canto: claro por arriba y oscuro por abajo.
+        canto = np.clip((1 - dentro) * 2, 0, 1)
+        luz = np.clip(0.97 - 0.20 * alto + canto * (0.16 - 0.52 * alto), 0, 1)
+        im = Image.merge("LA", (Image.fromarray((luz * 255).astype("uint8")), m)).convert("RGBA").resize((lado, lado), Image.LANCZOS)
+        ruta = RES / f"textures/gui/escena/forma_{nombre}.png"
+        im.save(ruta, optimize=True)
+        ruta.with_suffix(".png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
+
+
 def main():
+    formas()
     for viejo in (RES / "textures/font").glob("pirateo_*.png"):
         viejo.unlink()
     letras = iter(range(0xE300, 0xE500))

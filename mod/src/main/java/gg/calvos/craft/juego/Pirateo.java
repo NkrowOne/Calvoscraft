@@ -13,6 +13,8 @@ import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Maqueta;
 import gg.calvos.craft.juego.Ventanas.Cifra;
 import gg.calvos.craft.red.AsedioPayload.Que;
+import gg.calvos.craft.red.PirateoClic;
+import gg.calvos.craft.red.PirateoPayload;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -23,6 +25,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.stream.IntStream;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -131,7 +135,7 @@ public final class Pirateo {
 		final List<Color> colores = new ArrayList<>(List.of(Color.values())), figuras = new ArrayList<>(List.of(Color.values()));
 		Color pide;
 		boolean pideFigura;
-		/** En Bedrock: si tiene delante el formulario, y lo que se le dice en el siguiente. */
+		/** En Bedrock y con el modpack: si tiene delante la prueba. Y lo que se le dice en el siguiente formulario. */
 		boolean abierta;
 		String aviso = "";
 		/** El aparato, en el suelo junto al Centinela, o null si no cabía. */
@@ -144,13 +148,39 @@ public final class Pirateo {
 		int hasta, quedan = BOTIN;
 		/** Sigue en el suelo hasta que termina el asalto. */
 		Maqueta aparato;
+		/** Lo que se ha llevado: sus nombres, para contárselo al dueño, y cómo se ve. */
 		final List<Component> botin = new ArrayList<>();
+		final List<ItemStack> pilas = new ArrayList<>();
 	}
 
 	private static final Map<UUID, Prueba> PRUEBAS = new HashMap<>();
 	private static final Map<Bases.Base, Asalto> ASALTOS = new HashMap<>();
 
 	private Pirateo() {
+	}
+
+	/** La ventana del modpack (cliente/PirateoPropio.java). */
+	public static void registrar() {
+		PayloadTypeRegistry.clientboundPlay().register(PirateoPayload.TYPE, PirateoPayload.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(PirateoClic.TYPE, PirateoClic.STREAM_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(PirateoClic.TYPE, (c, ctx) -> ctx.server().execute(() -> {
+			Prueba p = PRUEBAS.get(ctx.player().getUUID());
+			if (p == null) {
+				return;
+			}
+			switch (c.que()) {
+				case PirateoClic.CIERRA -> p.abierta = false;
+				case PirateoClic.EMPIEZA -> listo(ctx.player());
+				case PirateoClic.PULSA -> {
+					if (c.cual() >= 0 && c.cual() < Color.values().length) {
+						pulsar(ctx.player(), c.cual() + 1);
+					}
+				}
+				case PirateoClic.PARA -> parar(ctx.player());
+				default -> {
+				}
+			}
+		}));
 	}
 
 	private static int ahora() {
@@ -307,6 +337,34 @@ public final class Pirateo {
 		return !Formularios.usa(j) && PaqueteRecursos.tiene(j);
 	}
 
+	/** Con el modpack al día, la prueba tiene su propia ventana. */
+	private static boolean conVentana(ServerPlayer j) {
+		return conDibujo(j) && ServerPlayNetworking.canSend(j, PirateoPayload.TYPE);
+	}
+
+	private static void enviar(ServerPlayer j, Prueba p, int que) {
+		boolean repite = p.tipo == Tipo.SECUENCIA && !p.mira, reflejos = p.tipo == Tipo.REFLEJOS;
+		int fase = !p.empezada ? PirateoPayload.LEE : reflejos ? PirateoPayload.REFLEJOS : p.tipo == Tipo.PULSO ? PirateoPayload.PULSO : p.mira ? PirateoPayload.MIRA : PirateoPayload.REPITE;
+		List<Color> colores = !p.empezada ? List.of() : reflejos ? p.colores : repite ? p.serie.subList(0, p.van) : p.mira && p.seVe >= 0 ? List.of(p.serie.get(p.seVe)) : List.of();
+		ServerPlayNetworking.send(j, new PirateoPayload(
+			que, fase, p.tipo.nombre, List.of(p.tipo.explica), Math.max(0, p.hasta - ahora()), p.empezada ? p.tipo.segundos * 20 : LEER,
+			p.ronda, p.tipo == Tipo.SECUENCIA ? RONDAS.length : p.tipo == Tipo.PULSO ? PASOS.length : 0,
+			p.mira ? p.seVe : p.van, reflejos ? ACIERTOS : p.serie.size(), p.tipo != Tipo.SECUENCIA && p.fallos == 0,
+			ahora() - p.desde, reflejos ? limite(p) : p.paso, p.zona, CARRIL, reflejos && p.pide != null ? pide(p) : "",
+			colores.stream().map(Color::ordinal).toList(), reflejos && p.empezada ? p.figuras.stream().map(Color::ordinal).toList() : List.of()
+		));
+	}
+
+	/** Cómo ha terminado, en la ventana que tenga abierta. @param que con «&f» delante de lo segundo que se lee */
+	private static void terminar(ServerPlayer j, Prueba p, int como, String que) {
+		if (p.abierta && conVentana(j)) {
+			int corte = que.indexOf("&f");
+			ServerPlayNetworking.send(j, new PirateoPayload(
+				como, PirateoPayload.LEE, que.substring(2, corte).strip().replaceAll("\\.$", ""), List.of(que.substring(corte + 2)), 0, 1, 0, 0, 0, 0, false, 0, 1, 0, CARRIL, "", List.of(), List.of()
+			));
+		}
+	}
+
 	/** En qué casilla del carril estaba la luz en ese momento: va y vuelve. */
 	private static int luz(Prueba p, int cuando) {
 		int n = Math.max(0, cuando - p.desde) / p.paso % (2 * CARRIL - 2);
@@ -335,6 +393,11 @@ public final class Pirateo {
 
 	/** Enseña la prueba como está ahora: con los gráficos del servidor, el aparato dibujado; sin ellos, ventanas y letras en medio de la pantalla. */
 	private static void ver(ServerPlayer j, Prueba p) {
+		if (conVentana(j)) {
+			enviar(j, p, p.abierta ? PirateoPayload.SIGUE : PirateoPayload.ABRE);
+			p.abierta = true;
+			return;
+		}
 		if (conDibujo(j)) {
 			if (j.containerMenu instanceof Aparato a && a.prueba == p) {
 				a.contestar("");
@@ -417,8 +480,11 @@ public final class Pirateo {
 
 	/** Con el formulario cerrado, los segundos que quedan y cómo volver. */
 	private static void sigue(ServerPlayer j, Prueba p) {
-		if (Formularios.usa(j) && !p.abierta && !(p.empezada && (p.tipo == Tipo.PULSO || p.mira))) {
-			j.sendSystemMessage(Texto.de("&fLa prueba sigue: &e" + quedan(p) + "&f. Toca el Centinela para volver"), true);
+		if (p.abierta || !Formularios.usa(j) && !conVentana(j)) {
+			return;
+		}
+		if (!Formularios.usa(j) || !p.empezada || p.tipo != Tipo.PULSO && !p.mira) {
+			j.sendSystemMessage(Texto.de("&fLa prueba sigue: &e" + quedan(p) + "&f. " + (Formularios.usa(j) ? "Toca" : "Haz clic en") + " el Centinela para volver"), true);
 		}
 	}
 
@@ -531,6 +597,7 @@ public final class Pirateo {
 
 	private static void abierta(ServerPlayer j, Prueba p) {
 		PRUEBAS.remove(j.getUUID());
+		terminar(j, p, PirateoPayload.SUPERADA, "&aCentinela pirateado &fTienes 3 minutos para abrir sus cofres y conseguir hasta " + BOTIN + " pilas.");
 		cerrar(j);
 		Asalto a = new Asalto();
 		a.pirata = j.getUUID();
@@ -571,6 +638,8 @@ public final class Pirateo {
 				}
 				if (a != null) {
 					a.contestar("");
+				} else if (p.abierta && conVentana(j)) {
+					enviar(j, p, PirateoPayload.SIGUE);
 				} else if (!dibujo) {
 					Juegos.titulo(j, ahora < 0 ? " " : p.serie.get(ahora).pinta(), "&7Ronda " + (p.ronda + 1) + " de " + RONDAS.length, 0, SE_VE + 4, 0);
 				}
@@ -607,6 +676,9 @@ public final class Pirateo {
 
 	private static void fallar(ServerPlayer j, String porque) {
 		Prueba p = PRUEBAS.remove(j.getUUID());
+		if (p != null) {
+			terminar(j, p, PirateoPayload.FALLADA, porque + ".");
+		}
 		cerrar(j);
 		sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.6F);
 		j.sendSystemMessage(Texto.aviso(porque));
@@ -667,10 +739,13 @@ public final class Pirateo {
 				if (p.empezada) {
 					correr(j, p, t);
 				}
-				if ((p.hasta - t) % 20 == 0 && PRUEBAS.get(id) == p && j.containerMenu instanceof Aparato a) {
-					a.contestar(""); // El reloj
-				}
 				if ((p.hasta - t) % 20 == 0 && PRUEBAS.get(id) == p) {
+					// El reloj.
+					if (j.containerMenu instanceof Aparato a) {
+						a.contestar("");
+					} else if (p.abierta && conVentana(j)) {
+						enviar(j, p, PirateoPayload.SIGUE);
+					}
 					sigue(j, p);
 				}
 			}
@@ -733,8 +808,8 @@ public final class Pirateo {
 			return null;
 		}
 		if (mano == InteractionHand.MAIN_HAND) {
-			if (Formularios.usa(j)) {
-				Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Saqueo(id, inventario, j, b, p.immutable()), Component.empty()), Saqueo.ELIGE);
+			if (Formularios.usa(j) || VentanaDeMenu.usa(j)) {
+				Botonera.mostrar(j, Saqueo.ELIGE, (id, inventario) -> new Saqueo(id, inventario, j, b, p.immutable()));
 			} else {
 				j.openMenu(new Registro(j, b, p.immutable()));
 			}
@@ -907,6 +982,34 @@ public final class Pirateo {
 			this.colocar();
 		}
 
+		// --- Con el modpack, su ventana (cliente/BotinPropio.java) ---
+
+		@Override
+		protected boolean enVentana() {
+			return true;
+		}
+
+		@Override
+		protected VentanaDeMenu ventana(String frase) {
+			Asalto a = suyo(this.base, this.jugador.getUUID());
+			VentanaDeMenu v = new VentanaDeMenu(this.jugador, "botin", "base", "Botín").dato("quedan", a == null ? 0 : a.quedan).dato("segundos", a == null ? 0 : Math.max(0, (a.hasta - ahora()) / 20));
+			if (!frase.equals(ELIGE)) {
+				v.dato("dice", frase);
+			}
+			Container c = HopperBlockEntity.getContainerAt(this.jugador.level(), this.sitio);
+			for (int i = 0; c != null && i < c.getContainerSize(); i++) {
+				if (!c.getItem(i).isEmpty()) {
+					int n = i;
+					ItemStack visto = c.getItem(i).copy();
+					v.cosa(String.valueOf(i), "", null, visto, VentanaDeMenu.marcas("hay", i, "no", guarda(visto) ? 1 : null), List.of(() -> this.llevarse(n, visto)));
+				}
+			}
+			for (int i = 0; a != null && i < a.pilas.size(); i++) {
+				v.cosa("s" + i, "", null, a.pilas.get(i), VentanaDeMenu.marca("saco", i), List.of());
+			}
+			return v;
+		}
+
 		/** Se ve el sitio que queda para el botín. */
 		@Override
 		protected boolean inventario() {
@@ -987,6 +1090,7 @@ public final class Pirateo {
 			ItemStack suya = c.removeItemNoUpdate(n);
 			c.setChanged();
 			a.botin.add(suya.getHoverName().copy().append(suya.getCount() > 1 ? " ×" + suya.getCount() : ""));
+			a.pilas.add(suya.copy());
 			this.jugador.getInventory().add(suya);
 			if (a.quedan-- == BOTIN) {
 				Bases.asaltada(this.base);

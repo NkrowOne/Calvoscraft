@@ -117,7 +117,7 @@ class TiendaPropia extends MenuPropio {
 		if (this.reparto == null || this.repartida != w * 10_000 + h) {
 			this.repartida = w * 10_000 + h;
 			this.reparto = this.repartir(p, l, dw - 12, alto - baja - pie - 10);
-			this.reparto[3] = Math.clamp(this.hay("tinte") && !this.hay("lee") ? 2 : l.stream().mapToInt(b -> Parrafo.lineas(p, b.ayuda, izq - 26)).max().orElse(2), 2, (int) Math.max(2, (alto - 10 - ESCENA - ficha) / Parrafo.LINEA));
+			this.reparto[3] = Math.clamp(l.stream().filter(b -> !this.telas(b)).mapToInt(b -> Parrafo.lineas(p, b.ayuda, izq - 26)).max().orElse(2), 2, (int) Math.max(2, (alto - 10 - ESCENA - ficha) / Parrafo.LINEA));
 		}
 		int lineas = (int) this.reparto[3];
 		ficha += lineas * Parrafo.LINEA;
@@ -289,7 +289,7 @@ class TiendaPropia extends MenuPropio {
 			der -= an + 10;
 		}
 		this.grande(p, nombre(mira), tx, y + 26, der - tx);
-		if (this.hay("tinte") && !this.hay("lee")) {
+		if (this.telas(mira)) {
 			this.tintes(p, tx, y + 38, w - 28);
 		} else {
 			this.explicacion.pintar(p, mira.ayuda == null ? "" : mira.ayuda, x + 13, y + 36, w - 26, lineas, false, VentanaPropia.BLANCO);
@@ -310,6 +310,11 @@ class TiendaPropia extends MenuPropio {
 
 	private static Identifier hambre(String cual) {
 		return Identifier.withDefaultNamespace("textures/gui/sprites/hud/food_" + cual + ".png");
+	}
+
+	/** Si en su ficha van los colores en lugar de su explicación. Lo que ya es suyo no cambia de color aquí. */
+	private boolean telas(Boton b) {
+		return this.hay("tinte") && !this.hay("lee") && !b.marcas.containsKey("suyo");
 	}
 
 	/** Los colores de las telas. */

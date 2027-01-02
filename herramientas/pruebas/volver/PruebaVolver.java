@@ -566,7 +566,8 @@ public final class PruebaVolver implements ModInitializer {
 					}));
 				}
 			}
-			PruebaVolver.this.formulario = Map.of("titulo", titulo, "texto", texto, "botones", botones);
+			// Como los manda FormulariosGeyser: con los «%» dobles. Los campos de medida fija cuentan con ello.
+			PruebaVolver.this.formulario = Map.of("titulo", titulo.replace("%", "%%"), "texto", texto.replace("%", "%%"), "botones", botones.stream().map(b -> new String[] {b[0].replace("%", "%%"), b[1]}).toList());
 			PruebaVolver.this.delante = new Pantalla(titulo.startsWith("perfil:") ? "Mi perfil" : corto(limpio(titulo)), limpio(titulo), l, "formulario");
 			return true;
 		}

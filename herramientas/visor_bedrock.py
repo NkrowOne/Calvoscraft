@@ -1448,7 +1448,7 @@ class Letra:
         """(dibujo, alto sobre la línea, avance, si lleva sus colores) de una letra, en puntos."""
         if ch in self.glifos:
             return self.glifos[ch]
-        if ch == " ":
+        if ch in " \u00a0":
             g = (None, 0, 4, False)
         elif ch == "·":
             # La única que se ha visto distinta de la de Java en las capturas: una rayita corta y muy separada.

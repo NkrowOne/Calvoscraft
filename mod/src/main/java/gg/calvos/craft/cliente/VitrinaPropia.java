@@ -8,6 +8,7 @@ import gg.calvos.craft.cliente.VentanaPropia.Boton;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.ItemDisplayEntityRenderState;
@@ -394,13 +395,18 @@ abstract class VitrinaPropia {
 
 	/** @param base a qué altura de la pieza, en bloques desde su centro, toca el suelo. @param vuelta hacia dónde está vuelta */
 	final void pieza(Pintor p, Figura f, float x, float y, float w, float h, float medio, float suelo, float base, float bloque, float cabeceo, float vuelta) {
+		pieza(this.ventana.lienzo, p, f, x, y, w, h, medio, suelo, base, bloque, cabeceo, vuelta);
+	}
+
+	/** La misma, en una pantalla que no es de estas. */
+	static void pieza(GuiGraphicsExtractor lienzo, Pintor p, Figura f, float x, float y, float w, float h, float medio, float suelo, float base, float bloque, float cabeceo, float vuelta) {
 		f.estado.entityYRot = 180 - vuelta;
 		float u = p.unidad(), alto = suelo + base * bloque * Mth.cos(cabeceo * Mth.DEG_TO_RAD);
 		int x0 = Math.round(x * u), y0 = Math.round(y * u), x1 = Math.round((x + w) * u), y1 = Math.round((y + h) * u);
-		this.ventana.lienzo.pose().pushMatrix();
-		this.ventana.lienzo.pose().identity();
-		this.ventana.lienzo.entity(f.estado, bloque * u, new Vector3f((medio * u - (x0 + x1) / 2F) / (bloque * u), (alto * u - (y0 + y1) / 2F) / (bloque * u), 0), new Quaternionf().rotateZ(Mth.PI).rotateX(-cabeceo * Mth.DEG_TO_RAD), null, x0, y0, x1, y1);
-		this.ventana.lienzo.pose().popMatrix();
+		lienzo.pose().pushMatrix();
+		lienzo.pose().identity();
+		lienzo.entity(f.estado, bloque * u, new Vector3f((medio * u - (x0 + x1) / 2F) / (bloque * u), (alto * u - (y0 + y1) / 2F) / (bloque * u), 0), new Quaternionf().rotateZ(Mth.PI).rotateX(-cabeceo * Mth.DEG_TO_RAD), null, x0, y0, x1, y1);
+		lienzo.pose().popMatrix();
 	}
 
 	/** La misma, girando sobre su propio centro: los escudos y otros objetos no lo tienen en el origen de su modelo. */
