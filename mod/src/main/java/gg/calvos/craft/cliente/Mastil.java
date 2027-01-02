@@ -427,7 +427,7 @@ final class Mastil {
 		float alto = y(0, .24F) * (1 - arriba) + Repaso.CIELO * p.alto * arriba;
 		ROTULO.dibuja(p, dice, false, false, medio, fin ? Repaso.indicacion(p) : alto - 12, dt);
 		if (Riff.anda()) {
-			Puntuacion.aviso(p, medio, alto - 24, ahora);
+			Puntuacion.aviso(p, medio, alto - (dice.isEmpty() ? 24 : 36), ahora);
 		}
 		if (fin) {
 			Repaso.dibuja(p, hace / 1000F);

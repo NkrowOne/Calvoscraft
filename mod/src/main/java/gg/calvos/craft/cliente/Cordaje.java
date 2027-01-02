@@ -166,7 +166,7 @@ final class Cordaje {
 			Puntuacion.dibuja(p, izq + 10, der - 10, arriba + PRIMERA + 2.5F * ENTRE, ahora, dt);
 			// Encima del acorde: a su altura, lo taparía.
 			Puntuacion.juicio(p, linea, arriba + PRIMERA - 41, true, ahora);
-			Puntuacion.aviso(p, p.ancho / 2F, arriba - 24, ahora);
+			Puntuacion.aviso(p, p.ancho / 2F, arriba - (indicacion().isEmpty() ? 24 : 34), ahora);
 		}
 		if (acabada) {
 			Repaso.dibuja(p, (ahora - terminada) / 1000F);
