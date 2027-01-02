@@ -9,7 +9,7 @@ import json
 from PIL import ImageFont
 
 from generar_menu_inmobiliaria import SOMBRA, en, mapa
-from generar_menu_ivy import BLANCO, CARTA, CARTA2, ESPACIOS, ORO, RAIZ, RES, TITULO, Lienzo, piezas, velo
+from generar_menu_ivy import BLANCO, CARTA, CARTA2, ENCENDIDA, ESPACIOS, LUZ, ORO, RAIZ, RES, TITULO, Lienzo, piezas, velo
 from generar_menu_misiones import DATOS, FINO, Hoja
 from generar_menu_monedas import LETRAS
 from plano_ciudad import BARRIOS, datos
@@ -69,16 +69,15 @@ def destinos(postes):
 
 
 def cerca(postes):
-    """El plano y las filas vacías: el nombre y la distancia los escribe el juego. La primera, la del más cercano, con el borde dorado."""
+    """El plano y las filas vacías: el nombre y la distancia los escribe el juego. La primera, la del más cercano, encendida."""
     l = Lienzo(4, 34, 168, 161)
     mapa(l, 0.42)
     for m in postes:
         senal(l, m)
     for n, y in enumerate(CERCA):
         l.caja(97.5, y + 0.8, 73.5, ALTO, 6, SOMBRA)
-        l.caja(97.5, y, 73.5, ALTO, 6, CARTA2 if n else ORO)
-        g = 1 if n == 0 else 0.7
-        l.caja(97.5 + g, y + g, 73.5 - 2 * g, ALTO - 2 * g, 6 - g, CARTA)
+        l.caja(97.5, y, 73.5, ALTO, 6, CARTA2 if n else LUZ)
+        l.caja(98.2, y + 0.7, 72.1, ALTO - 1.4, 5.3, CARTA if n else ENCENDIDA)
     l.texto("Más lejos", 100, 134.8, 6.6, BLANCO)
     return l.lista()
 
@@ -102,11 +101,11 @@ def aqui(m):
 
 
 def marco(m):
-    """Su nombre, con el borde dorado."""
+    """Su nombre, encendido, sin marco."""
     x, y, w = hueco(m)
     l = Lienzo(int(x), int(y), round(w) + 2, 18)
-    l.caja(x, y, w, ALTO, 6, ORO)
-    l.caja(x + 1, y + 1, w - 2, ALTO - 2, 5, CARTA)
+    l.caja(x, y, w, ALTO, 6, LUZ)
+    l.caja(x + 0.7, y + 0.7, w - 1.4, ALTO - 1.4, 5.3, ENCENDIDA)
     celda(l, m, x, y, w)
     return l.lista()
 

@@ -287,7 +287,7 @@ abstract class MenuEscaparate extends Botonera {
 				t.append(this.casilla("material", columna, this.fondo(x)));
 			}
 			if (x.clave.equals(a.clave)) {
-				t.append(this.casilla("cerco", columna, ORO));
+				t.append(this.casilla("foco", columna, Toldo.FOCO));
 			}
 		}
 		List<String> nombre = LAMINA.partir(a.nombre, 8.5, ANCHO);

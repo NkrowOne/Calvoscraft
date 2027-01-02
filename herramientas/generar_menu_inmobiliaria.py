@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import puesto
-from generar_menu_ivy import BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, ORO, RAIZ, RES, SUAVE, TITULO, Lienzo, letra, moneda, piezas
+from generar_menu_ivy import BLANCO, CARTA, CARTA2, E, ENCENDIDA, ESPACIOS, LINEA, LUZ, ORO, RAIZ, RES, SUAVE, TITULO, Lienzo, letra, moneda, piezas
 from generar_menu_misiones import DATOS, FINO, Hoja
 from generar_menu_monedas import LETRAS
 from plano_ciudad import BARRIOS, NOMBRES, barrio, datos, mascara, suelo
@@ -107,11 +107,11 @@ def zonas():
 
 
 def marco(b):
-    """La zona elegida, con el borde dorado."""
+    """La zona elegida, encendida, sin marco."""
     y = FILAS[ZONAS.index(b)]
     l = Lienzo(97, int(y), 75, 19)
-    l.caja(DERECHA, y, ANCHO, 16.6, 6, ORO)
-    l.caja(DERECHA + 1, y + 1, ANCHO - 2, 14.6, 5, CARTA)
+    l.caja(DERECHA, y, ANCHO, 16.6, 6, LUZ)
+    l.caja(DERECHA + 0.7, y + 0.7, ANCHO - 1.4, 15.2, 5.3, ENCENDIDA)
     linea(l, b, y)
     return l.lista()
 

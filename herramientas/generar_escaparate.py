@@ -340,8 +340,14 @@ def etiqueta(clase):
     return l.lista()
 
 
-def cerco(ancho=18, r=4):
-    return puesto.marco(ancho, r)
+def cerco(w, r):
+    """El aro del color elegido."""
+    l, dentro = Lienzo(0, 0, w, 18), Lienzo(0, 0, w, 18)
+    l.caja(0.2, 0.2, w - 0.4, 17.6, r, BLANCO)
+    dentro.caja(1.6, 1.6, w - 3.2, 14.8, r - 1.2, BLANCO)
+    im = l.lista()
+    im.putalpha(ImageChops.subtract(im.getchannel("A"), dentro.lista().getchannel("A")))
+    return im
 
 
 def relleno(opaco):
@@ -388,7 +394,7 @@ def main():
         "pestana": {},
         "colores": piezas(muestras(), 97, 71, letras, prov, "escaparate_colores"),
         "color": [puesto.suelta(cerco(17, 6.7), 71 + 18 * f, letras, prov, f"escaparate_color{f}") for f in range(3)],
-        "cerco": [puesto.suelta(cerco(), 139 + a, letras, prov, f"escaparate_cerco{n}") for n, a in enumerate((0, CRECE))],
+        "foco": [puesto.suelta(puesto.foco(), 139 + a, letras, prov, f"escaparate_foco{n}") for n, a in enumerate((0, CRECE))],  # Lo elegido, como en los demás puestos.
         "material": [puesto.suelta(relleno(120), 139 + a, letras, prov, f"escaparate_material{n}") for n, a in enumerate((0, CRECE))],
         "botones": {c: {w: puesto.suelta(boton(w, c), FRANJA, letras, prov, f"escaparate_boton_{c}{w}") for w in ANCHOS} for c in BOTONES},
         "pildora": {w: puesto.suelta(pildora(w), FRANJA, letras, prov, f"escaparate_pildora{w}") for w in (53, 166)},

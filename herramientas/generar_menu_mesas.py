@@ -11,13 +11,13 @@ import re
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageChops
 
 import cerdos as dibujos
 from cerdos import CALLES
 from esculpir_mesas import cerdos, leer
 from generar_menu_calvomatica import escritura
-from generar_menu_ivy import BLANCO, E, ESPACIOS, ORO, ORO2, RAIZ, RES, SS, TINTA, TITULO, Lienzo, corona, piezas, tono
+from generar_menu_ivy import BLANCO, E, ESPACIOS, LUZ, ORO, ORO2, RAIZ, RES, SS, TINTA, TITULO, Lienzo, corona, piezas, tono
 from puesto import suelta
 
 GRANATE, GRANATE2, OSCURO = (134, 34, 50), (84, 20, 34), (34, 14, 20)
@@ -151,16 +151,20 @@ def selector(l, y, r, letra, alto):
         ficha(l, x + 17.2, y + alto / 2 - 0.4, r, v, letra)
 
 
+def encendida(lienzo, caja, r, canto=0.9):
+    """Lo elegido, sin marco dorado: el canto claro y, por encima del dibujo, un velo de luz que lo enciende. @param caja x, y, ancho y alto"""
+    x, y, w, h = caja
+    filo, dentro = Lienzo(*lienzo), Lienzo(*lienzo)
+    filo.caja(x, y, w, h, r, LUZ)
+    dentro.caja(x + canto, y + canto, w - 2 * canto, h - 2 * canto, r - canto, BLANCO)
+    im = filo.lista()
+    im.putalpha(ImageChops.subtract(im.getchannel("A"), dentro.lista().getchannel("A").point(lambda a: round(a * 0.76))))
+    return im
+
+
 def elegida(alto, ancho=34.4):
     # En píxeles enteros: si no, el juego la encoge un poco y corre lo que se dibuja detrás.
-    marco = 0, 0, math.ceil(ancho) + 1, math.ceil(alto) + 2
-    l = Lienzo(*marco)
-    l.caja(0.2, 0.8, ancho + 0.8, alto + 0.6, 6.3, HILO)
-    im = l.lista()
-    dentro = Lienzo(*marco)
-    dentro.caja(1, 1.6, ancho - 0.8, alto - 1, 5.5, BLANCO)
-    im.putalpha(Image.fromarray((np.asarray(im.getchannel("A")).astype(int) * (255 - np.asarray(dentro.lista().getchannel("A"))) // 255).astype("uint8")))
-    return im
+    return encendida((0, 0, math.ceil(ancho) + 1, math.ceil(alto) + 2), (0.2, 0.8, ancho + 0.8, alto + 0.6), 6.3)
 
 
 # --- Lo común ------------------------------------------------------------------------------------------------------------------
@@ -376,14 +380,8 @@ def carrera():
 
 
 def marco(x=0):
-    """El filo del cerdo elegido. @param x medio píxel en la columna del medio, que es donde empieza su casilla"""
-    l = Lienzo(0, 0, 56, 36)
-    l.caja(x, 0, 55, 36, 7, HILO)
-    dentro = Lienzo(0, 0, 56, 36)
-    dentro.caja(x + 1.8, 1.8, 51.4, 32.4, 5.2, BLANCO)
-    im = l.lista()
-    im.putalpha(Image.fromarray((np.asarray(im.getchannel("A")).astype(int) * (255 - np.asarray(dentro.lista().getchannel("A"))) // 255).astype("uint8")))
-    return im
+    """El cerdo elegido. @param x medio píxel en la columna del medio, que es donde empieza su casilla"""
+    return encendida((0, 0, 56, 36), (x, 0, 55, 36), 7)
 
 
 def fichas_arriba():

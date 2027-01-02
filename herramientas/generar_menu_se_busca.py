@@ -10,7 +10,7 @@ import random
 
 from PIL import Image, ImageDraw, ImageFont
 
-from generar_menu_ivy import BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, ORO, RAIZ, RES, SS, SUAVE, TITULO, Lienzo, moneda, piezas, velo
+from generar_menu_ivy import BLANCO, CARTA, CARTA2, E, ENCENDIDA, ESPACIOS, LINEA, LUZ, ORO, RAIZ, RES, SS, SUAVE, TITULO, Lienzo, moneda, piezas, velo
 from generar_menu_misiones import DATOS, FINO
 from generar_menu_monedas import LETRAS
 
@@ -142,10 +142,10 @@ def reparto():
 def importe(y, elegido):
     l = Lienzo(60, round(y - 1.6), 112, 18)
     l.caja(62, y + 0.8, 108, 15.4, 6, (10, 16, 32))
-    l.caja(62, y, 108, 15.4, 6, ORO if elegido else LINEA)
-    l.caja(62.8, y + 0.8, 106.4, 13.8, 5.2, (46, 58, 92) if elegido else CARTA)
+    l.caja(62, y, 108, 15.4, 6, LUZ if elegido else LINEA)
+    l.caja(62.8, y + 0.8, 106.4, 13.8, 5.2, ENCENDIDA if elegido else CARTA)
     moneda(l, 69.6, y + 7.7, 3.4)
-    c = ORO if elegido else SUAVE
+    c = BLANCO if elegido else SUAVE
     l.trazo([(106, y + 7.7), (122, y + 7.7)], 1, c)
     l.trazo([(119, y + 5.2), (122, y + 7.7), (119, y + 10.2)], 1, c)
     return l.lista()

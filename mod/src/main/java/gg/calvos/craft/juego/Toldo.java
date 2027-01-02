@@ -9,7 +9,9 @@ import net.minecraft.server.level.ServerPlayer;
 /** Lo que comparten los puestos de la plaza: el toldo con quien atiende, el monedero, los estantes y las etiquetas de los precios. Lo dibuja herramientas/puesto.py. */
 final class Toldo {
 	private static final Lamina LAMINA = new Lamina("menu_puesto.json", "puesto");
-	private static final int CLARO = 0xF4F7FF, FOCO = 0xFFF3D2, TINTA = 0x3A2408, CASILLA = 0x84DE9E;
+	private static final int CLARO = 0xF4F7FF, TINTA = 0x3A2408, CASILLA = 0x84DE9E;
+	/** La luz que cae sobre lo elegido en un estante. */
+	static final int FOCO = 0xFFF3D2;
 	/** Donde se pone el objeto de la ficha. */
 	static final int PEANA = 64;
 	/** Los precios: los normales y los que no puede pagar. */

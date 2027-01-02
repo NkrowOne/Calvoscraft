@@ -12,7 +12,7 @@ from PIL import Image, ImageChops, ImageFont
 
 import cerdos
 from generar_menu_ivy import (
-    ALTO, ANCHO, BLANCO, CARTA, CARTA2, CORAL, E, ESPACIOS, HONDO, LINEA, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono, velo,
+    ALTO, ANCHO, BLANCO, CARTA, CARTA2, CORAL, E, ENCENDIDA, ESPACIOS, HONDO, LINEA, LUZ, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono, velo,
 )
 from retrato_candela import retrato
 
@@ -158,8 +158,9 @@ def ojo(modo):
 
 def marco(estado):
     l = Lienzo(0, 0, 54, 18)
-    l.caja(0.6, 0.6, 52.8, 16.8, 6, (LINEA, LINEA, VERDE, ORO)[estado])  # las esquinas, como las del contorno del modpack
-    l.caja(1.4, 1.4, 51.2, 15.2, 5.2, (30, 42, 70) if estado == 0 else (50, 72, 118))
+    # Las esquinas, como las del contorno del modpack. La elegida, la última, se enciende: sin marco dorado.
+    l.caja(0.6, 0.6, 52.8, 16.8, 6, (LINEA, LINEA, VERDE, LUZ)[estado])
+    l.caja(1.4, 1.4, 51.2, 15.2, 5.2, ((30, 42, 70), (50, 72, 118), (50, 72, 118), ENCENDIDA)[estado])
     return l.lista()
 
 

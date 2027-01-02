@@ -1438,7 +1438,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_cerco0.png",
+   "file": "calvoscraft:font/escaparate_foco0.png",
    "height": 18,
    "ascent": -126,
    "chars": [
@@ -1447,7 +1447,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/escaparate_cerco1.png",
+   "file": "calvoscraft:font/escaparate_foco1.png",
    "height": 18,
    "ascent": -144,
    "chars": [
