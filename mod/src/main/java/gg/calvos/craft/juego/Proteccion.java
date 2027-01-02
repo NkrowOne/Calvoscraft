@@ -360,6 +360,9 @@ public final class Proteccion {
 		Bases.Base b = Bases.en(j.level(), p.getX(), p.getZ());
 		if (b != null) {
 			alColocar(j, "base", Torretas.deQuien(b));
+			if (j instanceof ServerPlayer sp && coloca(j.getMainHandItem())) {
+				PiezaBase.observar(sp, b, p);
+			}
 			return;
 		}
 		int zona = Plano.zona(p.getX(), p.getZ());

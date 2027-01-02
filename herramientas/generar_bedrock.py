@@ -28,6 +28,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import cartel_carrera
 import cerdos
+import esculpir_centinela
 import esculpir_contrarreloj
 import esculpir_juegos
 import esculpir_salas
@@ -1187,7 +1188,7 @@ def obras():
     modelos += [("descartada/base", 4), ("descartada/tapa", 4), ("descartada/cristal", 4)]
     # Los postes para ir de un barrio a otro (ver Postes.java); lo que gira encima, en postes().
     modelos += [(f"poste/{q['id']}", 1) for q in datos_ciudad()["postes"]]
-    modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/atril_roto", 1), ("base/torreta", 1), ("base/ballesta", 1), ("base/aparato", esculpir_pirata.ESCALA), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga")), ("asalto/trono", 0.75)]
+    modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), *((f"base/{n}", 1) for n in esculpir_centinela.PIEZAS), ("base/torreta", 1), ("base/ballesta", 1), ("base/aparato", esculpir_pirata.ESCALA), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga")), ("asalto/trono", 0.75)]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     modelos += [(f"juego/{n}", q[1]) for n, q in esculpir_contrarreloj.PIEZAS.items()]
     # Lo que está quieto en el Casino (ver SalaSuerte.java); lo que se mueve, en suerte().
@@ -1215,6 +1216,7 @@ def obras():
     SUBE = {"casita/frutos": 5.5}
     sitios = {"arma/piano": (18.6 * 16 / 22, 20 * 16 / 22, 0), **{m: (0, -16 * a, 0) for m, a in SUBE.items()}}
     vivas = {q["m"]: "echada" if "tumbada" in q else q["modo"] for q in ciudad["figuras"]}
+    vivas |= {"base/atril_cabeza": "giro", "base/atril_haz_cristal": "giro"}  # Al ritmo de PiezaBase.VUELTA_CABEZA.
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
     guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
