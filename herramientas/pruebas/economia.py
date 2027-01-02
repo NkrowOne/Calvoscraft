@@ -208,6 +208,7 @@ BARATOS, CAROS = sorted(p for _, p in PROPIOS if p < FERIA[0]), sorted(p for _, 
 AMBIENTES = [int(p) for p in todos("Ambientes.java", r'new Ambiente\("\w+", "[^"]+", "[^"]+", "\w+", (\d+),', 5)]
 CAPRICHOS = [int(p) for p in todos("Caprichos.java", r'new Capricho\("\w+", "[^"]+", (\d+),', 12)]
 PORTICOS, TITULOS = CAPRICHOS[:6], CAPRICHOS[6:]
+AURAS = [int(p) for p in todos("Auras.java", r'new Aura\("\w+", "[^"]+", Rareza\.\w+, 0x\w+, (\d+),', 12)]
 PASE_VIP, COPA = numero("Fiesta.java", "PASE"), numero("Fiesta.java", "BEBIDA")  # sala VIP, una sola vez, y coctelería
 BAUL, MOCHILA = numeros("Baul.java", "PRECIOS")[1:], numeros("Mochila.java", "PRECIOS")
 aspectos = fuente("Aspectos.java")
@@ -240,6 +241,8 @@ METAS = [
     ("Juguete caro", "Ocio", CAROS[0], {"7 h": 6, "21 h": 3}),
     ("El juguete más caro", "Ocio", CAROS[-1], {"21 h": 8}),
     ("Título", "Ocio", TITULOS[0], {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
+    ("Aura más barata", "Ocio", min(AURAS), {"3 h": 3, "7 h": 1}),
+    ("Aura más cara", "Ocio", max(AURAS), {"21 h": 6}),  # para presumir, como los aspectos exclusivos
     ("Pórtico más barato", "Vivienda", min(PORTICOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
     ("Ambiente más barato", "Vivienda", min(AMBIENTES), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
     ("Ambiente más caro", "Vivienda", max(AMBIENTES), {"3 h": 4, "7 h": 2}),
@@ -268,7 +271,7 @@ def permanentes():
     return {
         "Armas especiales": sum(ARMAS[tramo[r]] for r in armas), "Juguetes, instrumentos y espalda": sum(FERIA[tramo[r]] for r in objetos), "Objetos con precio propio": sum(p for _, p in PROPIOS),
         "Escudos": sum(ESCUDOS), "Aspectos": sum(ASPECTOS), "Aspectos exclusivos": sum(EXCLUSIVOS), "Parcelas mediana y grande": MEDIANA + GRANDE, "Pórticos": sum(PORTICOS), "Ambientes": sum(AMBIENTES),
-        "Baúl": sum(BAUL), "Mochila": sum(MOCHILA) + 900, "Pase VIP": PASE_VIP, "Títulos": sum(TITULOS),
+        "Baúl": sum(BAUL), "Mochila": sum(MOCHILA) + 900, "Pase VIP": PASE_VIP, "Títulos": sum(TITULOS), "Auras": sum(AURAS),
     }
 
 

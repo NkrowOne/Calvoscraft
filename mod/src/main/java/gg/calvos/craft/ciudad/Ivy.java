@@ -330,7 +330,7 @@ public final class Ivy {
 		}
 		if (t % 20 == 0) {
 			boolean hay = n.isPositionEntityTicking(BlockPos.containing(x, y, z)) && n.players().stream().anyMatch(j -> j.distanceToSqr(x, y, z) < APARECE * APARECE);
-			if (!hay || PIEZAS.stream().anyMatch(Entity::isRemoved)) {
+			if (!hay || Nube.perdida() || PIEZAS.stream().anyMatch(Entity::isRemoved)) {
 				desmontar();
 			}
 			if (hay && PIEZAS.isEmpty()) {
@@ -357,7 +357,7 @@ public final class Ivy {
 		}
 		// Nube va a su derecha, medio paso por detrás.
 		double a = Math.toRadians(cuerpo);
-		Nube.tick(nivel, t, px - 1.1 * Math.cos(a) + 0.15 * Math.sin(a), pz - 1.1 * Math.sin(a) - 0.15 * Math.cos(a), cuerpo);
+		Nube.seguir(px - 1.1 * Math.cos(a) + 0.15 * Math.sin(a), pz - 1.1 * Math.sin(a) - 0.15 * Math.cos(a), px, pz, cuerpo);
 		if (t % 34 == 0) {
 			aire = !aire;
 			if (ocupadaHasta <= t && destino == null) {

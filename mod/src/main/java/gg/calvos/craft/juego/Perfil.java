@@ -37,8 +37,6 @@ import net.minecraft.world.level.Level;
 public final class Perfil {
 	/** Lo que caben en «Para hoy» y en la lista de amigos. */
 	private static final int FILAS = 4;
-	/** Durante cuánto tiempo, en tics, una ventana que se abre desde aquí lleva la flecha de volver. */
-	private static final int CAMINO = 30 * 20;
 	private static final int ANCHO = 122;
 
 	private enum Pestana {
@@ -189,7 +187,6 @@ public final class Perfil {
 		}
 	}
 
-	private static final Map<UUID, Integer> ABIERTO = new HashMap<>();
 	private static final Map<UUID, Pestana> ULTIMA = new HashMap<>();
 
 	private Perfil() {
@@ -227,22 +224,7 @@ public final class Perfil {
 	}
 
 	public static void olvidar(UUID id) {
-		ABIERTO.remove(id);
 		ULTIMA.remove(id);
-	}
-
-	private static int ahora() {
-		return CalvosCraft.servidor().getTickCount();
-	}
-
-	/** Si la ventana que se va a abrir viene de aquí: entonces lleva la flecha de volver en lugar del aspa. */
-	static boolean camino(ServerPlayer j) {
-		Integer hasta = ABIERTO.get(j.getUUID());
-		if (hasta == null || hasta < ahora()) {
-			return false;
-		}
-		ABIERTO.put(j.getUUID(), ahora() + CAMINO);
-		return true;
 	}
 
 	/** Las dibuja quien lleva el modpack que trae este menú, el mismo que estrena los amigos en el mapa. Uno más viejo recibe las ventanas sueltas. */
@@ -253,22 +235,23 @@ public final class Perfil {
 	/** @param pedida null para la última que se vio */
 	private static void mostrar(ServerPlayer j, Pestana pedida) {
 		UUID id = j.getUUID();
-		ABIERTO.remove(id);
 		Recordatorio.visto(j);
 		int nuevos = Buzon.nuevos(id);
 		if (dibuja(j)) {
-			propia(j, pedida, nuevos);
-		} else {
-			Pestana p = pedida != null ? pedida : ULTIMA.getOrDefault(id, Pestana.HOY);
-			ULTIMA.put(id, p);
-			if (Formularios.usa(j)) {
-				enTarjetas(j, p, nuevos);
-			} else {
-				suelta(j, p, nuevos);
-			}
+			Camino.orden(j, COMO_ESTABA, () -> propia(j, pedida, nuevos));
+			return;
 		}
-		ABIERTO.put(id, ahora() + CAMINO);
+		Pestana p = pedida != null ? pedida : ULTIMA.getOrDefault(id, Pestana.HOY);
+		ULTIMA.put(id, p);
+		if (Formularios.usa(j)) {
+			Camino.orden(j, COMO_ESTABA, () -> enTarjetas(j, p, nuevos));
+		} else {
+			Camino.orden(j, "perfil " + p.clave(), () -> suelta(j, p, nuevos));
+		}
 	}
+
+	/** Cómo se vuelve a él cuando todas sus pestañas están en la misma ventana. */
+	private static final String COMO_ESTABA = "perfil volver";
 
 	private static void propia(ServerPlayer j, Pestana pedida, int nuevos) {
 		List<ActionButton> botones = new ArrayList<>();
@@ -297,6 +280,7 @@ public final class Perfil {
 			Buzon.vistos(j.getUUID());
 		}
 		List<Opcion> azulejos = l.stream().filter(o -> o.forma == Forma.AZULEJO).toList();
+		Camino.Paso paso = Camino.ventana(j, "Mi perfil", Perfil::volver);
 		String rango = Rango.nombre(j.getUUID());
 		int[] tramo = Rango.tramo(j.getUUID());
 		Aspecto a = Aspecto.perfil(j, switch (p) {
@@ -379,8 +363,11 @@ public final class Perfil {
 				secciones.forEach((nombre, suyas) -> enFilas(a, nombre, suyas));
 			}
 		}
-		a.mandar(() -> true, () -> {
-		});
+		if (paso.vuelve()) {
+			a.volver(() -> Camino.volver(j, paso));
+		}
+		Formularios.de(paso, () -> a.mandar(() -> true, () -> {
+		}));
 	}
 
 	/** Un grupo de una página de fichas: de tres en tres, con su nombre delante de la primera fila. */
@@ -438,7 +425,7 @@ public final class Perfil {
 				botones.add(Ventanas.avisa(Ventanas.discreto(Ventanas.boton(q.icono, q.nombre + (q == Pestana.AVISOS && nuevos > 0 ? " &e" + nuevos : ""), null, ANCHO, orden("/perfil " + q.clave()))), avisa));
 			}
 		}
-		Ventanas.abrir(j, "&lMi perfil" + (p == Pestana.HOY ? "" : " · " + p.nombre), true, DialogAction.CLOSE, cuerpo, List.of(), botones, p.deCiudad() ? Ventanas.boton("Volver", null, 100, orden("/perfil ciudad")) : Ventanas.boton("Cerrar", null, 100, null), 3);
+		Ventanas.abrir(j, "&lMi perfil" + (p == Pestana.HOY ? "" : " · " + p.nombre), true, DialogAction.CLOSE, cuerpo, List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 3);
 	}
 
 	private static void notificacionesSueltas(ServerPlayer j) {
@@ -449,7 +436,6 @@ public final class Perfil {
 		}
 		boolean calla = Notificaciones.silencio(j);
 		botones.add(Ventanas.discreto(Ventanas.boton("clock", calla ? "Reactivar las notificaciones" : "Silenciar una hora", null, 180, orden("/perfil silencio"))));
-		botones.add(Ventanas.discreto(Ventanas.boton("comparator", "Volver a Ajustes", null, 180, orden("/perfil ajustes"))));
 		String t = calla ? "&eSilenciadas hasta las " + Notificaciones.hasta(j) + ". &fLas peticiones, los eventos y los ataques a tu base llegan al chat."
 			: "&fElige qué avisos aparecen en tu pantalla. Si silencias las peticiones, los eventos o los ataques a tu base, llegarán al chat.";
 		Ventanas.abrir(j, "&lMi perfil · Notificaciones", true, DialogAction.CLOSE, List.of(Ventanas.texto(t)), List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 2);

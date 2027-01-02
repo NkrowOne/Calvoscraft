@@ -1406,6 +1406,9 @@ def main():
     gira = {n: suelta(f"gira_{n}", f, lado) for n, f, lado in (("moneda", esculpir_calle.moneda(), 0), ("poste", esculpir_calle.poste(), 0), ("bola", bola_espejos(), 10), ("peine", esculpir_calle.peine(), 0))}
     assert max(gira.values()) <= 250, gira
     assert max(suelta(f.__name__, f()) for f in (esculpir_calle.tren, esculpir_calle.herramientas)) <= 400
+    adornos = {"farolillo_rojo": esculpir_calle.farolillo((214, 52, 40), (34, 28, 32)), "farolillo_crema": esculpir_calle.farolillo((240, 224, 190), (150, 34, 34)),
+               "globo_rojo": esculpir_calle.globo((214, 44, 48)), "globo_lima": esculpir_calle.globo((104, 168, 62)), "globo_naranja": esculpir_calle.globo((224, 122, 44))}
+    assert max(suelta(n, f) for n, f in adornos.items()) <= 200
     suelta("haz", haz(), 34)
     assert suelta("hito_aspas", aspas(), 34.8) <= 250
     esfera()

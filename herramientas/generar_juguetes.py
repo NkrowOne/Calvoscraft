@@ -45,18 +45,18 @@ EN_MANO = {
     # No se vende: es lo que se queda en la cara. En Bedrock va como si fuera un casco.
     "nata": (J.nata, suelto(.42, alto=20), None),
 }
-#: Piezas del mundo.
+#: Piezas del mundo. Los caballos, la cabeza del dragón y el disfraz puesto se mueven: los parte y los anima generar_criaturas.py. «dino» es el disfraz entero, para quien juega sin el modpack.
 SUELTAS = {
-    "platillo": J.platillo, "bola": lambda: J.bola_disco(sola=True), "dino": lambda: J.dinosaurio(.6, True), "tiovivo": lambda: J.tiovivo(.6, True), **{f"caballo_{k}": (lambda k=k: J.caballo(k)) for k in range(4)},
-    "dragon_cabeza": J.dragon_cabeza, "dragon_tramo": J.dragon_tramo, "dragon_cola": J.dragon_cola,
+    "platillo": J.platillo, "bola": lambda: J.bola_disco(sola=True), "dino": lambda: J.dinosaurio(.6, True), "tiovivo": lambda: J.tiovivo(.6, True),
+    "dragon_tramo": J.dragon_tramo, "dragon_cola": J.dragon_cola,
 }
 
 
 #: Lo que mide en el mundo cada uno, para Bedrock: las mismas cifras que en JuguetesDeMano.java y JuguetesGrandes.java.
 EN_BEDROCK = {
     "arma/avion": .6, "arma/cojin": .5, "arma/balon": .7, "arma/tarta_nata": .6, "arma/cometa_tiburon": .9, "juguete/platillo": 1.2, "juguete/rayo_cristal": 1.5, "juguete/charco_cristal": 1.1,
-    "juguete/bola": .9, "juguete/focos_cristal": 1.9, "juguete/pista_a": 2, "juguete/pista_b": 2, "juguete/dragon_cabeza": 2, "juguete/dragon_tramo": 2, "juguete/dragon_cola": 2,
-    "juguete/tiovivo": 2.4, **{f"juguete/caballo_{k}": 2.4 for k in range(4)},
+    "juguete/bola": .9, "juguete/focos_cristal": 1.9, "juguete/pista_a": 2, "juguete/pista_b": 2, "juguete/dragon_tramo": 2, "juguete/dragon_cola": 2,
+    "juguete/tiovivo": 2.4,
 }
 
 

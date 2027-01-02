@@ -28,6 +28,7 @@ public final class Mostrador {
 		PUESTOS.put(Arsenal.CLAVE, Arsenal::abrir);
 		PUESTOS.put(Instrumentos.CLAVE, Instrumentos::abrir);
 		PUESTOS.put(Comida.CLAVE, Comida::abrir);
+		PUESTOS.put(Barra.CLAVE, Barra::abrir);
 		PUESTOS.put(Paqueteria.CLAVE, Paqueteria::abrir);
 		PUESTOS.put(MenuTaller.CLAVE, MenuTaller::abrir);
 		// Uno por mesa del Casino. Los que no estén en la ciudad no salen.
@@ -53,7 +54,9 @@ public final class Mostrador {
 
 	/** El jugador tiene delante el menú de ese puesto. */
 	static void visto(ServerPlayer j, String clave) {
-		VISTOS.put(j.getUUID(), new Visto(clave, j.blockPosition(), System.currentTimeMillis()));
+		// Quien lo reabre sin estar junto al puesto sigue donde lo abrió: si contara desde aquí, andando poco a poco se lo llevaría puesto.
+		boolean sigue = !junto(j, clave) && reciente(j, clave);
+		VISTOS.put(j.getUUID(), new Visto(clave, sigue ? VISTOS.get(j.getUUID()).donde : j.blockPosition(), System.currentTimeMillis()));
 	}
 
 	public static void salir(UUID id) {
@@ -62,10 +65,32 @@ public final class Mostrador {
 
 	/** Si su orden abre el menú sin más: está junto al puesto o acaba de salir de su menú. */
 	static boolean aMano(ServerPlayer j, String clave) {
-		JsonObject m = Boceto.DATOS.getAsJsonObject(clave);
-		if (m != null && Proteccion.ciudad(j) && Math.abs(j.getX() - m.get("x").getAsDouble()) <= CERCA && Math.abs(j.getZ() - m.get("z").getAsDouble()) <= CERCA && Math.abs(j.getY() - m.get("y").getAsDouble()) <= CERCA) {
+		return junto(j, clave) || reciente(j, clave);
+	}
+
+	/**
+	 * Ninguna tienda se abre de lejos: la orden, el botón del chat o el de una ventana que enseñe o venda algo de un puesto pregunta antes aquí.
+	 * @return si puede seguir; si no, se le ha señalado el camino
+	 */
+	static boolean atiende(ServerPlayer j, String clave) {
+		if (aMano(j, clave) || Vecinos.quienAtiende(clave) == null) {
+			visto(j, clave);
 			return true;
 		}
+		Seguimiento.encontrado(j, Vecinos.quienAtiende(clave)); // Si ya se lo señalaba, que no deje de hacerlo.
+		guiar(j, clave);
+		return false;
+	}
+
+	private static boolean junto(ServerPlayer j, String clave) {
+		if (clave.equals(Instrumentos.CLAVE) && Prueba.dentro(j)) {
+			return true;
+		}
+		JsonObject m = Boceto.DATOS.getAsJsonObject(clave);
+		return m != null && Proteccion.ciudad(j) && Math.abs(j.getX() - m.get("x").getAsDouble()) <= CERCA && Math.abs(j.getZ() - m.get("z").getAsDouble()) <= CERCA && Math.abs(j.getY() - m.get("y").getAsDouble()) <= CERCA;
+	}
+
+	private static boolean reciente(ServerPlayer j, String clave) {
 		Visto v = VISTOS.get(j.getUUID());
 		return v != null && v.clave.equals(clave) && System.currentTimeMillis() - v.cuando < RECIENTE && v.donde.closerThan(j.blockPosition(), SIN_MOVERSE);
 	}

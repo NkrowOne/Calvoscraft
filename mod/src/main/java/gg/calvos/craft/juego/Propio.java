@@ -143,10 +143,10 @@ public final class Propio {
 		j.sendSystemMessage(Texto.de("&fEste objeto es solo tuyo: puedes llevarlo encima o guardarlo en tu baúl"), true);
 	}
 
-	/** Si lleva alguno así en su inventario, en el cursor o en la mesa que está usando, o si lo tiene en el baúl. */
+	/** Si lleva alguno así en su inventario, en el cursor o en la mesa que está usando, o si lo tiene en el baúl o expuesto en su parcela. */
 	static boolean encima(ServerPlayer j, Predicate<ItemStack> es) {
 		AbstractContainerMenu m = j.containerMenu;
-		return Obra.lleva(j).values().stream().anyMatch(es) || es.test(m.getCarried()) || mesa(m) && m.slots.stream().anyMatch(s -> es.test(s.getItem())) || Baul.hay(j, es);
+		return Obra.lleva(j).values().stream().anyMatch(es) || es.test(m.getCarried()) || mesa(m) && m.slots.stream().anyMatch(s -> es.test(s.getItem())) || Baul.hay(j, es) || Expositor.cual(j.getUUID(), es) != null;
 	}
 
 	/** Donde puede dejarlo un momento, para encantarlo, mejorarlo o repararlo. */

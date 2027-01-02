@@ -8,6 +8,7 @@ import gg.calvos.craft.ciudad.Fiera;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.Postes;
+import gg.calvos.craft.ciudad.Recreativa;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.SalaFiestas;
@@ -359,6 +360,9 @@ public final class Proteccion {
 		Bases.Base b = Bases.en(j.level(), p.getX(), p.getZ());
 		if (b != null) {
 			alColocar(j, "base", Torretas.deQuien(b));
+			if (j instanceof ServerPlayer sp && coloca(j.getMainHandItem())) {
+				PiezaBase.observar(sp, b, p);
+			}
 			return;
 		}
 		int zona = Plano.zona(p.getX(), p.getZ());
@@ -402,8 +406,8 @@ public final class Proteccion {
 
 	public static void registrar() {
 		PlayerBlockBreakEvents.BEFORE.register((nivel, j, pos, estado, be) -> {
-			if (PiezaBase.es(estado)) {
-				return false; // Se retira desde su menú.
+			if (PiezaBase.es(estado) || Expositor.es(estado)) {
+				return false; // Se retiran desde su menú.
 			}
 			boolean ok = (puede(j, nivel, pos) || tumba(estado) && Bases.hay(nivel, pos.getX(), pos.getZ())) && !(Obra.activa(j) && Obra.cimientos(nivel, pos));
 			return ok && (deTodos(estado) || !enFranja(j, pos)) && !(j instanceof ServerPlayer sp && Miniaturas.romper(sp, pos, estado));
@@ -415,7 +419,15 @@ public final class Proteccion {
 				}
 				return InteractionResult.FAIL;
 			}
-			if (j instanceof ServerPlayer sp && Miniaturas.cancelar(sp)) {
+			if (j instanceof ServerPlayer sp && (Miniaturas.cancelar(sp) || Expositor.cancelar(sp))) {
+				return InteractionResult.FAIL;
+			}
+			if (j instanceof ServerPlayer sp && Expositor.es(nivel.getBlockState(pos))) {
+				if (golpea(sp)) {
+					Expositor.tocar(sp, pos);
+				} else if (!Bedrock.es(sp)) {
+					Expositor.golpear(sp, pos);
+				}
 				return InteractionResult.FAIL;
 			}
 			if (nivel.isClientSide()) {
@@ -433,7 +445,7 @@ public final class Proteccion {
 		UseBlockCallback.EVENT.register(Proteccion::usar);
 		// Los mods de cocina y bebidas atienden sus bloques en este mismo aviso, y antes: para ellos, la comprobación se adelanta.
 		UseBlockCallback.EVENT.addPhaseOrdering(ANTES, Event.DEFAULT_PHASE);
-		UseBlockCallback.EVENT.register(ANTES, (j, nivel, mano, golpe) -> !nivel.isClientSide() && !puede(j, nivel, golpe.getBlockPos()) && deCocina(nivel.getBlockState(golpe.getBlockPos())) ? usar(j, nivel, mano, golpe) : InteractionResult.PASS);
+		UseBlockCallback.EVENT.register(ANTES, (j, nivel, mano, golpe) -> !nivel.isClientSide() && !puede(j, nivel, golpe.getBlockPos()) && (deCocina(nivel.getBlockState(golpe.getBlockPos())) || nivel.dimension() == Level.OVERWORLD && Barra.en(golpe.getBlockPos()) != null) ? usar(j, nivel, mano, golpe) : InteractionResult.PASS);
 		UseItemCallback.EVENT.register((j, nivel, mano) -> {
 			if (!nivel.isClientSide() && sinVetados(j, mano)) {
 				return InteractionResult.FAIL;
@@ -574,7 +586,7 @@ public final class Proteccion {
 				}
 				return InteractionResult.FAIL;
 			}
-			if (e instanceof Fiera.Cabeza c) {
+			if (e instanceof Fiera.Bulto c) {
 				j.attack(c.de);
 				return InteractionResult.FAIL;
 			}
@@ -611,10 +623,10 @@ public final class Proteccion {
 		if (sinVetados(j, mano)) {
 			return InteractionResult.FAIL;
 		}
-		if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Bedrock.es(sp) && !libre(j) && (atiende(sp, golpe.getBlockPos()) || PiezaBase.es(nivel.getBlockState(golpe.getBlockPos()))) && Formularios.repetido(sp)) {
+		if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Bedrock.es(sp) && !libre(j) && (atiende(sp, golpe.getBlockPos()) || PiezaBase.es(nivel.getBlockState(golpe.getBlockPos())) || Expositor.es(nivel.getBlockState(golpe.getBlockPos()))) && Formularios.repetido(sp)) {
 			return InteractionResult.SUCCESS;
 		}
-		if (j instanceof ServerPlayer sp && (PiezaBase.usar(sp, mano, golpe) || Miniaturas.usar(sp, mano, golpe))) {
+		if (j instanceof ServerPlayer sp && (PiezaBase.usar(sp, mano, golpe) || Miniaturas.usar(sp, mano, golpe) || Expositor.usar(sp, mano, golpe) || Muestrario.usar(sp, mano, golpe))) {
 			reenviar(j);
 			return InteractionResult.SUCCESS;
 		}
@@ -645,6 +657,7 @@ public final class Proteccion {
 		}
 		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Suerte.en(pos) instanceof Consumer<ServerPlayer> suerte) {
 			if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
+				Recreativa.toca(sp, golpe.getLocation());
 				suerte.accept(sp);
 			}
 			return InteractionResult.SUCCESS;

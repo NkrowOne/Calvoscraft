@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -59,9 +60,29 @@ final class Amistades {
 	private static final Map<UUID, Deque<Long>> ULTIMAS = new HashMap<>();
 	private static final Map<String, Long> AVISADOS = new HashMap<>();
 	/** Recién arrancado, el servidor recibe a todos a la vez: no se dice quién se conecta. Lo que se ve el aviso, en tics los dos. */
-	private static final int ARRANQUE = 3 * 60 * 20, AVISO = 6 * 20;
+	private static final int ARRANQUE = 3 * 60 * 20, AVISO = 4 * 20;
 	/** Quien sale y vuelve a entrar en este tiempo no se ha ido: ha reiniciado el juego o ha perdido la conexión. */
-	private static final long AUSENCIA = 10 * MINUTO;
+	private static final long AUSENCIA = 30 * MINUTO;
+	/** Lo que se espera por si llega otro a la vez, y lo que pasa como poco entre dos avisos: quien llega en ese rato sale en el siguiente. */
+	private static final long JUNTOS = 5_000, PAUSA = 5 * MINUTO;
+	/** Las letras de dos nombres, con su «y», que caben en la tarjeta. Si no, se dice cuántos son. */
+	private static final int CABEN = 17;
+
+	private static final class Llegadas {
+		final Set<UUID> quienes = new LinkedHashSet<>();
+		/** Cuándo se puede avisar. */
+		long toca;
+
+		void apuntar(UUID quien, long t) {
+			if (this.quienes.isEmpty()) {
+				this.toca = Math.max(this.toca, t + JUNTOS);
+			}
+			this.quienes.add(quien);
+		}
+	}
+
+	/** De quién se le tiene que avisar a cada uno. */
+	private static final Map<UUID, Llegadas> LLEGADAS = new HashMap<>();
 	private static final Map<UUID, Long> SALIERON = new HashMap<>();
 
 	private Amistades() {
@@ -329,11 +350,39 @@ final class Amistades {
 
 	// ---- Al conectarse ----
 
-	static void sale(UUID id) {
-		SALIERON.put(id, ahora() + AUSENCIA);
+	/** Queda apuntado cuándo se va y con qué skin, si ha llegado a iniciar sesión. De un administrador oculto no se apunta la hora: nadie sabía que estaba. */
+	static void sale(ServerPlayer j) {
+		SALIERON.put(j.getUUID(), ahora() + AUSENCIA);
+		if (Sesion.iniciada(j)) {
+			Pieles.Piel piel = Pieles.puesta(j);
+			boolean oculto = Visible.oculto(j);
+			Parcelas.cambiar(j.getUUID(), c -> {
+				c.piel = piel.textura();
+				c.pielFina = piel.fina();
+				c.visto = oculto ? c.visto : ahora();
+			});
+		}
 	}
 
-	/** Acaba de entrar: lo ven sus amigos en línea, si no están en una partida ni en un combate. */
+	/** Hace cuánto salió del servidor, o null si no se sabe: «hace 3 horas». */
+	static String visto(UUID id) {
+		long t = Parcelas.cuenta(id).visto, minutos = Math.max(0, ahora() - t) / MINUTO, horas = minutos / 60, dias = horas / 24;
+		return t == 0 ? null : minutos < 1 ? "hace un momento" : horas < 1 ? hace(minutos, "minuto") : dias < 1 ? hace(horas, "hora") : dias < 60 ? hace(dias, "día") : dias < 365 ? "hace " + dias / 30 + " meses" : "hace más de un año";
+	}
+
+	private static String hace(long n, String que) {
+		return "hace " + n + " " + que + (n == 1 ? "" : "s");
+	}
+
+	static void registrar() {
+		ServerTickEvents.END_SERVER_TICK.register(servidor -> {
+			if (servidor.getTickCount() % 20 == 0) {
+				contar();
+			}
+		});
+	}
+
+	/** Acaba de entrar: se les cuenta a sus amigos en línea. */
 	static void llega(ServerPlayer j) {
 		long t = ahora();
 		SALIERON.values().removeIf(hasta -> hasta <= t);
@@ -341,15 +390,47 @@ final class Amistades {
 		if (SALIERON.containsKey(yo) || CalvosCraft.servidor().getTickCount() < ARRANQUE) {
 			return;
 		}
-		String nombre = j.getGameProfile().name();
 		for (UUID id : amigos(yo)) {
 			ServerPlayer q = conectado(id);
-			if (q == null || !enLinea(id, yo) || !Sesion.iniciada(q) || Juegos.juega(q) || Combate.enCombate(q) || !Notificaciones.quiere(q, Notificaciones.Tipo.AMIGOS)) {
-				continue;
+			if (q != null && atiende(q)) {
+				LLEGADAS.computeIfAbsent(q.getUUID(), k -> new Llegadas()).apuntar(yo, t);
 			}
-			if (!Peticiones.avisar(q, new AvisoPayload("amigo:" + yo, "amigos", "Amigos", nombre, "", "Acaba de conectarse.", AVISO))) {
-				q.sendSystemMessage(Texto.de("&a" + nombre + " &facaba de conectarse"), true);
+		}
+	}
+
+	/** Si se le puede contar ahora: ni en una partida, ni en un combate, ni con los avisos de amigos silenciados. */
+	private static boolean atiende(ServerPlayer q) {
+		return Sesion.iniciada(q) && !Juegos.juega(q) && !Combate.enCombate(q) && Notificaciones.quiere(q, Notificaciones.Tipo.AMIGOS);
+	}
+
+	/** Cada segundo: cuenta juntos, en un solo aviso, a los que han ido llegando. */
+	private static void contar() {
+		long t = ahora();
+		LLEGADAS.entrySet().removeIf(e -> {
+			Llegadas l = e.getValue();
+			if (l.quienes.isEmpty() || t < l.toca) {
+				return l.quienes.isEmpty() && t >= l.toca;
 			}
+			ServerPlayer q = CalvosCraft.servidor().getPlayerList().getPlayer(e.getKey());
+			if (q == null) {
+				return true;
+			}
+			List<ServerPlayer> estan = l.quienes.stream().filter(id -> enLinea(q.getUUID(), id)).map(Amistades::conectado).toList();
+			l.quienes.clear();
+			if (!estan.isEmpty() && atiende(q)) {
+				l.toca = t + PAUSA;
+				contar(q, estan);
+			}
+			return false;
+		});
+	}
+
+	private static void contar(ServerPlayer q, List<ServerPlayer> estan) {
+		String nombres = estan.stream().map(j -> j.getGameProfile().name()).collect(Collectors.joining(" y ")), hacen = estan.size() == 1 ? "se ha conectado" : "se han conectado";
+		boolean caben = estan.size() == 1 || estan.size() == 2 && nombres.length() <= CABEN;
+		String quienes = caben ? nombres : estan.size() + " amigos";
+		if (!Peticiones.avisar(q, new AvisoPayload(AvisoPayload.AMIGO + (caben ? estan.getFirst().getUUID() : ""), "amigos", "Amigos", quienes, "", hacen, AVISO))) {
+			q.sendSystemMessage(Texto.de("&a" + quienes + " &f" + hacen), true);
 		}
 	}
 

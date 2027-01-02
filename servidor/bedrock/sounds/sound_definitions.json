@@ -1495,6 +1495,126 @@
 				"sounds/suerte/rueda_tic_3_5"
 			]
 		},
+		"calvoscraft:suerte.cohete_sale": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/cohete_sale"
+			]
+		},
+		"calvoscraft:suerte.cohete_sube": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/cohete_sube"
+			]
+		},
+		"calvoscraft:suerte.cohete_explota": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/cohete_explota"
+			]
+		},
+		"calvoscraft:suerte.cohete_cobra": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/cohete_cobra"
+			]
+		},
+		"calvoscraft:suerte.cohete_luna": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/cohete_luna"
+			]
+		},
+		"calvoscraft:suerte.torre_abre": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/torre_abre"
+			]
+		},
+		"calvoscraft:suerte.torre_si": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/torre_si"
+			]
+		},
+		"calvoscraft:suerte.torre_no": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/torre_no"
+			]
+		},
+		"calvoscraft:suerte.torre_cima": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/torre_cima"
+			]
+		},
+		"calvoscraft:suerte.garra_motor": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/garra_motor"
+			]
+		},
+		"calvoscraft:suerte.garra_baja": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/garra_baja"
+			]
+		},
+		"calvoscraft:suerte.garra_agarra": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/garra_agarra"
+			]
+		},
+		"calvoscraft:suerte.garra_falla": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/garra_falla"
+			]
+		},
+		"calvoscraft:suerte.garra_premio": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/garra_premio"
+			]
+		},
+		"calvoscraft:suerte.garra_dragon": {
+			"category": "block",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/suerte/garra_dragon"
+			]
+		},
 		"calvoscraft:instrumento.tambor_0a": {
 			"category": "record",
 			"sounds": [
@@ -2937,6 +3057,26 @@
 			"category": "record",
 			"sounds": [
 				"sounds/instrumento/saxofon_65c"
+			]
+		},
+		"calvoscraft:viaje.sale": {
+			"category": "player",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/viaje/sale_0",
+				"sounds/viaje/sale_1",
+				"sounds/viaje/sale_2"
+			]
+		},
+		"calvoscraft:viaje.llega": {
+			"category": "player",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/viaje/llega_0",
+				"sounds/viaje/llega_1",
+				"sounds/viaje/llega_2"
 			]
 		}
 	}

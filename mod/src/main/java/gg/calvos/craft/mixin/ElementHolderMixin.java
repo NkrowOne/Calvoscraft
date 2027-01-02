@@ -11,6 +11,7 @@ import gg.calvos.craft.ciudad.MuebleBedrock;
 import gg.calvos.craft.ciudad.Muebles;
 import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.juego.Entradas;
+import gg.calvos.craft.juego.Expositor;
 import java.util.List;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
@@ -51,7 +52,7 @@ abstract class ElementHolderMixin {
 	/** El modelo flotante de un mueble no se manda a quien ya lo recibe como bloque normal: lo vería como un cubo rosa. Los carteles eligen ellos a quién. */
 	@Inject(method = "startWatching(Lnet/minecraft/server/network/ServerGamePacketListenerImpl;)Z", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinModelo(ServerGamePacketListenerImpl jugador, CallbackInfoReturnable<Boolean> r) {
-		if (this.getAttachment() instanceof BlockAwareAttachment b && Muebles.sinModelos(jugador.getPacketContext()) && Muebles.normal(b.getBlockState()) != null && !((Object) this instanceof Entradas.Letras) && !(b.getBlockState().getBlock() instanceof Senales)
+		if (this.getAttachment() instanceof BlockAwareAttachment b && Muebles.sinModelos(jugador.getPacketContext()) && Muebles.normal(b.getBlockState()) != null && !((Object) this instanceof Entradas.Letras) && !((Object) this instanceof Expositor.Vista) && !(b.getBlockState().getBlock() instanceof Senales)
 			&& !(Bedrock.es(jugador.player) && MuebleBedrock.poner((ElementHolder) (Object) this, b.getBlockState()))) {
 			r.setReturnValue(false);
 		}

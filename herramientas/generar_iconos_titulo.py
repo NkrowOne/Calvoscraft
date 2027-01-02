@@ -476,17 +476,27 @@ def escudo():
 
 @icono
 def base():
-    """Las bases protegidas: el atril con su escudo."""
-    m = Mini(20, 28, 14)
-    m.caja(-5, 0, -4, 5, 2, 4, PIEDRA2)
-    m.caja(-1.6, 2, -1.6, 1.6, 7, 1.6, MADERA2)
-    m.caja(-6, 6.4, -2, 6, 7.6, 2.6, MADERA)
-    for w, y0, y1 in ((5, 12, 17), (4.3, 9.8, 12), (3, 8.4, 9.8), (1.4, 7.4, 8.4)):
-        m.caja(-w, y0, -0.8, w, y1, 0.8, ORO)
-        m.caja(-w + 1.1, y0 + (0.4 if w < 2 else 0), -1.4, w - 1.1, y1 - (1.1 if y1 == 17 else 0), -0.8, AZUL)
-    m.caja(-2, 11, -2, 2, 12.4, -1.4, ORO)
-    for x in (-2, -0.6, 0.8):
-        m.caja(x, 12.4, -2, x + 1.2, 14.6 if x == -0.6 else 13.8, -1.4, ORO)
+    """Las bases protegidas: el Centinela, con su escudo y el foco."""
+    m = Mini(22, 28, 14)
+    acero, marino = (104, 112, 130), (40, 82, 158)
+    m.caja(-5, 0, -4.4, 5, 2, 4.4, PIEDRA2)
+    m.caja(-3, 2, -2.6, 3, 10, 2.6, (62, 68, 84))
+    m.caja(-3.8, 9.4, -3.4, 3.8, 10.8, 3.4, ORO2)
+    for w, y0, y1 in ((4, 5.2, 9.2), (3.2, 3.4, 5.2), (1.8, 2, 3.4)):
+        m.caja(-w, y0, -4.6, w, y1, -3.2, ORO)
+        m.caja(-w + 0.9, y0 + (0.5 if w < 2 else 0), -5.1, w - 0.9, y1 - (0.9 if y1 == 9.2 else 0), -4.6, AZUL)
+    m.caja(-1.4, 6, -5.6, 1.4, 7.6, -5.1, ORO)
+    # La cabeza.
+    m.caja(-3.8, 11, -3, 3.8, 14, 3.6, acero)
+    m.caja(-3.8, 14, -3, 3.8, 17, 3.6, marino)
+    m.caja(-3.2, 11.2, -5.2, 3.2, 16.6, -3, ORO2)
+    m.caja(-2.3, 12.1, -5.5, 2.3, 15.7, -5.1, CELESTE, liso=True)
+    m.caja(-0.9, 13.1, -5.8, 0.9, 14.8, -5.4, BLANCO, liso=True)
+    for x in (-5, 3.8):
+        m.caja(x, 12.2, -1.2, x + 1.2, 15.4, 2, acero)
+    m.caja(-2.2, 17, -1.8, 2.2, 18.2, 2.4, ORO)
+    for x in (-2.2, -0.6, 1):
+        m.caja(x, 18.2, -1.8, x + 1.2, 19.8 if x == -0.6 else 19.2, -0.6, ORO)
     return m
 
 

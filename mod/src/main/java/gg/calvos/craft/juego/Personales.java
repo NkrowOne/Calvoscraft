@@ -462,6 +462,15 @@ public final class Personales {
 		}
 	}
 
+	/** Antes de exponerla: apunta cómo está, y solo vale esta. */
+	static void renovar(ServerPlayer j, ItemStack i) {
+		Parcelas.cambiar(j.getUUID(), c -> {
+			Pieza p = c.personales.get(numero(i));
+			marcar(i, j, numero(i), ++p.vez);
+			p.apuntar(foto(i));
+		});
+	}
+
 	private static void apuntar(UUID de, Pieza p, ItemStack i, boolean exacto) {
 		ItemStack foto = foto(i), antes = p.visto();
 		if (ItemStack.matches(foto, antes)) {

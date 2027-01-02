@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -48,7 +49,7 @@ public final class Manos {
 		private static final float PASO = .85F, LARGO = 13;
 		private final ItemStackRenderState[] fuera = {new ItemStackRenderState(), new ItemStackRenderState()}, mio = {new ItemStackRenderState(), new ItemStackRenderState()};
 		private Timbre timbre;
-		private float alza, aguda, viva, fase, arco = CERCA, corre, cuerda, sube, traste;
+		private float alza, lleva, aguda, viva, fase, arco = CERCA, corre, cuerda, sube, traste;
 		private int sentido = 1, pasadas;
 		private volatile float nota = 67;
 		private volatile boolean suena;
@@ -70,18 +71,20 @@ public final class Manos {
 			this.toco = Solista.ahora();
 		}
 
-		/** @param t lo que toca, o null si ha dejado de tocar @return null si ya lo ha bajado */
-		private Toque toque(Timbre t, Avatar quien) {
+		/** @param t lo que toca, o null si no está tocando @param cuelga lo que lleva colgado en la mano, aunque no lo toque, o null @return null si ya no lleva nada */
+		private Toque toque(Timbre t, Timbre cuelga, Avatar quien, AvatarRenderState s) {
 			long ahora = Solista.ahora();
 			float dt = Math.clamp(ahora - this.visto, 0, 100) / 1000F;
 			this.visto = ahora;
 			if (t != null) {
 				this.timbre = t;
 			} else if (this.timbre != timbre(quien.getMainHandItem())) {
-				this.alza = 0;
+				this.alza = this.lleva = 0;
+				this.timbre = cuelga;
 			}
 			this.alza = Math.clamp(this.alza + (t != null ? dt / .16F : -dt / .2F), 0, 1);
-			if (this.alza <= 0) {
+			this.lleva = cuelga == null ? this.alza : Math.min(1, this.lleva + dt / .16F);
+			if (this.lleva <= 0) {
 				return null;
 			}
 			boolean suena = t != null && this.suena;
@@ -122,8 +125,11 @@ public final class Manos {
 					p.preparar(this.mio, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, quien);
 				}
 			}
-			return new Toque(p, this.alza * this.alza * (3 - 2 * this.alza), -.09F * this.aguda + .05F * golpe + .018F * this.viva * Mth.sin(this.fase * 1.7F),
-				.05F * this.viva * Mth.sin(this.fase), this.arco, this.cuerda, this.sube + vibra, this.fuera, this.mio);
+			// Colgado de la correa, respira con quien lo lleva y se mueve con sus pasos.
+			float suelta = p != null && p.cuelga() ? 1 - .6F * this.alza : 0, anda = suelta * Math.min(1, s.walkAnimationSpeed), paso = s.walkAnimationPos * .6662F;
+			return new Toque(p, Luces.suave(this.alza), Luces.suave(this.lleva), quien.getOffhandItem().isEmpty(),
+				-.09F * this.aguda + .05F * golpe + .018F * this.viva * Mth.sin(this.fase * 1.7F) + .012F * suelta * Mth.sin(s.ageInTicks * .067F) + .03F * anda * Mth.cos(2 * paso),
+				.05F * this.viva * Mth.sin(this.fase) + .045F * anda * Mth.sin(paso), this.arco, this.cuerda, this.sube + vibra, .5F * anda * Mth.abs(Mth.sin(paso)), this.fuera, this.mio);
 		}
 
 		private static float hacia(float x, float va, float dt, float tarda) {
@@ -225,8 +231,11 @@ public final class Manos {
 			s.setData(TOQUE, null);
 			return;
 		}
-		Soplido como = toca != null ? SOPLAN.computeIfAbsent(quien.getId(), k -> new Soplido()) : SOPLAN.get(quien.getId());
-		Toque t = como == null ? null : como.toque(toca, quien);
+		Timbre lleva = timbre(quien.getMainHandItem());
+		Postura suya = lleva == null ? null : Postura.de(lleva);
+		Timbre cuelga = suya != null && suya.cuelga() && (quien.getPose() == Pose.STANDING || quien.getPose() == Pose.CROUCHING) ? lleva : null;
+		Soplido como = toca != null || cuelga != null ? SOPLAN.computeIfAbsent(quien.getId(), k -> new Soplido()) : SOPLAN.get(quien.getId());
+		Toque t = como == null ? null : como.toque(toca, cuelga, quien, s);
 		s.setData(TOQUE, t);
 		if (t != null && t.postura() != null) {
 			t.postura().cuerpo(s, t.alza());

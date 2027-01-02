@@ -1,0 +1,1 @@
+{"textures":{"t":"calvoscraft:item/criatura/cerdo2_barro_cuerpo","particle":"calvoscraft:item/criatura/cerdo2_barro_cuerpo"},"elements":[{"from":[2.44,3.44,-1.56],"to":[13.56,12.56,15.56],"faces":{"down":{"uv":[0.25,0.25,5.25,8.25],"texture":"#t"},"east":{"uv":[5.75,0.25,13.75,4.25],"texture":"#t"},"west":{"uv":[0.25,8.75,8.25,12.75],"texture":"#t"}}}]}

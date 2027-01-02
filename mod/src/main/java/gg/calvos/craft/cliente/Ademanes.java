@@ -1,6 +1,7 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.ciudad.Ademan;
+import gg.calvos.craft.red.AciertoPayload;
 import gg.calvos.craft.red.AdemanPayload;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,6 +33,7 @@ public final class Ademanes {
 
 	static void registrar() {
 		PayloadTypeRegistry.clientboundPlay().register(AdemanPayload.TYPE, AdemanPayload.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(AciertoPayload.TYPE, AciertoPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(AdemanPayload.TYPE, (a, contexto) -> {
 			Ademan cual = Ademan.de(a.cual());
 			long ahora = Util.getMillis();
@@ -43,6 +45,13 @@ public final class Ademanes {
 		CalvosCraftCliente.alSalir(HACEN::clear);
 	}
 
+	/** Cómo ha salido una nota de una canción, para los vecinos que la oyen (ciudad/Oido). */
+	static void acierto(int vale) {
+		if (ClientPlayNetworking.canSend(AciertoPayload.TYPE)) {
+			ClientPlayNetworking.send(new AciertoPayload((byte) vale));
+		}
+	}
+
 	public static void preparar(Avatar quien, AvatarRenderState s) {
 		Hace h = HACEN.isEmpty() ? null : HACEN.get(quien.getId());
 		float t = h == null ? 0 : (Util.getMillis() - h.desde) / 1000F;
@@ -52,6 +61,9 @@ public final class Ademanes {
 		}
 		s.setData(CLAVE, new Ahora(h.cual, t));
 		s.y += h.cual.sube(t);
+		float lado = h.cual.lado(t), mira = s.bodyRot * Mth.DEG_TO_RAD;
+		s.x -= lado * Mth.cos(mira);
+		s.z -= lado * Mth.sin(mira);
 		s.bodyRot += h.cual.giro(t);
 	}
 

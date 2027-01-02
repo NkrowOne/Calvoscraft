@@ -8,6 +8,7 @@ import gg.calvos.craft.Modpack;
 import gg.calvos.craft.red.AmigosPayload;
 import gg.calvos.craft.red.BuscarPayload;
 import gg.calvos.craft.red.EspaldaPayload;
+import gg.calvos.craft.red.GestoPuestoPayload;
 import gg.calvos.craft.red.HalladosPayload;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
@@ -82,7 +83,9 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		Vaiven.registrar();
 		TecladoMusical.registrar();
 		Tambaleo.registrar();
+		PestanasPropias.registrar();
 		Ademanes.registrar();
+		Cubos.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(TumbasPayload.TYPE, (tumbas, contexto) -> TumbasPropias.recibir(tumbas.tumbas()));
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
@@ -94,6 +97,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(HalladosPayload.TYPE, HalladosPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(HalladosPayload.TYPE, (quienes, contexto) -> BusquedaPropia.recibir(quienes));
 		GentePropia.registrar();
+		Pantallas.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(LugaresPayload.TYPE, (cuales, contexto) -> LugaresPropios.recibir(cuales));
 		if (FabricLoader.getInstance().isModLoaded("xaeroworldmap") && FabricLoader.getInstance().isModLoaded("xaerominimap")) {
@@ -104,9 +108,12 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		}
 		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(EspaldaPayload.TYPE, (quienes, contexto) -> CapaEspalda.recibir(quienes.puestas()));
+		PayloadTypeRegistry.clientboundPlay().register(GestoPuestoPayload.TYPE, GestoPuestoPayload.STREAM_CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(GestoPuestoPayload.TYPE, (g, contexto) -> CapaEspalda.gesto(g.quien(), g.modelo(), g.gesto()));
 		CapaEspalda.registrar();
 		PanelMochila.registrar();
 		PanelVestidor.registrar();
+		RuletaPropia.registrar();
 		Contenedores.registrar();
 		if (FabricLoader.getInstance().isModLoaded("lambdynlights")) {
 			PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
@@ -148,6 +155,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		});
 		ClientPlayConnectionEvents.JOIN.register((conexion, enviar, mc) -> aqui = oficial(mc.getCurrentServer()));
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> recientes.guardar());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> AjustesPropios.guardar());
 		alSalir(() -> {
 			recientes.guardar();
 			ListaJugadores.recibir(null);

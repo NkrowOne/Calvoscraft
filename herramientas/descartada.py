@@ -84,6 +84,7 @@ def calvo():
 
 def main():
     e, v, paleta = calvo()
+    e.HUECOS = v.HUECOS = 200  # menos hueco en la lámina, que es de todos
     e.tallar(paleta)
     v.tallar(paleta)
     fuera = alrededor((34, 90), (7, 30, 60, 90), 16) + alrededor((60,), (220,), 8)

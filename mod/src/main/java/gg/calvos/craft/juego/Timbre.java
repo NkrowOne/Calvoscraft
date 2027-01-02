@@ -33,6 +33,8 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 
 	/** El do desde el que se cuentan las melodías, salvo en los graves ({@link #desde}), y lo que va en ellas en lugar de una nota cuando no suena ninguna. */
 	public static final int DO = 60, SILENCIO = -99;
+	/** Lo que una canción puede pasarse, por arriba o por abajo, de lo que llega un instrumento que se sopla, en semitonos. */
+	public static final int SOBRA = 2;
 	private static final String[] NOMBRES = {"Do", "Do♯", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"};
 
 	/** @param baile el que toca sola la mano izquierda del acordeón, o null; @param notas de la octava, desde el do */
@@ -79,7 +81,7 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		new Timbre("piano", Manera.TECLAS, 36, 96, List.of(38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78), List.of(Escala.MAYOR), Piezas.PIANO),
 		new Timbre("keytar", Manera.TECLAS, 36, 84, List.of(38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78, 82), List.of(Escala.MAYOR), Piezas.TECLADO),
 		new Timbre("bocina", Manera.SOPLO, 57, 76, List.of(58, 62, 66, 70, 74), List.of(Escala.MAYOR, Escala.BLUES), List.of(
-			new Melodia("La cucaracha", 0, 3, 0, 3, 0, 3, 5, 9, 9, 6, 0, 3, 0, 3, 0, 3, 5, 9, 9, 12, 5, 6, 5, 3, 4, 3, 4, 3, 2, 3, 2, 3, 0, 12, 0, 3, 0, 3, 0, 3, 4, 9, 7, 6, 0, 3, 0, 3, 0, 3, 4, 9, 7, 12, 12, 6, 14, 3, 12, 3, 10, 3, 9, 3, 7, 3, 5, 12)
+			new Melodia("La cucaracha", 0, 3, 0, 3, 0, 3, 5, 9, 9, 6, 0, 3, 0, 3, 0, 3, 5, 9, 9, 12, SILENCIO, 3, 5, 6, 5, 3, 4, 3, 4, 3, 2, 3, 2, 3, 0, 15, 0, 3, 0, 3, 0, 3, 4, 9, 7, 6, 0, 3, 0, 3, 0, 3, 4, 9, 7, 12, SILENCIO, 3, 12, 6, 14, 3, 12, 3, 10, 3, 9, 3, 7, 3, 5, 12)
 		)),
 		new Timbre("acordeon", Manera.SOPLO, Acordeon.GRAVE, Acordeon.AGUDA, List.of(55, 59, 63, 67, 71, 75, 79, 83, 87), List.of(
 			new Escala("Vals", Baile.VALS, 0, 2, 4, 5, 7, 9, 11), new Escala("Polca", Baile.POLCA, 0, 2, 4, 5, 7, 9, 11), new Escala("Tango", Baile.TANGO, 9, 11, 0, 2, 4, 5, 8), new Escala("Sin acompañamiento", 0, 2, 4, 5, 7, 9, 11)
@@ -162,6 +164,11 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		return this.clave.equals("acordeon");
 	}
 
+	/** Si lo que suena va siempre donde la mano, sin escalones, como la vara de un trombón: mientras no se suelta, de una nota a otra se desliza. Cada clic empieza una nota limpia. */
+	public boolean vara() {
+		return this.clave.equals("trompeta");
+	}
+
 	/** Si la nota tiembla al sacudir la mano: con los labios, con el arco o con el dedo en la cuerda. */
 	public boolean vibra() {
 		return this.cae() || this.clave.equals("violin") || this.clave.equals("electrica");
@@ -169,12 +176,12 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 
 	/** Si la nota se deja caer al soltar bajando la mano de golpe. */
 	public boolean cae() {
-		return this.dobla() || this.clave.equals("trompeta");
+		return this.dobla();
 	}
 
-	/** Si puede resbalar de una nota a otra, sin escalones, cuando una canción lo pide. */
+	/** Si puede resbalar de una nota a otra, sin escalones: la trompeta, siempre; el saxofón, cuando se le pide. */
 	public boolean desliza() {
-		return this.cae();
+		return this.vara() || this.dobla();
 	}
 
 	/** Si la boca puede doblar un poco la nota que suena: solo la caña de un saxofón. */
@@ -219,6 +226,12 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		return this.manera == Manera.GOLPES ? 1 : (float) Math.pow(2, (n - this.zona(n)) / 12.0);
 	}
 
+	/** Si puede sonar en él. En una canción, los que se soplan llegan un poco más arriba y un poco más abajo que al tocar libre. */
+	private boolean llega(int n) {
+		int sobra = this.manera == Manera.SOPLO ? SOBRA : 0;
+		return n >= this.grave - sobra && n <= this.aguda + sobra;
+	}
+
 	/** Si lo que llega tiene sentido. */
 	public boolean vale(Gesto g) {
 		int cuerda = g.que() & 7;
@@ -230,8 +243,8 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 			case Instrumento.SONIDO -> this.electronico() && g.n() >= 0 && g.n() < Sintetizador.SONIDOS;
 			case Instrumento.PALANCA -> this.electronico() || this.vibra();
 			case Instrumento.TEMA -> g.n() == Tema.NINGUNO || Tema.de(g.n()) != null && Tema.de(g.n()).instrumentos().contains(this.clave);
-			case Instrumento.DESLIZA -> this.desliza() && g.n() >= this.grave && g.n() <= this.aguda && g.fuerza() >= 0;
-			case Instrumento.NOTA, Instrumento.SUELTA -> (g.n() >= this.grave && g.n() <= this.aguda || this.izquierda(g.n())) && g.fuerza() >= 0;
+			case Instrumento.DESLIZA -> this.desliza() && this.llega(g.n()) && g.fuerza() >= 0;
+			case Instrumento.NOTA, Instrumento.SUELTA -> (this.llega(g.n()) || this.izquierda(g.n())) && g.fuerza() >= 0;
 			default -> false;
 		};
 	}

@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.IntStream;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.ActionButton;
@@ -43,7 +42,7 @@ public final class Rango {
 	private static final int ANCHO = 190;
 
 	/** La del último rango: no sale en la Calvomática ni se canjea. */
-	static final Premios.Aura AURA = new Premios.Aura("estrellas", "Aura de estrellas", Premios.Rareza.CALVA, ParticleTypes.END_ROD);
+	static final Premios.Aura AURA = new Premios.Aura("estrellas", "Estrellas", Premios.Rareza.CALVA, 0xE6ECFF, 0, "Dos estrellas giran en órbita y dejan su estela.", Auras::estrellas);
 
 	/** @param puntos desde cuántos; @param tiradas las gratis de la Calvomática */
 	private record Escalon(Capricho titulo, int puntos, int tiradas, Premios.Aura aura) {
@@ -53,7 +52,7 @@ public final class Rango {
 
 		/** Lo que da además del título, o null. */
 		String extra() {
-			return this.aura != null ? "el " + this.aura.nombre() : this.tiradas == 0 ? null : Rango.tiradas(this.tiradas);
+			return this.aura != null ? "el aura «" + this.aura.nombre() + "»" : this.tiradas == 0 ? null : Rango.tiradas(this.tiradas);
 		}
 	}
 
@@ -131,6 +130,13 @@ public final class Rango {
 		return sigue == null ? new int[] {1, 1} : new int[] {Math.clamp(puntos(id) - desde, 0, sigue.puntos - desde), sigue.puntos - desde};
 	}
 
+	/** Lo que le falta para el siguiente, en una frase. */
+	static String falta(UUID id) {
+		Escalon sigue = siguiente(id);
+		int faltan = sigue == null ? 0 : sigue.puntos - puntos(id);
+		return sigue == null ? "Has llegado al último rango" : faltan <= 0 ? "Enseguida subirás de rango" : (faltan == 1 ? "Te falta un punto" : "Te faltan " + faltan + " puntos") + " para «" + sigue.nombre() + "»";
+	}
+
 	// --- El título ------------------------------------------------------------------------------------------
 
 	/** Si esa clave es la del título de un rango. */
@@ -202,7 +208,7 @@ public final class Rango {
 	/** Con el modpack, una tarjeta dorada. Sin él, un logro de Minecraft y una línea en el chat. */
 	private static void contar(ServerPlayer j, int tiradas, boolean aura) {
 		UUID id = j.getUUID();
-		String nombre = nombre(id), regalo = tiradas == 0 ? "" : "Tienes " + tiradas(tiradas) + " en la Calvomática. ", estrellas = aura ? "Has conseguido el Aura de estrellas. " : "";
+		String nombre = nombre(id), regalo = tiradas == 0 ? "" : "Tienes " + tiradas(tiradas) + " en la Calvomática. ", estrellas = aura ? "Has conseguido el aura «Estrellas». " : "";
 		boolean puesto = es(Parcelas.cuenta(id).titulo);
 		String detalle = (regalo + estrellas + (puesto ? "Tu título ya se ve sobre tu cabeza." : "Su título está en tu colección.")).strip();
 		if (!Peticiones.avisar(j, new AvisoPayload(CLAVE, "titulos", TITULO, nombre, "Rango " + Parcelas.cuenta(id).rango, detalle, A_LA_VISTA))) {

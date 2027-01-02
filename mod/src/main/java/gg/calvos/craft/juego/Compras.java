@@ -135,21 +135,16 @@ abstract class Compras extends Botonera {
 	}
 
 	protected final MutableComponent dibujar(Orden o) {
-		return Pie.principal(this.entero(), o.dibujo, o.texto);
+		return Pie.principal(this.entero(), o.dibujo, o.texto, this.tono());
 	}
 
-	/** El pie entero: volver y lo principal. */
+	/** El pie entero: salir y lo principal. */
 	protected final MutableComponent pie(Orden o) {
-		return Pie.volver(this.entero()).append(this.dibujar(o));
+		return this.pieSalir().append(this.dibujar(o));
 	}
 
-	protected final void abajo(Consumer<ServerPlayer> volver, Supplier<Orden> orden) {
-		this.abajo("Volver", volver, orden);
-	}
-
-	/** @param salida lo que dice el botón de la izquierda */
-	protected final void abajo(String salida, Consumer<ServerPlayer> volver, Supplier<Orden> orden) {
-		this.boton(this.pie(), 3, 1, icono(Items.ARROW, "&f" + salida), volver);
+	protected final void abajo(Supplier<Orden> orden) {
+		this.boton(this.pie(), 3, 1, this.iconoSalir(), x -> this.salir());
 		Orden o = orden.get();
 		if (this.tactil && o.icono == Items.PAPER) {
 			// En una lista, lo que no hace nada se lee arriba: no parece un botón.
@@ -165,6 +160,16 @@ abstract class Compras extends Botonera {
 	@Override
 	protected int primero() {
 		return 51;
+	}
+
+	@Override
+	protected void soltar() {
+		this.seguro = false;
+	}
+
+	@Override
+	protected String alVolver() {
+		return this.saludo();
 	}
 
 	@Override

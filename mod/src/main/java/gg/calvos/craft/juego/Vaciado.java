@@ -39,6 +39,7 @@ public final class Vaciado {
 	public static void encolar(Plano.Parcela p) {
 		Paseo.vaciar(p);
 		Concurso.vaciar(p);
+		Expositor.vaciar(p);
 		COLA.removeIf(t -> t.parcela.id() == p.id());
 		COLA.add(new Tarea(p));
 	}

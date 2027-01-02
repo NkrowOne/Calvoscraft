@@ -82,6 +82,11 @@ final class MenuPostesCerca extends Compras {
 	}
 
 	@Override
+	protected int tono() {
+		return Titulos.color("poste");
+	}
+
+	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&l" + TITULO);
@@ -97,7 +102,7 @@ final class MenuPostesCerca extends Compras {
 				.append(LAMINA.escribir("postes_nombre" + f, NOMBRE, X_NOMBRE, LAMINA.recortar(m.nombre(), NOMBRE, x - X_NOMBRE - 2), CLARO))
 				.append(LAMINA.escribir("postes_lejos" + f, LEJOS, x, lejos, f == 0 ? ORO : SUAVE));
 		}
-		return t.append(Pie.cerrar(this.entero())).append(this.dibujar(this.orden()));
+		return t.append(this.pie(this.orden()));
 	}
 
 	@Override
@@ -118,6 +123,6 @@ final class MenuPostesCerca extends Compras {
 				this.boton(11 + 9 * (f / 5) + f % 5, 1, 1, icono, q -> this.senalar(m));
 			}
 		}
-		this.abajo("Cerrar", q -> this.cerrar(), this::orden);
+		this.abajo(this::orden);
 	}
 }
