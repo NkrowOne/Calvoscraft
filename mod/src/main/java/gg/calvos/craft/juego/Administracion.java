@@ -239,7 +239,7 @@ final class Administracion {
 			Parcelas.anotar("Entregadas por administradores", cuantas);
 			Comandos.ingresar(id, cuantas, "El servidor");
 			asentar(id);
-			return "&fEl saldo de " + nombre + " pasa de &e" + antes + " &fa &e¤" + (antes + cuantas) + "&f.";
+			return "&fEl saldo de " + nombre + " pasa de &e¤" + Texto.numero(antes) + " &fa &e¤" + Texto.numero(antes + cuantas) + "&f.";
 		}
 		int queda = que.equals("fijar") ? cuantas : Math.max(0, antes - cuantas);
 		Parcelas.anotar("Ajustadas por administradores", queda - antes);
@@ -247,9 +247,9 @@ final class Administracion {
 		asentar(id);
 		ServerPlayer otro = conectado(id);
 		if (otro != null && queda != antes) {
-			otro.sendSystemMessage(Texto.aviso("&fUn administrador ha ajustado tu saldo. Ahora tienes &e¤" + queda));
+			otro.sendSystemMessage(Texto.aviso("&fUn administrador ha ajustado tu saldo. Ahora tienes &e¤" + Texto.numero(queda) + "&f."));
 		}
-		return "&fEl saldo de " + nombre + " pasa de &e" + antes + " &fa &e¤" + queda + "&f.";
+		return "&fEl saldo de " + nombre + " pasa de &e¤" + Texto.numero(antes) + " &fa &e¤" + Texto.numero(queda) + "&f.";
 	}
 
 	/** El saldo se guarda en el acto; el inventario tiene que ir a la par (ver Mercado). */

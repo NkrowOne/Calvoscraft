@@ -349,7 +349,7 @@ final class CalvomaticaPropia extends MenuPropio {
 			hecho(p, x + 17, y + h / 2, 18);
 			dice = m.get("donde");
 			int da = Integer.parseInt(this.vales[this.nivel(b)]);
-			debajo = "Repetido, son " + da + (da == 1 ? " vale" : " vales");
+			debajo = "Si se repite, " + da + (da == 1 ? " vale" : " vales");
 		} else {
 			vale(p, x + 17, y + h / 2);
 			int van = Integer.parseInt(m.get("van")), todos = Integer.parseInt(m.get("todos"));

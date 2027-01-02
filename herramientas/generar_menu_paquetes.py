@@ -7,7 +7,7 @@ import json
 
 from generar_iconos_titulo import paquetes
 from generar_menu_calvomatica import escritura
-from generar_menu_ivy import BLANCO, E, ESPACIOS, HONDO, ORO, ORO2, CLARO, RAIZ, RES, SS, SUAVE, Lienzo, panel, piezas, tono
+from generar_menu_ivy import BLANCO, E, ESPACIOS, HONDO, ORO2, CLARO, RAIZ, RES, SS, SUAVE, Lienzo, panel, piezas, tono
 from puesto import tenir
 
 #: El tono del cartón, para el panel de los huecos (ver tenir en puesto.py).
@@ -66,11 +66,10 @@ def envio():
 
 
 def enviada(i):
-    """Lo que ya está en su buzón: con luz detrás y la marca de enviado."""
+    """Lo que ya está en su buzón: el hueco, encendido en verde, como lo ya hecho en los demás menús. Sin marco."""
     x, y = 62 + 18 * (i % 3), 54 + 18 * (i // 3)
     l = Lienzo(x - 1, y - 1, 18, 18)
-    l.caja(x - 0.6, y - 0.6, 17.2, 17.2, 2.6, ORO)
-    l.caja(x + 0.3, y + 0.3, 15.4, 15.4, 2, (112, 78, 34))
+    l.caja(x - 0.2, y - 0.2, 16.4, 16.4, 2.4, tono((82, 158, 92), (40, 98, 54), y, y + 16))
     return l.lista()
 
 

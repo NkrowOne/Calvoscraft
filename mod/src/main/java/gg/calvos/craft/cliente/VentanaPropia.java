@@ -266,6 +266,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	/** Donde se dibuja este fotograma y, en las unidades del Pintor, dónde está el ratón. */
 	GuiGraphicsExtractor lienzo;
 	float ratonX, ratonY;
+	/** Dónde estaba el ratón al abrirla: Minecraft lo deja en el centro, encima de una pieza cualquiera. Hasta que se mueve no señala nada. */
+	private int quietoX = Integer.MIN_VALUE, quietoY;
+	private boolean apunta;
 	/** Dónde está el panel, para saber qué queda fuera. */
 	private float panelX, panelY, panelW, panelH;
 
@@ -291,6 +294,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	List<Boton> botones() {
 		return this.botones;
+	}
+
+	/** Si el ratón señala lo que tiene debajo. */
+	boolean apunta() {
+		return this.apunta;
 	}
 
 	/** Los milisegundos que lleva abierta. */
@@ -587,7 +595,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.antes = ahora;
 		this.baja += (this.quiere - this.baja) * Math.min(1, this.paso * 1.4F);
 		this.nota = null;
-		boolean otro = this.agarre >= 0; // Si hay uno sobre otro, solo se ilumina el primero, que es el que recibe el clic.
+		if (this.quietoX == Integer.MIN_VALUE) {
+			this.quietoX = raton;
+			this.quietoY = ratonY;
+			this.apunta = this.vitrina == null || this.vitrina.sigue;
+		}
+		this.apunta |= raton != this.quietoX || ratonY != this.quietoY;
+		boolean otro = this.agarre >= 0 || !this.apunta; // Si hay uno sobre otro, solo se ilumina el primero, que es el que recibe el clic.
 		for (Boton b : this.todos()) {
 			boolean encima = !otro && b.isMouseOver(raton, ratonY);
 			otro |= encima;

@@ -189,7 +189,7 @@ public final class Taller {
 	// --- Las armas ------------------------------------------------------------------------------------------------
 
 	private static void armas(ServerPlayer j) {
-		if (enColeccion(j, Arsenal.CLAVE, null)) {
+		if (enColeccion(j, Arsenal.CLAVE, Armas.TODAS.stream().filter(a -> Armas.tiene(j.getUUID(), a)).findFirst().orElse(Armas.TODAS.getFirst()).clave())) {
 			return;
 		}
 		List<ActionButton> l = new ArrayList<>();

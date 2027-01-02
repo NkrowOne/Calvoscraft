@@ -170,7 +170,7 @@ abstract class VitrinaPropia {
 
 	/** La que está bajo el ratón, o null. */
 	Boton senalada(List<Boton> l) {
-		return l.stream().filter(b -> b.isMouseOver(this.ventana.ratonX * this.ventana.medida(), this.ventana.ratonY * this.ventana.medida())).findFirst().orElse(null);
+		return !this.ventana.apunta() ? null : l.stream().filter(b -> b.isMouseOver(this.ventana.ratonX * this.ventana.medida(), this.ventana.ratonY * this.ventana.medida())).findFirst().orElse(null);
 	}
 
 	/** Si es la elegida o, donde se eligen dos cosas, una de ellas. */

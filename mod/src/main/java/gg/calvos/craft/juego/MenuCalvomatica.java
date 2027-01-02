@@ -284,7 +284,7 @@ final class MenuCalvomatica extends Botonera {
 			Coleccion.Pieza x = Coleccion.de(j, p);
 			boolean tiene = x != null && x.suya();
 			if (tiene) {
-				suyo.addFirst(linea("&a" + x.pie() + "&7. Repetido, son " + Taller.vales(r.vales)));
+				suyo.addFirst(linea("&a" + x.pie() + "&7. Si se repite, " + Taller.vales(r.vales)));
 			} else if (x != null) {
 				suyo.add(1, linea(c.vales < canje(p) ? "&7Tienes &e" + c.vales + " de " + Taller.vales(canje(p)) + "&7 para elegirlo" : "&7Tienes &e" + Taller.vales(c.vales)));
 			}

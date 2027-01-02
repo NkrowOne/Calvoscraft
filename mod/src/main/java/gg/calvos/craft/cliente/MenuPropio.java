@@ -405,7 +405,7 @@ abstract class MenuPropio extends VitrinaPropia {
 	final void leer(Boton b, ItemStack i, float x, float y, float w, float h) {
 		b.visible = true;
 		this.ventana.colocar(b, x, y, w, h);
-		if (b.isMouseOver(this.ventana.ratonX * this.ventana.medida(), this.ventana.ratonY * this.ventana.medida())) {
+		if (this.ventana.apunta() && b.isMouseOver(this.ventana.ratonX * this.ventana.medida(), this.ventana.ratonY * this.ventana.medida())) {
 			this.apuntado = i;
 		}
 	}
