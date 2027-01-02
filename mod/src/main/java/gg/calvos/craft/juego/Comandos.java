@@ -244,6 +244,10 @@ public final class Comandos {
 		for (Coleccion.Apartado a : Coleccion.Apartado.values()) {
 			perfil.then(literal(a.name().toLowerCase()).executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j, a))));
 		}
+		perfil.then(literal("auras").then(
+			argument("aura", StringArgumentType.word()).executes(c -> con(c, (j, x) -> MenuColeccion.aura(j, StringArgumentType.getString(x, "aura"))))
+				.then(literal("elegir").executes(c -> con(c, (j, x) -> VentanaAuras.elegir(j, StringArgumentType.getString(x, "aura")))))
+		));
 		for (String p : Perfil.pestanas()) {
 			perfil.then(literal(p).executes(c -> con(c, (j, x) -> Perfil.abrir(j, p))));
 		}

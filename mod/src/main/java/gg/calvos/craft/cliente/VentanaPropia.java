@@ -187,6 +187,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	/** Si es «Mi perfil», quien reparte sus botones en pestañas; si no, null. */
 	private final PerfilPropio perfil;
 	private final PasaportePropio pasaporte;
+	/** Si son las auras, su escenario y su lista; si no, null. */
+	private final AurasPropias auras;
 	/** Si se elige a un jugador, la lista que cambia mientras se escribe; si no, null. */
 	private BusquedaPropia busqueda;
 	private DialogControlSet controles;
@@ -208,6 +210,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private float barraX, barraY, barraH, recorrido, agarre = -1;
 	private String nota;
 	private float unidad = 1;
+	/** Donde se dibuja este fotograma y, en las unidades del Pintor, dónde está el ratón. */
+	GuiGraphicsExtractor lienzo;
+	float ratonX, ratonY;
 	/** Dónde está el panel, para saber qué queda fuera. */
 	private float panelX, panelY, panelW, panelH;
 
@@ -222,6 +227,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.tinte = this.marcas.containsKey("peligro") || plano(datos.common().title()).startsWith("¿Seguro") ? Tinte.ALERTA : Tinte.por(this.marcas.get("figura"));
 		this.perfil = this.marcas.containsKey("perfil") ? new PerfilPropio(this, this.marcas) : null;
 		this.pasaporte = this.marcas.containsKey("pasaporte") ? new PasaportePropio(this, this.marcas) : null;
+		this.auras = this.marcas.containsKey("auras") ? new AurasPropias(this, this.marcas) : null;
 	}
 
 	List<Boton> botones() {
@@ -356,6 +362,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
+		if (this.auras != null && this.auras.arrastrar((float) dx / this.unidad)) {
+			return true;
+		}
 		if (this.escribe != null) {
 			this.escribe.apuntar(e.x(), true);
 			return true;
@@ -393,6 +402,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 		}
 		float x = (float) e.x() / this.unidad, y = (float) e.y() / this.unidad;
+		if (this.auras != null && this.auras.coger(x, y)) {
+			return true;
+		}
 		if (this.perfil != null && this.perfil.cerrarAvisos(x, y)) {
 			return true;
 		}
@@ -414,6 +426,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.pulsado = null;
 		this.escribe = null;
 		this.agarre = -1;
+		if (this.auras != null) {
+			this.auras.soltar();
+		}
 		if (b != null) {
 			if (b.isMouseOver(e.x(), e.y())) {
 				b.onPress(e);
@@ -479,6 +494,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 		Pintor p = new Pintor(g);
 		this.unidad = p.unidad();
+		this.lienzo = g;
+		this.ratonX = raton / this.unidad;
+		this.ratonY = ratonY / this.unidad;
 		if (!this.seguida && this.abierta - ultima > 600) {
 			float t = Math.min(1, (ahora - this.abierta) / 160F);
 			p.alfa = 1 - (1 - t) * (1 - t);
@@ -534,9 +552,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	private void pintarPanel(Pintor p) {
 		this.sitio = p.ancho;
-		if (this.perfil != null || this.pasaporte != null) {
+		if (this.perfil != null || this.pasaporte != null || this.auras != null) {
 			p.caja(0, 0, p.ancho, p.alto, 0, VELO);
-			float[] q = this.perfil != null ? this.perfil.pintar(p, this.salida) : this.pasaporte.pintar(p, this.salida);
+			float[] q = this.perfil != null ? this.perfil.pintar(p, this.salida) : this.auras != null ? this.auras.pintar(p, this.salida) : this.pasaporte.pintar(p, this.salida);
 			this.panelX = q[0];
 			this.panelY = q[1];
 			this.panelW = q[2];
@@ -1854,7 +1872,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void onPress(InputWithModifiers e) {
-			if (VentanaPropia.this.pasaporte != null && VentanaPropia.this.pasaporte.pulsar(this)) {
+			if (VentanaPropia.this.pasaporte != null && VentanaPropia.this.pasaporte.pulsar(this) || VentanaPropia.this.auras != null && VentanaPropia.this.auras.pulsar(this)) {
 				return;
 			}
 			if (VentanaPropia.this.perfil == null || !VentanaPropia.this.perfil.pulsar(this)) {
