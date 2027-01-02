@@ -634,8 +634,14 @@ public final class Parcelas {
 	}
 
 	public static void recordar(UUID id, String nombre) {
-		if (!nombre.equals(datos.nombres.put(id, nombre))) {
-			guardar();
+		String antes = datos.nombres.put(id, nombre);
+		if (nombre.equals(antes)) {
+			return;
+		}
+		guardar();
+		if (antes != null) { // Ha cambiado de nombre: lo demás lo pregunta cada vez, pero esto ya está escrito.
+			de(id).forEach(p -> Entradas.escribir(Comandos.ciudad(), p, nombre));
+			Ganadores.renombrar(id, nombre);
 		}
 	}
 

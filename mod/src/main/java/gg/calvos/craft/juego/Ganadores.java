@@ -41,7 +41,7 @@ public final class Ganadores {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	/**
-	 * @param nombre el que tenía al ganar @param piel su aspecto de entonces, o null: así su cara sale aunque no esté conectado
+	 * @param nombre el suyo, que cambia si él lo cambia @param piel su aspecto de entonces, o null: así su cara sale aunque no esté conectado
 	 * @param valor en monedas, para ordenarlos @param objeto su clave, o null si el premio son monedas @param premio cómo se lee
 	 */
 	public record Ganado(UUID quien, String nombre, String piel, String juego, int valor, String objeto, int cuantos, String premio, long cuando) {
@@ -136,6 +136,23 @@ public final class Ganadores {
 		return g;
 	}
 
+	static void renombrar(UUID quien, String nombre) {
+		boolean sale = false;
+		for (List<Ganado> l : List.of(datos.mejores, datos.ultimos)) {
+			for (int i = 0; i < l.size(); i++) {
+				Ganado g = l.get(i);
+				if (g.quien.equals(quien)) {
+					l.set(i, new Ganado(quien, nombre, g.piel, g.juego, g.valor, g.objeto, g.cuantos, g.premio, g.cuando));
+					sale = true;
+				}
+			}
+		}
+		if (sale) {
+			version++;
+			Guardado.apuntar(archivo, () -> GSON.toJson(datos));
+		}
+	}
+
 	private static void recortar(List<Ganado> l) {
 		while (l.size() > CABEN) {
 			l.removeLast();
@@ -150,7 +167,7 @@ public final class Ganadores {
 		return List.copyOf(datos.ultimos);
 	}
 
-	/** Cambia con cada premio nuevo: la pantalla solo se rehace entonces. */
+	/** Cambia con cada premio nuevo, o si un ganador cambia de nombre: la pantalla solo se rehace entonces. */
 	public static int version() {
 		return version;
 	}
