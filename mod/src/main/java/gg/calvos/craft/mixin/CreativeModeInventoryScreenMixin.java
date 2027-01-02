@@ -3,15 +3,14 @@ package gg.calvos.craft.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.platform.InputConstants;
 import gg.calvos.craft.cliente.Creativo;
+import gg.calvos.craft.cliente.PestanasPropias;
 import gg.calvos.craft.cliente.Recipiente;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CreativeModeTab;
@@ -33,6 +32,9 @@ abstract class CreativeModeInventoryScreenMixin implements Creativo.Interior {
 	@Shadow
 	private boolean hasClickedOutside;
 
+	@Shadow
+	protected abstract void selectTab(CreativeModeTab cual);
+
 	@Override
 	public CreativeModeTab calvoscraft$elegida() {
 		return selectedTab;
@@ -53,17 +55,21 @@ abstract class CreativeModeInventoryScreenMixin implements Creativo.Interior {
 		return Recipiente.lleva(this.calvoscraft$yo());
 	}
 
-	@Inject(method = "selectTab", at = @At("TAIL"))
-	private void calvoscraft$releer(CreativeModeTab t, CallbackInfo ci) {
-		Recipiente.releer(this.calvoscraft$yo());
-		Creativo.colocar(this.calvoscraft$yo());
+	/** Si la pestaña de la última vez ya no está, la lista que la sustituye se queda vacía hasta que se pulsa otra. */
+	@Inject(method = "init", at = @At("TAIL"))
+	private void calvoscraft$llenar(CallbackInfo ci) {
+		if (this.calvoscraft$lleva() && selectedTab.getType() == CreativeModeTab.Type.CATEGORY && ((CreativeModeInventoryScreen) (Object) this).getMenu().items.isEmpty()) {
+			this.selectTab(selectedTab);
+		}
 	}
 
-	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-	private void calvoscraft$puerta(MouseButtonEvent clic, boolean doble, CallbackInfoReturnable<Boolean> ci) {
-		if (clic.button() == InputConstants.MOUSE_BUTTON_LEFT && Creativo.cruzar(this.calvoscraft$yo(), clic.x(), clic.y())) {
-			ci.setReturnValue(true);
+	@Inject(method = "selectTab", at = @At("TAIL"))
+	private void calvoscraft$releer(CreativeModeTab t, CallbackInfo ci) {
+		if (PestanasPropias.es(t)) {
+			PestanasPropias.repartir(((CreativeModeInventoryScreen) (Object) this).getMenu());
 		}
+		Recipiente.releer(this.calvoscraft$yo());
+		Creativo.colocar(this.calvoscraft$yo());
 	}
 
 	// Cada clase, en su sitio nuevo: dónde se pulsa, qué dice y cómo se ve. Las que están en otra página ya las descarta Fabric.
@@ -71,7 +77,7 @@ abstract class CreativeModeInventoryScreenMixin implements Creativo.Interior {
 	@Inject(method = "checkTabClicked", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$pulsada(CreativeModeTab t, double x, double y, CallbackInfoReturnable<Boolean> ci) {
 		if (this.calvoscraft$lleva()) {
-			ci.setReturnValue(Creativo.visible(this.calvoscraft$yo(), t) && Creativo.encima(t, x, y));
+			ci.setReturnValue(Creativo.visible(this.calvoscraft$yo(), t) && Creativo.encima(this.calvoscraft$yo(), t, x, y));
 		}
 	}
 
