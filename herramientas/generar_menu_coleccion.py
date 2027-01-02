@@ -287,6 +287,7 @@ def main():
     for clave, (_, *cabeza, figura, miniatura) in OBRAS.items():
         que += [("gorro", c[0], c[0]) for c in cabeza] + [("figura", f"{clave}/figura", figura), ("miniatura", f"{clave}/miniatura", miniatura)]
     que += [("miniatura", f"trofeo/{n}", (f"trofeo/{n}",)) for n in ("arana", "jabali", "tortuga")]
+    que += [("miniatura", n, (n,)) for n in ("arma/petardazo", "arma/manto", "arma/mechita", "asalto/trono")]
     grandes = [("entrada", n, None) for n in ENTRADAS] + [("aura", n, None) for n in AURAS]
     # De una en una: las esculturas grandes gastan más de 6 GB de memoria cada una.
     hechos = [dibujar(q) for q in que + grandes]

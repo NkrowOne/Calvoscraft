@@ -1771,6 +1771,9 @@ public final class Juegos {
 				if (gana && asalto) {
 					Semana.sumar(p.j, "asalto", 1);
 				}
+				if (asalto && premiados.contains(Partida.id(p))) {
+					Botin.dar(p.j, gana);
+				}
 				if (gana && partida.tipo == Tipo.CREEPER && Corona.premiar(p.j)) {
 					p.j.sendSystemMessage(Texto.aviso("&fTe llevas la &e" + Corona.NOMBRE + "&f. Está en tu baúl y la puedes llevar puesta."));
 				}

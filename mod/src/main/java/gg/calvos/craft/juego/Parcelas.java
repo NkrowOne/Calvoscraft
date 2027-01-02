@@ -268,6 +268,9 @@ public final class Parcelas {
 		Map<String, Integer> aportes = new TreeMap<>();
 		/** Los de las criaturas que ha ayudado a vencer (ver Caza). */
 		public Set<String> trofeos = new TreeSet<>();
+		/** Las piezas del botín del Rey Creeper que ha conseguido y las victorias que lleva desde la última (ver Botin). */
+		Set<String> botin = new TreeSet<>();
+		int sinPieza;
 		/** Dónde ha puesto la miniatura de cada obra y cada trofeo; los que no están aquí los tiene guardados (ver Miniaturas). */
 		public Map<String, Sitio> miniaturas = new TreeMap<>();
 		/** Su aspecto, para su figura junto a la estatua (ver Recompensas). */
