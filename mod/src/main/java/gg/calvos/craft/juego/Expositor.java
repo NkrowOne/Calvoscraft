@@ -49,6 +49,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -103,7 +105,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	private static final EnumProperty<Soporte> SOPORTE = EnumProperty.create("soporte", Soporte.class);
 	private static final EnumProperty<Direction> MIRA = BlockStateProperties.HORIZONTAL_FACING;
 	private static final BooleanProperty ARRIBA = BooleanProperty.create("arriba");
-	private static final Brightness LUZ = new Brightness(12, 15);
+	private static final Brightness LUZ = new Brightness(15, 15);
 	private static final int CADA = 2, REBOTE = 5, RECORDAR = 30, PLAZO = 120 * 20, REPASO = 100, SENAL = 15 * 20;
 	private static final int CALLADO = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** Los que caben en cada parcela. Cada uno son varias figuras que el juego dibuja siempre. */
@@ -112,27 +114,23 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	private static final int COPIAS = 40;
 	private static final String COPIA = "m";
 	static final String TITULO = "Exponer objetos";
-	private static final int CREMA = 0xFFF3D9;
+	private static final int GRABADO = 0x24170B;
+	/** Lo que mide la letra de las chapas comparada con la del juego. */
+	private static final float LETRA = 0.84F;
 
 	private static Expositor bloque;
 
 	/** Sobre qué se expone. Los nombres están escritos en el mundo: no cambiarlos. Las medidas, en píxeles, son las de herramientas/esculpir_expositor.py. */
 	enum Soporte implements StringRepresentable {
-		PEANA("Peana", "Sobre una peana de mármol", "en una peana", 13.1F, 14, 18.5F, 0.8F), VITRINA("Vitrina", "Dentro de una urna de cristal", "en una vitrina", 9.5F, 12.6F, 20, 0.8F),
-		PARED("Soporte de pared", "Colgado de un panel de nogal", "en la pared", 0, 19, 19, 0.8F), SUELO("Sin soporte", "En el suelo y a mayor tamaño", "en el suelo", 0, 19, 30, 0.85F);
+		PEANA("Peana", "Sobre una peana de piedra", "en una peana"), VITRINA("Vitrina", "En una urna de cristal iluminada", "en una vitrina"),
+		PARED("Marco de pared", "Enmarcado, con su propia luz", "en la pared"), SUELO("Sin soporte", "En el suelo y a mayor tamaño", "en el suelo");
 
 		final String nombre, nota, donde;
-		/** A qué altura apoya, lo que puede ocupar de ancho y de alto, y lo más que se agranda. */
-		private final float base, ancho, alto, tope;
 
-		Soporte(String nombre, String nota, String donde, float base, float ancho, float alto, float tope) {
+		Soporte(String nombre, String nota, String donde) {
 			this.nombre = nombre;
 			this.nota = nota;
 			this.donde = donde;
-			this.base = base;
-			this.ancho = ancho;
-			this.alto = alto;
-			this.tope = tope;
 		}
 
 		static Soporte de(String clave) {
@@ -144,7 +142,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			return PEANA;
 		}
 
-		/** Los dos bloques de alto que ocupan todos menos el de pared. */
+		/** Se apoya en el suelo y ocupa dos bloques de alto. De los marcos, solo los de lo alargado (ver Pose.alta). */
 		boolean dePie() {
 			return this != PARED;
 		}
@@ -194,6 +192,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 
 	/** Quien está eligiendo el sitio: lo ve donde está mirando. */
 	private static final class Eligiendo {
+		final UUID de;
 		final String clave;
 		final Soporte soporte;
 		final ItemStack objeto;
@@ -202,11 +201,17 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		private BlockPos en;
 		private Direction mira;
 
-		Eligiendo(String clave, Soporte soporte, ItemStack objeto, int hasta) {
+		Eligiendo(UUID de, String clave, Soporte soporte, ItemStack objeto, int hasta) {
+			this.de = de;
 			this.clave = clave;
 			this.soporte = soporte;
 			this.objeto = objeto;
 			this.hasta = hasta;
+		}
+
+		/** Si ocupa dos bloques de alto. */
+		boolean doble() {
+			return this.soporte.dePie() || Pose.de(this.objeto, this.soporte).alta;
 		}
 
 		void quitar() {
@@ -274,8 +279,8 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	/** El bloque normal que ve quien no tiene los gráficos, también en Bedrock: el objeto se le enseña encima, como si estuviera suelto. */
 	public static String normal(BlockState b) {
 		return switch (b.getValue(SOPORTE)) {
-			case PEANA -> b.getValue(ARRIBA) ? "barrier" : "chiseled_quartz_block";
-			case VITRINA -> b.getValue(ARRIBA) ? "glass" : "stripped_dark_oak_wood";
+			case PEANA -> b.getValue(ARRIBA) ? "barrier" : "smooth_sandstone";
+			case VITRINA -> b.getValue(ARRIBA) ? "glass" : "smooth_sandstone";
 			case PARED -> "dark_oak_trapdoor[half=bottom,open=true,facing=" + b.getValue(MIRA).getSerializedName() + "]";
 			case SUELO -> "barrier";
 		};
@@ -285,26 +290,40 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	public static final class Vista extends ElementHolder {
 		private Vista(ItemStack objeto, Soporte s, Direction mira, String nombre, boolean alPulsar) {
 			Predicate<ServerPlayer> dibujado = j -> PaqueteRecursos.tiene(j) && !Bedrock.es(j);
-			for (String modelo : piezas(s)) {
+			Pose p = Pose.de(objeto, s);
+			// Desde el centro del bloque: el suelo o, en la pared, el centro del marco.
+			double alto = s.dePie() ? -0.5 : p.alta ? 0.5 : 0;
+			for (String modelo : piezas(s, p)) {
 				ItemDisplayElement e = new ItemDisplayElement(modelo(modelo));
 				e.setLeftRotation(new Quaternionf().rotationY((float) Math.toRadians(giro(mira))));
 				e.setBrightness(LUZ);
-				e.setOffset(new Vec3(0, s.dePie() ? 0.5 : 0, 0));
+				e.setOffset(new Vec3(0, s.dePie() ? 0.5 : alto, 0));
+				e.setVisibilityPredicate(dibujado);
+				this.addElement(e);
+			}
+			if (p.pie != null) {
+				ItemDisplayElement e = new ItemDisplayElement(modelo("pie"));
+				e.setTranslation(rumbo(mira).transform(new Vector3f(p.pie)));
+				e.setBrightness(LUZ);
+				e.setOffset(new Vec3(0, alto, 0));
 				e.setVisibilityPredicate(dibujado);
 				this.addElement(e);
 			}
 			ItemDisplayElement e = new ItemDisplayElement(objeto);
-			Pose p = Pose.de(objeto, s);
 			e.setTransformation(p.en(mira));
 			e.setItemDisplayContext(p.contexto);
 			e.setBrightness(LUZ);
-			e.setOffset(new Vec3(0, s == Soporte.PARED ? 0 : -0.5, 0));
+			e.setOffset(new Vec3(0, alto, 0));
+			if (s.dePie()) {
+				e.setShadowRadius(s == Soporte.PEANA ? 0.5F : s == Soporte.VITRINA ? 0.65F : 0.8F);
+				e.setShadowStrength(0.9F);
+			}
 			e.setVisibilityPredicate(dibujado);
 			this.addElement(e);
-			this.addElement(suelto(objeto, s, mira, Bedrock::es));
-			this.addElement(suelto(corriente(objeto), s, mira, j -> !Bedrock.es(j) && !PaqueteRecursos.tiene(j)));
-			if (s == Soporte.PEANA || s == Soporte.VITRINA) {
-				this.addElement(placa(nombre, s, mira, dibujado));
+			this.addElement(suelto(objeto, s, mira, alto, Bedrock::es));
+			this.addElement(suelto(corriente(objeto), s, mira, alto, j -> !Bedrock.es(j) && !PaqueteRecursos.tiene(j)));
+			if (s != Soporte.SUELO) {
+				this.addElement(placa(nombre, s, p.alta, mira, alto, dibujado));
 			}
 			if (alPulsar) {
 				// El bloque de la pared no se ve ni se toca: recoge los clics una zona delante de ella.
@@ -323,7 +342,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 						}
 					}
 				});
-				zona.setSize(0.9F, 0.96F);
+				zona.setSize(0.9F, p.alta ? 1.96F : 0.96F);
 				zona.setResponse(true);
 				zona.setOffset(new Vec3(mira.getStepX() * -0.75, -0.48, mira.getStepZ() * -0.75));
 				zona.setVisibilityPredicate(dibujado);
@@ -331,32 +350,33 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			}
 		}
 
-		private static VirtualElement suelto(ItemStack i, Soporte s, Direction mira, Predicate<ServerPlayer> quienes) {
-			double alto = s == Soporte.PARED ? -0.2 : s == Soporte.SUELO ? -0.5 : 0.52, fuera = s == Soporte.PARED ? -0.12 : 0;
+		private static VirtualElement suelto(ItemStack i, Soporte s, Direction mira, double centro, Predicate<ServerPlayer> quienes) {
+			double alto = s == Soporte.PARED ? centro - 0.2 : s == Soporte.SUELO ? -0.5 : 0.52, fuera = s == Soporte.PARED ? -0.12 : 0;
 			TumbaBedrock.Objeto o = new TumbaBedrock.Objeto(i, quienes);
 			o.setOffset(new Vec3(mira.getStepX() * fuera, alto, mira.getStepZ() * fuera));
 			return o;
 		}
 
-		/** El nombre, en la chapa del frente. */
-		private static VirtualElement placa(String nombre, Soporte s, Direction mira, Predicate<ServerPlayer> quienes) {
-			float escala = Math.min(0.36F, 0.47F / (Math.max(1, Globo.medir(nombre)) * 0.025F));
-			double alto = (s == Soporte.PEANA ? 6.6 : 4.9) / 16 - 0.5 - 0.125 * escala, fuera = (s == Soporte.PEANA ? 5.68 : 8) / 16;
-			TextDisplayElement t = new TextDisplayElement(Component.literal(nombre).withColor(CREMA));
+		/** El nombre, grabado en la chapa. Los sitios, los de esculpir_expositor.py. */
+		private static VirtualElement placa(String nombre, Soporte s, boolean alta, Direction mira, double centro, Predicate<ServerPlayer> quienes) {
+			float ancho = s == Soporte.PEANA ? 8.3F : s == Soporte.VITRINA ? 9.8F : 8.6F, escala = Math.min(0.4F, ancho / 16 / (Math.max(1, Globo.medir(nombre)) * LETRA * 0.025F));
+			double alto = (s == Soporte.PEANA ? 12.6 : s == Soporte.VITRINA ? 4.75 : alta ? -12.5 : -5) / 16 - 0.125 * escala, fuera = (s == Soporte.PEANA ? 5.14 : s == Soporte.VITRINA ? 7.14 : -6.64) / 16;
+			TextDisplayElement t = new TextDisplayElement(Component.literal(nombre).withStyle(Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "chat_nombre"))).withColor(GRABADO)));
 			t.setLineWidth(1000);
 			t.setBackground(0);
-			t.setBrightness(Brightness.FULL_BRIGHT);
+			t.setBrightness(LUZ);
 			t.setViewRange(0.25F);
 			t.setScale(new Vector3f(escala));
 			t.setYaw(mira.toYRot());
-			t.setOffset(new Vec3(mira.getStepX() * fuera, alto, mira.getStepZ() * fuera));
+			t.setOffset(new Vec3(mira.getStepX() * fuera, centro + alto, mira.getStepZ() * fuera));
 			t.setVisibilityPredicate(quienes);
 			return t;
 		}
 	}
 
-	private static List<String> piezas(Soporte s) {
+	private static List<String> piezas(Soporte s, Pose p) {
 		return switch (s) {
+			case PARED -> List.of(p.alta ? "pared_alta" : "pared");
 			case VITRINA -> List.of("vitrina", "vitrina_cristal");
 			case SUELO -> List.of();
 			default -> List.of(s.getSerializedName());
@@ -381,6 +401,10 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		return -mira.toYRot();
 	}
 
+	private static Quaternionf rumbo(Direction mira) {
+		return new Quaternionf().rotationY((float) Math.toRadians(giro(mira)));
+	}
+
 	@Override
 	public ElementHolder createElementHolder(ServerLevel nivel, BlockPos pos, BlockState b) {
 		if (b.getValue(ARRIBA)) {
@@ -402,54 +426,36 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 
 	// --- Cómo se coloca cada objeto -----------------------------------------------------------------------
 
-	/** De pie, tumbado o cruzado, y lo que se encoge para caber. Lo calcula de lo que mide cada modelo (calvoscraft/expositor.json). */
-	private record Pose(Vector3f lugar, Quaternionf vuelta, float escala, ItemDisplayContext contexto) {
-		private static final Map<String, float[]> MEDIDAS = new HashMap<>();
-		/** Un objeto del juego es un dibujo plano, en diagonal: así queda al ponerlo de pie. Y lo que no está en la lista. */
-		private static final float[] PLANO = {-3.5F, -10.5F, -0.5F, 3.5F, 10.5F, 0.5F}, CUALQUIERA = {-8, -8, -8, 8, 8, 8};
+	/** Dónde va cada objeto en cada soporte. Lo calcula esculpir_expositor.py de la forma de cada escultura y lo deja en calvoscraft/expositor.json. @param pie dónde va lo que lo sujeta, o null @param alta si en la pared ocupa dos bloques */
+	private record Pose(Vector3f lugar, Quaternionf vuelta, float escala, ItemDisplayContext contexto, Vector3f pie, boolean alta) {
+		private static final JsonObject TODAS;
 
 		static {
 			try (var r = new InputStreamReader(Objects.requireNonNull(Expositor.class.getResourceAsStream("/calvoscraft/expositor.json")), StandardCharsets.UTF_8)) {
-				JsonObject todas = JsonParser.parseReader(r).getAsJsonObject();
-				todas.entrySet().forEach(e -> {
-					JsonArray a = e.getValue().getAsJsonArray();
-					float[] m = new float[6];
-					for (int i = 0; i < 6; i++) {
-						m[i] = a.get(i).getAsFloat();
-					}
-					MEDIDAS.put(e.getKey(), m);
-				});
+				TODAS = JsonParser.parseReader(r).getAsJsonObject();
 			} catch (java.io.IOException e) {
 				throw new java.io.UncheckedIOException(e);
 			}
 		}
 
 		static Pose de(ItemStack i, Soporte s) {
-			Identifier modelo = i.get(DataComponents.ITEM_MODEL);
+			Identifier modelo = Mochila.es(i) ? Identifier.fromNamespaceAndPath(CalvosCraft.ID, Mochila.aspecto(i).modelo()) : i.get(DataComponents.ITEM_MODEL);
 			boolean nuestro = modelo != null && modelo.getNamespace().equals(CalvosCraft.ID);
-			float[] m = nuestro ? MEDIDAS.getOrDefault(modelo.getPath(), CUALQUIERA) : PLANO;
-			float alto = m[4] - m[1], ancho = m[3] - m[0];
-			// Las espadas, con la punta hacia abajo; en la pared, lo largo va cruzado.
-			float grados = s == Soporte.PARED ? alto > 1.9F * ancho ? -45 : 0 : i.is(ItemTags.SWORDS) || Muestrario.espada(i) ? 180 : 0;
-			Quaternionf pone = new Quaternionf().rotationZ((float) Math.toRadians(grados));
-			Vector3f lo = new Vector3f(Float.MAX_VALUE), hi = new Vector3f(-Float.MAX_VALUE);
-			for (int n = 0; n < 8; n++) {
-				// El juego les da media vuelta.
-				Vector3f p = pone.transform(new Vector3f(-m[(n & 1) * 3], m[1 + (n >> 1 & 1) * 3], -m[2 + (n >> 2) * 3]));
-				lo.min(p);
-				hi.max(p);
-			}
-			boolean piano = s == Soporte.SUELO && nuestro && modelo.getPath().equals("arma/piano");
-			float cabe = piano ? 33 : s.ancho, escala = Math.min(s.tope, Math.min(s.alto / (hi.y - lo.y), cabe / Math.max(hi.x - lo.x, s == Soporte.PARED ? 0 : hi.z - lo.z)));
-			Vector3f centro = new Vector3f(lo).add(hi).mul(0.5F * escala);
-			// En el cojín o en la tierra, la punta entra un poco.
-			float hunde = grados == 180 ? 0.8F : 0, fondo = (hi.z - lo.z) * escala / 2;
-			Vector3f lugar = s == Soporte.PARED ? new Vector3f(-centro.x, -centro.y, -6.1F + fondo - centro.z) : new Vector3f(-centro.x, s.base - hunde - lo.y * escala, -centro.z);
-			return new Pose(lugar.div(16), nuestro ? pone : pone.rotateZ((float) Math.toRadians(45)), escala, nuestro ? ItemDisplayContext.NONE : ItemDisplayContext.FIXED);
+			// Las espadas, con la punta hacia abajo. Un objeto de Minecraft es un dibujo plano, en diagonal.
+			String cual = !nuestro ? "plano" : TODAS.has(modelo.getPath()) ? modelo.getPath() : "otro", punta = cual + "|punta";
+			JsonObject o = TODAS.getAsJsonObject(i.is(ItemTags.SWORDS) && TODAS.has(punta) ? punta : cual);
+			JsonArray a = o.getAsJsonArray(s.getSerializedName());
+			JsonArray pie = o.getAsJsonArray(s.getSerializedName() + "_pie");
+			Quaternionf vuelta = new Quaternionf().rotationZ((float) Math.toRadians(a.get(3).getAsFloat() + (nuestro ? 0 : 45)));
+			return new Pose(punto(a), vuelta, a.get(4).getAsFloat(), nuestro ? ItemDisplayContext.NONE : ItemDisplayContext.FIXED, pie == null ? null : punto(pie), s == Soporte.PARED && o.get("alta").getAsBoolean());
+		}
+
+		private static Vector3f punto(JsonArray a) {
+			return new Vector3f(a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat()).div(16);
 		}
 
 		Transformation en(Direction mira) {
-			Quaternionf rumbo = new Quaternionf().rotationY((float) Math.toRadians(giro(mira)));
+			Quaternionf rumbo = rumbo(mira);
 			return new Transformation(rumbo.transform(new Vector3f(this.lugar)), new Quaternionf(rumbo).mul(this.vuelta), new Vector3f(this.escala), new Quaternionf());
 		}
 	}
@@ -669,14 +675,14 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 
 		static List<Muestra> todas(ServerPlayer j, BlockPos p, ItemStack objeto, Soporte s, Direction mira) {
 			List<Muestra> l = new ArrayList<>();
-			Vec3 suelo = s == Soporte.PARED ? Vec3.atCenterOf(p) : Vec3.atBottomCenterOf(p);
-			for (String m : piezas(s)) {
+			Pose q = Pose.de(objeto, s);
+			Vec3 sitio = s.dePie() ? Vec3.atBottomCenterOf(p) : Vec3.atCenterOf(p).add(0, q.alta ? 0.5 : 0, 0);
+			for (String m : piezas(s, q)) {
 				if (!m.endsWith("_cristal")) {
-					l.add(new Muestra(j.level(), j.getUUID(), modelo(m), suelo.add(0, s.dePie() ? 1 : 0, 0), new Transformation(null, new Quaternionf().rotationY((float) Math.toRadians(giro(mira))), null, null), ItemDisplayContext.NONE));
+					l.add(new Muestra(j.level(), j.getUUID(), modelo(m), sitio.add(0, s.dePie() ? 1 : 0, 0), new Transformation(null, rumbo(mira), null, null), ItemDisplayContext.NONE));
 				}
 			}
-			Pose q = Pose.de(objeto, s);
-			l.add(new Muestra(j.level(), j.getUUID(), objeto.copy(), suelo, q.en(mira), q.contexto));
+			l.add(new Muestra(j.level(), j.getUUID(), objeto.copy(), sitio, q.en(mira), q.contexto));
 			return l;
 		}
 
@@ -701,7 +707,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		}
 		Miniaturas.salir(j.getUUID());
 		salir(j.getUUID());
-		ELIGIENDO.put(j.getUUID(), new Eligiendo(clave, s, i.copy(), CalvosCraft.servidor().getTickCount() + PLAZO));
+		ELIGIENDO.put(j.getUUID(), new Eligiendo(j.getUUID(), clave, s, i.copy(), CalvosCraft.servidor().getTickCount() + PLAZO));
 		if (!enLaSuya(j, j.blockPosition())) {
 			Comandos.miParcela(j);
 		}
@@ -727,9 +733,27 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		return t != null && t.dueno.equals(j.getUUID()) && !Vaciado.enMarcha(zona);
 	}
 
-	private static BlockPos sitio(Level nivel, BlockHitResult mira) {
+	/** El de abajo, si ocupa dos. Un marco alto baja un bloque cuando por encima no cabe. */
+	private static BlockPos sitio(Level nivel, Eligiendo e, BlockHitResult mira) {
 		BlockPos p = mira.getBlockPos();
-		return nivel.getBlockState(p).canBeReplaced() ? p : p.relative(mira.getDirection());
+		if (!nivel.getBlockState(p).canBeReplaced()) {
+			p = p.relative(mira.getDirection());
+		}
+		return e.soporte == Soporte.PARED && e.doble() && !hueco(nivel, e, p.above(), mira) && hueco(nivel, e, p.below(), mira) ? p.below() : p;
+	}
+
+	/** Si está vacío, o si lo que hay es el mismo que se está moviendo. */
+	private static boolean libre(Level nivel, Eligiendo e, BlockPos p) {
+		BlockState b = nivel.getBlockState(p);
+		Suyo s = es(b) ? en(base(p, b)) : null;
+		return s == null ? b.canBeReplaced() : s.clave.equals(e.clave) && s.dueno.equals(e.de);
+	}
+
+	/** Si en ese bloque cabe un marco, o medio. De otro soporte no se cuelga nada. */
+	private static boolean hueco(Level nivel, Eligiendo e, BlockPos p, BlockHitResult mira) {
+		BlockPos pared = p.relative(mira.getDirection().getOpposite());
+		BlockState b = nivel.getBlockState(pared);
+		return libre(nivel, e, p) && !es(b) && b.isFaceSturdy(nivel, pared, mira.getDirection());
 	}
 
 	private static Direction hacia(ServerPlayer j, Soporte s, BlockHitResult mira) {
@@ -738,18 +762,19 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 
 	/** Por qué no se puede colocar ahí, o null. */
 	private static String pega(ServerPlayer j, Eligiendo e, BlockHitResult mira) {
-		BlockPos p = sitio(j.level(), mira);
+		BlockPos p = sitio(j.level(), e, mira);
 		if (!enLaSuya(j, p)) {
 			return "&fSolo se puede colocar dentro de tu parcela";
 		}
-		if (e.soporte == Soporte.PARED && (mira.getDirection().getAxis().isVertical() || !j.level().getBlockState(p.relative(mira.getDirection().getOpposite())).isFaceSturdy(j.level(), p.relative(mira.getDirection().getOpposite()), mira.getDirection()))) {
+		if (e.soporte == Soporte.PARED && (mira.getDirection().getAxis().isVertical() || !hueco(j.level(), e, p, mira))) {
 			return "&fMira a la pared donde quieras colgarlo";
 		}
-		boolean libre = !Obra.cimientos(j.level(), p) && !j.level().isOutsideBuildHeight(p.above()) && j.level().getBlockState(p).canBeReplaced();
-		if (!e.soporte.dePie()) {
+		boolean libre = !Obra.cimientos(j.level(), p) && !j.level().isOutsideBuildHeight(p.above()) && libre(j.level(), e, p);
+		if (!e.doble()) {
 			return libre ? null : "&fAquí no cabe. Necesita un bloque libre";
 		}
-		return libre && j.level().getBlockState(p.above()).canBeReplaced() && j.level().getEntitiesOfClass(LivingEntity.class, new AABB(p).expandTowards(0, 1, 0)).isEmpty() ? null : "&fAquí no cabe. Necesita dos bloques libres de alto";
+		boolean arriba = e.soporte == Soporte.PARED ? hueco(j.level(), e, p.above(), mira) : libre(j.level(), e, p.above()) && j.level().getEntitiesOfClass(LivingEntity.class, new AABB(p).expandTowards(0, 1, 0)).isEmpty();
+		return libre && arriba ? null : e.soporte == Soporte.PARED ? "&fAquí no cabe. Necesita dos bloques de pared, uno encima del otro" : "&fAquí no cabe. Necesita dos bloques libres de alto";
 	}
 
 	public static void tick(MinecraftServer servidor) {
@@ -796,7 +821,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			e.quitar();
 			return pega;
 		}
-		BlockPos p = sitio(j.level(), mira);
+		BlockPos p = sitio(j.level(), e, mira);
 		Direction hacia = hacia(j, e.soporte, mira);
 		if (!p.equals(e.en) || hacia != e.mira) {
 			e.quitar();
@@ -842,7 +867,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	private static void poner(ServerPlayer j, BlockHitResult mira) {
 		Eligiendo e = ELIGIENDO.get(j.getUUID());
 		String pega = pega(j, e, mira);
-		BlockPos p = sitio(j.level(), mira);
+		BlockPos p = sitio(j.level(), e, mira);
 		int zona = Plano.zona(p.getX(), p.getZ());
 		Expuesto antes = Parcelas.cuenta(j.getUUID()).expuestos.get(e.clave);
 		if (pega == null && (antes == null || antes.parcela() != zona)) {
@@ -888,7 +913,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		});
 		BlockState b = bloque.defaultBlockState().setValue(SOPORTE, s).setValue(MIRA, hacia);
 		nivel.setBlock(p, b, CALLADO);
-		if (s.dePie()) {
+		if (s.dePie() || Pose.de(este.visto(), s).alta) {
 			nivel.setBlock(p.above(), b.setValue(ARRIBA, true), CALLADO);
 		}
 		nivel.playSound(null, p, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1, 0.8F);
@@ -897,15 +922,18 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 
 	/** Una copia de adorno, de un clic: en el suelo o en la pared, según dónde se pulse. */
 	static void ponerCopia(ServerPlayer j, ItemStack i, BlockHitResult mira) {
-		BlockPos p = sitio(j.level(), mira);
+		boolean pared = mira.getDirection().getAxis().isHorizontal() && !j.level().getBlockState(mira.getBlockPos()).canBeReplaced();
+		Soporte s = pared ? Soporte.PARED : Soporte.SUELO;
+		String clave = COPIA + java.util.stream.IntStream.iterate(1, n -> n + 1).filter(n -> !Parcelas.cuenta(j.getUUID()).expuestos.containsKey(COPIA + n)).findFirst().getAsInt();
+		Eligiendo elige = new Eligiendo(j.getUUID(), clave, s, i, 0);
+		BlockPos p = sitio(j.level(), elige, mira);
 		int zona = Plano.zona(p.getX(), p.getZ());
 		if (!enLaSuya(j, p)) {
 			Parcelas.Titulo t = zona > 0 ? Parcelas.titulo(zona) : null;
 			j.sendSystemMessage(Texto.de(t != null && !t.dueno.equals(j.getUUID()) ? "&fAquí solo puede colocar copias &6" + Parcelas.nombre(t.dueno) : "&fSolo se puede colocar dentro de tu parcela"), true);
 			return;
 		}
-		Soporte s = mira.getDirection().getAxis().isHorizontal() && !p.equals(mira.getBlockPos()) ? Soporte.PARED : Soporte.SUELO;
-		String clave = COPIA + java.util.stream.IntStream.iterate(1, n -> n + 1).filter(n -> !Parcelas.cuenta(j.getUUID()).expuestos.containsKey(COPIA + n)).findFirst().getAsInt(), pega = pega(j, new Eligiendo(clave, s, i, 0), mira);
+		String pega = pega(j, elige, mira);
 		if (pega == null) {
 			pega = llena(j, zona, true);
 		}
