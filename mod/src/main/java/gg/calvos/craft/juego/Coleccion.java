@@ -39,7 +39,7 @@ final class Coleccion {
 	private static final int CASCO = EquipmentSlot.HEAD.getIndex(Inventory.INVENTORY_SIZE);
 	private static final int BLANCO = 0xFFFFFF, DORADO = 0xFFD66E;
 
-	/** La pestaña de los de la noche de caza: la última de las estatuas. */
+	/** La pestaña de los de la noche de caza. Detrás va la del botín del Rey Creeper, la última de las estatuas. */
 	static final String TROFEOS = "Trofeos";
 
 	enum Estado { FALTA, TIENE, EN_USO }
@@ -132,7 +132,7 @@ final class Coleccion {
 				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
 				case ESTATUAS -> Stream.concat(
 					Monumento.anunciadas().stream().map(m -> new Grupo(m.rotulo(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())),
-					Stream.of(new Grupo(TROFEOS, Arrays.stream(Especie.values()).map(x -> trofeo(j, x)).toList()))
+					Stream.of(new Grupo(TROFEOS, Arrays.stream(Especie.values()).map(x -> trofeo(j, x)).toList()), new Grupo("Rey Creeper", Arrays.stream(Botin.Pieza.values()).map(x -> botin(j, x)).toList()))
 				).toList();
 			};
 		}
@@ -533,6 +533,29 @@ final class Coleccion {
 		return new Pieza(
 			f.clave, x.apodo(), x.color, "&d", x.icono, suyo ? "Tu trofeo por vencer " + x.en("a") + "." : "Vence " + x.en("a") + " en la noche de caza, el miércoles a las 21:00.",
 			puesto ? "En tu parcela" : suyo ? "Guardado" : "Miércoles, 21:00", puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
+		);
+	}
+
+	/** Una de las piezas que solo salen en el asalto. */
+	private static Pieza botin(ServerPlayer j, Botin.Pieza x) {
+		UUID id = j.getUUID();
+		boolean suya = Botin.tiene(id, x), trono = x == Botin.Pieza.TRONO, puesta = suya && (trono ? Miniaturas.puesta(id, Miniaturas.Figura.TRONO) != null : x.clave.equals(Parcelas.cuenta(id).espalda));
+		Feria.Objeto lleva = Feria.de(x.clave);
+		Accion a = !suya ? Accion.ir("Ver el asalto", MenuJuegos::abrir)
+			: lleva != null ? Accion.hacer(puesta ? "Quitármelo" : "Llevarlo puesto", q -> {
+				Taller.aLaEspalda(q, lleva);
+				return puesta ? "Ya no lo llevas puesto." : "Ya lo llevas puesto.";
+			})
+			: !trono ? Accion.ir("Ver el arma", q -> Taller.arma(q, Armas.de(x.clave), null))
+			: Parcelas.de(id).isEmpty() ? Accion.nada("Necesitas una parcela") : Accion.ir(puesta ? "Mover o guardar" : "Colocar en mi parcela", q -> {
+				if (Viajes.enCasa(q)) {
+					Miniaturas.colocar(q, Miniaturas.Figura.TRONO);
+				}
+			});
+		return new Pieza(
+			trono ? Miniaturas.Figura.TRONO.clave : "arma/" + x.clave, x.nombre, DORADO, "&6", trono ? Items.CREEPER_HEAD : lleva != null ? Items.LEATHER_CHESTPLATE : Items.MACE,
+			suya ? Character.toUpperCase(x.que.charAt(0)) + x.que.substring(1) + "." : "A veces sale en el botín del asalto del Rey Creeper.",
+			!suya ? "Sábado, 22:00" : puesta ? trono ? "En tu parcela" : "En uso" : trono ? "Guardado" : "Conseguido", puesta ? Estado.EN_USO : suya ? Estado.TIENE : Estado.FALTA, a
 		);
 	}
 

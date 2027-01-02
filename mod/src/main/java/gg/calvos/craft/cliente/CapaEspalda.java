@@ -175,6 +175,13 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 				y += 0.12F * Mth.sin(t * 0.09F);
 				vuelta += 14 * Mth.sin(t * 0.03F);
 			}
+			// Con vuelo al andar, y se abre un poco al correr.
+			case "arma/manto" -> ancho = 1 + 0.03F * Mth.sin(t * 0.07F) + 0.05F * Math.min(1, s.walkAnimationSpeed) * Mth.sin(s.walkAnimationPos * 0.6F);
+			case "arma/mechita" -> {
+				y -= 0.25F * Math.abs(Mth.sin(t * 0.08F));
+				vuelta += 18 * Mth.sin(t * 0.025F);
+				ladea += 4 * Mth.sin(t * 0.05F);
+			}
 			case "arma/farol" -> {
 				y += 0.6F * Mth.sin(t * 0.07F);
 				ladea += 4 * Mth.sin(t * 0.05F);
