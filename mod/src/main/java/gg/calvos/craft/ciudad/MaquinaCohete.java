@@ -95,7 +95,7 @@ public final class MaquinaCohete extends Recreativa {
 	/** Un tic del vuelo. @param veces cuántas veces la apuesta se ganan ahora: «x3,42» @param seguro si ya se puede cobrar */
 	public void sube(String veces, int monedas, boolean seguro) {
 		if (this.t % Puesto.PASO == 0) {
-			this.escribir(luz(veces, seguro ? VERDE : BLANCO).append(luz("  " + monedas, ORO)), monedas);
+			this.escribir(luz(veces, seguro ? VERDE : BLANCO).append(luz("  ¤" + monedas, ORO)), monedas);
 		}
 		if (this.t % 4 == 0) {
 			this.saltan(ParticleTypes.WHITE_SMOKE, this.cola(), 1, 0.03, 0.01);
@@ -109,7 +109,7 @@ public final class MaquinaCohete extends Recreativa {
 		this.ultimo = veces;
 		this.pasar(Fase.FUERA);
 		this.mover(0, 0);
-		this.saltan(ParticleTypes.EXPLOSION, p, 1, 0, 0);
+		this.nivel.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y, p.z, 0, 1.1, 0, 0, 1);  // sin cantidad, el primer número es lo que se encoge: que quepa en el cielo de la máquina
 		this.saltan(ParticleTypes.FLAME, p, 16, 0.08, 0.06);
 		this.saltan(ParticleTypes.LARGE_SMOKE, p, 8, 0.1, 0.02);
 		this.saltan(ParticleTypes.LAVA, p, 5, 0.05, 0);
@@ -124,7 +124,7 @@ public final class MaquinaCohete extends Recreativa {
 		this.pasar(Fase.FUERA);
 		this.mover(0, 0);
 		this.chispas(p, chispas);
-		this.escribir(luz(veces, VERDE).append(luz("  +" + monedas, ORO)), monedas);
+		this.escribir(luz(veces, VERDE).append(luz("  +¤" + monedas, ORO)), monedas);
 	}
 
 	public void tick() {

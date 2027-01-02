@@ -79,8 +79,8 @@ def caida(f):
     f.pieza("casino/bola", (1.5, 36, -sale), 1.5 * radio / 3.7)
 
 
-def maquina(pinta):
-    f = Retrato(menu.MAQUINA, 66, -99, math.radians(-24), math.radians(-8))
+def maquina(pinta, alto=66):
+    f = Retrato(menu.MAQUINA, alto, -99, math.radians(-24), math.radians(-8))
     pinta(f)
     im = f.revelar()
     im = im.crop(im.getbbox())

@@ -13,9 +13,9 @@ import net.minecraft.world.phys.Vec3;
 public final class MaquinaGarra extends Recreativa {
 	public static final int COLUMNAS = 5;
 	/** Los montones de peluches, en puntos: dónde está el primero, lo que se separan y su altura; la del riel; y dónde está la boca de los premios. */
-	static final float PRIMERA = -8.6F, ENTRE = 6.2F, SUELO = 22, RIEL = 47, TOLVA = -15.6F;
+	static final float PRIMERA = -8.6F, ENTRE = 6.2F, SUELO = 24.6F, RIEL = 47, TOLVA = -15.6F;
 	/** La altura de la pinza mientras pasea y hasta dónde baja; lo que queda el peluche por debajo de ella; y lo que mide. */
-	static final float PASEA = 40, BAJA = 30.4F, CUELGA = 4.6F, PELUCHE = 0.92F, DELANTE = 1.4F;
+	static final float PASEA = 40, BAJA = 32, CUELGA = 4.6F, PELUCHE = 0.92F, DELANTE = 1.4F;
 	/** Lo que tarda en ir de una punta a la otra, en bajar, en cerrar, en subir, en llevarlo a la boca y en soltarlo, en tics. */
 	public static final int CRUZA = 56, CAE = 20, CIERRA = 6, SUBE = 20, LLEVA = 18, SUELTA = 12;
 	/** Cuándo se le escurre, si no lo agarra bien: a mitad de la subida. */
@@ -142,7 +142,7 @@ public final class MaquinaGarra extends Recreativa {
 
 	/** Lo que se lee mientras pasea. */
 	public void apunta(int monedas) {
-		this.escribir(luz("¿Aquí?  ", BLANCO).append(luz(String.valueOf(monedas), ORO)), monedas);
+		this.escribir(luz("¿Aquí?  ", BLANCO).append(luz("¤" + monedas, ORO)), monedas);
 	}
 
 	/** Baja a por el peluche que tiene debajo. */
@@ -179,7 +179,7 @@ public final class MaquinaGarra extends Recreativa {
 	}
 
 	public void dice(String que, boolean gana, int monedas) {
-		this.escribir(luz(que, gana ? VERDE : ROJO).append(monedas > 0 ? luz(" +" + monedas, ORO) : luz("", ORO)), monedas);
+		this.escribir(luz(que, gana ? VERDE : ROJO).append(monedas > 0 ? luz(" +¤" + monedas, ORO) : luz("", ORO)), monedas);
 	}
 
 	/** Se queda quieta encima de la boca, lista para otro. */

@@ -30,7 +30,7 @@ public final class Lugares {
 			CAJAS.put(o.get("n").getAsString(), new Caja(o.get("x0").getAsDouble(), o.get("z0").getAsDouble(), o.get("x1").getAsDouble() + 1, o.get("z1").getAsDouble() + 1, suelo));
 		}
 		JsonObject f = Boceto.DATOS.getAsJsonArray("particulas").get(0).getAsJsonObject();
-		alrededor("FUENTE", f.get("x").getAsDouble(), f.get("z").getAsDouble(), 5, suelo);
+		alrededor("FUENTE", f.get("x").getAsDouble(), f.get("z").getAsDouble(), 6.5, suelo); // Lo que mide el pilón, para que también valga la acera.
 		JsonObject n = Boceto.DATOS.getAsJsonArray("norias").get(0).getAsJsonObject();
 		alrededor("NORIA", n.get("x").getAsDouble(), n.get("z").getAsDouble(), 6, suelo);
 	}
