@@ -208,31 +208,68 @@ def haz(modo):
 HILOS = ((0.8, 42, 0), (0.48, 72, 0.25), (0.22, 235, 0.85))
 
 
-def aviso():
-    """La exclamación que sale encima del Centinela. Su suelo es la punta de abajo; la gira el juego hacia quien la mira."""
+def metido(anillo, d):
+    """El mismo borde, `d` píxeles hacia dentro."""
+    q = np.array(anillo, float)
+    if np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]) < 0:
+        q = q[::-1]
+    lado = np.roll(q, -1, 0) - q
+    n = np.stack((-lado[:, 1], lado[:, 0]), -1) / np.linalg.norm(lado, axis=1)[:, None]
+    antes = np.roll(n, 1, 0)
+    return [tuple(p) for p in q + d * (n + antes) / (1 + (n * antes).sum(1))[:, None]]
+
+
+def disco(r, x=0, y=6.2, n=16):
+    return [(x + r * math.cos(t), y + r * math.sin(t)) for t in 2 * math.pi * (np.arange(n) + 0.5) / n]
+
+
+def senal(formas, borde, abajo, arriba, encima=()):
+    """Lo que el Centinela enseña sobre la cabeza: figuras planas con el borde oscuro y el frente de color, iguales por delante y por detrás. Van centradas a 6,2 píxeles de altura, como MEDIA en PiezaBase.Aviso.
+    @param abajo y arriba los colores entre los que cambia el frente @param encima lo que lleva dibujado: borde y color, de fuera adentro"""
     l = Liso(5, "todos")
-    punto = [(1.55 * math.cos(t), 1.6 + 1.55 * math.sin(t)) for t in np.radians(np.arange(16) * 22.5 + 11.25)]
-    palo = [(-1.05, 4.5), (-0.55, 4.05), (0.55, 4.05), (1.05, 4.5), (1.95, 11.1), (1.75, 11.9), (1.0, 12.4), (-1.0, 12.4), (-1.75, 11.9), (-1.95, 11.1)]
-    fuego = lambda x, y, P: (np.array((255, 50, 38)) + np.clip((P[..., 1:2] - 1) / 11, 0, 1) * np.array((0, 84, 10)))
-
-    def menor(anillo, d):
-        q = np.array(anillo)
-        m = q.mean(0)
-        medio = (q.max(0) - q.min(0)) / 2
-        return [tuple(m + (p - m) * (1 - d / medio)) for p in q]
-
-    for forma in (punto, palo):
-        l.plancha(forma, -0.75, 0.75, dict(c=(58, 16, 22), luz=True), bisel=0.3)
-        for s in (-1, 1):
-            l.plancha(menor(forma, 0.5), *sorted((s * 0.7, s * 1.05)), dict(c=(255, 96, 60), luz=True), pinta=fuego, sin="s" if s < 0 else "n", bisel=0.25)
+    color = lambda x, y, P: np.array(abajo) + np.clip((P[..., 1:2] - 1) / 10.5, 0, 1) * (np.array(arriba, float) - abajo)
+    for forma in formas:
+        l.plancha(forma, -0.75, 0.75, dict(c=borde, luz=True), bisel=0.3)
+    for s in (-1, 1):
+        cara = "s" if s < 0 else "n"
+        for forma in formas:
+            l.plancha(metido(forma, 0.5), *sorted((s * 0.7, s * 1.05)), dict(c=arriba, luz=True), pinta=color, sin=cara, bisel=0.25)
+        for i, (forma, c) in enumerate(encima):
+            l.plancha(forma, *sorted((s * 1.0, s * (1.15 + 0.1 * i))), dict(c=c, luz=True), sin=cara)
     return l
+
+
+def aviso():
+    """La exclamación: da la alarma."""
+    palo = [(-1.05, 4.5), (-0.55, 4.05), (0.55, 4.05), (1.05, 4.5), (1.95, 11.1), (1.75, 11.9), (1.0, 12.4), (-1.0, 12.4), (-1.75, 11.9), (-1.95, 11.1)]
+    return senal((disco(1.55, y=1.6), palo), (58, 16, 22), (255, 50, 38), (255, 134, 48))
+
+
+def ojo():
+    """El ojo: vigila a un extraño."""
+    parpado = [(7.4 * math.cos(t), 6.2 + (4.3 if math.sin(t) > 0 else 3.9) * np.sign(math.sin(t)) * abs(math.sin(t)) ** 1.35) for t in np.radians(np.arange(28) * 360 / 28)]
+    return senal((parpado,), (62, 34, 14), (255, 226, 178), (255, 246, 222), ((disco(3.1), (62, 34, 14)), (disco(2.65), (255, 158, 28)), (disco(1.35), (40, 20, 12)), (disco(0.62, 0.95, 7.3, 10), (255, 255, 255))))
+
+
+def amigo():
+    """La marca: es el dueño o un amigo suyo. Se ve desde el norte, así que la x va al revés."""
+    return senal(([(6.1, 6.3), (4.2, 8.2), (1.7, 5.7), (-4.3, 11.5), (-6.2, 9.6), (1.7, 1.9)],), (12, 52, 34), (36, 196, 96), (126, 240, 120))
+
+
+def pirateado():
+    """La cruz: lo han pirateado."""
+    a, b = 1.45, 5.0
+    brazo = [(a, a), (b, a), (b, -a), (a, -a), (a, -b), (-a, -b), (-a, -a), (-b, -a), (-b, a), (-a, a), (-a, b), (a, b)]
+    k = math.sqrt(0.5)
+    return senal(([(k * (x - y), 6.2 + k * (x + y)) for x, y in brazo],), (10, 48, 58), (22, 168, 186), (112, 240, 232))
 
 
 #: Lo que acaba en «_cristal» se ve a través, también en Bedrock.
 PIEZAS = {
     "atril": cuerpo, "atril_roto": lambda: apagado(cuerpo("roto")),
     "atril_cabeza": lambda: solo_cabeza("ronda"), "atril_cabeza_alerta": lambda: solo_cabeza("alerta"), "atril_cabeza_rota": cabeza_rota,
-    "atril_haz_cristal": lambda: haz("ronda"), "atril_haz_alerta_cristal": lambda: haz("alerta"), "atril_aviso": aviso,
+    "atril_haz_cristal": lambda: haz("ronda"), "atril_haz_alerta_cristal": lambda: haz("alerta"),
+    "atril_aviso": aviso, "atril_ojo": ojo, "atril_amigo": amigo, "atril_pirateado": pirateado,
 }
 
 if __name__ == "__main__":
