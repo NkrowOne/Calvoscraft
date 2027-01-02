@@ -301,7 +301,61 @@ def muestra(modelos, archivo, vueltas=(0,), tam=900):
     hoja.save(archivo)
 
 
+# --- El montículo de su ventana ------------------------------------------------------------------
+
+def loma():
+    """El trozo de prado en el que se ve la tumba en su ventana (cliente/TumbaPropia.java): de noche y desde la misma altura que la tarima de las demás (auras.py)."""
+    import random
+
+    import numpy as np
+
+    from retrato_ivy import Foto
+
+    f, azares = Foto(900, 50, -99, 0, math.radians(-11.5)), random.Random(11)
+    liso_ = lambda c, k=1.0: np.array([[[*(min(255, v * k) for v in c), 255]]], float)
+    todo = (0, 0, 1, 1)
+    hierba, tierra_, senda, roca = (74, 112, 74), (84, 64, 58), (98, 78, 66), (112, 114, 130)
+    borde = lambda a: 21 - 1.1 * math.sin(3 * a + 0.7) - 0.8 * math.sin(7 * a) - 0.5 * math.sin(13 * a + 2)
+    dentro = lambda x, z: math.hypot(x + 0.5, z + 0.5) <= borde(math.atan2(z + 0.5, x + 0.5))
+    alto = lambda x, z: 3.2 + 0.9 * max(0, 1 - math.hypot(x, z) / 15)
+    for x in range(-23, 23):
+        for z in range(-23, 23):
+            if not dentro(x, z):
+                continue
+            y, lejos = alto(x, z), math.hypot(x + 0.5, z + 0.5)
+            q = azares.uniform(0.86, 1.1) * (0.9 if azar("mata", x // 3, z // 3) > 0.6 else 1)
+            pisado = abs(x + 0.5 + 1.2 * math.sin(z / 4)) < 3.2 + azares.uniform(-0.8, 0.8) and z < -6
+            color = mezcla(hierba, senda, 0.75) if pisado else hierba
+            f.cara("up", (x, 0, z), (x + 1, y, z + 1), liso_(color, q), todo)
+            f.cara("north", (x, y - 0.6, z), (x + 1, y, z + 1), liso_(color, 1.1 * q), todo)  # El escalón con la de delante, que es más baja.
+            if z < 0 and not dentro(x, z - 1):
+                # El canto: césped que asoma, tierra y alguna piedra.
+                cuelga = 0.9 + azares.choice((0, 0.5, 1.0))
+                f.cara("north", (x, y - cuelga, z), (x + 1, y, z + 1), liso_(hierba, 0.66 * q), todo)
+                for k in range(7):
+                    y1 = y - cuelga - k * 0.62
+                    c = roca if azar("roca", x // 2, k // 2) > 0.86 else tierra_
+                    f.cara("north", (x, y1 - 0.62, z + 0.12 * k), (x + 1, y1, z + 1), liso_(c, azares.uniform(0.7, 0.92) * (1 - 0.055 * k)), todo)
+            elif not pisado and lejos > 9 and azares.random() < 0.34:
+                h, dx, dz = azares.uniform(0.8, 2.1), azares.random() * 0.7, azares.random() * 0.7
+                f.cara("north", (x + dx, y, z + dz), (x + dx + 0.34, y + h, z + dz), liso_(hierba, azares.uniform(0.95, 1.3)), todo)
+    for x, z, c in ((-15, -6, (222, 226, 244)), (-12.6, -9.4, (214, 92, 104)), (13.2, -8.6, (222, 226, 244)), (16, -3.6, (176, 138, 232)), (10.4, -12.4, (214, 92, 104)), (-17.4, 0.6, (176, 138, 232))):
+        y = alto(x, z)
+        f.cara("north", (x - 0.16, y, z), (x + 0.16, y + 1.5, z), liso_(hierba, 1.05), todo)
+        for dx, dy in ((0, 0), (-0.62, 0), (0.62, 0), (0, 0.62), (0, -0.62)):
+            f.cara("north", (x + dx - 0.31, y + 1.8 + dy - 0.31, z - 0.05), (x + dx + 0.31, y + 1.8 + dy + 0.31, z), liso_((246, 206, 96) if dx == dy == 0 else c), todo)
+    im = f.revelar()
+    im = im.crop(im.getbbox())
+    im = im.resize((640, round(640 * im.height / im.width)), Image.Resampling.LANCZOS)
+    sitio = RAIZ / "mod/src/main/resources/assets/calvoscraft/textures/gui/escena"
+    im.save(sitio / "loma.png", optimize=True)
+    (sitio / "loma.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
+    print("loma", im.size)
+    return im
+
+
 def principal():
+    loma()
     modelos = [tumba(True), tumba(False)]
     texturas = PAQUETE / "textures/blocks/tumba"
     texturas.mkdir(parents=True, exist_ok=True)

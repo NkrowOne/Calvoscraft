@@ -51,6 +51,25 @@ final class Parrafo {
 		p.sinRecortar();
 	}
 
+	/** Lo que se desliza en un segundo un renglón que no cabe. */
+	private static final float DESLIZA = 22;
+
+	/** Un solo renglón. Si no cabe, se desliza hacia el lado con las mismas pausas. @param lleva lo que lleva abierta su ventana, en milisegundos */
+	static void enLinea(Pintor p, String letra, String t, float x, float base, float w, int color, long lleva) {
+		float sobra = p.mide(letra, t) - w;
+		if (sobra <= 0) {
+			p.texto(letra, t, x, base, color);
+			return;
+		}
+		float tarda = sobra / DESLIZA * 1000, ciclo = ANTES + tarda + DESPUES + VUELVE, va = lleva % ciclo;
+		float u = Mth.clamp((va - ANTES) / tarda, 0, 1), antes = p.alfa;
+		p.recortar(x, base - 16, w, 24);
+		p.alfa = antes * Math.min(1, Math.min((ciclo - va) / VUELVE, lleva < ciclo ? 1 : va / VUELVE));
+		p.texto(letra, t, x - sobra * u * u * (3 - 2 * u), base, color);
+		p.alfa = antes;
+		p.sinRecortar();
+	}
+
 	private void escribir(Pintor p, float x, float y, int color) {
 		for (int i = 0; i < this.lineas.size(); i++) {
 			p.texto(LETRA, this.lineas.get(i), x, y + i * LINEA + BASE, color);

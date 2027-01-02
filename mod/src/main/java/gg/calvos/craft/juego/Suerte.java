@@ -825,7 +825,7 @@ public final class Suerte {
 		String ayuda = "&7Para volver a jugar, haz clic en la máquina";
 		List<ActionButton> botones = List.of(tiradas > 0
 			? Ventanas.principal(boton("calvoscraft:premio_tragaperras", "&a&lJugar gratis", ayuda, 244, orden("/casino jugar")))
-			: jugar(j, m.apuesta, "Jugar por ¤" + m.apuesta, ayuda, "/casino jugar"));
+			: jugar(j, m.apuesta, Compras.rotulo("Jugar", m.apuesta), ayuda, "/casino jugar"));
 		Ventanas.abrir(j, Marca.poner(Texto.de("&6&lTragaperras · " + NOMBRES.get(m.tema)), "v=1;maquina=" + m.tema), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", "&7Para volver a ver los premios, haz clic en la placa de la máquina", 120, null), 1);
 	}
 
@@ -837,7 +837,7 @@ public final class Suerte {
 		);
 		List<ActionButton> botones = List.of(gratis
 			? Ventanas.principal(boton("gold_nugget", "&a&lGirar gratis", "&7Las demás de hoy costarán ¤" + PRECIO_RUEDA, 244, orden("/casino girar")))
-			: jugar(j, PRECIO_RUEDA, "Girar por ¤" + PRECIO_RUEDA, "&7Mañana tendrás otra tirada gratis", "/casino girar"));
+			: jugar(j, PRECIO_RUEDA, Compras.rotulo("Girar", PRECIO_RUEDA), "&7Mañana tendrás otra tirada gratis", "/casino girar"));
 		Ventanas.abrir(j, "&6&lRueda de la suerte", true, DialogAction.CLOSE, cuerpo, List.of(), botones, Ventanas.abajo(boton("Cancelar", null, 120, null)), 1);
 	}
 

@@ -333,6 +333,11 @@ public final class Ventanas {
 		);
 	}
 
+	/** La de un menú con objetos, que ya sabe de dónde viene ({@link VentanaDeMenu}). */
+	static void deMenu(ServerPlayer j, Camino.Paso paso, MutableComponent titulo, List<ActionButton> botones, ActionButton salida) {
+		enviar(j, Marca.poner(titulo, "n=" + paso.numero), true, DialogAction.CLOSE, List.of(), List.of(), botones.stream().map(b -> Camino.marcar(paso, b)).toList(), Camino.marcar(paso, salida), 1);
+	}
+
 	private static void enviar(
 		ServerPlayer j, Component titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas
 	) {

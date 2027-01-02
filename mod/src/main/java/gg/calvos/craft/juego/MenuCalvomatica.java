@@ -160,9 +160,9 @@ final class MenuCalvomatica extends Botonera {
 			return l;
 		}
 		boolean gratis = gratis(this.jugador, k);
-		l.add(new Aspecto.Toque(gratis ? Aspecto.Papel.VERDE : Aspecto.Papel.ORO, gratis ? "Usar una tirada gratis" : "Tirar por ¤" + k.precio, () -> this.irse(q -> Calvomatica.tirar(q, k, false))));
+		l.add(new Aspecto.Toque(gratis ? Aspecto.Papel.VERDE : Aspecto.Papel.ORO, gratis ? "Usar una tirada gratis" : Compras.rotulo("Tirar", k.precio), () -> this.irse(q -> Calvomatica.tirar(q, k, false))));
 		if (cuenta(this.jugador).monedas >= varias) {
-			l.add(new Aspecto.Toque(Aspecto.Papel.AZUL, "Tirar " + Calvomatica.SEGUIDAS + " veces por ¤" + Texto.numero(varias), () -> this.irse(q -> Calvomatica.tirar(q, k, true))));
+			l.add(new Aspecto.Toque(Aspecto.Papel.AZUL, Compras.rotulo("Tirar " + Calvomatica.SEGUIDAS + " veces", varias), () -> this.irse(q -> Calvomatica.tirar(q, k, true))));
 		}
 		return l;
 	}
@@ -199,7 +199,7 @@ final class MenuCalvomatica extends Botonera {
 		}
 		ItemStack tirar = faltan > 0
 			? icono(Items.GOLD_NUGGET, "&fTe faltan &e¤" + faltan, "&7Ivy te da monedas cada día", "&7También puedes vender en el Mercado")
-			: con(icono(Items.PAPER, gratis ? "&d&lUsar una tirada gratis" : "&6&lTirar &fpor ¤" + k.precio), gratis ? "premio_tirada" : "premio_monedas");
+			: con(icono(Items.PAPER, gratis ? "&d&lUsar una tirada gratis" : "&6&l" + Compras.rotulo("Tirar", k.precio)), gratis ? "premio_tirada" : "premio_monedas");
 		int alto = this.entero() ? 2 : 1, pie = this.pie();
 		boolean dos = this.dibujado && !this.tactil && faltan == 0;
 		this.boton(TIRAR, dos ? 2 : this.dibujado ? 4 : 1, alto, faltan > 0 ? tirar : this.callado(tirar), x -> {
@@ -210,7 +210,7 @@ final class MenuCalvomatica extends Botonera {
 			}
 		}, 93, 92, dos ? 40 : 80, 25);
 		if (c.monedas >= varias) {
-			this.boton(CINCO, dos ? 2 : 1, alto, this.callado(con(icono(Items.PAPER, "&c&lTirar " + Calvomatica.SEGUIDAS + " veces &fpor ¤" + varias), "premio_monedas")), x -> this.irse(q -> Calvomatica.tirar(q, k, true)), 135, 92, 38, 25);
+			this.boton(CINCO, dos ? 2 : 1, alto, this.callado(con(icono(Items.PAPER, "&c&l" + Compras.rotulo("Tirar " + Calvomatica.SEGUIDAS + " veces", varias)), "premio_monedas")), x -> this.irse(q -> Calvomatica.tirar(q, k, true)), 135, 92, 38, 25);
 		}
 		this.boton(pie, 3, 1, this.callado(icono(Items.CHEST, "&b&lPremios", "&7Todos los que pueden tocar")), x -> this.irse(q -> VentanaCalvomatica.premios(q, k)));
 		this.boton(pie + 3, 3, 1, this.callado(icono(Items.BOOK, "&d&lMi colección", "&7Tus gorros, auras y demás premios")), x -> this.irse(MenuColeccion::abrir));

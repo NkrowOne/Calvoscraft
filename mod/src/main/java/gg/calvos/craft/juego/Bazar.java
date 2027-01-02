@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.juego.Premios.Rareza;
 import java.util.Comparator;
@@ -46,7 +47,7 @@ final class Bazar {
 			Sastreria.complemento(j, clave);
 			return;
 		}
-		MenuEscaparate.mostrar(j, frase, (id, inventario) -> new Tienda(id, inventario, j, pestana, clave));
+		MenuEscaparate.recibir(j, frase, (id, inventario) -> new Tienda(id, inventario, j, pestana, clave));
 	}
 
 	// --- Lo que cuesta y lo que pasa al comprarlo -----------------------------------------------------------------
@@ -160,7 +161,7 @@ final class Bazar {
 		protected final Accion conMonedas(String clave) {
 			int precio = precioPara(this.jugador.getUUID(), clave);
 			boolean llega = this.tengo() >= precio;
-			return this.cobrar("comprar " + clave, !llega ? Compras.leFaltan(this.jugador, precio) : (Armas.de(clave) == null ? "Comprar por ¤" : Armas.de(clave).escudo() ? "Comprar escudo por ¤" : "Comprar arma por ¤") + Texto.numero(precio), "¤" + Texto.numero(precio), llega ? Tono.ORO : Tono.GRIS, j -> {
+			return this.cobrar("comprar " + clave, !llega ? Compras.leFaltan(this.jugador, precio) : Compras.rotulo(Armas.de(clave) == null ? "Comprar" : Armas.de(clave).escudo() ? "Comprar escudo" : "Comprar arma", precio), "¤" + Texto.numero(precio), llega ? Tono.ORO : Tono.GRIS, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, precio));
 				} else if (precio < CARO || this.seguro("comprar " + clave, Compras.quedaran(j, precio))) {
@@ -171,7 +172,7 @@ final class Bazar {
 
 		protected final Accion conVales(String clave) {
 			int cuesta = Taller.enVales(clave), tiene = Parcelas.cuenta(this.jugador.getUUID()).vales;
-			return this.cobrar("canjear " + clave, "Canjear " + Taller.vales(cuesta), Taller.vales(cuesta), tiene < cuesta ? Tono.GRIS : Tono.AZUL, j -> {
+			return this.cobrar("canjear " + clave, Precio.boton("Canjear", Taller.vales(cuesta)), Taller.vales(cuesta), tiene < cuesta ? Tono.GRIS : Tono.AZUL, j -> {
 				if (tiene < cuesta) {
 					this.contestar("Tienes " + Taller.vales(tiene) + ". Salen de premios repetidos.");
 				} else if (this.seguro("canjear " + clave, tiene == cuesta ? "Te quedarás sin vales." : (tiene - cuesta == 1 ? "Te quedará " : "Te quedarán ") + Taller.vales(tiene - cuesta) + ".")) {

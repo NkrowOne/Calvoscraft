@@ -393,9 +393,7 @@ final class PerfilPropio {
 		figura(p, b, x + 10 + lado / 2F, centro, lado, b.sobre);
 		p.texto(grande ? "gruesa_18" : "gruesa_13", p.recortar(grande ? "gruesa_18" : "gruesa_13", VentanaPropia.plano(b.getMessage()), cabe), tx, centro - 1, blanco(b));
 		if (b.ayuda != null) {
-			String d = p.recortar("fina_12", b.ayuda, cabe);
-			p.texto("fina_12", d, tx, centro + (grande ? 17 : 15), 0xFFD5DAF0);
-			b.cortado = !d.equals(b.ayuda);
+			Parrafo.enLinea(p, "fina_12", b.ayuda, tx, centro + (grande ? 17 : 15), cabe, 0xFFD5DAF0, (System.nanoTime() - this.abierto) / 1_000_000);
 		}
 		avisa(p, b, x + w - 16, y + 16);
 	}

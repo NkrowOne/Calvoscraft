@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -22,11 +23,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -84,7 +84,7 @@ public final class MenuTumba extends Botonera {
 		if (traer || modificar && !junto) {
 			return false;
 		}
-		mostrar(j, new Apertura(j, tumba, junto && tumba.canTakeFrom(j)), estado(j, tumba));
+		mostrar(j, estado(j, tumba), (id, inventario) -> new MenuTumba(id, inventario, j, tumba, junto && tumba.canTakeFrom(j)));
 		return true;
 	}
 
@@ -93,30 +93,6 @@ public final class MenuTumba extends Botonera {
 		Grave tumba = GraveManager.INSTANCE == null ? null : GraveManager.INSTANCE.getByLocation(j.level(), sitio);
 		if (tumba != null && !tumba.hasAccess(j)) {
 			Proteccion.decir(j, "tumba", tumba.isTimeProtected() ? "&fLa tumba está protegida. Podrás abrirla dentro de &e" + MuertesSeguidas.minutos(tumba) : "&fLa tumba está protegida: solo puede abrirla su propietario");
-		}
-	}
-
-	/** Minecraft crea el menú antes de pedir su título: así sale con el dibujo desde el principio, sin que asome antes un cofre. */
-	private static final class Apertura implements MenuProvider {
-		private final ServerPlayer j;
-		private final Grave tumba;
-		private final boolean cerca;
-		private MenuTumba menu;
-
-		Apertura(ServerPlayer j, Grave tumba, boolean cerca) {
-			this.j = j;
-			this.tumba = tumba;
-			this.cerca = cerca;
-		}
-
-		@Override
-		public AbstractContainerMenu createMenu(int id, Inventory inventario, Player quien) {
-			return this.menu = new MenuTumba(id, inventario, this.j, this.tumba, this.cerca);
-		}
-
-		@Override
-		public Component getDisplayName() {
-			return this.menu == null ? Component.empty() : this.menu.titulo(estado(this.j, this.tumba));
 		}
 	}
 
@@ -284,7 +260,7 @@ public final class MenuTumba extends Botonera {
 			}
 			return;
 		}
-		ItemStack viajar = icono(Items.ENDER_PEARL, "&fViajar por ¤" + ViajeTumba.PRECIO, "&7Apareces junto a tu tumba");
+		ItemStack viajar = icono(Items.ENDER_PEARL, "&f" + Compras.rotulo("Viajar", ViajeTumba.PRECIO), "&7Apareces junto a tu tumba");
 		ItemStack eliminar = icono(Items.TNT, "&cEliminar la tumba", "&7Tus objetos caen al suelo junto a ella");
 		// La flecha de volver, si se viene de otra ventana, le quita su hueco al botón de viajar.
 		int d = this.vuelve() ? 1 : 0;
@@ -300,6 +276,70 @@ public final class MenuTumba extends Botonera {
 			this.boton(pie + d, 5 - d, 1, viajar, x -> this.viajar(), izquierda, y, 96 - izquierda, 14.6);
 			this.boton(pie + 5, 4, 1, eliminar, x -> this.cambiar(Pregunta.ELIMINAR), 98.6, y, 72.4, 14.6);
 		}
+	}
+
+	// --- Con el modpack ------------------------------------------------------------------------------------------
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	/** La lápida, dónde está y, en grande, lo que guarda (cliente/TumbaPropia.java). Lo que no se puede deshacer lo pregunta ella. */
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		String estado = estado(this.jugador, this.tumba);
+		VentanaDeMenu v = new VentanaDeMenu(this.jugador, "tumba", "tumba", this.nombre());
+		if (!frase.equals(estado)) {
+			v.dato("dice", frase);
+		}
+		if (!this.tumba.isOwner(this.jugador)) {
+			v.dato("de", this.tumba.getProfile().name()).dato("cara", this.tumba.getProfile().id());
+		}
+		if (this.tumba.isProtected()) {
+			v.dato("protegida", this.tumba.isTimeProtected() ? MuertesSeguidas.segundos(this.tumba) : -1);
+		}
+		BlockPos p = sitio(this.tumba).pos();
+		boolean aqui = this.jugador.level().dimension() == sitio(this.tumba).dimension();
+		v.dato("sitio", p.getX() + "/" + p.getY() + "/" + p.getZ()).dato("donde", aqui ? "" : donde(this.jugador, this.tumba)).dato("experiencia", this.tumba.getXp());
+		if (this.cerca) {
+			v.dato("cerca", "").hace("recoger", this::recogerTodo).hace("soltar_mio", IntStream.range(0, Inventory.INVENTORY_SIZE).<Runnable>mapToObj(n -> () -> this.hacerSitio(n)).toArray(Runnable[]::new));
+		}
+		for (Pregunta q : Pregunta.values()) {
+			if (this.ofrece(q)) {
+				v.dato("ofrece_" + q.name().toLowerCase(Locale.ROOT), q == Pregunta.VIAJAR ? ViajeTumba.PRECIO : "").hace(q.name().toLowerCase(Locale.ROOT), () -> this.decidido(q));
+			}
+		}
+		if (this.ofrece(Pregunta.VIAJAR)) {
+			v.dato("monedas", Parcelas.cuenta(this.jugador.getUUID()).monedas);
+		}
+		List<Integer> llenos = this.llenos();
+		int[] puesto = this.puesto(llenos);
+		Container dentro = this.tumba.asInventory();
+		for (int n : llenos) {
+			ItemStack i = dentro.getItem(n).copy();
+			String de = Personales.intransferible(this.jugador, i);
+			int cuerpo = IntStream.range(0, puesto.length).filter(k -> puesto[k] == n).findFirst().orElse(-1);
+			v.cosa(String.valueOf(n), "", null, de == null ? i : this.vetado(i, de), (cuerpo < 0 ? "dentro" : "puesto=" + cuerpo) + (de == null ? "" : ";" + VentanaDeMenu.marca("ajeno", de)), this.cerca ? List.of(() -> this.recoger(n)) : List.of());
+		}
+		return v;
+	}
+
+	/** Ya ha dicho que sí. */
+	private void decidido(Pregunta q) {
+		String pega = q == Pregunta.VIAJAR ? ViajeTumba.impide(this.jugador, this.tumba) : null;
+		if (pega != null) {
+			this.contestar(pega);
+			return;
+		}
+		this.pregunta = q;
+		this.confirmar();
+	}
+
+	/** Deja en el suelo lo que hay en ese hueco de su inventario, como con la tecla de soltar. */
+	private void hacerSitio(int n) {
+		this.jugador.inventoryMenu.clicked(n < 9 ? InventoryMenu.USE_ROW_SLOT_START + n : n, 1, ContainerInput.THROW, this.jugador);
+		this.refrescar();
 	}
 
 	/** Antes de preguntar: lo que impide salir se dice sin dar otro paso. */
@@ -386,7 +426,7 @@ public final class MenuTumba extends Botonera {
 		if (viajar) {
 			// Aquí el «No» va a la izquierda: es donde estaba el botón que se acaba de pulsar.
 			this.boton(pie, 5, 1, icono(Items.SHIELD, "&fNo, quedarme aquí"), x -> this.cambiar(null), 5, y, 91, 14.6);
-			this.boton(pie + 5, 4, 1, icono(Items.ENDER_PEARL, "&aSí, viajar por ¤" + ViajeTumba.PRECIO), x -> this.confirmar(), 98.6, y, 72.4, 14.6);
+			this.boton(pie + 5, 4, 1, icono(Items.ENDER_PEARL, "&a" + Compras.rotulo("Sí, viajar", ViajeTumba.PRECIO)), x -> this.confirmar(), 98.6, y, 72.4, 14.6);
 			return;
 		}
 		this.boton(pie, 4, 1, icono(Items.BARRIER, abrir ? "&cSí, dejar que la abran" : eliminar ? "&cSí, eliminarla" : "&cSí, soltar los objetos"), x -> this.confirmar(), 5, y, 73.4, 14.6);

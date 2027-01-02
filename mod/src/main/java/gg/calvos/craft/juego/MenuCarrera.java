@@ -71,7 +71,7 @@ final class MenuCarrera extends MenuMesa {
 		}
 		if (this.admite()) {
 			this.fichas(5, 1, 107.6, 16.6);
-			this.alPie(3, icono(Items.GOLD_NUGGET, "&e&lApostar ¤" + this.apuesta(), "&7Por " + CarreraCerdos.CERDOS.get(this.elegido)), j -> this.apostar());
+			this.alPie(3, icono(Items.GOLD_NUGGET, "&e&l" + Compras.rotulo("Apostar", this.apuesta()), "&7Por " + CarreraCerdos.CERDOS.get(this.elegido)), j -> this.apostar());
 		}
 		this.alPie(0, icono(Items.ARROW, "&fCerrar"), j -> this.cerrar());
 		this.reloj(6, 8, CarreraCerdos.paraApostar());
@@ -107,7 +107,7 @@ final class MenuCarrera extends MenuMesa {
 				que.add(linea("&7La carrera empieza en " + (faltan == 1 ? "1 segundo" : faltan + " segundos")));
 			}
 			que.add(linea(ultimos()));
-			a.articulo(suyo ? 't' : 'a', suyo ? "Tuyo" : "×" + paga, (c + 1) + ". " + CarreraCerdos.CERDOS.get(c), "ui/calvos/cerdo_" + (c + 1), que, !admite ? List.of() : List.of(new Aspecto.Toque(Aspecto.Papel.ORO, "Apostar ¤" + this.apuesta(), () -> {
+			a.articulo(suyo ? 't' : 'a', suyo ? "Tuyo" : "×" + paga, (c + 1) + ". " + CarreraCerdos.CERDOS.get(c), "ui/calvos/cerdo_" + (c + 1), que, !admite ? List.of() : List.of(new Aspecto.Toque(Aspecto.Papel.ORO, Compras.rotulo("Apostar", this.apuesta()), () -> {
 				this.elegido = cual;
 				this.apostar();
 			})), c == this.elegido);
@@ -155,6 +155,6 @@ final class MenuCarrera extends MenuMesa {
 			t.append(en("ganador", ganadores.get(k), 94 + 13 * k, 13));
 		}
 		t.append(Pie.cerrar(true, this.tono()));
-		return t.append(admite ? this.pieApostar("Apostar ¤" + this.apuesta()) : pie("gris", 3, CarreraCerdos.corren() ? "En carrera" : mia != null ? "Apuesta hecha" : "Cerradas"));
+		return t.append(admite ? this.pieApostar(Compras.rotulo("Apostar", this.apuesta())) : pie("gris", 3, CarreraCerdos.corren() ? "En carrera" : mia != null ? "Apuesta hecha" : "Cerradas"));
 	}
 }

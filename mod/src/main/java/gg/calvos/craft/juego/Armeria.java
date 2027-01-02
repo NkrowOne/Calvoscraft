@@ -328,7 +328,7 @@ public final class Armeria {
 			}
 
 			String boton() {
-				return this.verbo.equals(RECOGER) ? RECOGER : this.precio == 0 ? this.verbo.equals(COMPRAR) ? "Llevármelo" : this.verbo + " gratis" : this.verbo + " por ¤" + Texto.numero(this.precio);
+				return this.verbo.equals(RECOGER) ? RECOGER : this.precio == 0 ? this.verbo.equals(COMPRAR) ? "Llevármelo" : this.verbo + " gratis" : Compras.rotulo(this.verbo, this.precio);
 			}
 		}
 

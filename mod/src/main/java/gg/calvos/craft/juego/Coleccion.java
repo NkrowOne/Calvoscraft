@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.ciudad.Fiera.Especie;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.juego.Caprichos.Capricho;
@@ -186,7 +187,7 @@ final class Coleccion {
 	private static Pieza comprable(ServerPlayer j, Clase c, Capricho x) {
 		UUID id = j.getUUID();
 		boolean entrada = c == Clase.ENTRADA, puesto = x.equals(c.puesto(id)), suyo = c.tiene(id, x);
-		Accion a = suyo ? alternar(c, x, puesto) : new Accion("Comprar por ¤" + Texto.numero(x.precio()), x.precio(), "¿Comprar «" + x.nombre() + "» por ¤" + Texto.numero(x.precio()) + "?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
+		Accion a = suyo ? alternar(c, x, puesto) : new Accion(Compras.rotulo("Comprar", x.precio()), x.precio(), "¿Comprar «" + x.nombre() + "» por ¤" + Texto.numero(x.precio()) + "?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
 		return new Pieza(
 			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
 			entrada ? x.dice() + " Se ve en todas tus parcelas." : x.dice() != null ? x.dice() : "Ya no se vende, pero es tuyo para siempre.", puesto ? "En uso" : suyo ? "Comprado" : "¤" + Texto.numero(x.precio()),
@@ -288,7 +289,7 @@ final class Coleccion {
 		if (Parcelas.cuenta(j.getUUID()).vales < cuesta) {
 			return calvomatica();
 		}
-		return Accion.preguntar("Canjear " + cuesta + " vales", "¿Canjear " + cuesta + " vales por «" + nombre + "»?", q -> {
+		return Accion.preguntar(Precio.boton("Canjear", cuesta + " vales"), "¿Canjear " + cuesta + " vales por «" + nombre + "»?", q -> {
 			if (Parcelas.cuenta(q.getUUID()).vales < cuesta) {
 				return null;
 			}
@@ -315,7 +316,7 @@ final class Coleccion {
 		}) : suya ? Accion.hacer("Usar esta aura", q -> {
 			Parcelas.cambiar(q.getUUID(), z -> z.aura = a.clave());
 			return llevas(a);
-		}) : deRango ? Accion.ir("Ver los rangos", Rango::abrir) : seVende ? new Accion("Comprar por ¤" + Texto.numero(a.precio()), a.precio(), "¿Comprar el aura «" + a.nombre() + "» por ¤" + Texto.numero(a.precio()) + "?", q -> Auras.comprar(q.getUUID(), a) ? llevas(a) : null, null)
+		}) : deRango ? Accion.ir("Ver los rangos", Rango::abrir) : seVende ? new Accion(Compras.rotulo("Comprar", a.precio()), a.precio(), "¿Comprar el aura «" + a.nombre() + "» por ¤" + Texto.numero(a.precio()) + "?", q -> Auras.comprar(q.getUUID(), a) ? llevas(a) : null, null)
 			: conseguir(j, a.rareza(), a.nombre(), q -> Parcelas.cambiar(q.getUUID(), z -> {
 				z.auras.add(a.clave());
 				z.aura = a.clave();

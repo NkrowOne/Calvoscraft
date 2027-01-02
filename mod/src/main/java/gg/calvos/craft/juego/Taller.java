@@ -10,6 +10,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Precio;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -317,7 +318,7 @@ public final class Taller {
 		if (suyo) {
 			l.add(boton("anvil", "&f" + Aspectos.queHace(j, h, a), null, 220, orden(orden + " cambiar")));
 		} else {
-			l.add(boton("gold_ingot", (tiene < a.precio() ? "&7" : "&f") + "Comprar aspecto por ¤" + Texto.numero(a.precio()), "&7Tienes ¤" + Texto.numero(tiene), 220, tiene < a.precio() ? null : orden(orden + " comprar")));
+			l.add(boton("gold_ingot", (tiene < a.precio() ? "&7" : "&f") + Compras.rotulo("Comprar aspecto", a.precio()), "&7Tienes ¤" + Texto.numero(tiene), 220, tiene < a.precio() ? null : orden(orden + " comprar")));
 		}
 		String solo = Formularios.usa(j) && !a.enBedrock() ? "\n&7En Minecraft Bedrock verás el de siempre. Los jugadores de Java sí verán este." : "";
 		mostrar(j, Aspectos.TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Aspectos.muestra(a), "&f&l" + a.nombre() + "\n&7Aspecto"), texto("&f" + (suyo ? "" : Aspectos.aclara(h) + " ") + a.que() + solo)), l, "/taller materiales " + arma, 1);
@@ -449,8 +450,8 @@ public final class Taller {
 
 	private static ActionButton canje(ServerPlayer j, String clave, int cuesta) {
 		int tiene = cuenta(j).vales;
-		return tiene < cuesta ? boton("paper", "&7Canjear por " + vales(cuesta), "&7Tienes " + vales(tiene) + ". Los dan los premios repetidos de la Calvomática.", 220, null)
-			: Ventanas.principal(boton("paper", "&fCanjear por " + vales(cuesta), "&7Tienes " + vales(tiene), 220, orden("/taller canjear " + clave)));
+		return tiene < cuesta ? boton("paper", "&7" + Precio.boton("Canjear", vales(cuesta)), "&7Tienes " + vales(tiene) + ". Los dan los premios repetidos de la Calvomática.", 220, null)
+			: Ventanas.principal(boton("paper", "&f" + Precio.boton("Canjear", vales(cuesta)), "&7Tienes " + vales(tiene), 220, orden("/taller canjear " + clave)));
 	}
 
 	/** Lo que cuesta en vales, lo tenga o no. */
@@ -477,8 +478,8 @@ public final class Taller {
 	/** Con monedas, en las ventanas de quien no ve el escaparate. */
 	private static ActionButton compra(ServerPlayer j, String clave) {
 		int precio = Bazar.precioPara(j.getUUID(), clave), tiene = cuenta(j).monedas;
-		return tiene < precio ? boton("gold_ingot", "&7Comprar por ¤" + Texto.numero(precio), "&7Tienes ¤" + Texto.numero(tiene), 220, null)
-			: Ventanas.principal(boton("gold_ingot", "&fComprar por ¤" + Texto.numero(precio), "&7Tienes ¤" + Texto.numero(tiene), 220, orden("/taller comprar " + clave)));
+		return tiene < precio ? boton("gold_ingot", "&7" + Compras.rotulo("Comprar", precio), "&7Tienes ¤" + Texto.numero(tiene), 220, null)
+			: Ventanas.principal(boton("gold_ingot", "&f" + Compras.rotulo("Comprar", precio), "&7Tienes ¤" + Texto.numero(tiene), 220, orden("/taller comprar " + clave)));
 	}
 
 	private static void preguntarCompra(ServerPlayer j, String clave) {

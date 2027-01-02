@@ -206,7 +206,7 @@ final class Recados {
 			cuerpo.add(Ventanas.texto("&e" + m.capitulo().titulo));
 			cuerpo.add(Ventanas.texto("&f«" + m.capitulo().pide + "»"));
 			if (activo == null) {
-				l.add(Ventanas.principal(Ventanas.boton("emerald", "&fAceptar por ¤" + PAGA_LARGO, "&7Al terminar, vuelve con " + Misiones.corto(vecino), 220, Ventanas.orden("/misiones aceptar " + vecino))));
+				l.add(Ventanas.principal(Ventanas.boton("emerald", "&f" + Compras.cobro("Aceptar", PAGA_LARGO), "&7Al terminar, vuelve con " + Misiones.corto(vecino), 220, Ventanas.orden("/misiones aceptar " + vecino))));
 			} else {
 				cuerpo.add(Ventanas.texto("&7Para aceptarlo, termina o deja antes &f" + activo.nombre() + "&7."));
 				l.add(Ventanas.boton("filled_map", "&fVer " + activo.nombre(), null, 220, Ventanas.orden("/misiones")));
@@ -216,8 +216,8 @@ final class Recados {
 			int lleva = SeCompra.tiene(j, r.item);
 			cuerpo.add(Ventanas.texto("&f«" + r.dice + "»"));
 			cuerpo.add(Ventanas.barra(Math.min(lleva, r.n), r.n, "&fTe pide &e" + r.cosa + "&f. Tienes " + lleva + "."));
-			l.add(lleva >= r.n ? Ventanas.principal(Ventanas.boton("chest", "&fEntregar por ¤" + PAGA, null, 220, Ventanas.orden("/misiones entregar " + vecino)))
-				: Ventanas.boton("chest", "&7Entregar por ¤" + PAGA, "&7Te faltan " + (r.n - lleva), 220, null));
+			l.add(lleva >= r.n ? Ventanas.principal(Ventanas.boton("chest", "&f" + Compras.cobro("Entregar", PAGA), null, 220, Ventanas.orden("/misiones entregar " + vecino)))
+				: Ventanas.boton("chest", "&7" + Compras.cobro("Entregar", PAGA), "&7Te faltan " + (r.n - lleva), 220, null));
 		}
 		if (Vecinos.atiende(vecino)) {
 			l.add(Ventanas.boton("barrel", "&fVer la tienda", null, 220, Ventanas.orden("/misiones tienda " + vecino)));

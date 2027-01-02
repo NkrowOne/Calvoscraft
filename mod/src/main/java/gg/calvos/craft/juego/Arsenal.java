@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.List;
 import java.util.stream.Stream;
@@ -92,7 +93,7 @@ final class Arsenal {
 
 	/** @param clave lo que se ve primero, o null; @param h el arma cuyos aspectos se ven, o null */
 	private static void abrir(ServerPlayer j, int pestana, String clave, Aspectos.Hueco h, String frase) {
-		MenuEscaparate.mostrar(j, frase, (id, inventario) -> new Tienda(id, inventario, j, pestana, clave, h));
+		MenuEscaparate.recibir(j, frase, (id, inventario) -> new Tienda(id, inventario, j, pestana, clave, h));
 	}
 
 	private static List<Aspectos.Aspecto> exclusivos(Armas.Tipo t) {
@@ -326,7 +327,7 @@ final class Arsenal {
 			}
 			boolean llega = this.tengo() >= a.precio();
 			String cuanto = "¤" + Texto.numero(a.precio());
-			return lista(this.cobrar("aspecto " + a.clave(), llega ? "Comprar aspecto por " + cuanto : Compras.leFaltan(this.jugador, a.precio()), cuanto, llega ? Tono.ORO : Tono.GRIS, j -> {
+			return lista(this.cobrar("aspecto " + a.clave(), llega ? Precio.boton("Comprar aspecto", cuanto) : Compras.leFaltan(this.jugador, a.precio()), cuanto, llega ? Tono.ORO : Tono.GRIS, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, a.precio()));
 				} else if (this.seguro("aspecto " + a.clave(), Compras.quedaran(j, a.precio()))) {

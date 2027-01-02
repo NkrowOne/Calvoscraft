@@ -254,7 +254,7 @@ final class Barra {
 		@Override
 		protected List<Accion> acciones(Articulo a) {
 			Cosa c = cosa(a);
-			String texto = c == Cosa.AGUA ? "Beber, es gratis" : (c.copa() ? "Beber por ¤" : "Comer por ¤") + c.precio;
+			String texto = c == Cosa.AGUA ? "Beber gratis" : Compras.rotulo(c.copa() ? "Beber" : "Comer", c.precio);
 			boolean puede = this.tengo() >= c.precio && (!c.copa() || Mareo.cabe(this.jugador, c.copas));
 			return List.of(new Accion(texto, puede ? Tono.ORO : Tono.GRIS, j -> this.contestar(tomar(j, c))));
 		}

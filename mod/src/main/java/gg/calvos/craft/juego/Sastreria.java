@@ -38,7 +38,7 @@ final class Sastreria {
 			MenuMochila.abrir(j, MenuMochila.muestra(0, 0));
 			return;
 		}
-		MenuEscaparate.mostrar(j, frase, (id, inventario) -> new Tienda(id, inventario, j, pestana, elegido));
+		MenuEscaparate.recibir(j, frase, (id, inventario) -> new Tienda(id, inventario, j, pestana, elegido));
 	}
 
 	private static final class Tienda extends Bazar.Tiendas {
@@ -163,7 +163,7 @@ final class Sastreria {
 					return List.of(this.recoger(Expositor.cual(this.jugador, q.numero())));
 				}
 				return List.of(q.activa() ? new Accion(q.espera().isEmpty() ? "Está en tu tumba" : "Disponible en " + q.espera(), Tono.GRIS, j -> this.contestar(Personales.sigueEnTumba()))
-					: this.pagar("Recuperar por ¤" + Texto.numero(q.precio()), "mochila perdida", q.precio(), () -> {
+					: this.pagar(Compras.rotulo("Recuperar", q.precio()), "mochila perdida", q.precio(), () -> {
 						this.perdidas = null;
 						return Personales.recuperar(this.jugador, q.numero(), q.precio());
 					}));
@@ -171,16 +171,16 @@ final class Sastreria {
 			Mochila.Aspecto cual = this.deLaClave(a.clave());
 			int precio = MenuMochila.precio(cual.talla());
 			ItemStack suya = Mochila.ampliable(this.jugador);
-			Accion comprar = this.pagar("Comprar por ¤" + Texto.numero(precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
+			Accion comprar = this.pagar(Compras.rotulo("Comprar", precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
 			List<Accion> l = new ArrayList<>(List.of(comprar));
 			ItemStack mejorable = Mochila.mejorable(this.jugador);
 			boolean dos = this.tactil || !suya.isEmpty() && !mejorable.isEmpty(); // En Bedrock van siempre a media altura.
 			if (!suya.isEmpty()) {
 				int talla = Mochila.aspecto(suya).talla() + 1, otro = Mochila.PRECIOS[talla];
-				l.add(this.pagar(dos ? "Ampliar a " + Mochila.HUECOS[talla] + " por ¤" + otro : "Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos por ¤" + Texto.numero(otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));
+				l.add(this.pagar(Compras.rotulo(dos ? "Ampliar a " + Mochila.HUECOS[talla] : "Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos", otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));
 			}
 			if (!mejorable.isEmpty()) {
-				l.add(this.pagar(dos ? "Recoger objetos: ¤" + Mochila.MEJORA : "Que la mía recoja objetos por ¤" + Mochila.MEJORA, "mejora", Mochila.MEJORA, () -> MenuMochila.mejorar(this.jugador, mejorable)));
+				l.add(this.pagar(Compras.rotulo(dos ? "Recoger objetos" : "Que la mía recoja objetos", Mochila.MEJORA), "mejora", Mochila.MEJORA, () -> MenuMochila.mejorar(this.jugador, mejorable)));
 			}
 			return l;
 		}

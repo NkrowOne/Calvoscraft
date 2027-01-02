@@ -372,7 +372,7 @@ public final class Baul extends SimpleContainer {
 				botones.add(Ventanas.principal(Ventanas.boton("gold_ingot", "Conseguir monedas", "&7Todas las formas de ganarlas", 220, Ventanas.orden("/monedas ganar"))));
 			} else {
 				cuerpo.add(Ventanas.texto("&fTienes &e¤" + Texto.numero(tengo) + "&f. La ampliación es permanente."));
-				botones.add(Ventanas.principal(Ventanas.boton("purple_shulker_box", "&a&lAmpliar por &e¤" + Texto.numero(precio), null, 220, Ventanas.orden("/baul ampliar " + cabe))));
+				botones.add(Ventanas.principal(Ventanas.boton("purple_shulker_box", "&a&l" + Compras.rotulo("Ampliar", precio), null, 220, Ventanas.orden("/baul ampliar " + cabe))));
 			}
 		}
 		Ventanas.abrir(

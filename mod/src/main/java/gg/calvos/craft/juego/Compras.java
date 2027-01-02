@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -57,6 +58,16 @@ abstract class Compras extends Botonera {
 		} else {
 			Misiones.sonar(j, bien ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, 0.6F, bien ? 1.2F : 1);
 		}
+	}
+
+	/** Lo que dice el botón de algo que se paga: «Comprar» y, aparte, su precio ({@link Precio#boton}). Así en todo el juego. */
+	static String rotulo(String que, int precio) {
+		return Precio.boton(que, "¤" + Texto.numero(precio));
+	}
+
+	/** El de algo por lo que se cobra: «Entregar» y, aparte, lo que se gana. */
+	static String cobro(String que, int monedas) {
+		return Precio.boton(que, "+¤" + Texto.numero(monedas));
 	}
 
 	/** «Te faltan ¤20», sin punto: para los botones. */

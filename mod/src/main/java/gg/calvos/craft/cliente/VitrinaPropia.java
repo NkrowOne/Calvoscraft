@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import com.mojang.math.Transformation;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Matiz;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.cliente.VentanaPropia.Boton;
 import java.util.List;
 import java.util.Map;
@@ -61,7 +62,7 @@ abstract class VitrinaPropia {
 
 	/** @return la que toca, o null si la ventana no es de estas */
 	static VitrinaPropia de(VentanaPropia v, Map<String, String> marcas) {
-		return marcas.containsKey("auras") ? new AurasPropias(v, marcas) : marcas.containsKey("coleccion") ? new MiColeccionPropia(v, marcas) : ColeccionPropia.cual(marcas) != null ? new ColeccionPropia(v, marcas) : null;
+		return marcas.containsKey("menu") ? MenuPropio.de(v, marcas) : marcas.containsKey("auras") ? new AurasPropias(v, marcas) : marcas.containsKey("coleccion") ? new MiColeccionPropia(v, marcas) : ColeccionPropia.cual(marcas) != null ? new ColeccionPropia(v, marcas) : null;
 	}
 
 	/** @return dónde queda el panel */
@@ -149,6 +150,13 @@ abstract class VitrinaPropia {
 	}
 
 	final void cabecera(Pintor p, String figura, String titulo, float x, float y, float w, List<Boton> l, Boton salida) {
+		// Una de serie no se ha conseguido: no cuenta.
+		List<Boton> cuentan = l.stream().filter(b -> !b.marcas.containsKey("serie")).toList();
+		this.cabecera(p, figura, titulo, this.marcas.containsKey("van") ? "Has reunido " + this.marcas.get("van") + " de " + this.marcas.get("todos") : "Tienes " + cuentan.stream().filter(b -> !en(b, "FALTA")).count() + " de " + cuentan.size(), x, y, w, salida);
+	}
+
+	/** @param dice lo que se lee bajo el nombre mientras el servidor no conteste nada */
+	final void cabecera(Pintor p, String figura, String titulo, String dice, float x, float y, float w, Boton salida) {
 		float der = x + w - M, izq = x + 16;
 		if (salida != null) {
 			// Como en las demás ventanas: la flecha, a la izquierda; el aspa, a la derecha.
@@ -163,16 +171,17 @@ abstract class VitrinaPropia {
 			der -= vuelve ? 0 : 42;
 		}
 		p.figura(figura, izq, y + 3, 48);
-		p.texto("gruesa_18", titulo, izq + 60, y + 26, 0xFFFFFFFF);
-		String dice = this.marcas.get("dice");
-		// Una de serie no se ha conseguido: no cuenta.
-		List<Boton> cuentan = l.stream().filter(b -> !b.marcas.containsKey("serie")).toList();
-		String van = this.marcas.containsKey("van") ? "Has reunido " + this.marcas.get("van") + " de " + this.marcas.get("todos") : "Tienes " + cuentan.stream().filter(b -> !en(b, "FALTA")).count() + " de " + cuentan.size();
-		p.texto("fina_12", dice != null ? dice : van, izq + 60, y + 43, dice != null ? VentanaPropia.ORO : VentanaPropia.ACOMPANA);
-		int monedas = Integer.parseInt(this.marcas.getOrDefault("monedas", "0"));
-		float ancho = Monedas.todo(monedas, 22);
-		p.caja(der - ancho - 20, y + 10, ancho + 20, 34, 9, 0x70081024);
-		Monedas.pintar(p, monedas, der - 10, y + 38, 22, 0);
+		float libre = der - izq - 60;
+		if (this.marcas.containsKey("monedas")) {
+			int monedas = Integer.parseInt(this.marcas.get("monedas"));
+			float ancho = Monedas.todo(monedas, 22);
+			p.caja(der - ancho - 20, y + 10, ancho + 20, 34, 9, 0x70081024);
+			Monedas.pintar(p, monedas, der - 10, y + 38, 22, 0);
+			libre -= ancho + 34;
+		}
+		p.desde("gruesa_18", titulo, izq + 60, y + 26, libre, 0xFFFFFFFF);
+		String contesta = this.marcas.get("dice");
+		Parrafo.enLinea(p, "fina_12", contesta != null ? contesta : dice, izq + 60, y + 43, libre, contesta != null ? VentanaPropia.ORO : VentanaPropia.ACOMPANA, this.ventana.lleva());
 	}
 
 	/** Después de soltarlo sigue un poco y se para; si ya estaba quieto en la mano, no. Una vez por fotograma. */
@@ -238,38 +247,67 @@ abstract class VitrinaPropia {
 	private static final Display.RenderState QUIETA = new Display.RenderState(
 		Display.GenericInterpolator.constant(Transformation.IDENTITY), Display.BillboardConstraints.FIXED, LightCoordsUtil.FULL_BRIGHT, Display.FloatInterpolator.constant(0), Display.FloatInterpolator.constant(0), -1
 	);
-	/** La pieza que se ve en 3D, ya preparada, y lo que ocupa. */
-	private ItemDisplayEntityRenderState figura;
+	/** Un objeto en 3D, ya preparado, y lo que ocupa, en bloques, o null si no tiene modelo. */
+	static final class Figura {
+		final AABB medidas;
+		private final ItemDisplayEntityRenderState estado = new ItemDisplayEntityRenderState();
+
+		Figura(ItemStack i) {
+			this(i, ItemDisplayContext.NONE, QUIETA);
+		}
+
+		/** @param como en qué postura, de las que tiene cada objeto. @param sitio dónde va respecto al centro de la pieza */
+		Figura(ItemStack i, ItemDisplayContext como, Transformation sitio) {
+			this(i, como, new Display.RenderState(
+				Display.GenericInterpolator.constant(sitio), Display.BillboardConstraints.FIXED, LightCoordsUtil.FULL_BRIGHT, Display.FloatInterpolator.constant(0), Display.FloatInterpolator.constant(0), -1
+			));
+		}
+
+		private Figura(ItemStack i, ItemDisplayContext como, Display.RenderState sitio) {
+			this.estado.entityType = EntityTypes.ITEM_DISPLAY;
+			this.estado.lightCoords = LightCoordsUtil.FULL_BRIGHT;
+			Minecraft.getInstance().getItemModelResolver().updateForTopItem(this.estado.item, i, como, Minecraft.getInstance().level, null, 0);
+			this.medidas = this.estado.item.isEmpty() ? null : this.estado.item.getModelBoundingBox();
+			this.estado.renderState = sitio;
+			Directas.aparte(this.estado);
+		}
+	}
+
+	/** La que se ve y su modelo. */
+	private Figura figura;
 	private String modelo;
-	private AABB medidas;
 
 	/** Lo que ocupa esa pieza, en bloques, o null si no tiene modelo. */
 	final AABB medidas(String cual) {
 		if (!cual.equals(this.modelo)) {
 			this.modelo = cual;
-			this.figura = new ItemDisplayEntityRenderState();
-			this.figura.entityType = EntityTypes.ITEM_DISPLAY;
-			this.figura.lightCoords = LightCoordsUtil.FULL_BRIGHT;
-			Minecraft.getInstance().getItemModelResolver().updateForTopItem(this.figura.item, objeto(cual), ItemDisplayContext.NONE, Minecraft.getInstance().level, null, 0);
-			this.medidas = this.figura.item.isEmpty() ? null : this.figura.item.getModelBoundingBox();
-			this.figura.renderState = QUIETA;
-			Directas.aparte(this.figura);
+			this.figura = new Figura(objeto(cual));
 		}
-		return this.medidas;
+		return this.figura.medidas;
 	}
 
 	/** La pieza de {@link #medidas}, apoyada en ese suelo. @param bloque lo que mide un bloque */
 	final void pieza(Pintor p, float x, float y, float w, float h, float medio, float suelo, float bloque, float cabeceo) {
-		if (this.medidas == null) {
-			return;
+		if (this.figura.medidas != null) {
+			this.pieza(p, this.figura, x, y, w, h, medio, suelo, (float) this.figura.medidas.minY, bloque, cabeceo, this.vuelta());
 		}
-		this.figura.entityYRot = 180 - this.vuelta();
-		float u = p.unidad(), alto = suelo + (float) this.medidas.minY * bloque * Mth.cos(cabeceo * Mth.DEG_TO_RAD);
+	}
+
+	/** @param base a qué altura de la pieza, en bloques desde su centro, toca el suelo. @param vuelta hacia dónde está vuelta */
+	final void pieza(Pintor p, Figura f, float x, float y, float w, float h, float medio, float suelo, float base, float bloque, float cabeceo, float vuelta) {
+		f.estado.entityYRot = 180 - vuelta;
+		float u = p.unidad(), alto = suelo + base * bloque * Mth.cos(cabeceo * Mth.DEG_TO_RAD);
 		int x0 = Math.round(x * u), y0 = Math.round(y * u), x1 = Math.round((x + w) * u), y1 = Math.round((y + h) * u);
 		this.ventana.lienzo.pose().pushMatrix();
 		this.ventana.lienzo.pose().identity();
-		this.ventana.lienzo.entity(this.figura, bloque * u, new Vector3f(0, (alto * u - (y0 + y1) / 2F) / (bloque * u), 0), new Quaternionf().rotateZ(Mth.PI).rotateX(-cabeceo * Mth.DEG_TO_RAD), null, x0, y0, x1, y1);
+		this.ventana.lienzo.entity(f.estado, bloque * u, new Vector3f((medio * u - (x0 + x1) / 2F) / (bloque * u), (alto * u - (y0 + y1) / 2F) / (bloque * u), 0), new Quaternionf().rotateZ(Mth.PI).rotateX(-cabeceo * Mth.DEG_TO_RAD), null, x0, y0, x1, y1);
 		this.ventana.lienzo.pose().popMatrix();
+	}
+
+	/** Dónde se ve ese punto de una pieza dibujada así, en bloques desde su centro, y cuánto más lejos que él está, en bloques. */
+	static float[] cae(float px, float py, float pz, float medio, float suelo, float base, float bloque, float cabeceo, float vuelta) {
+		float a = (vuelta - 180) * Mth.DEG_TO_RAD, c = cabeceo * Mth.DEG_TO_RAD, lado = px * Mth.cos(a) + pz * Mth.sin(a), fondo = pz * Mth.cos(a) - px * Mth.sin(a);
+		return new float[] {medio - lado * bloque, suelo - ((py - base) * Mth.cos(c) + fondo * Mth.sin(c)) * bloque, fondo};
 	}
 
 	/** El jugador, con eso en la cabeza o, con null, sin nada. */
@@ -307,27 +345,48 @@ abstract class VitrinaPropia {
 	/** Lo que se puede hacer con la elegida. */
 	final void boton(Pintor p, float x, float y, float w, float h, Boton mira) {
 		Boton hacer = this.ventana.botones().stream().filter(b -> b.marcas.containsKey("hacer")).findFirst().orElseThrow();
-		hacer.visible = true;
-		this.ventana.colocar(hacer, x, y, w, h);
 		// Mientras se señala otra, lo que se podría hacer con ella: al llegar el ratón al botón, vuelve a ser el de la elegida.
 		Map<String, String> m = mira.marcas;
-		boolean falta = m.containsKey("falta") || m.containsKey("informa"), quita = en(mira, "EN_USO");
-		String t = m.get("texto");
-		int letra = VentanaPropia.TINTA;
 		if (this.seguro && mira == this.elegida) {
-			VentanaPropia.macizo(p, x, y, w, h, 0xFF7BE39A, 0xFF3FAE62, 0xFFC9FFD8, hacer.sobre, hacer.hundido);
-			t = "Confirma con otro clic" + (m.get("confirma").isEmpty() ? "" : ": " + m.get("confirma"));
-			letra = 0xFF0C2A16;
-		} else if (falta) {
-			VentanaPropia.macizo(p, x, y, w, h, 0xFF4A4E66, 0xFF383B50, 0xFF676C88, hacer.sobre * .4F, hacer.hundido);
-			letra = 0xFFC9CCDC;
-		} else if (quita) {
-			VentanaPropia.macizo(p, x, y, w, h, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO, hacer.sobre, hacer.hundido);
-			letra = 0xFFFFFFFF;
+			this.macizo(p, hacer, Color.VERDE, m.get("confirma").isEmpty() ? CONFIRMA : Precio.boton(CONFIRMA, m.get("confirma")), x, y, w, h);
 		} else {
-			VentanaPropia.dorado(p, x, y, w, h, hacer.sobre, hacer.hundido);
+			this.macizo(p, hacer, m.containsKey("falta") || m.containsKey("informa") ? Color.GRIS : en(mira, "EN_USO") ? Color.OTRO : Color.ORO, m.get("texto"), x, y, w, h);
 		}
-		p.centrado("gruesa_13", t, x + w / 2, y + 23.5F + 2 * hacer.hundido, w - 20, letra);
+	}
+
+	static final String CONFIRMA = "Confirma con otro clic";
+
+	/** Oro, lo principal; verde, lo que espera el segundo clic; gris, lo que ahora no se puede; rojo, lo que elimina algo; lo demás, del color de la ventana. */
+	enum Color {
+		ORO, VERDE, GRIS, ROJO, OTRO
+	}
+
+	/** Un botón grande en ese sitio. Si lo que dice lleva un precio, va aparte ({@link Precio#boton}). */
+	final void macizo(Pintor p, Boton b, Color c, String t, float x, float y, float w, float h) {
+		b.visible = true;
+		this.ventana.colocar(b, x, y, w, h);
+		float s = b.sobre, k = b.hundido;
+		int letra = 0xFFFFFFFF, fondo = VentanaPropia.SOMBRA;
+		switch (c) {
+			case ORO -> {
+				VentanaPropia.dorado(p, x, y, w, h, s, k);
+				letra = VentanaPropia.TINTA;
+				fondo = VentanaPropia.EN_ORO;
+			}
+			case VERDE -> {
+				VentanaPropia.macizo(p, x, y, w, h, 0xFF7BE39A, 0xFF3FAE62, 0xFFC9FFD8, s, k);
+				letra = 0xFF0C2A16;
+				fondo = VentanaPropia.EN_VERDE;
+			}
+			case GRIS -> {
+				VentanaPropia.macizo(p, x, y, w, h, 0xFF4A4E66, 0xFF383B50, 0xFF676C88, s * .4F, k);
+				letra = 0xFFC9CCDC;
+				fondo = VentanaPropia.EN_GRIS;
+			}
+			case ROJO -> VentanaPropia.macizo(p, x, y, w, h, 0xFFCB4B4C, 0xFF9A2F37, 0xFFFF9C98, s, k);
+			case OTRO -> VentanaPropia.macizo(p, x, y, w, h, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO, s, k);
+		}
+		VentanaPropia.rotulo(p, "gruesa_13", t, x, y, w, h, letra, fondo, k);
 	}
 
 	/** El mismo letrero que se lleva en la calle sobre la cabeza, con la letra de Minecraft. */

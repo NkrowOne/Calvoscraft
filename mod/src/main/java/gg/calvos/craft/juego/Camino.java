@@ -93,6 +93,11 @@ public final class Camino {
 			return this.desde != null;
 		}
 
+		/** Si ese clic es de su ventana. */
+		boolean es(CompoundTag clic) {
+			return clic.getIntOr(NUMERO, 0) == this.numero;
+		}
+
 		private boolean es(Paso otra) {
 			return this.cual != null && otra.cual != null ? this.cual.equals(otra.cual) : this.titulo.equals(otra.titulo);
 		}
@@ -139,6 +144,12 @@ public final class Camino {
 	static void olvidar(UUID id) {
 		RUTAS.remove(id);
 		ULTIMO.remove(id);
+		Botonera.olvidar(id);
+	}
+
+	/** Cuántas ventanas ha visto: si no cambia, no se le ha abierto otra. */
+	static int cuenta(ServerPlayer j) {
+		return ruta(j).cuenta;
 	}
 
 	// ---- Desde dónde ----

@@ -40,7 +40,7 @@ record FichaTactil(ItemStack ver, String nombre, List<Component> que, String bot
 	void colocar(Aspecto a, boolean elegida, boolean confirmar, Runnable preguntar) {
 		boolean gris = this.boton == null || this.boton.startsWith("&7"), pregunta = this.cara() && !confirmar;
 		List<Aspecto.Toque> toques = this.boton == null ? List.of() : List.of(new Aspecto.Toque(
-			gris ? Aspecto.Papel.GRIS : this.cara() && confirmar ? Aspecto.Papel.VERDE : Aspecto.Papel.ORO, this.cara() && confirmar ? "Confirmar por ¤" + Texto.numero(this.precio) : this.boton, pregunta ? preguntar : this.hacer
+			gris ? Aspecto.Papel.GRIS : this.cara() && confirmar ? Aspecto.Papel.VERDE : Aspecto.Papel.ORO, this.cara() && confirmar ? Compras.rotulo("Confirmar", this.precio) : this.boton, pregunta ? preguntar : this.hacer
 		));
 		a.articulo(this.ver, this.nombre, this.precio, this.estado, !gris, this.que, toques, elegida);
 	}
@@ -53,6 +53,6 @@ record FichaTactil(ItemStack ver, String nombre, List<Component> que, String bot
 
 	/** Lo que dice el botón de comprar: el precio o lo que le falta. */
 	static String comprar(ServerPlayer j, int precio) {
-		return Parcelas.cuenta(j.getUUID()).monedas < precio ? "&7" + Compras.leFaltan(j, precio) : "Comprar por ¤" + Texto.numero(precio);
+		return Parcelas.cuenta(j.getUUID()).monedas < precio ? "&7" + Compras.leFaltan(j, precio) : Compras.rotulo("Comprar", precio);
 	}
 }

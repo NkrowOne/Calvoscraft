@@ -249,7 +249,7 @@ final class MenuRuleta extends MenuMesa {
 			this.alPie(1, icono(Items.CLOCK, "&fRepetir", "&7Pone las mismas fichas que la última vez"), j -> this.repetir());
 		}
 		if (this.partida.fase() != Fase.GIRA && this.total() > 0) {
-			this.alPie(2, icono(Items.GOLD_NUGGET, "&e&lApostar ¤" + this.total()), j -> this.apostar());
+			this.alPie(2, icono(Items.GOLD_NUGGET, "&e&l" + Compras.rotulo("Apostar", this.total())), j -> this.apostar());
 		}
 		this.reloj(8, 8, this.partida.segundos());
 	}
@@ -334,7 +334,7 @@ final class MenuRuleta extends MenuMesa {
 			a.toque(new Aspecto.Toque(hay ? Aspecto.Papel.AZUL : Aspecto.Papel.GRIS, "Repetir", hay ? this::repetir : () -> this.actualizar("Todavía no has apostado."))).toque(new Aspecto.Toque(Aspecto.Papel.AZUL, "Salir", this::dejar));
 		}
 		a.toque(new Aspecto.Toque(this.varios ? Aspecto.Papel.VERDE : Aspecto.Papel.AZUL, "Varios", this::varios));
-		return a.toque(new Aspecto.Toque(total > 0 && !gira ? Aspecto.Papel.ORO : Aspecto.Papel.GRIS, gira ? "No va más" : total > 0 ? "Apostar ¤" + total : "Apostar", gira ? () -> this.actualizar("No va más. La bola está girando.") : this::apostar));
+		return a.toque(new Aspecto.Toque(total > 0 && !gira ? Aspecto.Papel.ORO : Aspecto.Papel.GRIS, gira ? "No va más" : total > 0 ? Compras.rotulo("Apostar", total) : "Apostar", gira ? () -> this.actualizar("No va más. La bola está girando.") : this::apostar));
 	}
 
 	/** Las fichas que Bedrock dibuja en las líneas de ese número: 1, a su izquierda; 2, debajo, y 4, en la esquina de las dos. */
@@ -422,6 +422,6 @@ final class MenuRuleta extends MenuMesa {
 		}
 		t.append(Pie.cerrar(true, this.tono()));
 		t.append(total > 0 ? pie("otro", 1, "Borrar") : pie(MesaRuleta.ultima(this.jugador.getUUID()) != null ? "otro" : "gris", 1, "Repetir"));
-		return t.append(total > 0 && this.partida.fase() != Fase.GIRA ? pie("oro", 2, "Apostar ¤" + total) : pie("gris", 2, this.partida.fase() == Fase.GIRA ? "No va más" : "Apostar"));
+		return t.append(total > 0 && this.partida.fase() != Fase.GIRA ? pie("oro", 2, Compras.rotulo("Apostar", total)) : pie("gris", 2, this.partida.fase() == Fase.GIRA ? "No va más" : "Apostar"));
 	}
 }

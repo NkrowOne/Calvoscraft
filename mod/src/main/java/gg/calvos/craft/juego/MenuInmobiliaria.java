@@ -194,7 +194,7 @@ public final class MenuInmobiliaria extends Compras {
 				this.contestar(impide);
 			});
 		}
-		return this.compra("Comprar por ¤" + Texto.numero(precio), precio, "¿Comprar la parcela " + p.id() + " por ¤" + Texto.numero(precio) + "?", () -> {
+		return this.compra(Compras.rotulo("Comprar", precio), precio, "¿Comprar la parcela " + p.id() + " por ¤" + Texto.numero(precio) + "?", () -> {
 			String error = Inmobiliaria.comprar(this.jugador, p, precio);
 			if (error == null) {
 				this.cerrar();

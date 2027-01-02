@@ -80,7 +80,7 @@ final class MenuVeintiuna extends MenuMesa {
 			this.alPie(0, icono(Items.ARROW, "&fCerrar"), j -> this.cerrar());
 			if (this.admite()) {
 				this.fichas(6, 3, 141.4, 49);
-				this.alPie(3, icono(Items.GOLD_NUGGET, "&e&lApostar ¤" + this.apuesta()), j -> this.apostar());
+				this.alPie(3, icono(Items.GOLD_NUGGET, "&e&l" + Compras.rotulo("Apostar", this.apuesta())), j -> this.apostar());
 			}
 		}
 		this.reloj(1, 8, this.partida.segundos());
@@ -144,10 +144,10 @@ final class MenuVeintiuna extends MenuMesa {
 		if (this.decido()) {
 			a.toque(new Aspecto.Toque(Aspecto.Papel.ORO, "Pedir otra carta", () -> this.partida.pedir(this.jugador))).toque(new Aspecto.Toque(Aspecto.Papel.AZUL, "Plantarse", () -> this.partida.plantarse(this.jugador)));
 			if (this.partida.dobla(this.jugador)) {
-				a.toque(new Aspecto.Toque(Aspecto.Papel.VERDE, "Doblar por ¤" + p.apuesta, () -> this.partida.doblar(this.jugador)));
+				a.toque(new Aspecto.Toque(Aspecto.Papel.VERDE, Compras.rotulo("Doblar", p.apuesta), () -> this.partida.doblar(this.jugador)));
 			}
 		} else if (admite) {
-			a.toque(new Aspecto.Toque(Aspecto.Papel.ORO, (p == null ? "Apostar ¤" : "Repetir ¤") + this.apuesta(), this::apostar));
+			a.toque(new Aspecto.Toque(Aspecto.Papel.ORO, Compras.rotulo(p == null ? "Apostar" : "Repetir", this.apuesta()), this::apostar));
 		}
 		return a;
 	}
@@ -236,7 +236,7 @@ final class MenuVeintiuna extends MenuMesa {
 			t.append(this.partida.dobla(this.jugador) ? pie("otro", 2, "Doblar") : pie("gris", 2, "Doblar"));
 		} else {
 			t.append(Pie.cerrar(true, this.tono()));
-			t.append(this.admite() ? this.pieApostar((this.mio() == null ? "Apostar ¤" : "Repetir ¤") + this.apuesta()) : pie("gris", 3, p == null ? "Espera a la próxima ronda" : p.hecho ? "Esperando a los demás" : "Repartiendo"));
+			t.append(this.admite() ? this.pieApostar(Compras.rotulo(this.mio() == null ? "Apostar" : "Repetir", this.apuesta())) : pie("gris", 3, p == null ? "Espera a la próxima ronda" : p.hecho ? "Esperando a los demás" : "Repartiendo"));
 		}
 		return t;
 	}

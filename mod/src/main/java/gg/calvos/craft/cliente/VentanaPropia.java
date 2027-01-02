@@ -167,6 +167,32 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		macizo(p, x, y, w, h, 0xFFFFDC7C, 0xFFF2AE38, 0xFFFFEDB4, sobre, hundido);
 	}
 
+	/** El color del hueco del precio, según el de su botón; en los que no son de estos, {@link #SOMBRA}. */
+	static final int EN_ORO = 0xFF3B240A, EN_VERDE = 0xFF12351F, EN_GRIS = 0xFF23263A, SOMBRA = 0x96060A1C;
+	/** Lo que queda entre ese hueco y el filo del botón. */
+	private static final float ORILLA = 5;
+
+	/** El precio de un botón, a la derecha y en su propio hueco, como las monedas de la cabecera. @param der dónde acaba @return lo que ocupa */
+	static float precio(Pintor p, String letra, String t, float der, float y, float h, int fondo, float hundido) {
+		float w = p.mide(letra, t) + 22, alto = h - 3 - 2 * ORILLA, arriba = y + ORILLA + 2 * hundido;
+		p.caja(der - ORILLA - w, arriba, w, alto, 6, fondo);
+		p.borde(der - ORILLA - w, arriba, w, alto, 6, 1, 0x38000000);
+		p.texto(letra, t, der - ORILLA - w + 11, arriba + alto / 2 + 4.8F, 0xFFFFF3D6);
+		return w + ORILLA;
+	}
+
+	/** Lo que dice un botón macizo, en el medio. Si lleva precio, es un dato aparte ({@link Precio#boton}). */
+	static void rotulo(Pintor p, String letra, String t, float x, float y, float w, float h, int color, int fondo, float hundido) {
+		String[] q = Precio.partes(t);
+		float base = y + (h - 3) / 2 + 4.8F + 2 * hundido;
+		if (q == null) {
+			p.centrado(letra, t, x + w / 2, base, w - 20, color);
+			return;
+		}
+		float libre = w - precio(p, letra, q[1], x + w, y, h, fondo, hundido);
+		p.centrado(letra, q[0], x + libre / 2, base, libre - 16, color);
+	}
+
 	/** Donde se lee algo que no se pulsa: metido hacia dentro. */
 	static void hueco(Pintor p, float x, float y, float w, float h) {
 		p.caja(x, y, w, h, 9, ARGB.srgbLerp(.35F, HUNDIDA, 0xFF000000), HUNDIDA, false);
@@ -195,8 +221,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private static ItemStack catalejo;
 	/** Cuándo se vio una por última vez: de una a otra se pasa sin fundido, que parpadearía. */
 	private static long ultima;
-	/** Lo que se espera a la ventana siguiente, en milisegundos. */
-	private static final int ESPERA = 250;
+	/** Lo que se espera a la ventana siguiente, en milisegundos. A lo de un menú con objetos el servidor contesta siempre, aunque sea para cerrarlo. */
+	private static final int ESPERA = 250, CONTESTA = 4000;
 
 	private final MultiActionDialog datos;
 	private final Map<String, String> marcas;
@@ -217,6 +243,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private final boolean seguida = Minecraft.getInstance().gui.screen() != null;
 	/** Cuándo se ha pedido algo al servidor, o 0. */
 	private long pedido;
+	private int paciencia = ESPERA;
 	private long antes = abierta;
 	private float paso;
 	private float baja, quiere, tope;
@@ -248,6 +275,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	List<Boton> botones() {
 		return this.botones;
+	}
+
+	/** Los milisegundos que lleva abierta. */
+	long lleva() {
+		return Util.getMillis() - this.abierta;
 	}
 
 	/** Los puntos de la interfaz que ocupa cada unidad del Pintor. */
@@ -324,6 +356,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 		boolean espera = despues == DialogAction.CLOSE && que.isPresent() && (que.get() instanceof ClickEvent.RunCommand || que.get() instanceof ClickEvent.Custom);
 		this.pedido = espera ? Util.getMillis() : 0;
+		this.paciencia = this.marcas.containsKey("menu") ? CONTESTA : ESPERA;
 		super.runAction(que, espera ? DialogAction.NONE : despues);
 	}
 
@@ -356,7 +389,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	@Override
 	public void tick() {
 		super.tick();
-		if (this.pedido != 0 && Util.getMillis() - this.pedido > ESPERA) {
+		if (this.pedido != 0 && Util.getMillis() - this.pedido > this.paciencia) {
 			this.cerrar();
 			return;
 		}
@@ -1648,6 +1681,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		final String ayuda;
 		private final List<Trozo> trozos;
 		private final int medida;
+		/** Lo que hace y lo que cuesta, si lleva precio; si no, null. */
+		private final String[] precio;
 		/** Borra o deshace algo: sale en rojo. Y «quitar»: el nombre acaba en un aspa. */
 		private final boolean peligro, quitar;
 		private final boolean soloCierra;
@@ -1669,6 +1704,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			this.quitar = !l.isEmpty() && l.getLast().texto.strip().equals("✕");
 			this.trozos = this.quitar ? l.subList(0, l.size() - 1) : l;
 			this.medida = Math.max(1, a.button().width());
+			this.precio = Precio.partes(plano(a.button().label()));
 			this.peligro = !this.trozos.isEmpty() && this.trozos.getFirst().color == CORAL && !this.marcas.containsKey("normal");
 			this.principal = this.marcas.containsKey("principal");
 			this.soloCierra = a.action().isEmpty() && !this.conDibujo() && this.ayuda == null;
@@ -1729,6 +1765,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			} else if (dibujo) {
 				this.dibujo(p, x + 27, y + h / 2 - 1.5F * s, 32);
 			}
+			if (this.precio != null) {
+				cabe -= precio(p, "gruesa_13", this.precio[1], x + w - (dibujo ? 20 : 0), y - 2 * k + 1.5F, h, this.principal ? EN_ORO : SOMBRA, k);
+			}
 			if (this.lineas != null) {
 				this.cortado = false;
 				int salto = figura ? 16 : 13;
@@ -1776,7 +1815,12 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			this.dibujo(p, x + 21, y + h / 2, 26);
 			this.enLinea(p, x + 31, y + h / 2 + 10, ARGB.srgbLerp(s, HUNDIDA, CARTA2));
 			float cabe = w - (this.quitar ? 72 : 50);
-			String entero = plano(this.getMessage());
+			if (this.precio != null) {
+				float pw = p.mide("gruesa_13", this.precio[1]);
+				p.texto("gruesa_13", this.precio[1], x + w - 8 - pw, y + h / 2 + 4.5F, BLANCO);
+				cabe -= pw + 8;
+			}
+			String entero = this.precio != null ? this.precio[0] : plano(this.getMessage());
 			if (this.trozos.size() > 1 || p.mide("gruesa_13", entero) * .88F <= cabe) {
 				this.nombre(p, x + 42, y + h / 2 + 4.5F, cabe, false);
 			} else {
@@ -1870,6 +1914,15 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		/** Todos los nombres empiezan en blanco: del color original solo se conserva el de los detalles que siguen. */
 		private void nombre(Pintor p, float x, float base, float cabe, boolean centrado) {
+			if (this.precio != null) {
+				int color = this.principal ? TINTA : BLANCO;
+				if (centrado) {
+					p.centrado("gruesa_13", this.precio[0], x + cabe / 2, base, cabe, color);
+				} else {
+					p.desde("gruesa_13", this.precio[0], x, base, cabe, color);
+				}
+				return;
+			}
 			float todo = 0;
 			for (Trozo t : this.trozos) {
 				todo += p.mide("gruesa_13", t.texto);
@@ -1893,6 +1946,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		void elegir() {
 			VentanaPropia.this.runAction(this.accion.get());
+		}
+
+		/** Lo que le diría al servidor. */
+		Optional<ClickEvent> manda() {
+			return this.accion.get();
 		}
 
 		@Override

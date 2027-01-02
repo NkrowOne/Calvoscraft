@@ -59,7 +59,7 @@ public final class Instrumentos {
 			}
 			return;
 		}
-		MenuEscaparate.mostrar(j, frase, (id, inventario) -> new Tienda(id, inventario, j, clave));
+		MenuEscaparate.recibir(j, frase, (id, inventario) -> new Tienda(id, inventario, j, clave));
 	}
 
 	static LiteralArgumentBuilder<CommandSourceStack> ordenes(LiteralArgumentBuilder<CommandSourceStack> raiz) {

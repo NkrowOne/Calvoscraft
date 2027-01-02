@@ -84,19 +84,19 @@ final class MenuMochila extends Botonera {
 			t.append(LAMINA.centrar("mochila_resumen", 6.8, 113, this.resumen(), CLARO));
 		} else {
 			boolean llega = this.tengo() >= Mochila.MEJORA;
-			t.append(LAMINA.pieza(d.getAsJsonArray("mejora").get(llega ? 1 : 0).getAsString())).append(LAMINA.centrar("mochila_boton_mejora", 5.8, 113, "Recoger objetos por ¤" + Texto.numero(Mochila.MEJORA), TINTA));
+			t.append(LAMINA.pieza(d.getAsJsonArray("mejora").get(llega ? 1 : 0).getAsString())).append(LAMINA.centrar("mochila_boton_mejora", 5.8, 113, Compras.rotulo("Recoger objetos", Mochila.MEJORA), TINTA));
 		}
 		int precio = precio(a.talla());
 		boolean puede = this.tengo() >= precio;
 		ItemStack suya = Mochila.ampliable(this.jugador);
 		if (suya.isEmpty()) {
 			return t.append(LAMINA.pieza(d.getAsJsonArray("comprar").get(puede ? 1 : 0).getAsString()))
-				.append(LAMINA.centrar("mochila_boton", 6.6, 88, "Comprar por ¤" + Texto.numero(precio), TINTA));
+				.append(LAMINA.centrar("mochila_boton", 6.6, 88, Compras.rotulo("Comprar", precio), TINTA));
 		}
 		int talla = Mochila.aspecto(suya).talla() + 1, otro = Mochila.PRECIOS[talla];
 		return t.append(LAMINA.pieza(d.getAsJsonArray("ampliar").get((puede ? 1 : 0) + (this.tengo() >= otro ? 2 : 0)).getAsString()))
-			.append(LAMINA.centrar("mochila_boton_chico", 5.8, 46, "Comprar por ¤" + Texto.numero(precio), TINTA))
-			.append(LAMINA.centrar("mochila_boton_chico", 5.8, 130, "Ampliar la mía por ¤" + Texto.numero(otro), VERDE));
+			.append(LAMINA.centrar("mochila_boton_chico", 5.8, 46, Compras.rotulo("Comprar", precio), TINTA))
+			.append(LAMINA.centrar("mochila_boton_chico", 5.8, 130, Compras.rotulo("Ampliar la mía", otro), VERDE));
 	}
 
 	@Override

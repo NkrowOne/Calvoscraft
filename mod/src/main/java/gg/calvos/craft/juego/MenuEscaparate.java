@@ -16,7 +16,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -97,12 +96,12 @@ abstract class MenuEscaparate extends Botonera {
 	}
 
 	/** Lo abre con esa frase de quien atiende. @param crear con su número y el inventario */
-	static void mostrar(ServerPlayer j, String frase, BiFunction<Integer, Inventory, MenuEscaparate> crear) {
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> {
+	static void recibir(ServerPlayer j, String frase, BiFunction<Integer, Inventory, MenuEscaparate> crear) {
+		mostrar(j, frase, (id, inventario) -> {
 			MenuEscaparate m = crear.apply(id, inventario);
 			m.saludo = frase;
 			return m;
-		}, crear.apply(0, j.getInventory()).titulo(frase)), frase);
+		});
 	}
 
 	/** La clave del puesto y su nombre. */

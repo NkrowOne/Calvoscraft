@@ -59,7 +59,7 @@ final class Comida {
 			return;
 		}
 		String suya = Vecinos.fraseTienda(j, CLAVE), frase = suya.isEmpty() ? "¿Qué te pongo?" : suya;
-		MenuEscaparate.mostrar(j, frase, (id, inventario) -> new Tienda(id, inventario, j));
+		MenuEscaparate.recibir(j, frase, (id, inventario) -> new Tienda(id, inventario, j));
 	}
 
 	static LiteralArgumentBuilder<CommandSourceStack> ordenes(LiteralArgumentBuilder<CommandSourceStack> raiz) {
@@ -169,7 +169,7 @@ final class Comida {
 			}
 			ItemStack i = p.muestra();
 			boolean llega = this.tengo() >= p.precio();
-			return List.of(new Accion(!llega ? Compras.leFaltan(this.jugador, p.precio()) : "Comprar " + (i.getCount() > 1 ? i.getCount() + " " : "") + "por ¤" + Texto.numero(p.precio()), llega ? Tono.ORO : Tono.GRIS, j -> this.contestar(p.comprar().apply(p.precio()))));
+			return List.of(new Accion(!llega ? Compras.leFaltan(this.jugador, p.precio()) : Compras.rotulo(i.getCount() > 1 ? "Comprar " + i.getCount() : "Comprar", p.precio()), llega ? Tono.ORO : Tono.GRIS, j -> this.contestar(p.comprar().apply(p.precio()))));
 		}
 	}
 }

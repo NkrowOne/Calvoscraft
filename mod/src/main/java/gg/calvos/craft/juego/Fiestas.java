@@ -363,7 +363,7 @@ public final class Fiestas {
 		if (!mia(id, m)) {
 			Misiones.Cometido otra = Misiones.enMarcha(id);
 			if (otra == null) {
-				l.add(Ventanas.principal(Ventanas.boton("emerald", "&fAceptar por ¤" + m.paga(), m.n() == 0 ? "&7Al terminar las " + m.de() + " partes: " + f.edicion.objeto.nombre : null, 220, Ventanas.orden(orden("aceptar")))));
+				l.add(Ventanas.principal(Ventanas.boton("emerald", "&f" + Compras.cobro("Aceptar", m.paga()), m.n() == 0 ? "&7Al terminar las " + m.de() + " partes: " + f.edicion.objeto.nombre : null, 220, Ventanas.orden(orden("aceptar")))));
 			} else {
 				cuerpo.add(Ventanas.texto("&7Para aceptarla, termina o deja antes &f" + otra.nombre() + "&7."));
 				l.add(Ventanas.boton("filled_map", "&fVer " + otra.nombre(), null, 220, Ventanas.orden("/misiones")));
@@ -379,7 +379,7 @@ public final class Fiestas {
 		} else if (Misiones.parado(j)) {
 			l.add(Ventanas.principal(Ventanas.boton("clock", "&fEmpezar: " + p.segundos + " segundos", "&7El tiempo corre en cuanto lo pulses", 220, Ventanas.orden(orden("empezar")))));
 		} else if (Misiones.estado(j, m) == Misiones.Estado.LISTA) {
-			l.add(Ventanas.principal(Ventanas.boton("chest", c.entrega.isEmpty() ? "&fContárselo y cobrar ¤" + m.paga() : "&fEntregar por ¤" + m.paga(), null, 220, Ventanas.orden(orden("entregar")))));
+			l.add(Ventanas.principal(Ventanas.boton("chest", c.entrega.isEmpty() ? "&f" + Compras.cobro("Contárselo", m.paga()) : "&f" + Compras.cobro("Entregar", m.paga()), null, 220, Ventanas.orden(orden("entregar")))));
 		} else {
 			String[] va = MenuMisiones.enMarcha(j);
 			cuerpo.add(Ventanas.texto("&7Ahora: &f" + va[0] + (va[1].isEmpty() ? "" : " &e" + va[1])));

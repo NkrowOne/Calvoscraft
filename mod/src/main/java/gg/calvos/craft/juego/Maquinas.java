@@ -96,7 +96,7 @@ final class Maquinas {
 	static void ventana(ServerPlayer j, String titulo, String dibujo, List<DialogBody> cuerpo, int precio, String orden) {
 		Ventanas.abrir(
 			j, Marca.poner(Texto.de("&6&l" + titulo), "v=1;maquina=" + dibujo), true, DialogAction.CLOSE, cuerpo, List.of(),
-			List.of(Suerte.jugar(j, precio, "Jugar por ¤" + precio, "&7Para volver a jugar, haz clic en la máquina", orden)),
+			List.of(Suerte.jugar(j, precio, Compras.rotulo("Jugar", precio), "&7Para volver a jugar, haz clic en la máquina", orden)),
 			Ventanas.boton("Cerrar", "&7Para volver a ver los premios, haz clic en la placa de la máquina", 120, null), 1
 		);
 	}

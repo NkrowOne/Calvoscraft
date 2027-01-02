@@ -493,7 +493,7 @@ public final class Mercado {
 			Vista v = this.vista();
 			boolean llega = Parcelas.cuenta(this.jugador.getUUID()).monedas >= v.precio;
 			Toldo.ficha(t, "mercado", v.nombre, v.detalle, "¤" + Texto.numero(v.precio), "");
-			t.append(Pie.principal(true, llega ? Pie.ACEPTAR : Pie.DEJAR, llega ? "Comprar por ¤" + Texto.numero(v.precio) : Compras.leFaltan(this.jugador, v.precio)));
+			t.append(Pie.principal(true, llega ? Pie.ACEPTAR : Pie.DEJAR, llega ? Compras.rotulo("Comprar", v.precio) : Compras.leFaltan(this.jugador, v.precio)));
 		}
 
 		private Vista vista() {
@@ -919,7 +919,7 @@ public final class Mercado {
 			l.add(linea("&fPaga: &e¤" + Texto.numero(p.paga)));
 			l.add(linea(hecho ? "&aEste pedido ya está entregado." : tiene >= p.lote ? "&aTienes " + tiene + "." : "&fTienes " + tiene + " &7y te faltan " + (p.lote - tiene) + "."));
 			l.add(linea(hoy >= TOPE ? "&cCandela ya no compra más hoy." : "&7Ventas de hoy: ¤" + hoy + " de ¤" + TOPE));
-			String boton = hecho || tiene < p.lote || hoy >= TOPE ? null : "Vender " + p.lote + " por ¤" + Texto.numero(p.paga);
+			String boton = hecho || tiene < p.lote || hoy >= TOPE ? null : Compras.cobro("Vender " + p.lote, p.paga);
 			ItemStack i = new ItemStack(p.item);
 			this.fichas.put(p.clave(), new FichaTactil(i, Toldo.nombre(this.jugador, i), l, boton, p.paga, hecho ? "Hecho" : null, () -> this.hacer(p.clave(), j -> vender(j, p))));
 		}

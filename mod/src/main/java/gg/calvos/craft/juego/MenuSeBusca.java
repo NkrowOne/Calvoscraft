@@ -141,7 +141,7 @@ final class MenuSeBusca extends Compras {
 				this.contestar(impide);
 			});
 		}
-		return this.compra("Pagar ¤" + n, n, "¿Pagar ¤" + n + "?", () -> {
+		return this.compra(Compras.rotulo("Pagar", n), n, "¿Pagar ¤" + n + "?", () -> {
 			boolean bien = SeBusca.ofrecer(this.jugador, this.quien, n);
 			this.sonar(bien);
 			this.pasadas.clear();
@@ -310,7 +310,7 @@ final class MenuSeBusca extends Compras {
 					}
 					this.boton(
 						this.dibujado ? 21 + 9 * i : 29 + 2 * i, this.dibujado ? 6 : 1, 1,
-						icono(este ? Items.RAW_GOLD : Items.GOLD_NUGGET, (este ? "&e&l" : "&f") + (this.tactil ? "Cambiar a ¤" : "Pagar ¤") + n, "&7Quien gane cobra &e¤" + SeBusca.cobra(n)),
+						icono(este ? Items.RAW_GOLD : Items.GOLD_NUGGET, (este ? "&e&l" : "&f") + Compras.rotulo(this.tactil ? "Cambiar" : "Pagar", n), "&7Quien gane cobra &e¤" + SeBusca.cobra(n)),
 						q -> {
 							this.importe = n;
 							this.seguro = false;

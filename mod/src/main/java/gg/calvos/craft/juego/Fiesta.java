@@ -210,7 +210,7 @@ public final class Fiesta {
 	}
 
 	private static List<ActionButton> comprar(ServerPlayer j) {
-		return vip(j) ? List.of() : List.of(Ventanas.principal(boton("gold_ingot", "&e&lComprar el pase por ¤" + PASE, "&7Tienes ¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas), 244, orden("/fiesta pase"))));
+		return vip(j) ? List.of() : List.of(Ventanas.principal(boton("gold_ingot", "&e&l" + Compras.rotulo("Comprar el pase", PASE), "&7Tienes ¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas), 244, orden("/fiesta pase"))));
 	}
 
 	private static void taquilla(ServerPlayer j) {

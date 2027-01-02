@@ -22,7 +22,21 @@ public final class Precio {
 	public static final String PALABRAS = "(?<= )(?!\\d{3}(?!\\d))";
 	private static final Pattern CANTIDAD = Pattern.compile("([+-]?)¤([+-]?(?:\\d{1,3}(?: \\d{3}(?!\\d))+|\\d+))");
 
+	/** En un botón, lo que va entre lo que hace y lo que cuesta: el precio es un dato aparte. */
+	private static final String APARTE = "   ";
+
 	private Precio() {
+	}
+
+	/** Lo que dice un botón con precio: «Comprar   ¤500», y nunca «Comprar por ¤500». Con ventana propia, el precio va en su hueco, a la derecha. */
+	public static String boton(String que, String cuanto) {
+		return que + APARTE + cuanto;
+	}
+
+	/** @return lo que hace un botón y lo que cuesta, o null si no lleva precio */
+	public static String[] partes(String boton) {
+		int n = boton.lastIndexOf(APARTE);
+		return n <= 0 ? null : new String[] {boton.substring(0, n).strip(), boton.substring(n).strip()};
 	}
 
 	/** Reparte un texto: a uno, lo que va entre cantidades; al otro, cada cantidad con su signo y sin la moneda. */

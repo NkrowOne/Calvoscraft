@@ -3,19 +3,24 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.Precio;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.protocol.common.ClientboundClearDialogPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
@@ -26,6 +31,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
@@ -63,6 +69,12 @@ abstract class Botonera extends ChestMenu {
 	protected boolean dibujado;
 	/** Quien juega en Bedrock no ve un cofre: ve una lista de botones ({@link Formularios}). */
 	protected final boolean tactil;
+	/** Con el modpack tampoco, en los que tienen allí su ventana ({@link VentanaDeMenu}). */
+	protected final boolean propia;
+	/** La última que se le ha enviado. */
+	private VentanaDeMenu enviada;
+	/** El último menú que ha visto cada uno en una ventana. */
+	private static final Map<UUID, Botonera> PROPIAS = new HashMap<>();
 	/** Lo que hay donde estaría el inventario, o null si se enseña. */
 	private SimpleContainer abajo;
 	/** Las casillas del inventario, y si alguna vez se han tapado con otras del panel. */
@@ -80,6 +92,19 @@ abstract class Botonera extends ChestMenu {
 		this.suPaso = Camino.menu(j, this.getClass().getName(), q -> this.reabrir());
 		this.sitio = j.position();
 		this.tactil = Formularios.usa(j);
+		this.propia = id == 0 && this.enVentana() && VentanaDeMenu.usa(j);
+		this.dibujado = this.propia;
+	}
+
+	/** Lo abre con esa frase arriba: un cofre, una lista de botones en Bedrock o, si la tiene, su ventana del modpack. @param crear con su número y el inventario */
+	static void mostrar(ServerPlayer j, String frase, BiFunction<Integer, Inventory, ? extends Botonera> crear) {
+		Botonera b = crear.apply(0, j.getInventory());
+		if (b.tactil || b.propia) {
+			b.enviar(frase);
+		} else {
+			relevar(j);
+			j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> crear.apply(id, inventario), b.titulo(frase)));
+		}
 	}
 
 	/** Lo abre como toque: un cofre en Java y una lista de botones en Bedrock, con la frase arriba. */
@@ -204,7 +229,37 @@ abstract class Botonera extends ChestMenu {
 	}
 
 	private void enviar(String frase) {
-		Formularios.de(this.suPaso, () -> this.listar(frase));
+		if (this.propia) {
+			this.enviada = this.ventana(frase);
+			PROPIAS.put(this.jugador.getUUID(), this);
+			this.enviada.enviar(this.suPaso, this.vuelve() ? this::salir : null);
+		} else {
+			Formularios.de(this.suPaso, () -> this.listar(frase));
+		}
+	}
+
+	/** Si con el modpack tiene su propia ventana: entonces la hace {@link #ventana}. */
+	protected boolean enVentana() {
+		return false;
+	}
+
+	protected VentanaDeMenu ventana(String frase) {
+		throw new UnsupportedOperationException();
+	}
+
+	/** Un clic en una ventana del modpack. La que no conteste se queda esperando: si ya no vale, hay que cerrarla. */
+	static void tocar(ServerPlayer j, CompoundTag clic) {
+		Botonera b = PROPIAS.get(j.getUUID());
+		Runnable que = b == null || b.jugador != j || !b.suPaso.es(clic) || !b.stillValid(j) ? null : b.enviada.de(clic);
+		if (que == null) {
+			j.connection.send(ClientboundClearDialogPacket.INSTANCE);
+		} else if (b.toca()) {
+			Camino.en(j, b.suPaso, que);
+		}
+	}
+
+	static void olvidar(UUID id) {
+		PROPIAS.remove(id);
 	}
 
 	private void listar(String frase) {
@@ -268,6 +323,9 @@ abstract class Botonera extends ChestMenu {
 	protected abstract void decir(String frase);
 
 	protected final void colocar() {
+		if (this.propia) {
+			return;
+		}
 		this.montar();
 		this.dibujado = PaqueteRecursos.tiene(this.jugador);
 		this.acciones.clear();
@@ -444,7 +502,7 @@ abstract class Botonera extends ChestMenu {
 	/** Se queda abierto y contesta en la cabecera. */
 	protected final void contestar(String frase) {
 		this.colocar();
-		if (this.tactil) {
+		if (this.tactil || this.propia) {
 			this.enviar(frase);
 			return;
 		}
@@ -458,7 +516,7 @@ abstract class Botonera extends ChestMenu {
 
 	/** Lo que pasa a decir el botón de algo caro tras el primer clic: se confirma donde se acaba de pulsar. Arriba se lee lo que queda ({@link Compras#quedaran}). @param cuanto lo que se paga, con su moneda */
 	protected final String confirma(String cuanto) {
-		return (this.tactil ? "Confirmar por " : "Confirma" + CON_OTRO + ": ") + cuanto;
+		return Precio.boton(this.confirma(), cuanto);
 	}
 
 	/** Lo mismo cuando no se paga nada. */
@@ -468,14 +526,17 @@ abstract class Botonera extends ChestMenu {
 
 	private static final String CON_OTRO = " con otro clic";
 
-	/** Para un botón estrecho: «Confirma: ¤900». */
+	/** Para un botón estrecho: «Confirma   ¤900». */
 	protected static String breve(String texto) {
-		return texto.replace(CON_OTRO + ": ", ": ");
+		return texto.replace(CON_OTRO, "");
 	}
 
 	/** Un formulario se cierra solo al tocar un botón. */
 	protected final void cerrar() {
-		if (!this.tactil) {
+		if (this.propia) {
+			PROPIAS.remove(this.jugador.getUUID(), this);
+			this.jugador.connection.send(ClientboundClearDialogPacket.INSTANCE);
+		} else if (!this.tactil) {
 			this.jugador.closeContainer();
 		}
 	}
@@ -528,8 +589,8 @@ abstract class Botonera extends ChestMenu {
 		}
 		this.soltar();
 		this.colocar();
-		if (this.tactil) {
-			this.enviar("");
+		if (this.tactil || this.propia) {
+			this.enviar(this.propia ? this.alVolver() : "");
 			return;
 		}
 		relevar(this.jugador);
@@ -546,6 +607,15 @@ abstract class Botonera extends ChestMenu {
 	}
 
 	protected final void irse(Consumer<ServerPlayer> accion) {
+		if (this.propia) {
+			// Si abre otra ventana, ocupa el sitio de esta sin que se vea el juego entre las dos.
+			int antes = Camino.cuenta(this.jugador);
+			accion.accept(this.jugador);
+			if (Camino.cuenta(this.jugador) == antes) {
+				this.cerrar();
+			}
+			return;
+		}
 		this.cerrar();
 		accion.accept(this.jugador);
 	}

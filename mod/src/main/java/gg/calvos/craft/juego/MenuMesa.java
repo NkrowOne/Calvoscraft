@@ -218,7 +218,7 @@ abstract class MenuMesa extends Botonera {
 	}
 
 	protected final ItemStack iconoFicha(int k) {
-		return icono(new net.minecraft.world.item.Item[] {Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.GOLD_INGOT, Items.GOLD_BLOCK}[k], (k == this.ficha() ? "&a&l" : "&f") + "Apostar ¤" + FICHAS[k]);
+		return icono(new net.minecraft.world.item.Item[] {Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.GOLD_INGOT, Items.GOLD_BLOCK}[k], (k == this.ficha() ? "&a&l" : "&f") + Compras.rotulo("Apostar", FICHAS[k]));
 	}
 
 	// --- El dibujo ------------------------------------------------------------------------------------------------------------

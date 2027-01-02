@@ -97,7 +97,7 @@ final class MenuMonedas extends Compras {
 			return new Orden("aceptar", "Ver los premios", Items.CHEST, this::premios);
 		}
 		int n = Math.min(this.aporte, m.meta() - m.lleva());
-		return this.compra("Aportar ¤" + n, n, "¿Aportar ¤" + n + "? No se devuelven.", () -> {
+		return this.compra(Compras.rotulo("Aportar", n), n, "¿Aportar ¤" + n + "? No se devuelven.", () -> {
 			int puestas = m.aportar(this.jugador, n);
 			this.sonar(puestas > 0);
 			this.contestar(puestas > 0 ? Recompensas.tras(this.jugador, m, puestas) : this.saludo());

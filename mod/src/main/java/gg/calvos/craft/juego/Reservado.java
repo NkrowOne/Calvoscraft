@@ -49,7 +49,7 @@ final class Reservado {
 		Ventanas.abrir(
 			j, "&6&lReservado", true, DialogAction.CLOSE,
 			List.of(texto("&fPide una botella con bengalas para tu mesa. Se queda tres minutos y todos los de la sala pueden brindar haciendo clic en ella."), Ventanas.saldo(j)), List.of(),
-			List.of(Ventanas.principal(boton("calvoscraft:fiesta/cubitera", "&a&lPedir una botella por ¤" + BOTELLA, "&7Llega con las bengalas encendidas", 244, orden("/fiesta botella")))), Ventanas.abajo(boton("Ahora no", null, 120, null)), 1
+			List.of(Ventanas.principal(boton("calvoscraft:fiesta/cubitera", "&a&l" + Compras.rotulo("Pedir una botella", BOTELLA), "&7Llega con las bengalas encendidas", 244, orden("/fiesta botella")))), Ventanas.abajo(boton("Ahora no", null, 120, null)), 1
 		);
 	}
 

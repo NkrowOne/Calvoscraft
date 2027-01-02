@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -326,7 +327,7 @@ public final class MenuTaller extends Botonera {
 		this.tarjeta(1, Items.NAME_TAG, "Grabar nombre", "Ponle el nombre que quieras por ¤" + Forja.GRABADO, !i.isEmpty(), j -> this.hacer(q -> this.preguntarNombre()));
 		this.tarjeta(2, Items.GRINDSTONE, this.pendiente.equals(DESGUACE) ? this.confirma() : "Desguazar", sale.isEmpty() ? "No se aprovecha nada" : "Recibes " + Forja.escribir(sale), !sale.isEmpty(), j -> this.hacer(q -> this.desguazar()));
 		if (!this.tactil || equipo > 0) {
-			this.boton(this.pie(), 3, 1, icono(Items.IRON_CHESTPLATE, equipo == 0 ? "&7Reparar el equipo" : this.pendiente.equals(clave(equipo)) ? "&a" + this.confirma("¤" + Texto.numero(equipo)) : "&fReparar el equipo por ¤" + Texto.numero(equipo), equipo == 0 ? "&7Está como nuevo" : "&7Tu armadura y tu barra de objetos"), j -> {
+			this.boton(this.pie(), 3, 1, icono(Items.IRON_CHESTPLATE, equipo == 0 ? "&7Reparar el equipo" : this.pendiente.equals(clave(equipo)) ? "&a" + this.confirma("¤" + Texto.numero(equipo)) : "&f" + Compras.rotulo("Reparar el equipo", equipo), equipo == 0 ? "&7Está como nuevo" : "&7Tu armadura y tu barra de objetos"), j -> {
 				int ahora = Forja.equipo(j);
 				if (ahora == 0 || this.seguro(clave(ahora), "¿Reparo tu equipo por ¤" + Texto.numero(ahora) + "?")) {
 					this.contestar(Forja.repararEquipo(j));
@@ -342,7 +343,7 @@ public final class MenuTaller extends Botonera {
 	/** Lo que dice el botón principal. Las armas que no se rompen llevan mantenimiento; lo demás se repara. */
 	private String reparar(int cuesta) {
 		String que = Propio.noSeRompe(this.objeto()) ? "Mantenimiento" : "Reparar";
-		return cuesta == 0 ? que : this.vales() > 0 ? que + " gratis" : que + " por ¤" + Texto.numero(cuesta);
+		return cuesta == 0 ? que : this.vales() > 0 ? que + " gratis" : Compras.rotulo(que, cuesta);
 	}
 
 	private void tarjeta(int k, Item icono, String nombre, String nota, boolean viva, Consumer<ServerPlayer> accion) {
@@ -637,7 +638,7 @@ public final class MenuTaller extends Botonera {
 		}
 		String suma = "¤" + Texto.numero(equipo);
 		boolean espera = equipo > 0 && this.pendiente.equals(clave(equipo));
-		this.dibujarSegundo(t, equipo == 0 ? "Equipo" : espera ? breve(this.confirma(suma)) : "Equipo " + suma, equipo == 0 ? "gris" : espera ? "verde" : "acero");
+		this.dibujarSegundo(t, equipo == 0 ? "Equipo" : espera ? breve(this.confirma(suma)) : Precio.boton("Equipo", suma), equipo == 0 ? "gris" : espera ? "verde" : "acero");
 		this.dibujarPrincipal(t, i.isEmpty() ? "Reparar" : cuesta == 0 ? "No necesita " + (Propio.noSeRompe(i) ? "mantenimiento" : "reparación") : this.reparar(cuesta), cuesta > 0 ? "oro" : "gris");
 	}
 
@@ -675,7 +676,7 @@ public final class MenuTaller extends Botonera {
 		int falta = elegido.precio() - Parcelas.cuenta(this.jugador.getUUID()).monedas;
 		boolean espera = this.pendiente.equals(clave(elegido));
 		String precio = "¤" + Texto.numero(elegido.precio());
-		this.dibujarPrincipal(t, falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : espera ? this.confirma(precio) : "Mejorar por " + precio, falta > 0 ? "gris" : espera ? "verde" : "oro");
+		this.dibujarPrincipal(t, falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : espera ? this.confirma(precio) : Precio.boton("Mejorar", precio), falta > 0 ? "gris" : espera ? "verde" : "oro");
 	}
 
 	private void dibujarVitrina(MutableComponent t) {
@@ -704,7 +705,7 @@ public final class MenuTaller extends Botonera {
 		boolean vivo = !ya && falta <= 0, espera = vivo && this.pendiente.equals(clave(p));
 		String precio = "¤" + Texto.numero(p.precio());
 		t.append(arte(LAMINA.datos.getAsJsonObject("comprar"), espera ? "verde" : vivo ? "oro" : "gris"))
-			.append(LAMINA.centrar("taller_pie_hondo", 7, CENTRADO, ya ? "Mañana habrá otras tres" : falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : espera ? this.confirma(precio) : "Comprar por " + precio, vivo ? TINTA : APAGADO));
+			.append(LAMINA.centrar("taller_pie_hondo", 7, CENTRADO, ya ? "Mañana habrá otras tres" : falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : espera ? this.confirma(precio) : Precio.boton("Comprar", precio), vivo ? TINTA : APAGADO));
 	}
 
 	private static String corto(Forja.Pieza p) {
