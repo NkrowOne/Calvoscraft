@@ -17,9 +17,9 @@ import generar_iconos_objeto
 from escultor import RES, giro
 from liso import Liso, girar
 
-PIEDRA, LATON, CHAPA = dict(c=(196, 178, 150), grano=0), dict(c=(168, 126, 66), brillo=.35, metal=.45, grano=0), dict(c=(150, 112, 58), brillo=.35, metal=.45, grano=0)
-SOMBRA, NOGAL, LINO = dict(c=(34, 29, 27), grano=0), dict(c=(58, 38, 27), brillo=.12, grano=0), dict(c=(246, 231, 200), luz=True)
-FOCO, VIDRIO = dict(c=(255, 240, 206), luz=True), (214, 230, 238)
+PIEDRA, LATON, CHAPA = dict(c=(196, 178, 150), grano=0), dict(c=(168, 126, 66), brillo=.35, metal=.45, grano=0), dict(c=(190, 148, 84), brillo=.35, metal=.45, grano=0)
+SOMBRA, NOGAL, LINO = dict(c=(34, 29, 27), grano=0), dict(c=(58, 38, 27), brillo=.12, grano=0), dict(c=(246, 226, 188), luz=True)
+FOCO, VIDRIO = dict(c=(255, 240, 206), luz=True), (112, 126, 136)
 DATOS = RES.parents[1] / "calvoscraft" / "expositor.json"
 
 
@@ -76,7 +76,7 @@ def vitrina():
     l.caja((0, MUEBLE - .45, 0), (r - .3, .25, r - .3), SOMBRA, sin="ab")
     l.caja((0, MUEBLE - .12, 0), (r, .16, r), LATON, sin="a")
     l.cara((0, MUEBLE + .04, 0), (1, 0, 0), (0, 0, 1), 2 * r, 2 * r, dict(c=(1, 1, 1), luz=True), lambda a, b, P: np.array((88, 74, 58.)) * (1.5 - .95 * np.clip(np.hypot(a, b) / 8.2, 0, 1))[..., None])
-    l.caja((0, TECHO - .4, 0), (r, .4, r), LATON, canto=.12)
+    l.caja((0, TECHO - .4, 0), (r, .4, r), LATON, canto=.12, pinta={"a": lambda a, b, P: .55 + .1 * np.clip((a - b) / 14, -1, 1)})
     l.cara((0, TECHO - .84, 0), (1, 0, 0), (0, 0, -1), 2 * r - 2.4, 2 * r - 2.4, FOCO)
     for x in (-1, 1):
         for z in (-1, 1):
@@ -86,14 +86,17 @@ def vitrina():
 
 
 def cristal():
-    """Los cuatro vidrios, en un modelo aparte: así el objeto de dentro se dibuja antes. Arriba recogen la luz del techo."""
+    """Los cuatro vidrios, en un modelo aparte: así el objeto de dentro se dibuja antes. Arriba recogen la luz del techo.
+
+    El juego no dibuja lo que tiene menos de 26 de opacidad: lo más transparente es 27, y el color oscuro hace que apenas se note."""
     l = Liso(3, "todos")
     a, b = MUEBLE + .04, TECHO - .8
 
     def brillo(u, v, P):
         luz = np.clip((P[..., 1] - a) / (b - a), 0, 1) ** 2.2
-        reflejo = np.exp(-((u + v * .42 + 2.2) / 1.5) ** 2) * 7.5
-        return np.dstack([c * luz + d * (1 - luz) for c, d in zip((255, 244, 216), VIDRIO)] + [5 + 44 * luz + reflejo])
+        reflejo = np.exp(-((u + v * .42 + 2.2) / 1.5) ** 2) * .35
+        k = np.clip(luz + reflejo, 0, 1)
+        return np.dstack([c * k + d * (1 - k) for c, d in zip((255, 244, 216), VIDRIO)] + [27 + 24 * luz])
 
     for n in ((0, 0, -1), (0, 0, 1), (1, 0, 0), (-1, 0, 0)):
         l.hoja(np.array(n) * 6.72 + (0, (a + b) / 2, 0), n, 13.2, b - a, dict(c=VIDRIO, luz=True, pinta=brillo))
@@ -103,7 +106,7 @@ def cristal():
 def pie():
     """Donde se sujeta lo que acaba en punta."""
     l = Liso(3, "todos")
-    l.torno([(0, 2.2), (.35, 2.1), (.55, 1.6), (.7, 1.25), (1.4, 1.25)], LATON, 12)
+    l.torno([(0, 2.2), (.35, 2.1), (.55, 1.6), (.7, 1.25), (1.4, 1.25)], dict(LATON, c=(136, 102, 54)), 12)
     l.tronco((0, 1.39, 0), (0, 1.4, 0), 1.25, 1.25, LATON, 12, "b", tapa=lambda a, b, P: np.full(a.shape, .45))
     return l
 
@@ -201,18 +204,18 @@ def postura(p, punta=False, grande=19, reves=False):
     suelo, ancho = (pisa.min(0) + pisa.max(0)) / 2, np.ptp(pisa, 0)
     l, gira = {}, 180 if punta or reves else 0
     for n, base, r, alto in (("peana", PEANA, 5.6, 14.5), ("vitrina", MUEBLE, 5.3, 19)):
-        e = cabe(d, 2 * r, alto, 2 * r, .8)
+        e = cabe(d, 2 * r, alto, 2 * r, 1.05)
         # En el centro, lo que pisa; lo que asome por un lado, hasta el borde.
         c = [float(np.clip(-suelo[i] * e, -r - lo[i] * e, r - hi[i] * e)) for i in (0, 2)]
         en_pie = max(ancho[0], ancho[2]) * e < 2.3 or punta
         l[n] = [c[0], base + (.7 if en_pie else 0) - lo[1] * e, c[1], gira, e]
         if en_pie:
             l[n + "_pie"] = [c[0] + suelo[0] * e, base, c[1] + suelo[2] * e]
-    e = cabe(d, 11.4, 21.5, 9, .8)
+    e = cabe(d, 11.4, 21.5, 9, 1.05)
     alta = d[1] > 1.35 * d[0] and d[1] * e > 13
-    e = e if alta else cabe(d, 11.2, 9.6, 9, .8)
+    e = e if alta else cabe(d, 11, 9.1, 9, 1.05)
     l["alta"] = bool(alta)
-    l["pared"] = [-medio[0] * e, (1 if alta else 1.3) - medio[1] * e, -FONDO + .15 - lo[2] * e, gira, e]
+    l["pared"] = [-medio[0] * e, (1 if alta else 1.2) - medio[1] * e, -FONDO + .15 - lo[2] * e, gira, e]
     e = cabe(d, grande, 30, grande, .8)
     l["suelo"] = [-medio[0] * e, -lo[1] * e, -medio[2] * e, gira, e]
     return {k: v if k == "alta" else [round(float(x), 3) for x in v] for k, v in l.items()}

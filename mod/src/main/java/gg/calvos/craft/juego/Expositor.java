@@ -102,7 +102,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	private static final EnumProperty<Soporte> SOPORTE = EnumProperty.create("soporte", Soporte.class);
 	private static final EnumProperty<Direction> MIRA = BlockStateProperties.HORIZONTAL_FACING;
 	private static final BooleanProperty ARRIBA = BooleanProperty.create("arriba");
-	private static final Brightness LUZ = new Brightness(12, 15);
+	private static final Brightness LUZ = new Brightness(15, 15);
 	private static final int CADA = 2, RECORDAR = 30, PLAZO = 120 * 20, REPASO = 100, SENAL = 15 * 20;
 	private static final int CALLADO = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** Los que caben en cada parcela. Cada uno son varias figuras que el juego dibuja siempre. */
@@ -186,6 +186,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 
 	/** Quien está eligiendo el sitio: lo ve donde está mirando. */
 	private static final class Eligiendo {
+		final UUID de;
 		final String clave;
 		final Soporte soporte;
 		final ItemStack objeto;
@@ -194,7 +195,8 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		private BlockPos en;
 		private Direction mira;
 
-		Eligiendo(String clave, Soporte soporte, ItemStack objeto, int hasta) {
+		Eligiendo(UUID de, String clave, Soporte soporte, ItemStack objeto, int hasta) {
+			this.de = de;
 			this.clave = clave;
 			this.soporte = soporte;
 			this.objeto = objeto;
@@ -421,7 +423,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		}
 
 		static Pose de(ItemStack i, Soporte s) {
-			Identifier modelo = i.get(DataComponents.ITEM_MODEL);
+			Identifier modelo = Mochila.es(i) ? Identifier.fromNamespaceAndPath(CalvosCraft.ID, Mochila.aspecto(i).modelo()) : i.get(DataComponents.ITEM_MODEL);
 			boolean nuestro = modelo != null && modelo.getNamespace().equals(CalvosCraft.ID);
 			// Las espadas, con la punta hacia abajo. Un objeto de Minecraft es un dibujo plano, en diagonal.
 			String cual = !nuestro ? "plano" : TODAS.has(modelo.getPath()) ? modelo.getPath() : "otro", punta = cual + "|punta";
@@ -678,7 +680,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		}
 		Miniaturas.salir(j.getUUID());
 		salir(j.getUUID());
-		ELIGIENDO.put(j.getUUID(), new Eligiendo(clave, s, i.copy(), CalvosCraft.servidor().getTickCount() + PLAZO));
+		ELIGIENDO.put(j.getUUID(), new Eligiendo(j.getUUID(), clave, s, i.copy(), CalvosCraft.servidor().getTickCount() + PLAZO));
 		if (!enLaSuya(j, j.blockPosition())) {
 			Comandos.miParcela(j);
 		}
@@ -710,13 +712,21 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		if (!nivel.getBlockState(p).canBeReplaced()) {
 			p = p.relative(mira.getDirection());
 		}
-		return e.soporte == Soporte.PARED && e.doble() && !hueco(nivel, p.above(), mira) && hueco(nivel, p.below(), mira) ? p.below() : p;
+		return e.soporte == Soporte.PARED && e.doble() && !hueco(nivel, e, p.above(), mira) && hueco(nivel, e, p.below(), mira) ? p.below() : p;
 	}
 
-	/** Si en ese bloque cabe un marco, o medio. */
-	private static boolean hueco(Level nivel, BlockPos p, BlockHitResult mira) {
+	/** Si está vacío, o si lo que hay es el mismo que se está moviendo. */
+	private static boolean libre(Level nivel, Eligiendo e, BlockPos p) {
+		BlockState b = nivel.getBlockState(p);
+		Suyo s = es(b) ? en(base(p, b)) : null;
+		return s == null ? b.canBeReplaced() : s.clave.equals(e.clave) && s.dueno.equals(e.de);
+	}
+
+	/** Si en ese bloque cabe un marco, o medio. De otro soporte no se cuelga nada. */
+	private static boolean hueco(Level nivel, Eligiendo e, BlockPos p, BlockHitResult mira) {
 		BlockPos pared = p.relative(mira.getDirection().getOpposite());
-		return nivel.getBlockState(p).canBeReplaced() && nivel.getBlockState(pared).isFaceSturdy(nivel, pared, mira.getDirection());
+		BlockState b = nivel.getBlockState(pared);
+		return libre(nivel, e, p) && !es(b) && b.isFaceSturdy(nivel, pared, mira.getDirection());
 	}
 
 	private static Direction hacia(ServerPlayer j, Soporte s, BlockHitResult mira) {
@@ -729,14 +739,14 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		if (!enLaSuya(j, p)) {
 			return "&fSolo se puede colocar dentro de tu parcela";
 		}
-		if (e.soporte == Soporte.PARED && (mira.getDirection().getAxis().isVertical() || !hueco(j.level(), p, mira))) {
+		if (e.soporte == Soporte.PARED && (mira.getDirection().getAxis().isVertical() || !hueco(j.level(), e, p, mira))) {
 			return "&fMira a la pared donde quieras colgarlo";
 		}
-		boolean libre = !Obra.cimientos(j.level(), p) && !j.level().isOutsideBuildHeight(p.above()) && j.level().getBlockState(p).canBeReplaced();
+		boolean libre = !Obra.cimientos(j.level(), p) && !j.level().isOutsideBuildHeight(p.above()) && libre(j.level(), e, p);
 		if (!e.doble()) {
 			return libre ? null : "&fAquí no cabe. Necesita un bloque libre";
 		}
-		boolean arriba = e.soporte == Soporte.PARED ? hueco(j.level(), p.above(), mira) : j.level().getBlockState(p.above()).canBeReplaced() && j.level().getEntitiesOfClass(LivingEntity.class, new AABB(p).expandTowards(0, 1, 0)).isEmpty();
+		boolean arriba = e.soporte == Soporte.PARED ? hueco(j.level(), e, p.above(), mira) : libre(j.level(), e, p.above()) && j.level().getEntitiesOfClass(LivingEntity.class, new AABB(p).expandTowards(0, 1, 0)).isEmpty();
 		return libre && arriba ? null : e.soporte == Soporte.PARED ? "&fAquí no cabe. Necesita dos bloques de pared, uno encima del otro" : "&fAquí no cabe. Necesita dos bloques libres de alto";
 	}
 
