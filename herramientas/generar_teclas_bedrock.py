@@ -206,13 +206,14 @@ def piezas():
                 "controls": [{"nada": {"type": "panel", "size": ["100%", "100%"]}},
                              {"pulsa": {"type": "image", "texture": "textures/ui/calvos/tecla_pulsa", "size": [f"100% - {ENTRE}px", ALTO], **esquina("top_middle"), "layer": 1}}]}
 
-    hay = [f"(not {es('REPARTO', '_')})", f"(not ({dato} = ''))"]
+    # Se dice cuándo se ve y no cuándo no: recién entrado, sin ningún texto todavía, un «not» la enseñaba.
+    de = [es("REPARTO", r) for r in REPARTOS]
     return {
         "calvos_teclas_dato": {"type": "panel", "size": [0, 0], "bindings": [
             {"binding_name": "#tip_text", "binding_condition": "always"},
             {"binding_name": "#tip_text", "binding_name_override": dato, "binding_condition": "visibility_changed"},
             {"binding_type": "view", "source_property_name": f"((not (#tip_text = {dato})) and (not ((#tip_text - '{PREFIJO}') = #tip_text)))", "target_property_name": "#visible"}]},
-        "calvos_teclas": {"type": "panel", "size": ["100%", "100%"], "layer": 24, "bindings": [vista(f"({hay[0]} and {hay[1]})")], "controls": [
+        "calvos_teclas": {"type": "panel", "size": ["100%", "100%"], "layer": 24, "bindings": [vista(f"(({de[0]} or {de[1]}) or {de[2]})")], "controls": [
             {"sombra": {"type": "image", "texture": "textures/ui/calvos/tecla_sombra", "keep_ratio": False, "size": ["100%", 120], **esquina("bottom_middle"), "layer": 0}},
             {"abajo": {"type": "panel", "size": [ANCHO, ALTO + DEBAJO], **esquina("bottom_middle"), "layer": 1, "controls": [{f"fila_{r}": fila(r, n)} for r, n in REPARTOS.items()]}},
             {"encima": {"type": "panel", "size": [ANCHO, PASTILLA[1]], **esquina("bottom_middle"), "offset": [0, -(ALTO + DEBAJO + 5)], "layer": 2, "controls": [
