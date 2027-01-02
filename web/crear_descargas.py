@@ -76,7 +76,7 @@ def main():
         "sha512": receta["paquete"]["sha512"],
         "codigo": codigo,
         "mods": len(indice["files"]),
-        "megas": round(sum(f["fileSize"] for f in indice["files"]) / 1e6),
+        "megas": round((paquete.stat().st_size + sum(f["fileSize"] for f in indice["files"])) / 1e6),  # Nuestro mod va dentro del paquete
         "instalador": programa.name,
         "instalador_megas": round(programa.stat().st_size / 1e6),
         "instalador_firmado": firmado(programa),
