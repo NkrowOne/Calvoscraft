@@ -209,7 +209,7 @@ HILOS = ((0.8, 42, 0), (0.48, 72, 0.25), (0.22, 235, 0.85))
 
 
 def aviso():
-    """La exclamación que sale encima del Centinela, o del hueco donde alguien intenta construir. Su suelo es la punta de abajo; la gira el juego hacia quien la mira."""
+    """La exclamación que sale encima del Centinela. Su suelo es la punta de abajo; la gira el juego hacia quien la mira."""
     l = Liso(5, "todos")
     punto = [(1.55 * math.cos(t), 1.6 + 1.55 * math.sin(t)) for t in np.radians(np.arange(16) * 22.5 + 11.25)]
     palo = [(-1.05, 4.5), (-0.55, 4.05), (0.55, 4.05), (1.05, 4.5), (1.95, 11.1), (1.75, 11.9), (1.0, 12.4), (-1.0, 12.4), (-1.75, 11.9), (-1.95, 11.1)]
