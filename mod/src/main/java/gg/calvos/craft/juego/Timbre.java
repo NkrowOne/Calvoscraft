@@ -81,7 +81,7 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		new Timbre("piano", Manera.TECLAS, 36, 96, List.of(38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78), List.of(Escala.MAYOR), Piezas.PIANO),
 		new Timbre("keytar", Manera.TECLAS, 36, 84, List.of(38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78, 82), List.of(Escala.MAYOR), Piezas.TECLADO),
 		new Timbre("bocina", Manera.SOPLO, 57, 76, List.of(58, 62, 66, 70, 74), List.of(Escala.MAYOR, Escala.BLUES), List.of(
-			new Melodia("La cucaracha", 0, 3, 0, 3, 0, 3, 5, 9, 9, 6, 0, 3, 0, 3, 0, 3, 5, 9, 9, 12, 5, 6, 5, 3, 4, 3, 4, 3, 2, 3, 2, 3, 0, 12, 0, 3, 0, 3, 0, 3, 4, 9, 7, 6, 0, 3, 0, 3, 0, 3, 4, 9, 7, 12, 12, 6, 14, 3, 12, 3, 10, 3, 9, 3, 7, 3, 5, 12)
+			new Melodia("La cucaracha", 0, 3, 0, 3, 0, 3, 5, 9, 9, 6, 0, 3, 0, 3, 0, 3, 5, 9, 9, 12, SILENCIO, 3, 5, 6, 5, 3, 4, 3, 4, 3, 2, 3, 2, 3, 0, 15, 0, 3, 0, 3, 0, 3, 4, 9, 7, 6, 0, 3, 0, 3, 0, 3, 4, 9, 7, 12, SILENCIO, 3, 12, 6, 14, 3, 12, 3, 10, 3, 9, 3, 7, 3, 5, 12)
 		)),
 		new Timbre("acordeon", Manera.SOPLO, Acordeon.GRAVE, Acordeon.AGUDA, List.of(55, 59, 63, 67, 71, 75, 79, 83, 87), List.of(
 			new Escala("Vals", Baile.VALS, 0, 2, 4, 5, 7, 9, 11), new Escala("Polca", Baile.POLCA, 0, 2, 4, 5, 7, 9, 11), new Escala("Tango", Baile.TANGO, 9, 11, 0, 2, 4, 5, 8), new Escala("Sin acompañamiento", 0, 2, 4, 5, 7, 9, 11)
