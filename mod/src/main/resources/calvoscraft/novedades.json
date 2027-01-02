@@ -143,6 +143,19 @@
        "texto": "El cartel de las obras de la ciudad enseña cuánto falta para terminarlas."
       }
      ]
+    },
+    {
+     "icono": "saddle",
+     "dibujo": "salvaje",
+     "titulo": "Criaturas con más vida",
+     "cambios": [
+      "Los cerdos de la carrera esperan mirando a la taquilla, saltan las vallas, resbalan en el barro y celebran la victoria en el podio. A veces, alguno tropieza.",
+      "Los jefes de las mazmorras (el Casero, la Presidenta y el Portero) se preparan de una manera distinta para cada ataque: fíjate en sus gestos y apártate antes del golpe.",
+      "En la noche de caza, la Tejedora alza el vientre antes de lanzarte su telaraña, y el Peñasco mete el pico debajo de una roca antes de arrojártela.",
+      "Nube, el gato de Ivy, arquea el lomo y restriega la cabeza cuando lo acaricias.",
+      "El búho mensajero mira a los lados, se ahueca y ulula en tu hombro.",
+      "Los caballos del tiovivo galopan, el dragón de papel mueve la boca y los bigotes, y el disfraz de dinosaurio se hincha al ponértelo."
+     ]
     }
    ]
   },

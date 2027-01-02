@@ -4,6 +4,7 @@ import gg.calvos.craft.ciudad.Altavoz;
 import gg.calvos.craft.ciudad.AroViaje;
 import gg.calvos.craft.ciudad.Esqueleto;
 import gg.calvos.craft.ciudad.Estatua;
+import gg.calvos.craft.ciudad.Mandamas;
 import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.Muebles;
 import gg.calvos.craft.ciudad.MusicaFiesta;
@@ -123,6 +124,7 @@ import gg.calvos.craft.red.AmigosPayload;
 import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.EsqueletoPayload;
 import gg.calvos.craft.red.CuentasFloodgate;
+import gg.calvos.craft.red.GestoPuestoPayload;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
@@ -187,6 +189,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(AmigosPayload.TYPE, AmigosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(GestoPuestoPayload.TYPE, GestoPuestoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
@@ -238,6 +241,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Cabecillas.registrar();
 		Tesoros.registrar();
 		JefeMazmorra.registrar();
+		Mandamas.registrar();
 		Rumores.registrar();
 		Proteccion.registrar();
 		Combate.registrar();
@@ -298,6 +302,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Suerte.cerrar(null);
 			Fiesta.cerrar();
 			Cabecillas.retirar();
+			Mandamas.retirar();
 			Tesoros.retirar(s);
 			Bases.guardar();
 			Vaciado.terminar(s.overworld());
@@ -335,6 +340,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Cabecillas.tick(s);
 			Tesoros.tick(s);
 			JefeMazmorra.tick(s);
+			Mandamas.tick();
 			Rumores.tick(s);
 			Miniaturas.tick(s);
 			Expositor.tick(s);

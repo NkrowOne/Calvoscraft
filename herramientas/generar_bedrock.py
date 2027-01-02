@@ -42,6 +42,7 @@ import generar_postes
 import generar_tarjetas
 import iconos_bedrock
 import ver_bedrock
+from criaturas import puesta
 from generar_ivy import cara as cara_ivy
 from plano_ciudad import BARRIOS
 from plano_ciudad import datos as datos_ciudad
@@ -920,7 +921,9 @@ def gorros():
         posturas[f"animation.calvoscraft.{n}.primera"] = {"loop": True, "bones": en_primera(todos, ver["firstperson_righthand"], m.split("/")[-1], not arma and "pizza" not in m, m.split("/")[-1] in BASES_ARMA)}
         guardar(BEDROCK / f"animations/gorro/{n}.animation.json", {"format_version": "1.8.0", "animations": posturas})
         cuelga = COLGADOS.get(m.split("/")[-1]) if arma else None
-        if cuelga:
+        if cuelga and m.split("/")[-1] in puesta.PUESTAS:
+            puesta.colgar(n, m.split("/")[-1])
+        elif cuelga:
             x, y, z, vuelta, ladea, escala = cuelga
             guardar(BEDROCK / f"animations/gorro/{n}_puesta.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.{n}.espalda": {"loop": True, "bones": {
                 "gorro": {"position": [x, r(16 - y), z]}, "x": {"scale": escala}, "y": {"rotation": [0, 180 + vuelta, 0]}, "z": {"rotation": [0, 0, ladea]}}}}})
@@ -928,6 +931,7 @@ def gorros():
                 "identifier": f"calvoscraft:{n}_puesta", "materials": MATERIALES, "textures": {"default": f"textures/entity/gorro/{n}", **BRILLO},
                 "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {"espalda": f"animation.calvoscraft.{n}.espalda"},
                 "scripts": {"animate": ["espalda"]}, "render_controllers": ["controller.render.item_default"]}}})
+        if cuelga:
             definiciones.append({"type": "definition", "model": f"calvoscraft:arma/puesta/{m.split('/')[-1]}", "bedrock_identifier": f"calvoscraft:{n}_puesta", "bedrock_options": {"icon": f"calvoscraft_{n}"},
                                  "components": {"minecraft:max_stack_size": 1, "minecraft:equippable": {"slot": "chest"}}})
         # Un aspecto se ve en objetos distintos (una espada de hierro, otra de diamante…), y cada uno es otro objeto de Bedrock con el mismo dibujo.
@@ -1194,7 +1198,7 @@ def obras():
     modelos += [*{f"casino/{q['modelo']}": q["escala"] for q in datos_ciudad()["casino"]["adornos"]}.items(), ("casino/gran_premio", 0.7)]
     # Los rótulos de los comercios y lo que hay dentro (ver Comercios.java).
     ciudad = datos_ciudad()
-    comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"] if q["modo"] != "haz"}
+    comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"] if q["modo"] not in SIN_OBRA}
     # Las luces que barren la pista solo se ven en Java: aquí una figura gira, pero no se inclina. Lo que en Java es un dibujo animado cambia de fotograma desde el servidor (ver SalaFiestas.java).
     comercios |= {f"{m}@{k}": e for m, e in comercios.items() if m in ("fiesta/pista", "fiesta/ecualizador") for k in (2, 4, 6)}
     # Las que solo salen durante una partida en las máquinas de baile, y la botella de la sala VIP.
@@ -1210,7 +1214,6 @@ def obras():
     SUBE = {"casita/frutos": 5.5}
     sitios = {"arma/piano": (18.6 * 16 / 22, 20 * 16 / 22, 0), **{m: (0, -16 * a, 0) for m, a in SUBE.items()}}
     vivas = {q["m"]: "echada" if "tumbada" in q else q["modo"] for q in ciudad["figuras"]}
-    vuelos = {q["m"]: q["tramo"] for q in ciudad["figuras"] if q["modo"] in ("vuela", "alas")}
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
     guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
@@ -1222,8 +1225,7 @@ def obras():
             cuerpo, tapa = (sum(cubos(f"baul/{q}", atlas, 1, lugar).values(), []) for q, lugar in (("cuerpo", (0, 0, 0)), ("tapa", (0, 9, 7))))
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": cuerpo}, {"name": "tapa", "parent": "todo", "pivot": [0, 9, 7], "cubes": tapa}]
         else:
-            # Lo que vuela da vueltas a su sitio: aquí está al oeste, mirando al norte, y lo que gira es el hueso entero.
-            piezas = sum(cubos(m, atlas, escala, sitios.get(m, (16 * vuelos.get(m, 0), 0, 0))).values(), [])
+            piezas = sum(cubos(m, atlas, escala, sitios.get(m, (0, 0, 0))).values(), [])
             if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/", "casino/")) and m != "glorieta/suelo" or m in ("portal/salvaje", "portal/parcela") or m in generar_juguetes.EN_BEDROCK and not m.endswith(("_cristal", "pista_a", "pista_b")):
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
@@ -1279,9 +1281,10 @@ def obras():
     return {"obras": ["nada", *(m for m, _ in modelos)], "obras_talla": tallas}
 
 
+#: Las figuras de la ciudad que no son una obra: la luz, que solo se ve en Java, y la abeja, que es una criatura (ver ciudad/Abeja.java).
+SIN_OBRA = "haz", "vuela", "alas"
 #: Lo que se mueve en los comercios, al ritmo de Comercios.java.
 VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]},
-         "vuela": {"position": [0, "math.sin(q.life_time * 90) * 11.2", 0], "rotation": [0, "q.life_time * 22.5", 0]}, "alas": {"position": [0, "math.sin(q.life_time * 90) * 11.2", 0], "rotation": [0, "q.life_time * 22.5", 0], "scale": [1, "0.6 + math.sin(q.life_time * 1800) * 0.4", 1]},
          "horas": {"rotation": [0, 0, "q.time_of_day * 720"]}, "minutos": {"rotation": [0, 0, "q.time_of_day * 8640"]}}
 
 
@@ -1495,19 +1498,8 @@ def monedas_mesas():
     return [(f"&c&l-{a}¤", 0.8, True) for a in pone] + [(f"&a&l+{v:,}¤".replace(",", "."), 1.1, True) for v in sorted(ganan)] + [(f"&a&l+{v}¤", 0.9, True) for v in pone] + salen
 
 
-def cerdito():
-    """Un cerdo de carreras: las cajas del de Minecraft, con su mismo reparto de la imagen, y los huesos que se mueven."""
-    gordo = 0.5  # como en Java, donde la piel va un pelo por encima del cerdo
-    caja = lambda a, m, uv: {"origin": list(a), "size": list(m), "uv": list(uv), "inflate": gordo}
-    huesos = [
-        {"name": "todo", "pivot": [0, 0, 0]},
-        {"name": "tronco", "parent": "todo", "pivot": [0, 13, 2], "rotation": [90, 0, 0], "cubes": [caja((-5, 7, -5), (10, 16, 8), (28, 8))]},
-        {"name": "cabeza", "parent": "todo", "pivot": [0, 12, -6], "cubes": [caja((-4, 8, -14), (8, 8, 8), (0, 0)), caja((-2, 9, -15), (4, 3, 1), (16, 16))]}]
-    return huesos + [{"name": f"pata_{n}", "parent": "todo", "pivot": [x, 6, z], "cubes": [caja((x - 2, 0, z - 2), (4, 6, 4), (0, 16))]} for n, x, z in (("a", -3, -5), ("b", 3, -5), ("c", -3, 7), ("d", 3, 7))]
-
-
 def mesas():
-    """Las manos de la Veintiuna, el plato y las fichas de la ruleta, los cerdos y las cifras de la taquilla. Las cuentas son las de MesasCasino.java: si cambian allí, repetir esto."""
+    """Las manos de la Veintiuna, el plato y las fichas de la ruleta y las cifras de la taquilla. Las cuentas son las de MesasCasino.java: si cambian allí, repetir esto."""
     from generar_menu_mesas import carta, ficha
     from generar_menu_ivy import Lienzo
     java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/MesasCasino.java").read_text()
@@ -1574,48 +1566,6 @@ def mesas():
     lucen("fichas")
     entidad("fichas", ["todo"], ["todo"], {"todo": {"geometry": "Geometry.todo", "textures": ["Texture.todo"], "part_visibility": ve, **quieto}},
             animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["giro"]})
-
-    # Los cerdos: la piel con su paño, lo de la cabeza y el barro del charco (ver cerdos.py).
-    huesos = cerdito()
-    esqueleto = [{q: v for q, v in h.items() if q != "cubes"} for h in huesos]
-    for viejo in (BEDROCK / "textures/entity/cerdo").glob("*.png"):
-        viejo.unlink()
-    formas = [geometria("cerdo.piel", 64, 64, huesos), geometria("cerdo.barro", 64, 64, [{**h, "cubes": [{**c, "inflate": c["inflate"] + 0.06} for c in h["cubes"]]} if "cubes" in h else h for h in huesos])]
-    guardar(BEDROCK / "textures/entity/cerdo/barro.png", cerdos.barro())
-    for i in range(len(cerdos.CALLES)):
-        guardar(BEDROCK / f"textures/entity/cerdo/p{i}.png", cerdos.piel(i).resize((256, 256), Image.Resampling.BOX))
-        atlas = Atlas()
-        gorro = sum(cubos(f"suerte/gorro_{i + 1}", atlas, 1, (0, 8, -10)).values(), [])
-        guardar(BEDROCK / f"textures/entity/cerdo/g{i}.png", atlas.imagen())
-        formas.append(geometria(f"cerdo.g{i}", atlas.ancho, atlas.alto, [{**h, "cubes": gorro} if h["name"] == "cabeza" else h for h in esqueleto]))
-    atlas, alto = Atlas(), 16 * n("FLECHA")
-    flecha = sum(cubos("suerte/flecha", atlas, 1, (0, alto, 0)).values(), [])
-    guardar(BEDROCK / "textures/entity/cerdo/flecha.png", atlas.imagen())
-    formas.append(geometria("cerdo.flecha", atlas.ancho, atlas.alto, [esqueleto[0], {"name": "flecha", "parent": "todo", "pivot": [0, alto, 0], "cubes": flecha}]))
-    # El puesto en el que va, a la altura y con los colores de MesasCasino.java.
-    de_mesas = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/MesasCasino.java").read_text()
-    metales = [tuple(bytes.fromhex(q)) for q in re.findall(r"0x(\w{6})", re.search(r"METALES = \{(.+?)\}", de_mesas)[1])]
-    rango = [letrero(f"{i + 1}.º", metales[i]) for i in range(6)]
-    caja, punto = max(im.size for im, _, _ in rango), n("TALLA") * 0.4
-    for i, (im, _, _) in enumerate(rango):
-        base = Image.new("RGBA", caja)
-        base.alpha_composite(im, ((caja[0] - im.width) // 2, 0))
-        guardar(BEDROCK / f"textures/entity/cerdo/n{i}.png", base)
-    encima = 16 * n("PUESTO")
-    formas.append(geometria("cerdo.puesto", *caja, [esqueleto[0], {"name": "puesto", "parent": "todo", "pivot": [0, encima, 0], "cubes": [plancha(0, encima, 0, caja[0] / FINURA * punto, caja[1] / FINURA * punto, 0, 0, *caja)]}]))
-    guardar(BEDROCK / "models/entity/cerdo.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
-    anda = "math.cos(q.modified_distance_moved * 38.17 * 1.6) * math.min(q.modified_move_speed * 1.4, 1)"
-    comun = {"materials": [{"*": "Material.default"}]}
-    entidad("cerdo", ["piel", "barro", "flecha", "puesto", *(f"g{i}" for i in range(6))], ["barro", "flecha", *(f"{q}{i}" for q in "pgn" for i in range(6))], {
-        "puesto": {"arrays": {"textures": {"Array.puestos": [f"Texture.n{max(0, i - 1)}" for i in range(7)]}}, "geometry": "Geometry.puesto", "textures": [f"Array.puestos[{P('puesto')}]"], "part_visibility": [{"*": f"{P('puesto')} > 0"}], **comun, **brillo(1, 1)},
-        "piel": {"arrays": {"textures": {"Array.pieles": [f"Texture.p{i}" for i in range(6)]}}, "geometry": "Geometry.piel", "textures": [f"Array.pieles[{P('cual')}]"], **comun},
-        "gorro": {"arrays": {"geometries": {"Array.formas": [f"Geometry.g{i}" for i in range(6)]}, "textures": {"Array.gorros": [f"Texture.g{i}" for i in range(6)]}}, "geometry": f"Array.formas[{P('cual')}]", "textures": [f"Array.gorros[{P('cual')}]"], **comun},
-        "barro": {"geometry": "Geometry.barro", "textures": ["Texture.barro"], "part_visibility": [{"*": f"{P('barro')} == 1"}], **comun},
-        "flecha": {"geometry": "Geometry.flecha", "textures": ["Texture.flecha"], "part_visibility": [{"*": f"{P('flecha')} == 1"}], **comun, **brillo(1, 1)}},
-        animaciones={"corre": {"loop": True, "bones": {**{f"pata_{q}": {"rotation": [f"{s}({anda}) * 55", 0, 0]} for q, s in (("a", ""), ("b", "-"), ("c", "-"), ("d", ""))}, "cabeza": {"rotation": [f"({anda}) * 6 + math.sin(q.life_time * 60) * 2", 0, 0]},
-            "puesto": {"rotation": [0, DE_FRENTE, 0]},
-            "flecha": {"rotation": [0, DE_FRENTE, 0], "position": [0, f"math.sin(q.life_time * 360) * 1.6 + ({P('puesto')} > 0 ? {16 * n('SITIO'):g} : 0)", 0]}}}},
-        scripts={"animate": ["corre"]})
 
     # La pizarra de la taquilla: lo que paga cada cerdo y cómo va la carrera. Un punto de su modelo, a escala.
     punto, pagan = n("TAQUILLA"), sorted(int(q) for q in re.search(r"PAGAN = \{(.+?)\}", (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/CarreraCerdos.java").read_text())[1].split(","))
@@ -1825,7 +1775,7 @@ def aro_viaje():
                      "pre_animation": [f"v.nueva = v.fase != {P('fase')};", *cuentas], "animate": ["recorre"]})
 
 
-FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador", "cordel", "aro")
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "pizarra", "marcador", "cordel", "aro")
 
 if __name__ == "__main__":
     import bedrock_avance
