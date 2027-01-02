@@ -623,6 +623,12 @@ public final class Perfil {
 		)) {
 			l.add(o.en("Accesos rápidos"));
 		}
+		if (Formularios.usa(j)) { // En Java, lo que lleva puesto se elige en el inventario, y los gestos tienen su tecla.
+			l.add(opcion(Forma.AZULEJO, "coleccion", "armor_stand", "Mi aspecto", "Tu título, tu aura, tu gorro y tus efectos", "/perfil coleccion").en("Accesos rápidos"));
+			if (hay("gestos")) {
+				l.add(opcion(Forma.AZULEJO, "gestos", "armor_stand", "Gestos", "Saluda o baila", "/gestos").en("Accesos rápidos"));
+			}
+		}
 		return l;
 	}
 
