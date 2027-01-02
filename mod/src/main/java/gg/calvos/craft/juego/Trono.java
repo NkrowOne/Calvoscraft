@@ -35,7 +35,7 @@ final class Trono {
 			return;
 		}
 		ServerLevel nivel = j.level();
-		Entity soporte = Vida.deNbt(nivel, "{id:\"minecraft:armor_stand\",Invisible:1b,NoGravity:1b,Invulnerable:1b,Silent:1b,Marker:1b,Small:1b}");
+		Entity soporte = Vida.deNbt(nivel, Vida.ASIENTO);
 		// Un poco hacia delante: la espalda queda en el respaldo.
 		Vec3 cojin = Vec3.atBottomCenterOf(p).add(mira.getStepX() * 0.12, COJIN, mira.getStepZ() * 0.12);
 		soporte.setPos(cojin);

@@ -11,7 +11,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import carga_bedrock
 import cerdos
+import muerte_bedrock
 import ventanas_bedrock as ventanas
 from generar_chat import TITULO
 from plano_ciudad import BARRIOS
@@ -451,6 +453,9 @@ def main():
     ruta = BEDROCK / "ui/server_form.json"
     ruta.parent.mkdir(exist_ok=True)
     ruta.write_text(json.dumps(aspecto(), ensure_ascii=False, separators=(",", ":")) + "\n")
+    carga_bedrock.dibujos(BEDROCK, LETRAS.parents[2])
+    for nombre, otra in (("death_screen", muerte_bedrock), ("progress_screen", carga_bedrock)):
+        ruta.with_name(f"{nombre}.json").write_text(json.dumps(otra.pantalla(), ensure_ascii=False, separators=(",", ":")) + "\n")
     print("Menús de Bedrock:", ruta.relative_to(RAIZ))
 
 

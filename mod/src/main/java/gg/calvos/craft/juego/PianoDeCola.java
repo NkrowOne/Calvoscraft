@@ -150,6 +150,8 @@ final class PianoDeCola {
 		asiento.setYBodyRot(giro);
 		// Con la cámara fuera (F5), un poco más lejos: así cabe el piano entero.
 		asiento.getAttribute(Attributes.CAMERA_DISTANCE).setBaseValue(5);
+		// Sin corazones encima de la comida, como Vida.ASIENTO.
+		asiento.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1);
 		Vida.pasajera(nivel, piano);
 		Vida.pasajera(nivel, asiento);
 		j.teleportTo(nivel, sitio.x, sitio.y, sitio.z, Set.of(), giro, 7, true);

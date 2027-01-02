@@ -429,7 +429,7 @@ public final class SalaFiestas {
 		if (j.isPassenger()) {
 			j.stopRiding();
 		}
-		Entity soporte = Vida.deNbt(nivel, "{id:\"minecraft:armor_stand\",Invisible:1b,NoGravity:1b,Invulnerable:1b,Silent:1b,Marker:1b,Small:1b}");
+		Entity soporte = Vida.deNbt(nivel, Vida.ASIENTO);
 		soporte.setPos(a.x, a.y, a.z);
 		soporte.setYRot(a.giro);
 		Vida.pasajera(nivel, soporte);
