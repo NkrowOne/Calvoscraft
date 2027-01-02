@@ -1,473 +1,486 @@
 #!/usr/bin/env python3
-"""Los dibujos de las auras: un icono propio de 16×16 para cada una y la foto de quien la lleva, con la forma que tiene en el juego (juego/Auras.java).
+"""Los dibujos de las auras: una figura de cubos para cada una, hechas todas igual que las del título de los menús (generar_iconos_titulo.py), y la foto de quien la lleva.
 
-Los iconos van a textures/gui/aura/, para las ventanas del modpack, y a los botones de Bedrock. Las fotos las usa generar_menu_coleccion.py.
+Las figuras van a textures/gui/aura/, para las ventanas del modpack, y a los botones de Bedrock. Las fotos están hechas en el juego (herramientas/auras/CLAVE.jpg);
+las usan generar_menu_coleccion.py, para quien juega sin el modpack, y los menús de Bedrock.
     python3 auras.py [muestra.png]
 """
 import json
 import math
 import random
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
+
+from generar_iconos_titulo import MADERA, MADERA2, VERDE, VERDE2, Mini
+from retrato_ivy import Foto
 
 RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources"
-BORDE = (14, 20, 40, 255)
+FOTOS = Path(__file__).resolve().parent / "auras"
+VENTANA = 128
+ICONOS = {}
 
 
-def lienzo():
-    im = Image.new("RGBA", (16, 16))
-    return im, ImageDraw.Draw(im)
+def aura(f):
+    ICONOS[f.__name__] = f
+    return f
 
 
-def contorno(im):
-    a = np.pad(np.array(im)[..., 3] > 0, 1)
-    junto = (a[:-2, 1:-1] | a[2:, 1:-1] | a[1:-1, :-2] | a[1:-1, 2:]) & ~a[1:-1, 1:-1]
-    p = np.array(im)
-    p[junto] = BORDE
-    return Image.fromarray(p)
-
-
-def letras(filas, colores):
-    """De un dibujo escrito con letras, una por punto."""
-    im = Image.new("RGBA", (16, 16))
-    for y, fila in enumerate(filas):
-        for x, c in enumerate(fila):
+def relieve(m, filas, colores, x=0.0, y=0.0, z=0.0, fondo=3.0, lado=1.0, gira=None, centro=None):
+    """Un dibujo de cubos, una letra por cubo, centrado en x y apoyado en y. Los seguidos del mismo color son una sola caja."""
+    ancho = max(map(len, filas))
+    for f, fila in enumerate(filas):
+        alto = y + (len(filas) - 1 - f) * lado
+        i = 0
+        while i < len(fila):
+            c, n = fila[i], i
+            while i < len(fila) and fila[i] == c:
+                i += 1
             if c in colores:
-                im.putpixel((x, y), colores[c] + (255,))
-    return im
+                color, mas = colores[c] if isinstance(colores[c][0], tuple) else (colores[c], 0)
+                x0 = x + (n - ancho / 2) * lado
+                m.caja(x0, alto, z - fondo / 2 - mas, x0 + (i - n) * lado, alto + lado, z + fondo / 2 + mas, color, gira=gira, centro=centro)
 
 
-def destello(d, x, y, r, claro, color):
-    """Una estrella de cuatro puntas."""
-    for n in range(-r, r + 1):
-        c = claro if abs(n) < r - 1 or r < 2 else color
-        d.point((x + n, y), c)
-        d.point((x, y + n), c)
-    if r > 2:
-        for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-            d.point((x + a, y + b), color)
-    d.point((x, y), (255, 255, 255))
+def chispa(m, x, y, z, r, color, claro=(255, 255, 255)):
+    """Un destello de cuatro puntas."""
+    for k, c in ((1, color), (0.55, claro)):
+        m.caja(x - r * k, y - r * 0.2, z - r * 0.2, x + r * k, y + r * 0.2, z + r * 0.2, c, liso=True)
+        m.caja(x - r * 0.2, y - r * k, z - r * 0.2, x + r * 0.2, y + r * k, z + r * 0.2, c, liso=True)
+    m.caja(x - r * 0.42, y - r * 0.42, z - r * 0.42, x + r * 0.42, y + r * 0.42, z + r * 0.42, claro, liso=True)
 
 
+@aura
 def musica():
-    im, d = lienzo()
-    c, s, h = (255, 120, 170), (110, 220, 130), (96, 190, 255)
-    d.rectangle((5, 2, 13, 4), fill=h)
-    d.line((5, 2, 13, 2), fill=(190, 232, 255))
-    d.line((5, 5, 5, 11), fill=c)
-    d.line((13, 5, 13, 9), fill=s)
-    d.ellipse((2, 10, 5, 13), fill=c)
-    d.ellipse((10, 8, 13, 11), fill=s)
-    d.point((3, 11), (255, 210, 226))
-    d.point((11, 9), (214, 255, 216))
-    return contorno(im)
+    m = Mini(20, 24, 12)
+    c = {"v": (126, 226, 84), "c": ((196, 255, 150), 0.4), "o": (84, 180, 58)}
+    relieve(m, [
+        "....cccccccc",
+        "....vvvvvvvv",
+        "....vvvvvvvv",
+        "....vo....vo",
+        "....vo....vo",
+        "....vo....vo",
+        "....vo....vo",
+        ".ccvvo.ccvvo",
+        "cvvvvocvvvvo",
+        "vvvvvovvvvvo",
+        ".oooo..oooo.",
+    ], c, fondo=3)
+    return m
 
 
+@aura
 def petalos():
-    im, d = lienzo()
-    for i in range(5):
-        a = -math.pi / 2 + i * math.tau / 5
-        x, y = 7.5 + 4 * math.cos(a), 7.7 + 4 * math.sin(a)
-        d.ellipse((x - 2.4, y - 2.4, x + 2.4, y + 2.4), fill=(255, 168, 210))
-        d.point((round(7.5 + 5 * math.cos(a)), round(7.7 + 5 * math.sin(a))), (255, 226, 240))
-    d.ellipse((6, 6, 9, 9), fill=(255, 224, 120))
-    d.point((7, 7), (232, 110, 156))
-    return contorno(im)
+    m = Mini(20, 24, 14)
+    rosa, claro, hondo = (255, 168, 208), (255, 210, 232), (240, 110, 166)
+    for k in range(5):
+        a = math.radians(72 * k)
+        cx, cy = 4.3 * math.sin(a), 8 + 4.3 * math.cos(a)
+        g = dict(gira=(0, 0, -72 * k), centro=(cx, cy, 0))
+        m.caja(cx - 2.6, cy - 2.2, -1, cx + 2.6, cy + 1.6, 1, rosa, **g)
+        m.caja(cx - 1.9, cy + 1.6, -1, cx - 0.35, cy + 2.7, 1, claro, **g)
+        m.caja(cx + 0.35, cy + 1.6, -1, cx + 1.9, cy + 2.7, 1, claro, **g)
+        m.caja(cx - 0.6, cy - 2.4, -1.5, cx + 0.6, cy + 0.2, -0.9, hondo, **g)
+    m.caja(-1.5, 6.5, -2.2, 1.5, 9.5, 1, (255, 222, 96))
+    return m
 
 
+@aura
 def amor():
-    im, d = lienzo()
-    c = (240, 62, 84)
-    d.ellipse((1, 4, 7, 10), fill=c)
-    d.ellipse((6, 4, 12, 10), fill=c)
-    d.polygon(((1, 8), (12, 8), (7, 14), (6, 14)), fill=c)
-    d.line((3, 6, 4, 5), fill=(255, 196, 206))
-    d.line((8, 12, 11, 9), fill=(184, 32, 62))
-    im = contorno(im)
-    chico = contorno(letras(["", "..........aa.aa", "..........aaaaa", "..........aaaaa", "...........aaa", "............a"], {"a": (255, 138, 164)}))
-    im.alpha_composite(chico)
-    return im
+    m = Mini(20, 24, 12)
+    c = {"r": (240, 62, 84), "R": (186, 32, 62), "c": ((255, 110, 122), 0.5), "w": ((255, 236, 236), 0.9)}
+    relieve(m, [
+        "..ccc...ccc..",
+        ".ccccr.crrrr.",
+        "ccwwrrrrrrrrr",
+        "ccwrrrrrrrrrR",
+        "crrrrrrrrrrrR",
+        ".rrrrrrrrrrR.",
+        "..rrrrrrrrR..",
+        "...rrrrrrR...",
+        "....rrrrR....",
+        ".....rrR.....",
+        "......R......",
+    ], c, fondo=4)
+    return m
 
 
+LLAMA = [
+    "......a......",
+    ".....aa......",
+    ".....aab.....",
+    "..a.aabb..a..",
+    "..aaabbba.a..",
+    ".aaabbbbaaa..",
+    ".aabbbcbbbaa.",
+    ".abbbcccbbba.",
+    ".abbccccbbba.",
+    "..abbcccbba..",
+    "...abbcbba...",
+]
+
+
+@aura
 def fuego():
-    im, d = lienzo()
-    d.polygon(((8, 1), (12, 7), (13, 10), (10, 14), (5, 14), (2, 10), (3, 7), (5, 5), (6, 8)), fill=(236, 88, 30))
-    d.polygon(((8, 6), (10, 9), (10, 12), (8, 14), (7, 14), (5, 12), (5, 10), (7, 10)), fill=(255, 184, 52))
-    d.rectangle((7, 11, 8, 13), fill=(255, 246, 190))
-    return contorno(im)
+    """Una hoguera."""
+    m = Mini(20, 26, 16)
+    relieve(m, LLAMA, {"a": (246, 96, 34), "b": ((255, 166, 44), 0.7), "c": ((255, 240, 150), 1.4)}, y=3, fondo=2.6)
+    for g in (28, -28):
+        m.caja(-7, 0.4, -1.5, 7, 3.4, 1.5, MADERA2 if g > 0 else MADERA, gira=(0, g, 0))
+    return m
 
 
+@aura
 def brillo():
-    """Tres destellos de oro."""
-    im, d = lienzo()
-    destello(d, 6, 8, 5, (255, 236, 140), (246, 178, 46))
-    destello(d, 12, 3, 2, (255, 236, 140), (246, 178, 46))
-    destello(d, 12, 13, 1, (255, 222, 110), (246, 178, 46))
-    return contorno(im)
+    m = Mini(20, 22, 12)
+    oro, claro = (255, 196, 54), (255, 238, 158)
+    relieve(m, [
+        "......a......",
+        "......a......",
+        ".....aba.....",
+        ".....aba.....",
+        "...aabbbaa...",
+        "aaabbbbbbbaaa",
+        "...aabbbaa...",
+        ".....aba.....",
+        ".....aba.....",
+        "......a......",
+        "......a......",
+    ], {"a": oro, "b": (claro, 0.8)}, fondo=2)
+    chispa(m, 6, 10, -1, 2.3, oro, claro)
+    chispa(m, -5.6, 1.4, -1, 1.9, oro, claro)
+    return m
 
 
+@aura
 def estrellas():
-    """Una estrella de cinco puntas en su órbita."""
-    im, d = lienzo()
-    c = (126, 160, 255)
-    d.ellipse((0, 5, 15, 12), outline=c)
-    p = []
-    for i in range(10):
-        a, r = -math.pi / 2 + i * math.pi / 5, 6 if i % 2 == 0 else 2.6
-        p.append((7.5 + r * math.cos(a), 7.6 + r * math.sin(a)))
-    estrella = Image.new("RGBA", (16, 16))
-    e = ImageDraw.Draw(estrella)
-    e.polygon(p, fill=(238, 244, 255))
-    e.line((7, 3, 7, 6), fill=(255, 255, 255))
-    e.line((9, 11, 10, 12), fill=(176, 198, 246))
-    im.alpha_composite(contorno(estrella))
-    d.arc((0, 5, 15, 12), 40, 140, fill=c)
-    d.rectangle((1, 9, 2, 10), fill=(255, 255, 255))
-    return contorno(im)
+    """Una estrella con su estela."""
+    m = Mini(20, 24, 12)
+    for i, (x, y, l) in enumerate(((-3.4, 3.4, 2.2), (-5.4, 1.5, 1.7), (-7, -0.1, 1.2), (-1.4, 1.4, 1.6), (-3, -0.3, 1.2), (-6.1, 4.6, 1.2))):
+        m.caja(x - l, y - l, 0.5, x + l, y + l, 0.5 + l, ((120, 150, 240), (98, 124, 222), (82, 104, 204))[i % 3], gira=(0, 0, 45))
+    relieve(m, [
+        ".....b.....",
+        ".....b.....",
+        "....bwb....",
+        "bbbbwwwbbbb",
+        ".bbwwwwwbb.",
+        "..bbwwwbb..",
+        "..bbwwwbb..",
+        ".bbbb.bbbb.",
+        ".bb.....bb.",
+    ], {"b": (206, 220, 255), "w": ((255, 255, 255), 0.7)}, x=2.6, y=3.4, z=-1, fondo=2.4)
+    return m
 
 
+@aura
 def otono():
     """Una hoja de arce."""
-    return contorno(letras([
-        "", ".......a", "......aaa", "...a..aba..a", "..aa.aabaa.aa", "..aaaaabaaaaa", "...aabaabaabaa", ".aaaaabababaaaa", "..aaaaabbbaaaa", "...ccaaabaacc", "....cccabccc", ".....ccccc", ".......d", ".......d", "......d",
-    ], {"a": (242, 120, 42), "b": (255, 202, 92), "c": (206, 62, 40), "d": (134, 76, 40)}))
+    m = Mini(20, 24, 12)
+    relieve(m, [
+        "......a......",
+        ".....aaa.....",
+        "..a..aba..a..",
+        "..aa.aba.aa..",
+        "a.aaaabaaaa.a",
+        "aaabaabaabaaa",
+        ".aaabababaaa.",
+        "..aaabbbaaa..",
+        "...aaabaaa...",
+        "..aaaabaaaa..",
+        "......b......",
+        "......b......",
+    ], {"a": (236, 104, 40), "b": ((255, 190, 74), 0.5)}, fondo=1.8)
+    return m
 
 
+@aura
 def nevada():
-    im, d = lienzo()
-    c, s = (236, 248, 255), (136, 204, 250)
-    for a in range(3):
-        x, y = 6 * math.cos(a * math.pi / 3 + math.pi / 2), 6 * math.sin(a * math.pi / 3 + math.pi / 2)
-        d.line((round(7.5 - x), round(7.5 - y), round(7.5 + x), round(7.5 + y)), fill=c)
-    for x, y in ((5, 2), (10, 2), (5, 13), (10, 13), (2, 6), (13, 6), (2, 9), (13, 9)):
-        d.point((x, y), s)
-    d.rectangle((6, 6, 9, 9), fill=s)
-    d.rectangle((7, 7, 8, 8), fill=(255, 255, 255))
-    return contorno(im)
+    """Un copo de hielo."""
+    m = Mini(20, 24, 12)
+    hielo, claro = (176, 222, 250), (240, 250, 255)
+    for k in range(6):
+        a = math.radians(60 * k)
+        s, c = math.sin(a), math.cos(a)
+        m.caja(s * 3.9 - 0.85, 8 + c * 3.9 - 3.9, -1, s * 3.9 + 0.85, 8 + c * 3.9 + 3.9, 1, hielo, gira=(0, 0, -60 * k), centro=(s * 3.9, 8 + c * 3.9, 0))
+        for q in (-1, 1):
+            x, y = s * 5.1 + c * 1.5 * q, 8 + c * 5.1 - s * 1.5 * q
+            m.caja(x - 0.6, y - 1.9, -0.8, x + 0.6, y + 1.9, 0.8, claro, gira=(0, 0, -60 * k - 48 * q), centro=(x, y, 0))
+    m.caja(-1.7, 6.3, -1.6, 1.7, 9.7, 1.6, claro, gira=(0, 0, 30))
+    return m
 
 
+@aura
 def primavera():
-    """Un brote con dos hojas."""
-    return contorno(letras([
-        "", "", "..aaa", ".abbaa.....cc", ".abbbaa...cccc", ".aabbbaa.ccddcc", "..aaabba.cdddcc", "....aaab.cddcc", "......aaecccc", ".......eee", ".......ee", ".......ee", ".....ffeeff", "....ffffffff", "...ffffffffff",
-    ], {"a": (76, 176, 74), "b": (150, 232, 104), "c": (98, 200, 84), "d": (190, 246, 132), "e": (66, 146, 64), "f": (136, 92, 56)}))
+    """Un brote en su terrón."""
+    m = Mini(20, 28, 18)
+    m.caja(-5.5, 0, -5.5, 5.5, 3, 5.5, (134, 92, 58))
+    m.caja(-5.5, 3, -5.5, 5.5, 4.6, 5.5, VERDE)
+    m.caja(-0.7, 4.6, -0.7, 0.7, 11, 0.7, VERDE2)
+    c = {"a": (140, 232, 96), "b": ((96, 184, 66), 0.3)}
+    relieve(m, [".aaaa.", "aaaaab", "aaabb.", ".bb..."], c, x=3.4, y=9.6, fondo=2.6)
+    relieve(m, [".aaa.", "baaaa", ".bbaa", "...bb"], c, x=-3.1, y=7.8, fondo=2.6)
+    for x, z in ((-3.8, -4), (3.4, -3.4)):
+        m.caja(x - 0.5, 4.6, z - 0.5, x + 0.5, 6.4, z + 0.5, VERDE2)
+        m.caja(x - 1, 6, z - 1, x + 1, 7.6, z + 1, (255, 240, 250) if x < 0 else (255, 214, 84))
+    return m
 
 
+@aura
 def luciernagas():
-    im, d = lienzo()
-    luz = Image.new("RGBA", (16, 16))
-    l = ImageDraw.Draw(luz)
-    l.ellipse((3, 6, 12, 15), fill=(226, 240, 84, 90))
-    d.ellipse((5, 8, 10, 13), fill=(244, 250, 116))
-    d.rectangle((6, 9, 8, 11), fill=(255, 255, 224))
-    d.rectangle((5, 5, 10, 8), fill=(92, 74, 62))
-    d.rectangle((6, 3, 9, 5), fill=(64, 52, 50))
-    d.polygon(((4, 5), (1, 3), (1, 6), (4, 8)), fill=(196, 226, 240))
-    d.polygon(((11, 5), (14, 3), (14, 6), (11, 8)), fill=(196, 226, 240))
-    im = contorno(im)
-    luz.alpha_composite(im)
-    return luz
+    """Un tarro con tres luces dentro."""
+    m = Mini(20, 26, 14)
+    luz, claro = (236, 246, 96), (255, 255, 214)
+    vidrio, borde = (52, 84, 92), (150, 196, 196)
+    m.caja(-4.6, 0, -4.6, 4.6, 10, 4.6, vidrio, liso=True)
+    for x in (-4.9, 4.1):
+        for z in (-4.9, 4.1):
+            m.caja(x, 0, z, x + 0.8, 10, z + 0.8, borde)
+    for y in (0, 9.4):
+        m.caja(-4.9, y, -4.9, 4.9, y + 0.8, 4.9, borde)
+    m.caja(-3.8, 10.2, -3.8, 3.8, 11.2, 3.8, MADERA2)
+    m.caja(-4.3, 11.2, -4.3, 4.3, 13.4, 4.3, MADERA)
+    for x, y, l in ((-1.9, 6.4, 1.3), (2, 3.6, 1.5), (1.6, 7.6, 0.8)):
+        m.caja(x - l, y - l, -5.3, x + l, y + l, -4.6, luz, liso=True)
+        m.caja(x - l * 0.5, y - l * 0.5, -5.6, x + l * 0.5, y + l * 0.5, -5.3, claro, liso=True)
+    for y, z, l in ((4.4, -1.6, 1.3), (7.2, 2, 1)):
+        for q in (-1, 1):
+            m.caja(q * 4.95 - 0.35, y - l, z - l, q * 4.95 + 0.35, y + l, z + l, luz, liso=True)
+    return m
 
 
+@aura
 def runas():
-    """Un libro abierto del que salen letras."""
-    return contorno(letras([
-        "..g..ggg...g.g", ".ggg...g...ggg", "..g..ggg.....g", "", "......g", "....ggg.ggg", "", ".pppp.....pppp", "apppppp.ppppppa", "apssspp.ppssspa", "appppppspppppppa"[:15], "apssspp.ppssspa", "apppppp.ppppppa", "aaapppp.ppppaaa", "...aaaa.aaaa",
-    ], {"g": (190, 150, 255), "p": (246, 236, 212), "s": (150, 130, 176), "a": (122, 70, 190)}))
+    """Una losa con una letra antigua encendida."""
+    m = Mini(20, 24, 14)
+    losa, canto = (92, 78, 138), (122, 106, 176)
+    m.caja(-6.5, 0, -2.6, 6.5, 2, 2.6, canto)
+    m.caja(-5.5, 2, -1.8, 5.5, 12.4, 1.8, losa)
+    m.caja(-4.4, 12.4, -1.8, 4.4, 13.8, 1.8, canto)
+    relieve(m, [
+        "aaaaaa.",
+        "a....a.",
+        "a.aa.a.",
+        "a.a..a.",
+        "..a..a.",
+        "aaa..aa",
+    ], {"a": (222, 204, 255)}, y=4, z=-1.9, fondo=0.9, lado=1.2)
+    return m
 
 
+@aura
 def portal():
-    """Un remolino."""
-    im, d = lienzo()
-    for y in range(16):
-        for x in range(16):
-            u, v = x - 7.5, y - 7.5
-            r, a = math.hypot(u, v), math.atan2(v, u)
-            if r < 7:
-                k = math.sin(2 * a + r * 1.15)
-                d.point((x, y), (236, 180, 255) if k > 0.72 else (178, 84, 246) if k > 0 else (104, 34, 176))
-    d.rectangle((7, 7, 8, 8), fill=(255, 236, 255))
-    return contorno(im)
+    """El marco de obsidiana, encendido."""
+    m = Mini(20, 26, 12)
+    a, b = (72, 56, 112), (104, 80, 156)
+    for x in (-6, 3.4):
+        m.caja(x, 0, -1.7, x + 2.6, 15, 1.7, a)
+    for y in (0, 12.4):
+        m.caja(-3.4, y, -1.7, 3.4, y + 2.6, 1.7, a)
+    for x, y, w, h in ((-6.1, 9, 1.6, 2), (4.6, 4, 1.5, 2.4), (-1.6, 13.5, 2.6, 1.6), (-5.4, 1.2, 1.6, 1.4), (3.8, 11.8, 1.5, 1.6), (-0.2, -0.1, 2.2, 1.3)):
+        m.caja(x, y, -2, x + w, y + h, -1.6, b)
+    relieve(m, [
+        "abbabb",
+        "bcabba",
+        "ccbbab",
+        "bcccba",
+        "abbcca",
+        "babbcb",
+        "bbaacc",
+        "abbabc",
+        "bbabbb",
+    ], {"a": (126, 44, 206), "b": (168, 78, 240), "c": (222, 150, 255)}, y=2.6, fondo=0.8, lado=1.1)
+    return m
 
 
+@aura
 def almas():
-    """Dos llamas azules que se persiguen."""
-    im = Image.new("RGBA", (16, 16))
-    for x, y in ((8, 0), (1, 5)):
-        im.alpha_composite(contorno(letras([""] * (y + 1) + ["." * (x + v) + t for v, t in ((3, "a"), (2, "aa"), (2, "aaa"), (1, "aabaa"), (0, "aabbba"), (0, "abccba"), (0, "abccba"), (1, "abba"))], {"a": (30, 136, 196), "b": (84, 224, 240), "c": (232, 255, 255)})))
-    return im
+    """Un brasero de fuego azul."""
+    m = Mini(20, 26, 16)
+    relieve(m, LLAMA, {"a": (38, 150, 214), "b": ((82, 214, 240), 0.7), "c": ((224, 255, 255), 1.4)}, y=4.4, fondo=2.6)
+    hierro, claro = (66, 76, 100), (98, 110, 140)
+    m.caja(-5.4, 2.6, -4, 5.4, 5.2, 4, hierro)
+    m.caja(-5.9, 4.6, -4.5, 5.9, 5.6, 4.5, claro)
+    for x in (-4.6, 3.2):
+        m.caja(x, 0, -3.4, x + 1.4, 2.6, -2, hierro)
+        m.caja(x, 0, 2, x + 1.4, 2.6, 3.4, hierro)
+    return m
 
 
+def nube(m, x, y, z, k, claro, oscuro):
+    m.caja(x - 7 * k, y, z - 3 * k, x + 7 * k, y + 3 * k, z + 3 * k, oscuro)
+    m.caja(x - 5 * k, y + 3 * k, z - 2.6 * k, x + 5.6 * k, y + 5 * k, z + 2.6 * k, claro)
+    m.caja(x - 3.4 * k, y + 5 * k, z - 2.2 * k, x + 1.6 * k, y + 7 * k, z + 2.2 * k, claro)
+
+
+@aura
 def tormenta():
-    return contorno(letras([
-        "", ".....aaaa", "...aaaaaaaa", "..aaaaaaaaabb", ".aaaaaaaaaabbb", ".aabaaaabbbbbb", "..bbbbbbbbbbb", "", "..g...yy...g", "..g..yyy...g", "....yyyyy", ".g.....yy.g", ".g....yy..g", "......y",
-    ], {"a": (214, 224, 240), "b": (136, 150, 182), "g": (84, 168, 255), "y": (255, 214, 74)}))
+    m = Mini(20, 24, 12)
+    nube(m, 0, 7, 0, 1, (176, 190, 216), (128, 142, 172))
+    gota = (84, 164, 250)
+    for x, y in ((-5.4, 3.6), (-3.4, 0.6), (3, 3.8), (5.2, 1)):
+        m.caja(x - 0.55, y, -0.6, x + 0.55, y + 2.6, 0.6, gota)
+    relieve(m, ["..aa", ".aa.", "aaaa", "..aa", ".aa.", ".a.."], {"a": (255, 222, 84)}, x=-0.2, y=0.2, z=-1, fondo=1.6, lado=1.2)
+    return m
 
 
+@aura
 def rayo():
-    """Un rayo con chispas a los lados."""
-    return contorno(letras([
-        "........aaa", ".......aaaa", "......aaab....c", ".c...aaab....ccc", "ccc..aab......c"[:15], ".c..aaabbb", "...aaaaaab", "...aaaaab", ".....aaab", ".....aab......c"[:15], "....aab......ccc", "....ab........c", "...ab", "...b",
-    ], {"a": (150, 236, 255), "b": (48, 160, 246), "c": (226, 250, 255)}))
+    m = Mini(20, 24, 12)
+    relieve(m, [
+        ".....aaaac",
+        "....aaaac.",
+        "...aabac..",
+        "..aabac...",
+        ".aabbaaaac",
+        "aabbbbbac.",
+        "....abac..",
+        "...abac...",
+        "...bac....",
+        "..aac.....",
+        "..ac......",
+        "..c.......",
+    ], {"a": (122, 220, 255), "b": ((232, 252, 255), 0.5), "c": (52, 142, 226)}, fondo=3)
+    return m
 
 
+@aura
 def pirotecnia():
-    im, d = lienzo()
-    colores = (255, 90, 110), (255, 200, 60), (90, 209, 255), (140, 240, 110), (217, 140, 255), (255, 150, 70)
-    for i in range(12):
-        a = i * math.tau / 12
-        c = colores[i % 6]
-        for r in ((3, 4, 7) if i % 2 else (3, 5, 6)):
-            d.point((round(7.5 + r * math.cos(a)), round(7.5 + r * math.sin(a))), c)
-    d.rectangle((7, 7, 8, 8), fill=(255, 255, 255))
-    return contorno(im)
+    """Un cohete y su estallido."""
+    m = Mini(20, 24, 12)
+    colores = ((255, 92, 112), (255, 204, 66), (96, 212, 255), (146, 240, 112), (220, 146, 255))
+    for k in range(10):
+        a = math.radians(36 * k)
+        for r, l in ((4.4, 0.75), (6.6, 1.05)):
+            x, y = r * math.sin(a), 9 + r * math.cos(a)
+            m.caja(x - l, y - l, 1, x + l, y + l, 1 + 2 * l, colores[k % 5], gira=(0, 0, -36 * k), liso=True)
+    g = dict(gira=(0, 0, -24), centro=(0, 6, -2))
+    m.caja(-0.4, -3, -2.4, 0.4, 3, -1.6, MADERA, **g)
+    m.caja(-1.8, 2.4, -3.8, 1.8, 9.4, -0.2, (232, 60, 74), **g)
+    for y in (3.6, 6.8):
+        m.caja(-1.95, y, -3.95, 1.95, y + 1.3, -0.05, (250, 246, 240), **g)
+    for w, y in ((2.3, 9.4), (1.5, 10.6), (0.7, 11.8)):
+        m.caja(-w, y, -2 - w, w, y + 1.2, -2 + w, (255, 204, 66), **g)
+    return m
 
 
+@aura
 def arcoiris():
-    im, d = lienzo()
-    for i, c in enumerate(((255, 75, 75), (255, 166, 61), (255, 233, 77), (91, 227, 107), (77, 184, 255), (176, 112, 255))):
-        d.pieslice((0.5 + i, 2.5 + i, 14.5 - i, 16.5 - i + 2), 180, 360, fill=c)
-    d.pieslice((6.5, 8.5, 8.5, 12.5), 180, 360, fill=(0, 0, 0, 0))
-    d.rectangle((0, 11, 15, 15), fill=(0, 0, 0, 0))
-    for x in (0, 9):
-        d.rectangle((x + 1, 11, x + 5, 13), fill=(255, 255, 255))
-        d.line((x + 2, 10, x + 4, 10), fill=(255, 255, 255))
-        d.line((x + 1, 13, x + 5, 13), fill=(186, 210, 240))
-    return contorno(im)
+    m = Mini(20, 24, 12)
+    for i, color in enumerate(((244, 76, 76), (255, 160, 60), (255, 226, 78), (96, 214, 108), (80, 176, 250), (170, 112, 246))):
+        r, n = 9.4 - 1.05 * i, 13
+        for k in range(n):
+            a = math.pi * (k + 0.5) / n
+            x, y, l = r * math.cos(a), 2 + r * math.sin(a), math.pi * r / n / 2 + 0.12
+            m.caja(x - 0.55, y - l, -1, x + 0.55, y + l, 1, color, gira=(0, 0, math.degrees(a)), centro=(x, y, 0))
+    for x in (-6.4, 6.4):
+        nube(m, x, 0, -0.6, 0.52, (255, 255, 255), (214, 228, 248))
+    return m
 
 
+@aura
 def alas():
-    ala = [".a", ".aa", ".aaa", "aabaa", "aabbaa", ".abbbaa", "aabbbba", ".aabbba", "..aabbb", ".aaabbb", "..aaabb", "....aab", "...aaaa", ".....aa"]
-    im = letras([""] + [f"{f:.<7}" + ".." + f"{f:.<7}"[::-1] for f in ala], {"a": (250, 253, 255), "b": (140, 203, 255)})
-    return contorno(im)
+    m = Mini(20, 20, 10)
+    c = {"a": (150, 206, 255), "b": ((246, 251, 255), 0.3), "c": (92, 158, 236)}
+    ala = [
+        "...aaaaa...",
+        ".aabbbbbaa.",
+        "abbbbbbbbba",
+        "abbabbbbbba",
+        "abbabbabbba",
+        "abbabbabbba",
+        "cbbabbabbb.",
+        ".cbabbabb..",
+        ".cbcbbabb..",
+        "..ccbbab...",
+        "....cbb....",
+        ".....cc....",
+    ]
+    relieve(m, ala, c, x=-6, fondo=1.8, gira=(0, 0, -8), centro=(0, 4, 0))
+    relieve(m, [f[::-1] for f in ala], c, x=6, fondo=1.8, gira=(0, 0, 8), centro=(0, 4, 0))
+    oro = (255, 212, 92)
+    for x0, z0, x1, z1 in ((-2.4, -2.2, 2.4, -1.2), (-2.4, 1.2, 2.4, 2.2), (-3.2, -1.4, -2.3, 1.4), (2.3, -1.4, 3.2, 1.4)):
+        m.caja(x0, 13.4, z0, x1, 14.3, z1, oro)
+    return m
 
 
-def ninguna():
-    """Para la casilla de quien no lleva ninguna: un círculo de puntos, en claro."""
-    im, d = lienzo()
-    for i in range(8):
-        a = i * math.tau / 8 + math.pi / 8
-        x, y = round(7 + 5.4 * math.cos(a)), round(7 + 5.4 * math.sin(a))
-        d.rectangle((x, y, x + 1, y + 1), fill=(214, 226, 246) if i % 2 else (160, 180, 216))
+@lru_cache(None)
+def icono(clave, lado):
+    return ICONOS[clave]().revelar(lado)
+
+
+def foto(clave, ancho, alto, redondo=0.09):
+    """Hecha en el juego, en la tarima de su ventana y con el aura puesta, con las esquinas redondas y un filo. @param ancho en píxeles"""
+    im = Image.open(FOTOS / f"{clave}.jpg").convert("RGB")
+    w = min(im.width, im.height * ancho / alto)
+    h = w * alto / ancho
+    im = im.crop((round((im.width - w) / 2), round((im.height - h) / 2), round((im.width + w) / 2), round((im.height + h) / 2))).resize((ancho, alto), Image.Resampling.LANCZOS)
+    k, radio = 4, ancho * redondo
+    forma, filo = Image.new("L", (ancho * k, alto * k)), Image.new("L", (ancho * k, alto * k))
+    ImageDraw.Draw(forma).rounded_rectangle((0, 0, ancho * k - 1, alto * k - 1), radio * k, fill=255)
+    ImageDraw.Draw(filo).rounded_rectangle((0, 0, ancho * k - 1, alto * k - 1), radio * k, outline=120, width=round(ancho * 0.016 * k))
+    im.paste((255, 255, 255), (0, 0), filo.resize(im.size, Image.Resampling.LANCZOS))
+    im.putalpha(forma.resize(im.size, Image.Resampling.LANCZOS))
     return im
 
 
-ICONOS = {f.__name__: f for f in (musica, petalos, amor, fuego, brillo, estrellas, otono, nevada, primavera, luciernagas, runas, portal, almas, tormenta, rayo, pirotecnia, arcoiris, alas)}
-
-
-def icono(clave, lado):
-    return ICONOS[clave]().resize((lado, lado), Image.Resampling.NEAREST)
-
-
-# --- La foto de quien la lleva ---------------------------------------------------------------------------------
-
-PELO, PELO2 = (92, 56, 36), (112, 70, 44)
-
-
-def persona(alto):
-    """Una figura entera, de frente y con pelo. Mide dos bloques: así los sitios son los mismos que en el juego."""
-    from generar_menu_monedas import calvo, lisa
-    from retrato_ivy import Foto
-    f = Foto(900, 60, -99, math.radians(-22), math.radians(-5))
-    calvo(f, None, True)
-    for a, b, c in (((-6.9, 3.4, -6.9), (6.9, 7.4, 6.9), PELO), ((-6.9, -4.4, -1), (6.9, 3.6, 6.9), PELO), ((-6.9, 1.6, -7.1), (1.5, 4, -6.3), PELO2)):
-        for lado in ("north", "south", "east", "west", "up", "down"):
-            f.cara(lado, a, b, lisa(c), (0, 0, 1, 1))
-    im = f.revelar()
-    im = im.crop(im.getbbox())
-    return im.resize((round(im.width * alto / im.height), round(alto)), Image.Resampling.LANCZOS)
-
-
-class Escena:
-    """Una partícula va en bloques, como en Auras.java: a la derecha, hacia arriba y hacia delante."""
-
-    def __init__(self, ancho, alto, arriba):
-        self.ancho, self.alto = ancho, alto
-        self.bloque = alto / arriba
-        self.detras, self.delante = Image.new("RGBA", (ancho, alto)), Image.new("RGBA", (ancho, alto))
-
-    def sitio(self, x, y, z):
-        return self.ancho / 2 + x * self.bloque, self.alto * 0.965 - y * self.bloque + z * self.bloque * 0.22
-
-    def poner(self, im, x, y, z, lado, opaca=1.0, gira=0):
-        n = max(2, round(lado * self.bloque))
-        d = im.resize((n, n), Image.Resampling.NEAREST if n >= 16 else Image.Resampling.LANCZOS)
-        if gira:
-            d = d.rotate(gira, Image.Resampling.BICUBIC, expand=True)
-        if opaca < 1:
-            d.putalpha(d.getchannel("A").point(lambda v: round(v * opaca)))
-        u, v = self.sitio(x, y, z)
-        capa = self.delante if z > 0 else self.detras
-        hoja = Image.new("RGBA", capa.size)
-        hoja.paste(d, (round(u - d.width / 2), round(v - d.height / 2)))
-        capa.alpha_composite(hoja)
-
-    def vuelta(self, im, a, r, y, lado, **k):
-        self.poner(im, r * math.cos(a), y, r * math.sin(a), lado, **k)
-
-
-def suelta(color, claro=None):
-    """Un cuadrado con las esquinas comidas: el polvo de redstone, teñido."""
-    im = letras(["..aaaa..", ".abbbba.", "abbbbbba", "abbbbbba", "abbbbbba", "abbbbbba", ".abbbba.", "..aaaa.."], {"a": color, "b": claro or color})
-    return im.crop((0, 0, 8, 8))
-
-
-def cruz(color, claro=(255, 255, 255)):
-    return letras(["...a...", "...a...", "...b...", "aabbbaa", "...b...", "...a...", "...a..."], {"a": color, "b": claro}).crop((0, 0, 7, 7))
-
-
-def hoja(color, claro):
-    return letras([".aa..", "aabba", "abbaa", ".aaa."], {"a": color, "b": claro}).crop((0, 0, 5, 5))
-
-
-def luz(im, radio):
-    """Un resplandor de su mismo color detrás de lo dibujado."""
-    b = im.filter(ImageFilter.GaussianBlur(radio))
-    b.putalpha(b.getchannel("A").point(lambda v: min(150, round(v * 1.1))))
-    b.alpha_composite(im)
-    return b
-
-
-def forma(clave, e):
-    """Un instante de cada una. @return si brilla"""
-    z = random.Random(clave)
-    u = lambda mas: z.uniform(-mas, mas)
-    if clave == "musica":
-        for i in range(8):
-            c = [(110, 220, 130), (255, 214, 84), (255, 130, 90), (255, 110, 170), (190, 120, 255), (96, 190, 255)][i % 6]
-            nota = letras(["..aaaaa", "..aaaaa", "..a...a", "..a...a", ".aa..aa", "aaa.aaa", ".a...a."], {"a": c}).crop((0, 0, 7, 7))
-            e.vuelta(contorno(nota.resize((7, 7)).crop((-1, -1, 8, 8))), i * 1.05, 0.92, 0.75 + i * 0.22, 0.34)
-    elif clave == "petalos":
-        for i in range(26):
-            e.poner(hoja((244, 140, 190), (255, 206, 228)), u(1.05), z.uniform(0.1, 2.6), u(0.6), z.uniform(0.15, 0.24), gira=z.uniform(0, 360))
-    elif clave == "amor":
-        for x, y, n in ((0.66, 1.75, 0.42), (-0.66, 1.75, 0.42), (0.5, 2.3, 0.32), (-0.5, 2.3, 0.32)):
-            e.poner(contorno(letras(["", ".aa.aa", "abaaaaa"[:7], "aaaaaaa", ".aaaaa", "..aaa", "...a"], {"a": (240, 62, 84), "b": (255, 190, 200)})).crop((0, 0, 9, 9)), x, y, 0.1, n)
-    elif clave in ("fuego", "almas"):
-        def lengua(a, r, y, n):
-            c = ((236, 88, 30), (255, 196, 70)) if clave == "fuego" else ((40, 150, 200), (170, 250, 255))
-            e.vuelta(letras(["...a...", "..aa...", "..aba..", ".abbaa.", ".abbba.", ".abbba.", "..aaa.."], {"a": c[0], "b": c[1]}).crop((0, 0, 7, 7)), a, r, y, n)
-        if clave == "fuego":
-            for i in range(20):
-                lengua(i * math.tau / 20, 0.86, 0.1 + (i * 7 % 5) * 0.07, 0.2 + (i * 3 % 4) * 0.05)
-        else:
-            for i in range(20):
-                for q in (0, math.pi):
-                    lengua(i * 0.4 + q, 0.78, 0.1 + i * 0.108, 0.24)
-        return True
-    elif clave == "brillo":
-        for i in range(15):
-            e.vuelta(cruz((246, 178, 46), (255, 246, 190)), i * 2.4, 0.72 + u(0.1), 0.15 + i * 0.145, z.choice((0.2, 0.3, 0.4)))
-        return True
-    elif clave == "estrellas":
-        for q in (0, math.pi):
-            for i in range(9):
-                a = 1.5 + q - i * 0.33
-                e.vuelta(cruz((150, 178, 255)), a, 1.1, 1.2 + 0.5 * math.cos(a), 0.44 - i * 0.04, opaca=1 - i / 12)
-        return True
-    elif clave == "otono":
-        c = ((214, 62, 40), (246, 120, 80)), ((240, 124, 40), (255, 178, 90)), ((240, 190, 50), (255, 232, 130))
-        for i in range(22):
-            e.vuelta(hoja(*c[i % 3]), i * 0.72, 0.95 + u(0.12), 0.1 + i * 0.1, z.uniform(0.2, 0.28), gira=z.uniform(0, 360))
-    elif clave == "nevada":
-        for i in range(34):
-            e.poner(suelta((214, 236, 255), (255, 255, 255)) if i % 3 else cruz((190, 226, 255)), u(1.0), z.uniform(0.05, 2.7), u(0.6), z.uniform(0.07, 0.2))
-    elif clave == "primavera":
-        for i in range(24):
-            a, r = i * 2.4, 0.3 + i * 0.035
-            e.vuelta(cruz((70, 190, 70), (190, 255, 140)), a, r, 0.06 + z.uniform(0, 0.22), z.uniform(0.14, 0.24))
-        for i in range(5):
-            e.vuelta(contorno(letras(["", ".ab.ab", ".aabaa", "..aba", "...c", "...c", "...c"], {"a": (98, 206, 84), "b": (190, 246, 132), "c": (66, 146, 64)})).crop((0, 0, 8, 8)), i * math.tau / 5 + 0.35, 0.98, 0.2, 0.42)
-    elif clave == "luciernagas":
-        for i in range(11):
-            e.vuelta(suelta((190, 214, 50), (255, 255, 190)), i * 2.4, 0.75 + u(0.25) + 0.1, 0.3 + i * 0.2, z.choice((0.1, 0.14, 0.17)))
-        return True
-    elif clave == "runas":
-        signos = ["aaa", "..a", "aa."], ["a.a", "aaa", "a.."], ["a..", "aaa", "..a"], ["aaa", "a.a", "..a"], [".a.", "aaa", ".a."]
-        for i in range(24):
-            k = i / 24
-            e.vuelta(letras(signos[i % 5], {"a": (206, 178, 255)}).crop((0, 0, 3, 3)), i * 1.25, 1.1 - 0.7 * k, 0.15 + 2.3 * k, 0.17)
-        return True
-    elif clave == "portal":
-        for i in range(40):
-            r = z.uniform(0.45, 1.15)
-            e.vuelta(suelta(*z.choice((((170, 70, 240), (220, 150, 255)), ((120, 40, 200), (180, 96, 250))))), i * 2.4, r, z.uniform(0.1, 2.3), 0.06 + 0.11 * (1.25 - r))
-        return True
-    elif clave == "tormenta":
-        for i in range(26):
-            a, r = i * 2.4, 0.68 * math.sqrt(i / 26)
-            e.vuelta(suelta(*(((176, 190, 214), (206, 216, 234)) if i % 2 else ((118, 132, 162), (142, 156, 186)))), a, r, 2.55 + u(0.07), 0.36)
-        for i in range(16):
-            e.poner(letras(["a", "a", "b"], {"a": (110, 184, 255), "b": (190, 226, 255)}).crop((-1, 0, 2, 3)), u(0.85), z.uniform(0.2, 2.2), u(0.5), 0.2)
-        for x, y in ((-0.66, 2.3), (-0.6, 2.14), (-0.72, 1.98), (-0.64, 1.82), (-0.76, 1.66)):
-            e.poner(cruz((255, 214, 74), (255, 250, 200)), x, y, 0.3, 0.22)
-    elif clave == "rayo":
-        for a, b, y0, y1 in ((-0.3, 1.0, 1.9, 0.9), (2.2, 3.6, 0.5, 1.7), (4.0, 5.4, 1.2, 2.2), (1.2, 2.3, 0.2, 0.9)):
-            for i in range(11):
-                k = i / 10
-                e.vuelta(cruz((70, 180, 255)), a + (b - a) * k, 0.72 + (i % 2) * 0.14, y0 + (y1 - y0) * k + u(0.05), 0.19)
-        return True
-    elif clave == "pirotecnia":
-        for cx, cy, r, c, n in ((-0.05, 2.26, 0.6, (255, 90, 110), 22), (0.88, 1.75, 0.36, (90, 209, 255), 14), (-0.9, 1.7, 0.36, (255, 200, 60), 14)):
-            for i in range(n):
-                a = i * math.tau / n
-                for k in (0.45, 0.75, 1) if i % 2 else (0.6, 0.85):
-                    e.poner(suelta(c, tuple((v + 255) // 2 for v in c)), cx + r * k * math.cos(a), cy + r * k * math.sin(a), -0.1, 0.05 + 0.05 * k)
-        return True
-    elif clave == "arcoiris":
-        for i, c in enumerate(((255, 75, 75), (255, 166, 61), (255, 233, 77), (91, 227, 107), (77, 184, 255), (176, 112, 255))):
-            r = 1.25 - 0.1 * i
-            for n in range(30):
-                a = math.pi * (n + 0.5) / 30
-                e.poner(suelta(c, tuple((v * 2 + 255) // 3 for v in c)), r * math.cos(a), 0.95 + r * math.sin(a), -0.4, 0.13)
-    elif clave == "alas":
-        from re import findall
-        puntos = [(float(a), float(b)) for a, b in findall(r"\{(\d?\.\d+), (\d?\.\d+)\}", (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Auras.java").read_text())]
-        # Una pluma blanca por dentro del borde.
-        puntos += [(0.62, 1.3), (0.8, 1.56), (1.0, 1.84)]
-        for n, (x, y) in enumerate(puntos):
-            for q in (1, -1):
-                e.poner(suelta(*(((140, 203, 255), (190, 228, 255)) if n < 14 else ((214, 238, 255), (255, 255, 255)))), q * x, y, -0.3, 0.17)
-        return True
-    return False
-
-
-def foto(clave, ancho, alto):
-    """@param ancho en píxeles"""
-    k = 2
-    e = Escena(ancho * k, alto * k, 2.95)
-    brilla = forma(clave, e)
-    quien = persona(1.9 * e.bloque)
-    capas = [luz(c, 5) if brilla else c for c in (e.detras, e.delante)]
-    im = capas[0]
-    im.alpha_composite(quien, ((im.width - quien.width) // 2, round(im.height * 0.985) - quien.height))
-    im.alpha_composite(capas[1])
-    return im.resize((ancho, alto), Image.Resampling.LANCZOS)
+def tarima():
+    """Donde se sube el personaje: dos peldaños redondos de piedra clara y, aparte, el aro que se enciende con el color del aura. Se ve desde la misma altura que él (cliente/Escenario.java)."""
+    capas = []
+    for solo_luz in (False, True):
+        f = Foto(900, 50, -99, 0, math.radians(-11.5))
+        azar = random.Random(5)
+        for r, y0, y1, tono in ((21, 0, 2.2, 150), (17, 2.2, 4.4, 196)):
+            for x in range(-r, r):
+                for z in range(-r, r):
+                    lejos = math.hypot(x + 0.5, z + 0.5)
+                    if lejos > r:
+                        continue
+                    aro = y1 > 3 and 12.6 < lejos < 14.4
+                    q = tono * (1 + azar.uniform(-0.04, 0.04)) * (0.94 if (x // 4 + z // 4) % 2 else 1)
+                    if solo_luz:
+                        color = (255, 255, 255, 255) if aro else (0, 0, 0, 255)
+                    else:
+                        color = (q * 0.5,) * 3 + (255,) if aro else (q, q * 1.01, q * 1.06, 255)
+                    liso = lambda k: np.array([[[*(c * k for c in color[:3]), 255]]], float)
+                    f.cara("up", (x, y0, z), (x + 1, y1, z + 1), liso(1), (0, 0, 1, 1))
+                    if z < 0 and math.hypot(x + 0.5, z - 0.5) > r:
+                        f.cara("north", (x, y0, z), (x + 1, y1, z + 1), liso(0.62 + 0.1 * math.cos(x / r * 1.4)), (0, 0, 1, 1))
+        capas.append(f.revelar())
+    caja = capas[0].getbbox()
+    piedra, luz = (c.crop(caja).resize((512, round(512 * (caja[3] - caja[1]) / (caja[2] - caja[0]))), Image.Resampling.LANCZOS) for c in capas)
+    aro = luz.convert("L")
+    brilla = Image.new("RGBA", luz.size, (255, 255, 255, 0))
+    brilla.putalpha(aro)
+    return piedra, brilla
 
 
 def principal():
     sitio = RES / "assets/calvoscraft/textures/gui/aura"
-    sitio.mkdir(parents=True, exist_ok=True)
-    for clave in ICONOS:
-        ICONOS[clave]().save(sitio / f"{clave}.png", optimize=True)
-    ninguna().save(sitio / "ninguna.png", optimize=True)
     bedrock = RAIZ / "servidor/bedrock/textures/ui/calvos/aura"
-    bedrock.mkdir(parents=True, exist_ok=True)
+    for d in (sitio, bedrock):
+        d.mkdir(parents=True, exist_ok=True)
     for clave in ICONOS:
-        icono(clave, 32).save(bedrock / f"{clave}.png", optimize=True)
+        icono(clave, VENTANA).quantize(255, Image.Quantize.FASTOCTREE).save(sitio / f"{clave}.png", optimize=True)
+        (sitio / f"{clave}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
+        icono(clave, 64).quantize(255, Image.Quantize.FASTOCTREE).save(bedrock / f"{clave}.png", optimize=True)
+        foto(clave, 192, 192).quantize(255, Image.Quantize.FASTOCTREE).save(bedrock / f"foto_{clave}.png", optimize=True)
+    for cual, im in zip(("tarima", "tarima_luz"), tarima()):
+        im.save(RES / f"assets/calvoscraft/textures/gui/escena/{cual}.png", optimize=True)
+        (RES / f"assets/calvoscraft/textures/gui/escena/{cual}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
+        print(cual, im.size)
     (RES / "calvoscraft/iconos_auras.json").write_text(json.dumps({f"calvoscraft:{c}": f"ui/calvos/aura/{c}" for c in ICONOS}, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    principal()
     if len(sys.argv) > 1:
-        m = Image.new("RGBA", (6 * 210, 3 * 330), (36, 30, 66, 255))
+        m = Image.new("RGBA", (6 * 190, 3 * 190), (36, 42, 78, 255))
         for i, c in enumerate(ICONOS):
-            x, y = i % 6 * 210, i // 6 * 330
-            m.alpha_composite(icono(c, 96), (x + 57, y + 10))
-            m.alpha_composite(foto(c, 200, 172 + 30), (x + 5, y + 118))
+            m.alpha_composite(icono(c, 128), (i % 6 * 190 + 10, i // 6 * 190 + 30))
+            m.alpha_composite(icono(c, 36), (i % 6 * 190 + 146, i // 6 * 190 + 90))
         m.convert("RGB").save(sys.argv[1])
+    principal()

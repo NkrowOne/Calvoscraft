@@ -61,7 +61,26 @@ final class MenuColeccion extends Compras {
 	}
 
 	static void abrir(ServerPlayer j, Apartado a) {
-		abrir(j, a, 0, null, false);
+		if (a == Apartado.AURAS && VentanaAuras.usa(j)) {
+			VentanaAuras.abrir(j, null, null);
+		} else {
+			abrir(j, a, 0, null, false);
+		}
+	}
+
+	/** Las auras, con esa a la vista. */
+	static void aura(ServerPlayer j, String clave) {
+		if (VentanaAuras.usa(j)) {
+			VentanaAuras.abrir(j, clave, null);
+			return;
+		}
+		List<Grupo> l = Apartado.AURAS.grupos(j);
+		for (int g = 0; g < l.size(); g++) {
+			if (l.get(g).piezas().stream().anyMatch(p -> p.clave().equals(clave))) {
+				abrir(j, Apartado.AURAS, g, clave, false);
+				return;
+			}
+		}
 	}
 
 	/** Los premios de una obra, con uno elegido o null. */
@@ -124,6 +143,11 @@ final class MenuColeccion extends Compras {
 		}
 		Map<String, Boolean> m = Coleccion.todas(this.jugador);
 		return (this.tactil ? "Has reunido " + m.values().stream().filter(x -> x).count() + " de " + m.size() + ". " : "") + "Elige un apartado.";
+	}
+
+	@Override
+	protected String retrato() {
+		return this.apartado == Apartado.AURAS ? "ui/calvos/aura/foto_" + this.pieza.clave() : null;
 	}
 
 	private Orden orden() {
@@ -377,8 +401,10 @@ final class MenuColeccion extends Compras {
 				.append(cabe ? LAMINA.centrar("coleccion_bocadillo0", 6, CENTRO, p.nombre(), p.color()) : LAMINA.centrar("coleccion_bocadillo0_chico", 5.4, CENTRO, p.nombre(), p.color()))
 				.append(LAMINA.centrar("coleccion_bocadillo1", 5.4, CENTRO, LAMINA.ancho(quien + ": ¡Hola!", 5.4) <= 46 ? quien + ": ¡Hola!" : LAMINA.recortar(quien, 5.4, 46), CLARO));
 		} else {
-			t.append(LAMINA.en(LAMINA.datos.get("disco").getAsString(), FOTO, ANCHO_FOTO, apagar(p.color())))
-				.append(LAMINA.en(objeto("vistas").get(p.clave()).getAsString(), FOTO + 1, ANCHO_FOTO - 3, CLARO));
+			if (this.apartado != Apartado.AURAS) { // Las fotos de las auras ya llevan su fondo.
+				t.append(LAMINA.en(LAMINA.datos.get("disco").getAsString(), FOTO, ANCHO_FOTO, apagar(p.color())));
+			}
+			t.append(LAMINA.en(objeto("vistas").get(p.clave()).getAsString(), FOTO + 1, ANCHO_FOTO - 3, CLARO));
 		}
 		explicar(t, p.nombre(), p.color(), p.que(), p.pie(), p.suya());
 	}
@@ -424,6 +450,10 @@ final class MenuColeccion extends Compras {
 					});
 				}
 				this.boton(this.dibujado ? 9 + 9 * a.ordinal() : 20 + a.ordinal(), this.dibujado ? 9 : 1, 1, icono, x -> {
+					if (a == Apartado.AURAS && VentanaAuras.usa(this.jugador)) {
+						this.irse(j -> VentanaAuras.abrir(j, null, null));
+						return;
+					}
 					this.entrar(a);
 					this.leer();
 					this.contestar(this.saludo());
