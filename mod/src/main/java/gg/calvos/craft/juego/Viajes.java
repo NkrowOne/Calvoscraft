@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -87,6 +88,11 @@ public final class Viajes {
 		if (j.level() != nivel || j.position().distanceToSqr(desde) > 1) {
 			EnCubos.viaja(j, nivel, desde);
 		}
+	}
+
+	/** Si alguien está a punto de llegar o acaba de hacerlo: el terreno que necesita va antes que cualquier otro. */
+	static boolean enCurso() {
+		return !ESPERAS.isEmpty() || EnCubos.llegando();
 	}
 
 	// --- La otra persona ------------------------------------------------------------------------------
@@ -267,5 +273,9 @@ public final class Viajes {
 
 	static void ciudad(ServerPlayer j) {
 		salir(j, () -> Bienvenida.alSpawn(j));
+		if (sale(j)) {
+			// Sin nadie dentro, la ciudad no está en memoria: se lee durante la espera para que se vea al llegar.
+			Trozos.adelantar(CalvosCraft.servidor().overworld(), ChunkPos.containing(Plano.SPAWN));
+		}
 	}
 }

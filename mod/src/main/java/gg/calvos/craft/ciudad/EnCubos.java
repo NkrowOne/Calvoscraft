@@ -35,6 +35,9 @@ public final class EnCubos {
 	private static final int PACIENCIA = 60, DIBUJA = 3;
 	/** Si se acaba de ver salir, no se repite: hay viajes que aún buscan sitio al terminar la espera. */
 	private static final int REPETIR = 40;
+	/** Lo que tarda en verse entero el sitio al que se llega, con margen. */
+	private static final int LLEGANDO = 10 * 20;
+	private static int ultimo = -LLEGANDO;
 	/** Hasta dónde se ve, en bloques. */
 	private static final int LEJOS = 96;
 	public static final float FUERZA = 0.7F;
@@ -130,10 +133,11 @@ public final class EnCubos {
 
 	/** Ya ha viajado. @param nivel de dónde @param desde el punto exacto */
 	public static void viaja(ServerPlayer j, ServerLevel nivel, Vec3 desde) {
+		int ahora = nivel.getServer().getTickCount();
+		ultimo = ahora;
 		if (j.isSpectator() || j.isPassenger()) {
 			return;
 		}
-		int ahora = nivel.getServer().getTickCount();
 		boolean aqui = nivel == j.level() && j.position().distanceToSqr(desde) < 3 * 3;
 		if (!aqui && ahora - SALIDAS.getOrDefault(j.getUUID(), -REPETIR) >= REPETIR) {
 			new EnCubos(j, nivel, desde, Fase.SALE, 0, oculto(j) ? q -> false : q -> q != j, false);
@@ -147,6 +151,11 @@ public final class EnCubos {
 		} else {
 			new EnCubos(j, (ServerLevel) j.level(), j.position(), Fase.LLEGA, 0, q -> q == j, true);
 		}
+	}
+
+	/** Si alguien acaba de viajar y quizá aún no ve todo lo que tiene alrededor. */
+	public static boolean llegando() {
+		return CalvosCraft.servidor().getTickCount() - ultimo < LLEGANDO;
 	}
 
 	/** Los hace herramientas/generar_sonidos_viaje.py. */
