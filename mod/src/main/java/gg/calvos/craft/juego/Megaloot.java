@@ -194,9 +194,9 @@ public final class Megaloot {
 			Maquinas.ensenar(j, nivel.color + "Premio " + nivel.nombre.toLowerCase(Locale.ROOT) + ": &e" + t.texto());
 		}
 		if (t.premio == null) {
-			Casino.premio(t.quien, "Megaloot", nivel.monedas, m.encima(), m.rumbo());
+			Casino.premio(t.quien, "Megaloot", PRECIO, nivel.monedas, m.encima(), m.rumbo());
 		} else {
-			Casino.premio(t.quien, "Megaloot", t.premio.item, t.premio.cuantos, t.premio.texto(), t.premio.valor, m.encima(), m.rumbo());
+			Casino.premio(t.quien, "Megaloot", PRECIO, t.premio.item, t.premio.cuantos, t.premio.texto(), t.premio.valor, m.encima(), m.rumbo());
 		}
 	}
 

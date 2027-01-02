@@ -51,7 +51,7 @@ public final class Chat {
 	);
 
 	/** Lo que se destaca con una banda de color detrás de la línea, por su icono. Son los avisos para todos y lo que va dirigido a quien lo lee: si se destacara todo, no destacaría nada. */
-	private static final Map<String, Integer> BANDAS = Map.of("evento", 0x2B5C9E, "obra", 0xB27415, "nuevo", 0x23824A, "lugar", 0x23824A, "novedades", 0x23824A, "reinicio", 0xD23B42, "actualizacion", 0xB26A0C, "mencion", 0x6443C4);
+	private static final Map<String, Integer> BANDAS = Map.of("evento", 0x2B5C9E, "obra", 0xB27415, "nuevo", 0x23824A, "lugar", 0x23824A, "novedades", 0x23824A, "reinicio", 0xD23B42, "actualizacion", 0xB26A0C, "mencion", 0x6443C4, "premio", 0x8F5A0E);
 
 	/** Los últimos en aparecer en el chat, del más antiguo al más reciente, y su color. */
 	private static final Map<String, Integer> RECIENTES = new LinkedHashMap<>(16, 0.75F, true);
@@ -116,6 +116,11 @@ public final class Chat {
 	/** El de quien entra por primera vez: su cara. */
 	static MutableComponent recien(ServerPlayer j) {
 		return Component.translatableWithFallback("calvoscraft.icono.nuevo", "§6§lCC §7» ", dibujo(j));
+	}
+
+	/** El de un premio grande del Casino: la cara de quien lo gana, sobre una banda dorada. */
+	static MutableComponent premio(ServerPlayer j) {
+		return Component.translatableWithFallback("calvoscraft.icono.premio", "%s ", dibujo(j));
 	}
 
 	private static Component dibujo(ServerPlayer j) {

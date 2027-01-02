@@ -324,7 +324,7 @@ final class Veintiuna {
 			p.hecho = true;
 			p.recibe = paga(p.mano, this.crupier, p.apuesta);
 			p.jugada.debe(p.recibe);
-			Casino.premio(p.quien, JUEGO, p.recibe - p.apuesta, this.mesa.centro(), this.mesa.rumbo());
+			Casino.premio(p.quien, JUEGO, p.apuesta, p.recibe - p.apuesta, this.mesa.centro(), this.mesa.rumbo());
 			p.jugada = null;
 		}
 
@@ -478,7 +478,7 @@ final class Veintiuna {
 					Suerte.cuenta(p.recibe, gana > 0 ? 1.1F : 0.9F, donde, this.mesa.rumbo());
 				}
 				this.sonar(p.quien, gana > 0 ? p.natural() ? "natural" : "gana" : gana == 0 ? "empate" : "pierde", 0.9F, 1, gana > 0 ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.NOTE_BLOCK_BASS.value());
-				Casino.premio(p.quien, JUEGO, gana, donde, this.mesa.rumbo());
+				Casino.premio(p.quien, JUEGO, p.apuesta, gana, donde, this.mesa.rumbo());
 				ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(p.quien);
 				if (j != null && MenuMesa.de(j, MenuVeintiuna.class) == null) {
 					j.sendSystemMessage(Texto.de(gana > 0 ? "&aGanas &e¤" + gana + " &aen la Veintiuna" : gana == 0 ? "&fEmpate: recuperas tus &e¤" + p.apuesta : "&7Gana " + this.quien()), true);

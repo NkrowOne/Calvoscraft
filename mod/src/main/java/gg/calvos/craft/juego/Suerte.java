@@ -109,6 +109,8 @@ public final class Suerte {
 	).collect(Collectors.toMap(Tema::clave, t -> t));
 
 	private static final Map<String, String> NOMBRES = Map.of("clasica", "Clásica", "animales", "Granja", "materiales", "Mina", "objetos", "End", "creeper", "Creeper", "oceano", "Océano", "nether", "Nether");
+	/** Cómo se leen en el chat, detrás de «la tragaperras». */
+	private static final Map<String, String> EN = Map.of("clasica", "clásica", "animales", "de la granja", "materiales", "de la mina", "objetos", "del End", "creeper", "de los creepers", "oceano", "del océano", "nether", "del Nether");
 
 	/** Con lo que empieza el bote, la parte de cada apuesta que se le suma y la apuesta que se lo lleva entero: con menos, la parte que toca. */
 	static final int BOTE = 2500;
@@ -527,16 +529,14 @@ public final class Suerte {
 			Vec3 b = SalaSuerte.bote().frente(3, 1);
 			monedas(nivel, b, 160);
 			sonar(b, SoundEvents.TOTEM_USE, 0.6F, 1.2F);
-			anunciar(t.quien, "&6&l¡BOTE! &f" + nombre + " se lleva &e&l¤" + Texto.numero(t.monedas) + " &fen las tragaperras ");
 			Discord.ivy("🎰 **" + nombre + "** ha ganado el bote de las tragaperras: **" + Texto.numero(t.monedas) + " monedas**");
-		} else if (linea(t) == 1) {
-			anunciar(t.quien, "&b&l◆ &f" + nombre + " ha sacado &btres " + tema.simbolos.get(1) + " &fy gana &e" + (t.premio != null ? t.premio.texto() : "¤" + Texto.numero(t.monedas)) + " ");
 		}
 		if (grande) {
 			// A las pantallas de la entrada. Los objetos se comparan por lo que habría pagado la línea en monedas.
 			Item da = t.premio == null ? null : t.premio.item;
 			int valor = t.premio == null ? t.monedas : TRES[linea(t)] * t.apuesta;
 			Casino.celebrar(Ganadores.anotar(t.quien, t.bote ? "El bote" : "Tragaperras", da, da == null ? 0 : t.premio.cuantos, que, valor), da, m.frente(3.2, 0.9), m.rumbo(), false);
+			Casino.anunciar(t.quien, "la tragaperras " + EN.get(m.tema), t.apuesta, valor, que, t.bote);
 		}
 	}
 
@@ -573,15 +573,6 @@ public final class Suerte {
 
 	static SoundEvent de(String animal) {
 		return SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity." + animal + ".ambient"));
-	}
-
-	private static void anunciar(UUID quien, String texto) {
-		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
-			if (Sesion.iniciada(j) && (j.getUUID().equals(quien) || Notificaciones.quiere(j, Notificaciones.Tipo.JUGADORES))) {
-				MutableComponent aviso = Component.empty().append(Texto.de(texto));
-				j.sendSystemMessage(j.getUUID().equals(quien) ? aviso : aviso.append(Texto.boton("&8[&7Casino&8]", "/casino", "&7Muestra el camino")));
-			}
-		}
 	}
 
 	// --- La rueda --------------------------------------------------------------------------------------------------------

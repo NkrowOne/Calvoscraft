@@ -241,7 +241,7 @@ final class MesaRuleta {
 					VentanaRuleta.contar(this);
 				}
 			} else {
-				Casino.premio(a.quien, JUEGO, a.recibe - a.total(), this.plato.encima(), Globo.GIRA);
+				Casino.premio(a.quien, JUEGO, a.total(), a.recibe - a.total(), this.plato.encima(), Globo.GIRA);
 			}
 		}
 
@@ -346,7 +346,7 @@ final class MesaRuleta {
 					}
 				}
 				this.sonar(a.quien, gana >= 10 * a.total() ? "pleno" : gana > 0 ? "gana" : a.recibe > 0 ? "empate" : "pierde", 0.9F, gana > 0 ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.NOTE_BLOCK_BASS.value());
-				Casino.premio(a.quien, JUEGO, gana, encima, Globo.GIRA);
+				Casino.premio(a.quien, JUEGO, a.total(), gana, encima, Globo.GIRA);
 			}
 			boolean nadie = this.numero == 0 && this.apuestas.stream().allMatch(a -> a.recibe == 0);
 			this.menus().forEach(m -> m.seguir("Sale el " + this.numero + ". " + (nadie ? "Hoy cobro yo." : "Hagan sus apuestas."), false));

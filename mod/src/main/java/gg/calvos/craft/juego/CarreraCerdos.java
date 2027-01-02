@@ -209,7 +209,7 @@ final class CarreraCerdos {
 			APUESTAS.remove(a);
 			MesasCasino.pista().quitar(a.quien);
 		} else {
-			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, MesasCasino.pista().enMeta(), Globo.GIRA);
+			Casino.premio(a.quien, JUEGO, a.monedas, a.recibe - a.monedas, MesasCasino.pista().enMeta(), Globo.GIRA);
 		}
 	}
 
@@ -733,7 +733,7 @@ final class CarreraCerdos {
 				}
 				SonidoSuerte.sonar(j.position(), a.quien, "mesas." + (a.recibe > 0 ? "gana" : "pierde"), 0.9F, 1, a.recibe > 0 ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.NOTE_BLOCK_BASS.value(), 8, 0);
 			}
-			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, donde, Globo.GIRA);
+			Casino.premio(a.quien, JUEGO, a.monedas, a.recibe - a.monedas, donde, Globo.GIRA);
 		}
 		for (ServerPlayer j : cerca) {
 			if (de(j.getUUID()) == null) {
