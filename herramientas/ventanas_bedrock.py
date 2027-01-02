@@ -387,11 +387,14 @@ def perfil():
         return si_hay([
             {"recorte": {"type": "panel", "size": ["100% - 5px", "100% - 5px"], "clips_children": True, "layer": 1, "controls": [
                 DEL_BOTON, {"foto": {"type": "image", "size": ["320%y", "100%"], **en("center"), "layer": 1, "bindings": [vista(foto_, "#texture")]}},
-                {"velo": imagen("velo", ("100%", 34 if grande else 28), **en("bottom_middle"), layer=2, keep_ratio=False)}]}},
+                {"velo": imagen("velo", ("100%", 40 if grande else 34), **en("bottom_middle"), layer=2, keep_ratio=False)}]}},
             *pulsar("orla", "orla_encima", "orla_pulsada", size=list(hueco_), layer=4), bolita,
             {"dibujo": dibujo(figura, **en("bottom_left", 6, -5))},
-            {"nombre": nombre(1.0 if grande else 0.8, x, -14 if grande else -12, f"100% - {x + 5}px", **en("bottom_left", x, -14 if grande else -12))},
-            {"detalle": {**detalle(x, 0, f"100% - {x + 4}px", **en("bottom_left", x, -6 if grande else -5), color=CLARO), "font_scale_factor": 0.75 if grande else 0.68}},
+            # La explicación sigue debajo si no cabe en una línea, y el nombre sube.
+            {"letras": {"type": "stack_panel", "orientation": "vertical", "size": [f"100% - {x + 4}px", "100%c"], **en("bottom_left", x, -5 if grande else -4), "layer": 5, "controls": [
+                {"arriba": {"type": "panel", "size": ["100%", 10 if grande else 8], "controls": [DEL_BOTON, {"nombre": nombre(1.0 if grande else 0.8, 0, 0, "100%")}]}},
+                {"debajo": {"type": "panel", "size": ["100%", "100%c"], "controls": [DEL_BOTON, {"detalle": {
+                    **detalle(0, 0, "100%", 18, size=["100%", "default"], text_alignment="left", **en("top_left"), color=CLARO), "font_scale_factor": 0.75 if grande else 0.68}}]}}]}},
             apagada,
         ])
 
