@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from animador import Figura, M
+from animador import Figura, M, recorre
 from esculpir_esbirros import NUCA, PIEZAS, PUNTA, pieza
 from modelador import RES
 
@@ -97,11 +97,11 @@ def alcaide():
         (0.8, {"bola": bola(-195, 18)}, "lineal"),
         (0.95, {"torso": (10, 6, -2), "@mano_a": dict(en=(-20, 58, 4)), "mango": M(86, 40, 0), "bola": bola(-270, 32), "mandibula": (-10, 0, 0)}, "lineal"),
         (1.08, {"bola": bola(-330, 14)}, "lineal"),
-        (1.2, {"cadera": dict(sitio=(0, 0.6, 4.2), giro=(5, 0, 0)), "torso": (20, 22, 3), "cabeza": (2, -16, 0), "@mano_a": dict(en=(-17, 59, 9)), "mango": M(96, 0, 0), "bola": bola(-360, -6), "@mano_b": dict(en=(25, 32, -10)), "puerta": M(-8, -34, -14), "@pie0": (0, 6, -5), "mandibula": (-20, 0, 0)}),
-        (1.3, {"@mano_a": dict(en=(-16, 60, 2)), "mango": M(80, 0, 0), "bola": bola(-360, 84), "torso": (12, 14, 2), "@pie0": (0, 4, -6)}, "golpe"),
-        (1.37, {"@mano_a": dict(en=(-15, 54, -16)), "mango": M(30, 0, 0), "bola": bola(-360, 148), "torso": (-8, 0, 0), "@pie0": (0, 1, -7)}, "lineal"),
-        (1.44, {"@mano_a": dict(en=(-12, 34, -29)), "mango": M(-6, 0, 0), "bola": bola(-360, 196), "torso": (-26, -8, 0)}, "lineal"),
-        (1.5, {**clavado, "mandibula": (-22, 0, 0)}, "frena"),
+        (1.2, {"cadera": dict(sitio=(0, 0.6, 4.2), giro=(5, 0, 0)), "torso": (20, 22, 3), "cabeza": (2, -16, 0), "@mano_a": dict(en=(-17, 59, 9), codo=(-0.5, -0.3, 1)), "mango": M(96, 0, 0), "bola": bola(-360, -6), "@mano_b": dict(en=(25, 32, -10)), "puerta": M(-8, -34, -14), "@pie0": (0, 6, -5), "mandibula": (-20, 0, 0)}),
+        (1.3, {"@mano_a": dict(en=(-16, 60, 2), codo=(-0.7, 0.1, 0.8)), "mango": M(80, 0, 0), "bola": bola(-360, 84), "torso": (12, 14, 2), "@pie0": (0, 4, -6)}, "golpe"),
+        (1.37, {"@mano_a": dict(en=(-15, 54, -16), codo=(-0.9, 0.1, 0.4)), "mango": M(30, 0, 0), "bola": bola(-360, 148), "torso": (-8, 0, 0), "@pie0": (0, 1, -7)}, "lineal"),
+        (1.44, {"@mano_a": dict(en=(-12, 34, -29), codo=(-0.9, -0.3, 0.1)), "mango": M(-6, 0, 0), "bola": bola(-360, 196), "torso": (-26, -8, 0)}, "lineal"),
+        (1.5, {**clavado, "mandibula": (-22, 0, 0), "@mano_a": dict(clavado["@mano_a"], codo=(-0.5, -0.3, 1))}, "frena"),
         (1.66, {"cadera": dict(sitio=(0, -2.4, -3.4), giro=(-4, 0, 0)), "torso": (-31, -12, 0), "cabeza": (17, 8, 0)}),
         (1.9, clavado)],
         marcas={"golpe": 1.5}, entra=0.16, ondas=0.3, mirada=0.3)
@@ -183,7 +183,7 @@ def saetera():
     f.onda("capa1", "gx", 3.2, 0.42).onda("capa1", "gz", 2.2, 0.31, 0.3).onda("capa0", "gx", 1.2, 0.42, 0.18)
 
     # Tira: se pone de lado, con la flecha junto a la mejilla, tensa, aguanta y suelta. Luego se lleva la mano a la espalda y coge otra.
-    codo = {"lado": (-1, 0.1, 0.3), "tenso": (-0.6, 0.6, -0.5), "espalda": (-0.9, 0.6, 0.3)}
+    codo = {"lado": (-1, 0.1, 0.3), "tenso": (-0.6, 0.6, -0.5), "fuera": (-1, 0.2, 0.1), "espalda": (-0.9, 0.6, 0.3)}
 
     def tiro(grados, pecho, mano):
         """@param grados lo que sube la flecha @param pecho el torso tenso @param mano dónde queda la que sujeta el arco"""
@@ -194,6 +194,12 @@ def saetera():
         l = tiro(grados, pecho, mano)
         mano, hacia = np.array(mano, float), np.array((0, np.sin(np.radians(grados)), -np.cos(np.radians(grados))))
         suelta = mano - hacia * (NUCA + 12.5)
+        retrocede = suelta - hacia * 5 - (3, 0, 0)
+        # De la cuerda al carcaj, la mano pasa por encima del hombro: si pasara pegada a él, el codo cambiaría de lado de golpe.
+        o, r, _ = f.poner({"cadera": (0, 28, 0), "torso": np.add(pecho, (4, 6, 5))}, {"cadera": np.array((0, -2.8, 0.6))})["torso"]
+        sube, carcaj = [(-9, 25, -12), (-14, 31, -3), (-11, 31, 7)], (2, 23, 11.5)
+        va = recorre("torso", [(1.17, r.T @ (retrocede - o)), (1.26, sube[0]), (1.33, sube[1]), (1.4, sube[2]), (1.5, carcaj)])
+        vuelve = recorre("torso", [(1.56, carcaj), (1.65, sube[2]), (1.71, sube[1]), (1.77, sube[0]), (1.85, (0, 13, -14))])
         otra = {"@mano_b": dict(en=(-3, 37, -20)), "arco": M(grados * 0.3, 0, 0), "@mano_a": dict(codo=codo["lado"])}
         f.gesto(nombre, [
             (0, {"flecha": dict(talla=1.0), **tensa(0)}),
@@ -202,13 +208,14 @@ def saetera():
             (1.06, {**l, **tensa(12.5), "cadera": dict(sitio=(0, -2.8, 0.6), giro=(0, 28, 0)), "torso": (pecho[0] + 1, pecho[1] + 3, pecho[2] + 1), "flecha": dict(talla=1.0)}),
             (1.1, {**tensa(0), "flecha": dict(talla=0.01)}, "salta"),
             (1.15, {**tensa(-2.4), "@mano_b": dict(en=mano + (0, 1.4, -0.5)), "arco": M(grados + 9, 0, 0), "torso": (pecho[0] + 4, pecho[1] + 6, pecho[2] + 5), "mandibula": (-22, 0, 0)}, "frena"),
-            (1.21, tensa(1.3)), (1.27, {**tensa(-0.6), "arco": M(grados - 3, 0, 0)}), (1.34, tensa(0)),
+            (1.21, tensa(1.3)), (1.27, {**tensa(-0.6), "arco": M(grados - 3, 0, 0), "@mano_a": dict(codo=codo["fuera"])}), (1.34, tensa(0)),
             (1.5, {**l, "torso": (4, 14, 0), "cabeza": (0, -36, 6), "arco": M(-16, 0, -6), "@mano_b": dict(en=(9, 33, -20)), "@mano_a": dict(codo=codo["espalda"])}),
-            (1.78, {"flecha": dict(talla=0.01)}), (1.8, {"flecha": dict(talla=1.0), **otra, "arco": M(-6, 0, -3), "torso": (0, 0, 0), "cabeza": (4, -16, 0)}),
+            (1.56, {"@mano_a": dict(codo=codo["espalda"])}), (1.71, {"@mano_a": dict(codo=codo["fuera"])}),
+            (1.83, {"flecha": dict(talla=0.01)}), (1.85, {"flecha": dict(talla=1.0), **otra, "arco": M(-6, 0, -3), "torso": (0, 0, 0), "cabeza": (4, -16, 0)}),
             (2.1, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "@mano_b": (0, 0, 0), "arco": (0, 0, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0), "mandibula": (0, 0, 0)})],
             marcas={"golpe": 1.1}, entra=0.14, ondas=0.6, mirada=0.35,
-            agarra={"mano_a": [(0, "nuca", (0, 0, 0), 0.0), (0.28, "nuca", (0, 0, 0), 1.0), (1.095, "nuca", (0, 0, 0), 1.0), (1.1, None, suelta, 1.0), (1.17, None, suelta - hacia * 5 - (3, 0, 0), 1.0), (1.29, "torso", (-15, 21, 5), 1.0), (1.4, "torso", (-9, 25, 12), 1.0), (1.49, "torso", (2, 23, 11.5), 1.0),
-                               (1.56, "torso", (2, 23, 11.5), 1.0), (1.64, "torso", (-9, 25, 12), 1.0), (1.71, "torso", (-15, 20, 3), 1.0), (1.8, "nuca", (0, 0, 0), 1.0), (2.1, "nuca", (0, 0, 0), 0.0)]})
+            agarra={"mano_a": [(0, "nuca", (0, 0, 0), 0.0), (0.28, "nuca", (0, 0, 0), 1.0), (1.095, "nuca", (0, 0, 0), 1.0), (1.1, None, suelta, 1.0), (1.17, None, retrocede, 1.0), *va[1:], *vuelve[:-1],
+                               (1.85, "nuca", (0, 0, 0), 1.0, "lineal"), (2.1, "nuca", (0, 0, 0), 0.0)]})
 
     dispara("apunta", 0, (-3, 46, 0), (-10.5, 39, -24))
     dispara("lluvia", 56, (0, 46, 14), (-10.5, 55, -14))
@@ -216,7 +223,8 @@ def saetera():
     l = tiro(0, (-5, 18, 0), (-10.5, 39, -19))
     f.gesto("rafaga", [(0, {**l, **tensa(0), "flecha": dict(talla=0.01), "mandibula": (-16, 0, 0)}), (0.05, {**tensa(-1.6), "arco": M(7, 0, 0), "torso": (-2, 13, 2), "@mano_b": dict(en=(-10.5, 40.2, -18))}, "frena"), (0.09, {"flecha": dict(talla=0.01)}), (0.1, {"flecha": dict(talla=1.0), **tensa(0)}),
                        (0.21, {**l, **tensa(11)}), (0.245, {**tensa(11), "flecha": dict(talla=1.0)}), (0.25, {**l, **tensa(0), "flecha": dict(talla=0.01), "mandibula": (-16, 0, 0)}, "salta")],
-            bucle=True, entra=0.05, ondas=0.6, mirada=0.4, agarra={"mano_a": ("nuca", (0, 0, 0))})
+            bucle=True, entra=0.05, ondas=0.6, mirada=0.4,
+            agarra={"mano_a": [(0, "arco", (0, 0, NUCA + 11), 1.0), (0.1, "nuca", (0, 0, 0), 1.0), (0.245, "nuca", (0, 0, 0), 1.0), (0.25, "arco", (0, 0, NUCA + 11), 1.0)]})
     # El salto lo sube el servidor; aquí encoge las piernas y se estira para caer.
     dobla = lambda a, b: {"muslo0": (a, 0, 4), "cana0": (-a * 1.5, 0, 0), "pie0": (a * 0.3 - 20, 0, 0), "muslo1": (b, 0, -4), "cana1": (-b * 1.5, 0, 0), "pie1": (b * 0.3 - 20, 0, 0)}
     recto = {h + k: (0, 0, 0) for h in ("muslo", "cana", "pie") for k in "01"}
