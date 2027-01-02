@@ -185,8 +185,11 @@ final class PanelVestidor {
 		}
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
 		switch (d) {
-			case CASILLA_TITULO -> elegir(p, eligiendo == VestidorClic.TITULO ? NADA : VestidorClic.TITULO);
-			case CASILLA_AURA -> elegir(p, eligiendo == VestidorClic.AURA ? NADA : VestidorClic.AURA);
+			case CASILLA_TITULO, CASILLA_AURA -> {
+				int que = d == CASILLA_TITULO ? VestidorClic.TITULO : VestidorClic.AURA;
+				Recipiente.cerrarLibro(p, e);
+				elegir(p, eligiendo == que ? NADA : que);
+			}
 			case CERRAR -> elegir(p, NADA);
 			case TODOS -> coleccion("titulos");
 			default -> {

@@ -204,7 +204,7 @@ public final class Invitados {
 		}
 		if (!seguro) {
 			Ventanas.abrir(
-				j, "&l¿Te ha invitado " + nombre + "?", true, DialogAction.CLOSE, List.of(texto("&fCuando juegues &e" + HORAS + " horas&f, recibiréis el premio &b" + nombre + "&f y tú. Después no podrás elegir a otra persona.")), List.of(),
+				j, "&l¿Te ha invitado " + nombre + "?", true, DialogAction.CLOSE, List.of(texto("&fCuando juegues &e" + HORAS + " horas&f, &b" + nombre + "&f y tú recibiréis el premio. Si confirmas, ya no podrás elegir a otra persona.")), List.of(),
 				List.of(principal(boton("&aSí, confirmar", null, 150, orden(DECIR + " " + quien + " confirmar"))), boton("&fElegir a otro jugador", null, 150, orden(DECIR))), null, 2
 			);
 			return;

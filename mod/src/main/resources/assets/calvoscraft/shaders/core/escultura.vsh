@@ -28,7 +28,8 @@ layout(location = 5) out vec2 texCoord0;
 void main() {
     // Lo mismo que core/item.vsh, pero la escultura está guardada: aquí se gira (TextureMat) y se mueve (ModelOffset) antes de calcular la niebla y la luz.
     vec3 sitio = (TextureMat * vec4(Position, 1.0)).xyz + ModelOffset;
-    vec3 rumbo = mat3(TextureMat) * Normal;
+    // Una pieza que se encoge o se estira lleva ahí también su tamaño, que no debe cambiar la luz.
+    vec3 rumbo = mat3(TextureMat) * Normal / length(TextureMat[0].xyz);
     gl_Position = ProjMat * ModelViewMat * vec4(sitio, 1.0);
 
     sphericalVertexDistance = fog_spherical_distance(sitio);

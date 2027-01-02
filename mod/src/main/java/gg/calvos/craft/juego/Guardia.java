@@ -35,7 +35,7 @@ final class Guardia extends Oleadas {
 	/** Cada cuánto se trae al centro a las últimas criaturas de una oleada. */
 	private static final int ACERCA = 15 * 20;
 	/** Lo que se cobra por cada oleada superada, hasta la quinta, y por cuánto se multiplica en grupo. */
-	private static final int POR_OLEADA = 15, EN_GRUPO = 2;
+	private static final int POR_OLEADA = 8, EN_GRUPO = 2;
 	/** Con qué nombre se guardan las marcas: en grupo es más fácil llegar lejos, porque quien cae vuelve. */
 	static final String A_SOLAS = "guardia", JUNTOS = "guardia_grupo";
 	private static final String CAPITAN = "Capitán enemigo";

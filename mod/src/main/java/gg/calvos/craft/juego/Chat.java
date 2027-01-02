@@ -51,7 +51,7 @@ public final class Chat {
 	);
 
 	/** Lo que se destaca con una banda de color detrás de la línea, por su icono. Son los avisos para todos y lo que va dirigido a quien lo lee: si se destacara todo, no destacaría nada. */
-	private static final Map<String, Integer> BANDAS = Map.of("evento", 0x2B5C9E, "obra", 0xB27415, "nuevo", 0x23824A, "lugar", 0x23824A, "novedades", 0x23824A, "reinicio", 0xD23B42, "mencion", 0x6443C4);
+	private static final Map<String, Integer> BANDAS = Map.of("evento", 0x2B5C9E, "obra", 0xB27415, "nuevo", 0x23824A, "lugar", 0x23824A, "novedades", 0x23824A, "reinicio", 0xD23B42, "actualizacion", 0xB26A0C, "mencion", 0x6443C4);
 
 	/** Los últimos en aparecer en el chat, del más antiguo al más reciente, y su color. */
 	private static final Map<String, Integer> RECIENTES = new LinkedHashMap<>(16, 0.75F, true);
@@ -99,6 +99,11 @@ public final class Chat {
 		return habla(Component.translatableWithFallback("calvoscraft.cara." + quien, ""), Component.empty(), Component.literal(ivy ? "Ivy" : Vecinos.nombre(quien)).withColor(ivy ? 0xE79BFF : 0xFFD76A), frase);
 	}
 
+	/** Ivy con el casco puesto, sobre una banda del color de la cinta de obra. Solo para las actualizaciones ({@link Reinicio}). */
+	static MutableComponent deObras(Component frase) {
+		return Component.empty().append(habla(Component.translatableWithFallback("calvoscraft.cara.obras", "§6§lCC §7» "), Component.empty(), Component.literal("Ivy").withColor(0xFFD76A), frase));
+	}
+
 	public static MutableComponent jugador(ServerPlayer j, Component texto) {
 		return habla(cara(j), Caprichos.titulo(j.getUUID()), nombre(j), Component.empty().withColor(0xFFFFFF).append(texto));
 	}
@@ -121,9 +126,10 @@ public final class Chat {
 		return Component.translatableWithFallback("calvoscraft.cara", "", dibujo(j));
 	}
 
-	/** «Launcher CalvosCraft» con su icono, para la lista de jugadores de quien no tiene el modpack. */
+	/** «Launcher CalvosCraft» o «Minecraft Bedrock», con su icono, para la lista de jugadores de quien no tiene el modpack. */
 	static Component letrero(ServerPlayer j) {
-		return Acceso.conLauncher(j) ? Component.translatableWithFallback("calvoscraft.chat.letrero", "").withStyle(s -> s.withColor(0xFFFFFF).withoutShadow()) : Component.empty();
+		String cual = Bedrock.es(j) ? "letrero_bedrock" : Acceso.conLauncher(j) ? "letrero" : null;
+		return cual == null ? Component.empty() : Component.translatableWithFallback("calvoscraft.chat." + cual, "").withStyle(s -> s.withColor(0xFFFFFF).withoutShadow());
 	}
 
 	/** El escudo de quien administra, delante de su nombre; de los demás, nada. */
@@ -222,6 +228,8 @@ public final class Chat {
 				}
 				m = fondo.append(m.withStyle(Style::withoutShadow));
 			}
+		} else if (c.getContents() instanceof TranslatableContents t && t.getKey().equals("calvoscraft.cara.obras")) {
+			m = Component.empty().append(banda("actualizacion")).append(banda("actualizacion")).append(m.withStyle(Style::withoutShadow));
 		} else if (c.getContents() instanceof TranslatableContents t && t.getArgs().length > 0) {
 			Object[] partes = Arrays.stream(t.getArgs()).map(a -> a instanceof Component x ? vestir(x) : a).toArray();
 			if (t.getKey().startsWith("calvoscraft.chat.")) {

@@ -125,7 +125,7 @@ final class MenuJuegos {
 				botones.add(Ventanas.principal(Viajes.estaEnCasa(j) ? boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))
 					: boton("&a&lIr a la ciudad y participar", "&7Espera cinco segundos sin moverte", ANCHO, orden("/juegos participar"))));
 			} else if (!Juegos.acabada()) {
-				botones.add(Ventanas.principal(boton("&a&lVer la partida", Juegos.porElRecord() || Juegos.deGuardia() ? "&7Volando sobre el escenario" : "&7Volando sobre el escenario y con tomates", ANCHO, orden("/juegos participar"))));
+				botones.add(Ventanas.principal(boton("&a&lVer la partida", "&7Desde la grada" + (Juegos.porElRecord() || Juegos.deGuardia() ? "" : " y con tomates"), ANCHO, orden("/juegos participar"))));
 			}
 		}
 		if (j.getUUID().equals(Marcador.campeon()) && Caprichos.Clase.TITULO.puesto(j.getUUID()) != Marcador.MAQUINA) {
@@ -195,7 +195,7 @@ final class MenuJuegos {
 		}
 		botones.add(Ventanas.con(boton("clock", "&a" + Contrarreloj.NOMBRE, "&fPor los tejados o en barca\n&aCuando quieras", MEDIO, orden("/contrarreloj")), "figura=" + Contrarreloj.FIGURA));
 		botones.add(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion"))));
-		botones.add(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))));
+		botones.add(Ventanas.avisa(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))), Perfil.hayEvento()));
 		Ventanas.abrir(
 			j, TITULO, true, DialogAction.CLOSE,
 			List.of(

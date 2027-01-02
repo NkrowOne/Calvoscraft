@@ -135,6 +135,8 @@ public final class Comandos {
 			literal("misiones")
 				.executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j)))
 				.then(literal("recados").executes(c -> con(c, (j, x) -> Recados.lista(j))))
+				.then(literal("empezar").executes(c -> enCiudad(c, Lance::aceptar)))
+				.then(literal("luego").executes(c -> enCiudad(c, Lance::luego)))
 				.then(literal("camino").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.camino(j, StringArgumentType.getString(c, "vecino"))))))
 				.then(literal("entregar").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.entregar(j, StringArgumentType.getString(c, "vecino"))))))
 				.then(literal("aceptar").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.aceptar(j, StringArgumentType.getString(c, "vecino"))))))

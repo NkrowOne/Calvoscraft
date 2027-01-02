@@ -185,7 +185,7 @@ final class MenuMochila extends Botonera {
 			this.contestar(Compras.quedaran(this.jugador, precio));
 		} else {
 			this.armado = null;
-			this.contestar(hacer.apply(this.jugador));
+			this.unaVez(() -> this.contestar(hacer.apply(this.jugador)));
 		}
 	}
 

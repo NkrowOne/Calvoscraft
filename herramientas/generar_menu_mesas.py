@@ -158,7 +158,7 @@ def elegida(alto):
     l.caja(0.2, 0.8, 35.2, alto + 0.6, 6.3, HILO)
     im = l.lista()
     dentro = Lienzo(*marco)
-    dentro.caja(1.4, 2, 32.8, alto - 1.8, 5.1, BLANCO)
+    dentro.caja(1, 1.6, 33.6, alto - 1, 5.5, BLANCO)
     im.putalpha(Image.fromarray((np.asarray(im.getchannel("A")).astype(int) * (255 - np.asarray(dentro.lista().getchannel("A"))) // 255).astype("uint8")))
     return im
 
@@ -260,49 +260,67 @@ def rojos():
     return {int(v) for v in leer("MesaRuleta", "ROJOS").split(",")}
 
 
-def casilla(l, x, y, w, h, c):
-    l.caja(x, y, w, h, 6, HILO)  # las esquinas, como las del contorno del modpack
+def casilla(l, x, y, w, h, c, borde=HILO):
+    l.caja(x, y, w, h, 6, borde)  # las esquinas, como las del contorno del modpack
     l.caja(x + 0.6, y + 0.6, w - 1.2, h - 1.2, 5.4, tono(tuple(min(255, round(v * 1.18 + 6)) for v in c), c, y, y + h))
+
+
+#: El tapete: cada docena es un bloque de tres números por fila, con su botón pegado debajo. Las mismas medidas que en MenuRuleta.java: dónde empieza, lo que avanza cada bloque y cada número, y lo que mide.
+BLOQUE, NUMERO, FILA = (9, 54), (17, 16.2), (36, 18, 17.2)
+DOCENAS, SENCILLAS_Y = (109, 50.2, 20.8), (133, 20.8)
+#: El verde de los botones, más claro que el del paño.
+BOTON = (22, 98, 66)
+#: Par, rojo, negro e impar en el orden del tapete: su nombre, su color, dónde empieza y lo que mide. Delante va el cero.
+CERO = ("0", VERDE, 9, 16.2)
+SENCILLAS = tuple((t, c, 26 + 35.5 * k, 34.7) for k, (t, c) in enumerate((("Par", BOTON), ("Rojo", ROJO), ("Negro", NEGRO), ("Impar", BOTON))))
+
+
+def numero(l, x, y, c):
+    """Sin filo dorado: así destacan las docenas, que sí lo llevan."""
+    casilla(l, x, y, NUMERO[1], FILA[2], c, tuple(min(255, round(v * 1.5 + 30)) for v in c))
 
 
 def ruleta():
     l = Lienzo(-4, 33, 184, 188)
     cuerpo(l)
-    l.caja(4, 34.3, 168, 91.2, 5, tono(PANO, PANO2, 34, 125))
-    for n in range(1, 37):
-        c, f = (n - 1) % 9, (n - 1) // 9
-        x, y = 7.4 + 18 * c, 35.6 + 18 * f
-        casilla(l, x, y, 17.2, 16.6, ROJO if n in rojos() else NEGRO)
-        l.texto(str(n), x + 8.6, y + 11.4, 8.8, BLANCO, "ms")
-    casilla(l, 7.4, 107.6, 17.2, 16.6, VERDE)
-    l.texto("0", 16, 119, 8.8, BLANCO, "ms")
-    for k, (t, c) in enumerate(SENCILLAS):
-        casilla(l, 25.4 + 36 * k, 107.6, 35.2, 16.6, c)
-        l.texto(t, 25.4 + 36 * k + 17.6, 118.6, 7.6, BLANCO, "ms")
+    l.caja(4, 34, 168, 122, 8, HILO)
+    l.caja(4.6, 34.6, 166.8, 120.8, 7.4, tono(PANO, PANO2, 34, 156))
+    raya = (*HILO, 170)
+    for k in (1, 2):
+        l.caja(6.85 + BLOQUE[1] * k, 34.6, 0.5, 96.8, 0, raya)
+    l.caja(4.6, 131.2, 166.8, 0.5, 0, raya)
+    for n in range(36):
+        x, y = BLOQUE[0] + BLOQUE[1] * (n // 12) + NUMERO[0] * (n % 3), FILA[0] + FILA[1] * (n % 12 // 3)
+        numero(l, x, y, ROJO if n + 1 in rojos() else NEGRO)
+        l.texto(str(n + 1), x + NUMERO[1] / 2, y + 11.9, 8.8, BLANCO, "ms")
     for k in range(3):
-        casilla(l, 7.4 + 54 * k, 140, 53.2, 16.6, PANO2)
-        l.texto(f"Del {12 * k + 1} al {12 * k + 12}", 7.4 + 54 * k + 26.6, 151, 7.6, BLANCO, "ms")
+        x = BLOQUE[0] + BLOQUE[1] * k
+        casilla(l, x, *DOCENAS, BOTON)
+        l.texto(f"Del {12 * k + 1} al {12 * k + 12}", x + DOCENAS[1] / 2, DOCENAS[0] + 13.4, 8.6, BLANCO, "ms")
+    for t, c, x, w in (CERO, *SENCILLAS):
+        casilla(l, x, SENCILLAS_Y[0], w, SENCILLAS_Y[1], c)
+        l.texto(t, x + w / 2, SENCILLAS_Y[0] + 13.4, 8.6, BLANCO, "ms")
     selector(l, 158, 7.6, 6.6, 16.6)
     madera(l, 176.4, 18)
     return l.lista()
 
 
-#: Rojo, negro, par e impar en el orden del tapete.
-SENCILLAS = (("Par", PANO2), ("Rojo", ROJO), ("Negro", NEGRO), ("Impar", PANO2))
-
-
-def tapada(c, ancho=17.2, y=0.6):
-    """La misma casilla sin su nombre, para escribirlo apartado de la ficha. @param y lo que baja dentro de su píxel, para caer justo encima"""
-    l = Lienzo(0, 0, math.ceil(ancho + 0.4), 18)
-    casilla(l, 0.4, y, ancho, 16.6, c)
+def tapada(ancho, alto, c, x=0.0, borde=HILO):
+    """La misma casilla sin su nombre, para escribirlo apartado de la ficha. @param x lo que se corre dentro de su píxel, para caer justo encima"""
+    l = Lienzo(0, 0, math.ceil(x + ancho), math.ceil(alto))
+    if borde:
+        casilla(l, x, 0, ancho, alto, c)
+    else:
+        numero(l, x, 0, c)
     return l.lista()
 
 
-def con_ficha():
+def con_ficha(c=(255, 244, 214), borde=HILO):
+    """La ficha que lleva escrito lo que hay puesto: clara la que se está poniendo, dorada la que ya está en la mesa."""
     l = Lienzo(0, 0, 11, 11)
     l.disco(5.5, 5.9, 5.2, (0, 0, 0, 120))
-    l.disco(5.5, 5.3, 5.2, HILO)
-    l.disco(5.5, 5.3, 4.5, (255, 244, 214))
+    l.disco(5.5, 5.3, 5.2, borde)
+    l.disco(5.5, 5.3, 4.5, c)
     return l.lista()
 
 
@@ -377,11 +395,13 @@ def en_bedrock():
 
 # --- Las letras ------------------------------------------------------------------------------------------------------------------
 
+#: A qué altura va la ficha en cada fila del tapete: las cuatro de números, las docenas y las sencillas.
+FICHAS_Y = (42, 60, 78, 96, DOCENAS[0] + 9, SENCILLAS_Y[0] + 9)
 TEXTOS = [
     ("mesas_crupier", 7, 45.6), ("mesas_tu", 7, 90.6), ("mesas_total_a", 9, 59.8), ("mesas_total_b", 9, 104.8), ("mesas_banda", 8.4, 135),
     *((f"mesas_lista{n}", 7, 149.6 + 12.6 * n) for n in range(4)), ("mesas_pie", 7.4, 207.9), ("mesas_pie_chico", 6, 207.4),
-    *((f"mesas_ficha{f}", 5.4, y + 13) for f, y in enumerate((35.6, 53.6, 71.6, 89.6, 107.6, 140))), *((f"mesas_numero{f}", 6.4, 42.5 + 18 * f) for f in range(5)),
-    ("mesas_salidos", 7.4, 188), ("mesas_docena", 6.6, 150.6), ("mesas_sencilla", 6.8, 118.2), *((f"mesas_paga{f}", 12, 49 + 36 * f) for f in range(2)), *((f"mesas_gana{f}", 5.8, 56 + 36 * f) for f in range(2)),
+    *((f"mesas_ficha{f}", 5.4, y + 7) for f, y in enumerate(FICHAS_Y)), *((f"mesas_numero{f}", 6.4, FILA[0] + FILA[1] * f + 7.1) for f in range(4)),
+    ("mesas_salidos", 7.4, 188), ("mesas_docena", 7, DOCENAS[0] + 7.9), ("mesas_sencilla", 7, SENCILLAS_Y[0] + 7.9), *((f"mesas_paga{f}", 12, 49 + 36 * f) for f in range(2)), *((f"mesas_gana{f}", 5.8, 56 + 36 * f) for f in range(2)),
     ("mesas_llevas", 7.4, 118.6), ("mesas_detalle0", 6.4, 149.6), ("mesas_detalle1", 6.4, 157), ("mesas_detalle2", 6.8, 168.6), ("mesas_detalle3", 11, 169.6), ("mesas_detalle4", 5.6, 182.4), ("mesas_detalle5", 5.6, 189),
 ]
 
@@ -399,9 +419,9 @@ def main():
         "fichas_medio": pieza(fichas_medio(), 5, 139, "fichas_medio"), "elegida_medio": [sola(elegida(49), 140, "elegida_medio")],
         "renglon": [pieza(renglon(n), 5, 140, f"renglon{n}") for n in range(4)],
         "ruleta": pieza(ruleta(), -4, 33, "ruleta"), "elegida": [sola(elegida(16.6), 157, "elegida")], "reloj_ruleta": pieza(reloj(151, 176, False), 151, 176, "reloj_b"),
-        "tapada": [[sola(tapada(c), y, f"tapada{f}{k}") for k, c in enumerate((VERDE, ROJO, NEGRO))] for f, y in enumerate((35, 53, 71, 89, 107))],
-        "tapada_docena": [sola(tapada(PANO2, 53.2, 0), 140, "tapada_docena")], "tapada_sencilla": [sola(tapada(c, 35.2), 107, f"tapada_sencilla{k}") for k, (_, c) in enumerate(SENCILLAS)],
-        "ficha": [sola(con_ficha(), y, f"ficha{f}") for f, y in enumerate((42, 60, 78, 96, 114, 146))],
+        "tapada": [[sola(tapada(NUMERO[1], FILA[2], c, borde=None), FILA[0] + FILA[1] * f, f"tapada{f}{k}") for k, c in enumerate((ROJO, NEGRO))] for f in range(4)],
+        "tapada_docena": [sola(tapada(*DOCENAS[1:], BOTON), DOCENAS[0], "tapada_docena")], "tapada_sencilla": [sola(tapada(w, SENCILLAS_Y[1], c, x % 1), SENCILLAS_Y[0], f"tapada_sencilla{k}") for k, (_, c, x, w) in enumerate((CERO, *SENCILLAS))],
+        "ficha": [sola(con_ficha(), y, f"ficha{f}") for f, y in enumerate(FICHAS_Y)], "ficha_mesa": [sola(con_ficha(HILO, (122, 76, 22)), y, f"ficha_mesa{f}") for f, y in enumerate(FICHAS_Y)],
         "salido": [sola(salido(c), 178, f"salido{k}") for k, c in enumerate((VERDE, ROJO, NEGRO))],
         "carrera": pieza(carrera(), -4, 33, "carrera"), "marco_cerdo": [sola(marco(x), 34 + 36 * f, f"marco{f}{'b' if x else 'a'}") for f in range(2) for x in (0, 0.5)], "retrato": [sola(grande(i), 140, f"retrato{i}") for i in range(6)], "ganador": [sola(ganador(i), 176, f"ganador{i}") for i in range(6)],
         "fichas_arriba": pieza(fichas_arriba(), 5, 107, "fichas_arriba"), "elegida_arriba": [sola(elegida(16.6), 107, "elegida_arriba")], "reloj_carrera": pieza(reloj(151, 140, False), 151, 140, "reloj_c"),
@@ -458,8 +478,10 @@ if __name__ == "__main__":
         en(total("normal"), 0, 103, 48)
         en(total("natural"), 0, 103, 93)
         en(reloj(0, 0), 0, 151, 35)
-        en(tapada(ROJO), 1, 7, 35)
-        en(con_ficha(), 1, 14, 42)
+        en(tapada(NUMERO[1], FILA[2], ROJO, borde=None), 1, 9, 36)
+        en(con_ficha(), 1, 15, 42)
+        en(tapada(*DOCENAS[1:], BOTON), 1, 63, DOCENAS[0])
+        en(con_ficha(HILO, (122, 76, 22)), 1, 83, DOCENAS[0] + 9)
         en(elegida(16.6), 1, 7, 157)
         en(reloj(0, 0, False), 1, 151, 176)
         en(salido(ROJO), 1, 8, 178)

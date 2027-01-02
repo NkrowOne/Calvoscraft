@@ -794,7 +794,7 @@
 
 {"id": "piratear", "tema": "piratear la base de otro jugador",
  "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
- "respuesta": "Compra un aparato pirata en la Armería, entra en la base cuando su dueño esté conectado y escribe \"/base\". Si superas la prueba, de secuencia, pulso o reflejos, tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."},
+ "respuesta": "Compra un aparato pirata en la Armería por 850 monedas, entra en la base cuando su dueño esté conectado y escribe \"/base\". Si superas la prueba, de secuencia, pulso o reflejos, tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."},
 
 {"id": "me_piratean", "tema": "qué hacer si atacan o piratean tu base",
  "preguntas": ["me están pirateando la base", "me han pirateado la base", "están atacando mi base", "hay un intruso en mi base", "cómo sé si atacan mi base", "un pirata está en mi base", "me avisan si entran en mi base", "aviso de base atacada", "cómo echo a un pirata de mi base"],
@@ -876,7 +876,7 @@
 
 {"id": "online", "tema": "ver quién está conectado",
  "preguntas": ["quién está conectado", "ver los jugadores en línea", "cuánta gente hay conectada", "lista de jugadores", "cuántos jugadores hay conectados"],
- "respuesta": "Mantén pulsada la tecla Tab para ver quién está conectado. Con \"/ir\" puedes además reunirte con cualquiera.",
+ "respuesta": "Mantén pulsada la tecla Tab para ver quién está conectado y quién juega desde Bedrock. Con \"/ir\" puedes además reunirte con cualquiera.",
  "bedrock": "Abre el menú de pausa para ver quién está conectado. Con \"/ir\" puedes además reunirte con cualquiera."},
 
 {"id": "lleno", "tema": "cuántos jugadores caben",
@@ -974,6 +974,9 @@
 {"id": "carreras", "tema": "las carreras de cerdos",
  "preguntas": ["dónde están las carreras de cerdos", "cómo se apuesta en la carrera de cerdos", "apostar por un cerdo", "hay carreras", "cómo se llaman los cerdos", "quién es salchichón"],
  "respuesta": "En el jardín del Casino corren Torrezno, Salchichón, Doña Panceta, Lomo Plateado, Secreto Ibérico y Butifarra. Apuesta de 10 a 100 monedas en la taquilla. Si gana tu cerdo, recibes de 3 a 14 veces tu apuesta. Escribe \"/casino\"."},
+{"id": "carreras_cierre", "tema": "hasta cuándo se apuesta en las carreras",
+ "preguntas": ["por qué no puedo apostar por un cerdo", "apuestas cerradas", "hasta cuándo se puede apostar en la carrera", "cuándo se cierran las apuestas"],
+ "respuesta": "En las carreras de cerdos puedes apostar hasta cinco segundos antes de la salida. Después, un aviso indica que las apuestas están cerradas: espera a que termine esa carrera y apuesta en la siguiente."},
 {"id": "carreras_orden", "tema": "cuándo corren los cerdos y quién va primero",
  "preguntas": ["cuándo es la carrera de cerdos", "cuánto falta para la próxima carrera", "quién va ganando la carrera", "en qué puesto va mi cerdo", "cuál es mi cerdo en la carrera", "qué es la flecha sobre el cerdo"],
  "respuesta": "Las carreras salen una detrás de otra mientras haya alguien en el jardín del Casino. Arriba, en la pantalla, ves cuánto falta para la próxima y cómo va el tuyo. Cada cerdo lleva encima su puesto, y una flecha señala el que has elegido."},
@@ -1054,6 +1057,14 @@
 {"id": "misiones", "tema": "las misiones de los vecinos",
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],
  "respuesta": ["Busca a los vecinos con el signo «!» y haz clic en ellos: te darán una misión y monedas al terminarla. En \"/misiones\" ves cómo vas y dónde está cada uno. Cada lunes hay un capítulo nuevo de la historia semanal.", "Escribe \"/misiones\" y haz clic en el nombre de un vecino: una guía te llevará hasta él."]},
+
+{"id": "vecinos_gestos", "tema": "los gestos de los vecinos",
+ "preguntas": ["qué gestos hacen los vecinos", "por qué baila un vecino", "los vecinos reaccionan", "por qué se tapa los oídos un vecino", "cómo hago que un vecino salte", "los npc se mueven"],
+ "respuesta": "Salta o agáchate dos veces seguidas junto a un vecino y te imitará. Si tocas un instrumento a su lado, bailará o se tapará los oídos, según sus gustos. También reaccionan cuando compras o completas una misión."},
+
+{"id": "misiones_accion", "tema": "las pruebas de acción de las misiones",
+ "preguntas": ["cómo atrapo al zorro", "cómo atrapo al ladrón de la misión", "cómo toreo a la cabra", "cómo esquivo a la cabra de iker", "cómo vuelo entre los aros", "qué es el chorro de aire", "qué son los círculos dorados", "qué hago con los círculos rojos", "me persiguen los perros de la misión", "me persiguen las abejas", "qué son los corazones de la línea de arriba", "he fallado la prueba de la misión", "cómo empiezo la prueba de la misión", "he dicho que no a la prueba", "las cabras se comen la planta"],
+ "respuesta": ["En muchas misiones hay una prueba de acción. Al llegar, una tarjeta la explica y tú decides si empieza. Atrapa a los ladrones tocándolos, ve a los círculos dorados, aléjate de los rojos y golpea a la cabra solo cuando se maree.", "Para volar entre los aros, pisa el chorro de aire. Si fallas una prueba, la tarjeta vuelve a salir para repetirla. Los corazones de la línea superior son los intentos que te quedan."]},
 
 {"id": "misiones_hoy", "tema": "cuántas misiones de los vecinos hay cada día",
  "preguntas": ["cuántas misiones puedo hacer al día", "los vecinos no me dan más misiones", "cuándo hay más misiones", "no me deja hacer más misiones hoy", "cuántas misiones hay cada día", "por qué el vecino me espera mañana", "ya no hay más misiones"],
@@ -1143,11 +1154,14 @@
 
 {"id": "minijuegos_premio", "tema": "los premios de los Juegos del Calvo",
  "preguntas": ["cuánto se gana en los juegos del calvo", "qué dan por ganar una partida", "cuántas monedas da ganar un juego", "premio de los minijuegos", "cuántas monedas dan los juegos", "qué me llevo por quedar segundo en una partida"],
- "respuesta": "Ganar una partida da 200 monedas; quedar en segundo puesto, 140, y participar, 90. Entre dos jugadores, la mitad. El lunes, quien suma más puntos recibe 600 y un título."},
+ "respuesta": "Ganar una partida da 100 monedas; quedar en segundo puesto, 75, y participar, 50. Entre dos jugadores, la mitad. El lunes, quien suma más puntos recibe 400 y un título."},
 
 {"id": "votar_juego", "tema": "la votación del próximo juego",
  "preguntas": ["cómo se vota el próximo juego", "quién elige el juego", "cuándo es la próxima partida", "cuándo es la siguiente partida", "cada cuánto hay juegos", "convocar un juego", "puedo empezar yo una partida", "no ha salido el juego que voté", "cómo se elige el juego", "votar un juego"],
  "respuesta": ["El servidor propone tres juegos y sortea uno entre todos los votos: cuantos más votos tenga, más probable es que salga. Si votas, participas. En \"/juegos\" ves cuándo es la próxima votación.", "Las partidas se votan en \"/juegos\", donde ves cuánto falta. Hacen falta dos votos. Si no quieres esperar, empieza ahí mismo una guardia de la fortaleza, a solas o con amigos."]},
+
+{"id": "mirar_juego", "tema": "ver una partida desde la grada", "preguntas": ["cómo veo una partida", "ver un juego sin participar", "me han eliminado y quiero ver la partida", "cómo me siento en la grada", "cómo cambio de asiento en los juegos", "cómo me levanto del asiento", "para qué sirven los tomates"],
+ "respuesta": "Si hay una partida, escribe \"/juegos\" y elige Ver la partida: te sentarás en la grada. Agáchate para levantarte y haz clic derecho en otro asiento para cambiar. Si te eliminan, también vas allí, y casi siempre tendrás tomates para lanzar."},
 
 {"id": "jugar_solo", "tema": "jugar a los juegos sin compañía",
  "preguntas": ["puedo jugar a los juegos solo", "jugar yo solo a un minijuego", "hay algún juego para una persona", "a qué puedo jugar sin gente", "cómo bato el récord del menú del día", "batir el récord de simón dice"],
@@ -1166,9 +1180,9 @@
  "respuesta": "El pase VIP cuesta 2500 monedas y vale para siempre. Pídelo en la taquilla del Party Club Sahur o al portero. Tendrás bebidas gratis, piscina en la azotea, botellas con bengalas y turnos para pinchar en La Pista."},
 
 {"id": "cocteleria", "tema": "las bebidas del Party Club Sahur",
- "preguntas": ["qué bebidas hay en la coctelería", "cómo pido una bebida en la sala de fiestas", "qué hacen los combinados", "cuánto cuesta una bebida en la coctelería"],
- "respuesta": "Haz clic en una barra del Party Club Sahur y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar.",
- "bedrock": "Toca una barra del Party Club Sahur y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar."},
+ "preguntas": ["qué bebidas hay en la coctelería", "cómo pido una copa en la pista de baile", "la camarera sirve bebidas", "cómo hablo con la camarera", "cómo pido una bebida en la sala de fiestas", "qué hacen los combinados", "cuánto cuesta una bebida en la coctelería"],
+ "respuesta": "Haz clic en quien atiende una barra del Party Club Sahur, como la camarera de La Pista, y elige una copa. Cuesta 10 monedas y, durante un minuto y dentro del club, caminas más rápido, caes despacio, saltas más alto o brillas.",
+ "bedrock": "Toca a quien atiende una barra del Party Club Sahur, como la camarera de La Pista, y elige una copa. Cuesta 10 monedas y, durante un minuto y dentro del club, caminas más rápido, caes despacio, saltas más alto o brillas."},
 
 {"id": "mareo", "tema": "el mareo por beber muchas copas",
  "preguntas": ["por qué se me mueve la pantalla en el party club", "por qué estoy mareado", "cómo se quita el mareo", "por qué salen burbujas al beber", "qué pasa si bebo muchas copas", "mi personaje se mueve solo"],
@@ -1214,7 +1228,7 @@
 
 {"id": "guardia_premio", "tema": "el premio de la guardia",
  "preguntas": ["cuánto se gana en la guardia", "qué dan las oleadas", "monedas de la guardia", "premio de la guardia de la fortaleza"],
- "respuesta": "Ganas 15 monedas por cada oleada que superes, hasta la quinta; en grupo, 30 cada uno. Después, lo que cuenta es el récord."},
+ "respuesta": "Ganas 8 monedas por cada oleada que superes, hasta la quinta; en grupo, 16 cada uno. Después, lo que cuenta es el récord."},
 
 {"id": "guardia_amigos", "tema": "jugar la guardia con amigos",
  "preguntas": ["cómo invito a mis amigos a la guardia", "cuántos caben en la guardia", "me puedo unir a una guardia", "jugar a la guardia con un amigo"],
@@ -1250,7 +1264,7 @@
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
- "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos. Hacen falta tres personas; si no las hay, se espera 15 minutos. Jugar los tres da 300 monedas, y los tres primeros se llevan 1000, 700 y 500. Pulsa Participar."},
+ "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos. Hacen falta tres personas; si no las hay, se espera 15 minutos. Jugar los tres da 300 monedas, y el podio, 1000, 700 y 500. El chat avisa 30 minutos antes."},
 
 {"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
@@ -1386,8 +1400,8 @@
  "respuesta": "Tras cinco minutos sin moverte apareces como ausente en la lista de jugadores. Muévete y se te quita."},
 
 {"id": "reinicio", "tema": "a qué hora se reinicia el servidor",
- "preguntas": ["cuándo se reinicia el servidor", "por qué se ha reiniciado", "a qué hora es el reinicio", "se pierde algo con el reinicio"],
- "respuesta": "El servidor se reinicia cada día a las 6:00, hora peninsular, y vuelve en unos minutos. Un aviso en pantalla lo anuncia y tu progreso queda guardado."},
+ "preguntas": ["cuándo se reinicia el servidor", "por qué se ha reiniciado", "a qué hora es el reinicio", "se pierde algo con el reinicio", "por qué llevas casco"],
+ "respuesta": "El servidor se reinicia cada día a las 6:00, hora peninsular, y vuelve en unos minutos. Un aviso en pantalla lo anuncia y tu progreso queda guardado. Si es para instalar una actualización, me verás con el casco puesto."},
 
 {"id": "salir", "tema": "salir del servidor",
  "preguntas": ["cómo salgo del juego", "cómo me desconecto", "si me desconecto pierdo algo", "salir del servidor"],
