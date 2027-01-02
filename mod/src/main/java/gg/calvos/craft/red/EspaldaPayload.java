@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 
 /** Lo que lleva cada jugador a la espalda, para dibujarlo pegado al cuerpo (cliente/CapaEspalda.java). Van siempre todos: quien no está, no lleva nada. */
 public record EspaldaPayload(List<Puesta> puestas) implements CustomPacketPayload {
-	/** @param modelo sin el prefijo del mod; @param color el de la tela; @param baja cuántos píxeles queda su centro por debajo de los hombros */
+	/** @param modelo sin el prefijo del mod; @param color el de la tela; @param baja cuántos píxeles queda su centro por debajo de los hombros; en lo que no es una mochila, cuántos se separa de la espalda */
 	public record Puesta(UUID quien, String modelo, int color, float baja) {
 	}
 

@@ -173,6 +173,30 @@
      ]
     },
     {
+     "icono": "calvoscraft:arma/guitarra",
+     "dibujo": "instrumentos",
+     "titulo": "Instrumentos",
+     "cambios": [
+      {
+       "solo": "bedrock",
+       "texto": "En el móvil, toca la pantalla con un instrumento en la mano y aparecen &eteclas grandes&f con sus notas, acordes o golpes. Puedes andar mientras tocas."
+      },
+      {
+       "solo": "bedrock",
+       "texto": "Pulsa &e♪ Canciones&f, elige una y toca la tecla que se ilumina. El ritmo lo marcas tú."
+      },
+      "La guitarra va &ea tu espalda&f cuando la llevas contigo y no la tocas.",
+      {
+       "solo": "java",
+       "texto": "Con la mochila puesta, la guitarra va encima."
+      },
+      {
+       "solo": "java",
+       "texto": "En las manos, las guitarras y el teclado cuelgan de su correa, pegados al cuerpo."
+      }
+     ]
+    },
+    {
      "icono": "ender_pearl",
      "dibujo": "viaje",
      "titulo": "Otros cambios",
