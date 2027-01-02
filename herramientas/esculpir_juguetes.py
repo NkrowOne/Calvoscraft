@@ -7,7 +7,7 @@ import numpy as np
 
 import escultor
 from escultor import Escultura, giro
-from generar_armas import ACERO, CARA, DADO, M, ORO, xyz
+from generar_armas import ACERO, CARA, DADO, M, ORO, ORO2, xyz
 from liso import Liso, Mixta, mirando, unitario
 from molde import descontar, encendidas
 
@@ -262,6 +262,70 @@ def bola_disco(dado=DADO, sola=False):
     return e, dict(espejo=dict(c=(255, 255, 255), brillo=.5, fino=14, dibujo=espejos), oro=ORO, cromo=M((206, 214, 228), .8, metal=.6), destello=M((255, 255, 250), 0, luz=True))
 
 
+class Sitio:
+    """Para montar una cabeza en cualquier postura: puntos y giros respecto a ella."""
+    def __init__(self, c, g, k=1.0):
+        self.c, self.g, self.k = np.array(c, float), g, k
+    def __call__(self, *p): return tuple(self.c + self.g @ np.array(p, float) * self.k)
+    def r(self, *r): return tuple(v * self.k for v in r)
+
+TROZOS_DRAGON = ("melena", "cabeza", "mandibula", *(f"{p}{q}" for p in ("oreja", "bigote") for q in (1, -1)))
+
+def cabeza_dragon(e, s, que=TROZOS_DRAGON):
+    """Cabeza de dragón de fiesta: mira hacia -z de su sitio. @param que los trozos que se esculpen"""
+    k, g, va = s.k, s.g, lambda t: t in que
+    # Melena de pelo blanco, detrás.
+    for t in np.arange(-150, 151, 30) if va("melena") else ():
+        u = np.radians(t); p = np.array((np.sin(u) * 4.6, np.cos(u) * 4.4 + .4, 2.6)); e.pon(e.hueso(s(*(p * (.7, .7, 1))), s(p[0] * 1.5, p[1] * 1.45, 5.6), 1.7 * k, .5 * k), "pelo", .3 * k)
+    if va("cabeza"):
+        e.pon(e.bola(s(0, .8, 0), s.r(4.5, 4.2, 4.6), g), "rojo"); e.pon(e.bola(s(0, .4, -5.0), s.r(3.5, 2.2, 3.8), g), "rojo", 1.2 * k)
+        e.pon(e.bola(s(0, 1.6, -8.0), s.r(2.7, 1.5, 1.5), g), "rojo", .5 * k)
+    for q in (-1, 1):
+        if va("cabeza"):
+            e.pon(e.bola(s(q * 1.5, 2.2, -8.9), s.r(1.0, .85, .7), g), "oro"); e.pon(e.bola(s(q * 1.5, 2.2, -9.5), s.r(.45, .4, .35), g), "negro")
+            # Ojos saltones, con ceja dorada.
+            e.pon(e.bola(s(q * 2.6, 4.0, -2.8), s.r(1.9, 1.9, 1.6), g), "blanco"); e.pon(e.bola(s(q * 2.8, 3.9, -4.3), s.r(.95, 1.0, .5), g), "negro")
+            e.pon(e.tubo([s(q * .9, 5.0, -4.2), s(q * 2.8, 6.4, -3.6), s(q * 5.0, 5.8, -1.8)], [.6 * k, .85 * k, .3 * k]), "oro")
+            # Cuernos y orejas.
+            e.pon(e.tubo([s(q * 1.8, 4.6, 1.2), s(q * 3.0, 8.0, 3.0), s(q * 3.0, 10.6, 6.0), s(q * 4.6, 12.0, 8.2)], [1.15 * k, .95 * k, .65 * k, .2 * k]), "oro")
+        if va(f"oreja{q}"): e.pon(e.bola(s(q * 5.4, 1.8, 1.6), s.r(2.4, 1.1, .8), g @ giro(z=q * 32)), "verde")
+        # Bigotes y mejillas.
+        if va(f"bigote{q}"): e.pon(e.tubo([s(q * 2.6, .8, -7.6), s(q * 5.4, 0, -8.6), s(q * 7.0, 2.2, -8.0), s(q * 8.6, 2.0, -6.8)], [.42 * k, .4 * k, .32 * k, .15 * k]), "oro")
+        if va("cabeza"):
+            e.pon(e.bola(s(q * 3.5, -.4, -1.6), s.r(1.4, 1.5, 1.8), g), "verde")
+            for n, zz in enumerate((-8.4, -6.6, -4.8, -3.0)): e.pon(e.hueso(s(q * (2.3 + .22 * n), -.6, zz), s(q * (2.3 + .22 * n), -2.4 - (n == 0) * .9, zz), .55 * k, .12 * k), "blanco")
+    # Mandíbula abierta, lengua y barba.
+    m = g @ giro(x=22)
+    if va("mandibula"): e.pon(e.bola(s(0, -4.0, -3.6), s.r(2.9, 1.2, 4.4), m), "rojo"); e.pon(e.bola(s(0, -3.2, -4.0), s.r(2.2, .9, 3.7), m), "boca")
+    if va("cabeza"): e.pon(e.bola(s(0, -1.4, -3.4), s.r(2.6, 1.0, 3.8), g), "boca")
+    if va("mandibula"):
+        e.pon(e.tubo([s(0, -2.8, -3.6), s(0, -3.6, -6.8), s(0, -3.2, -9.2)], [.95 * k, .9 * k, .4 * k]), "lengua")
+        for t in (-1, 0, 1): e.pon(e.hueso(s(t * 1.3, -5.6, -6.0 + abs(t)), s(t * 2.0, -8.6 + abs(t), -6.6), .9 * k, .15 * k), "pelo")
+        for q in (-1, 1): e.pon(e.hueso(s(q * 1.9, -4.6, -7.0), s(q * 2.0, -2.8, -7.3), .5 * k, .12 * k), "blanco")
+    if va("cabeza"): e.pon(e.bola(s(0, 5.0, -2.6), s.r(1.0, 1.0, .9), g), "gema")
+
+PAPEL_DRAGON = dict(rojo=M((214, 34, 38), .4), oro=M((250, 190, 54), .55, metal=.3), verde=M((20, 160, 142), .4), blanco=M((250, 248, 238), .4), negro=M((22, 16, 22), .5), pelo=M((236, 230, 220), .1), boca=M((112, 10, 26), .1), lengua=M((244, 92, 112), .4), gema=M((120, 240, 255), 0, luz=True), panza=M((255, 222, 150), .3), palo=ORO2)
+
+def cuerpo_dragon(e, c, grueso):
+    d, cual = c.distancia(e, 6); largo = c.largo[cual]; e.pon(d, "rojo")
+    v = e.p - c.p[cual].astype(np.float32); abajo = np.einsum("...k,...k", v, c.b[cual].astype(np.float32)); lado = np.einsum("...k,...k", v, c.l[cual].astype(np.float32))
+    e.tinta(np.maximum(e.d, np.where(((largo / grueso + .28 * np.abs(((lado / grueso * 2.2) % 1) - .5)) % .62) < .15, -1., 1.)), "oro")
+    e.tinta(np.maximum(e.d, .58 * c.r[cual] - abajo), "panza")
+    n = int(c.largo[-1] / (grueso * .9))
+    for i in range(1, n):
+        p, r, t, b, l = c.en(i * grueso * .9); q = p - b * r * .85; e.pon(e.hueso(tuple(q), tuple(q - b * grueso * .95 - t * grueso * .5), grueso * .42, .12), "verde")
+
+def dragon(dado=DADO):
+    """Dragón de papel de desfile, sobre dos varas."""
+    e = Escultura(((-19, -20, -11), (19, 17, 12)), dado)
+    c = escultor.Cuerda([(-17.4, 10.0, 1), (-15, 5.0, 1.2), (-10.6, 1.6, 1), (-6.6, 5.4, .4), (-2.4, 8.4, 0), (1.8, 4.4, .2), (5.0, .6, .6), (9.0, 1.8, .6), (11.6, 5.2, .2)], [.5, 1.7, 2.5, 2.8, 2.9, 2.9, 3.0, 3.0, 3.0])
+    cuerpo_dragon(e, c, 2.8)
+    for k in range(3): e.pon(e.hueso((-17.2, 9.4, 1), (-18 + k * 1.6, 13.6 - abs(k - 1) * .8, .4 + (k - 1) * 1.4), .8, .1), "verde")
+    cabeza_dragon(e, Sitio((12.0, 7.4, -1.4), giro(y=-42, z=0), .98))
+    for x0, y0 in ((8.4, 0), (-10.4, 0)): e.pon(e.hueso((x0, y0, .8), (x0, -19, .8), .62), "palo"); e.pon(e.bola((x0, -19.2, .8), .95), "oro"); e.pon(e.aro((x0, y0 - 3.0, .8), .8, .4), "oro")
+    return e, PAPEL_DRAGON
+
+
 class Feria(Liso):
     """Para lo que gira: igual de claro por todos los lados y con su color, sin quemarse, porque el juego ya lo alumbra entero (ver encendidas() y al_cielo() en molde.py)."""
 
@@ -425,3 +489,35 @@ def nata():
     for k in range(9):
         a, b = az.uniform(-3.6, 3.6), az.uniform(-3, 3); v = az.normal(size=2); v /= np.linalg.norm(v); e.pon(e.hueso((a - v[0] * .7, b - v[1] * .7, -6.7), (a + v[0] * .7, b + v[1] * .7, -6.7), .35), ("f1", "f2", "f3")[k % 3])
     return e, dict(nata=M((226, 220, 212), .16, hueco=1.1), guinda=M((206, 16, 38), .8), rabo=M((96, 122, 44), .1), f1=M((244, 72, 132), .2), f2=M((52, 178, 232), .2), f3=M((250, 190, 40), .2))
+
+#: El dragón que vuela va por piezas, cada una con el morro hacia -z: el servidor las lleva una detrás de otra (JuguetesGrandes.java).
+def dragon_cabeza(que=TROZOS_DRAGON):
+    e = Escultura(((-13, -12, -14), (13, 17, 12)), DADO); cabeza_dragon(e, Sitio((0, 0, 0), giro(), 1.15), que)
+    return e, PAPEL_DRAGON
+
+def piel_dragon(u, v, P):
+    """Escamas rojas con el borde dorado, montadas unas sobre otras hacia la cola, y la panza a franjas."""
+    x, y, z = (P[..., k] for k in range(3)); w = np.arctan2(x, y - .02 * np.clip(z, 0, 12) ** 2) * 8 / (2 * np.pi); q = np.ones((*x.shape, 3)) * (214, 34, 38)
+    for k in range(10, -8, -1):
+        c = w - k % 2 / 2; d = np.hypot((c - np.round(c)) * 2.75, z - k * 1.4); dentro = (d < 1.7) & (z > k * 1.4)
+        q[dentro] = (214, 34, 38); q[dentro & (d > 1.42)] = (250, 190, 54)
+    panza = np.abs(w) > 2.75; q[panza] = (255, 222, 150); q[panza & (np.abs(z % 1.9 - .95) < .17)] = (214, 160, 90); q[np.abs(np.abs(w) - 2.75) < .1] = (250, 190, 54)
+    return q
+
+def cresta(l, *sitios):
+    for y, z, r in sitios: l.tronco((0, y - .4, z), (0, y + 2.9 * r, z + 1.7 * r), 1.05 * r, .12, PAPEL_DRAGON["verde"], 4, "")
+
+def dragon_tramo():
+    """Mide 8 y sobresale por los dos lados: así no se abren huecos en las curvas. La cabeza queda hacia z negativa."""
+    l = Liso(3); l.tubo([(0, 0, -7.3), (0, 0, -5.4), (0, 0, -3.2), (0, 0, 3.2), (0, 0, 5.4), (0, 0, 7.3)], [1.6, 3.0, 3.55, 3.55, 3.0, 1.6], M((255, 255, 255), .4, pinta=piel_dragon), 11)
+    cresta(l, (3.5, -2.6, 1), (3.5, 1.4, 1))
+    return l, None
+
+def dragon_cola():
+    l = Liso(3); l.tubo([(0, 0, -7.3), (0, 0, -5.4), (0, 0, -3.2), (0, 0, 1), (0, .5, 5.4), (0, 1.5, 9), (0, 2.6, 11.4)], [1.6, 3.0, 3.55, 3.1, 2.1, 1.2, .6], M((255, 255, 255), .4, pinta=piel_dragon), 11, "a")
+    cresta(l, (3.5, -2.6, 1), (3.0, 1.4, .9), (2.6, 4.9, .7), (2.3, 7.8, .5))
+    # El abanico de la cola, en llamas de papel.
+    for k in range(5):
+        t = np.radians((k - 2) * 25); v = unitario((np.sin(t) * 5.4, 1.6 + np.cos(t) * 2.6, 5.4 - abs(k - 2) * .8)); a = np.array((0, 2.3, 9.9)); lado = unitario(np.cross(v, (0, 1, 0))); largo = 6.2 - .5 * abs(k - 2)
+        for s in (1, -1): l.poligono(a, np.cross(lado, v) * s, lado, [(-.35, 0), (-1.05, largo * .45), (-.5, largo * .75), (0, largo), (.5, largo * .75), (1.05, largo * .45), (.35, 0)], v, PAPEL_DRAGON["verde"], lambda i, j, P: np.where(np.abs(i) < .22, 1.35, 1.))
+    return l, None

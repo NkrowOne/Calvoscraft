@@ -1,132 +1,58 @@
-"""Nube, el gato de Ivy: blanco, con un ojo ámbar y otro azul, como el gato blanco de Minecraft, pero con formas redondeadas (redondas.py)."""
+"""Nube, el gato de Ivy: el gato blanco de Minecraft, con su mismo dibujo, partido por donde se mueve."""
 import numpy as np
 
-from criaturas.cajas import V, Patas
+from criaturas.cajas import V, Cajas, Patas
 from criaturas.criatura import junta, montar
-from criaturas.pelaje import hebras, suave, tono
-from criaturas.redondas import Redonda, Redondas, estampa, redondo
+from criaturas.del_juego import Hoja, tramo
 from escultor import giro
-from liso import unitario
 
+GATO = Hoja("minecraft:entity/cat/cat_white", "textures/entity/cat/white")
 MANOS, PIES = {"mano0": (1.2, 8.4, -4), "mano1": (-1.2, 8.4, -4)}, {"pie0": (1.1, 7, 7), "pie1": (-1.1, 7, 7)}
 HUESOS = {"raiz": (None, (0, 0, 0)), "tronco": ("raiz", (0, 7, 1)), "pecho": ("tronco", (0, 7, 1)), "grupa": ("tronco", (0, 7, 1)), "cabeza": ("pecho", (0, 8.6, -7.6)), "oreja0": ("cabeza", (1.5, 11, -7.6)), "oreja1": ("cabeza", (-1.5, 11, -7.6)),
-          "ojos": ("cabeza", (0, 9.5, -10)), "parpados": ("cabeza", (0, 9.5, -10)), "cola0": ("grupa", (0, 9.39, 8.31)), "cola1": ("cola0", (0, 4.49, 13.92)), **{h: ("pecho", e) for h, e in MANOS.items()}, **{h: ("grupa", e) for h, e in PIES.items()}}
-BLANCO, SOMBRA, ROSA, TINTA = (253, 250, 252), (206, 212, 230), (236, 146, 164), (58, 50, 66)
-#: Dónde le queda el cielo a cada hueso, de media: de pie, arriba; sentado, el cuerpo se empina y las patas de atrás apuntan hacia delante; dormido, se echa siempre del mismo lado. Se lame una mano, y la cola sube y baja.
-CENIT = {"pecho": (0.35, 0.88, -0.33), "grupa": (0.36, 0.86, -0.36), "pie0": (0, 0.75, -0.66), "mano0": (0, 0.68, -0.73), "cola0": (0.25, 0.60, 0.76), "cola1": (0.30, 0.71, 0.64), **{h: (0.34, 0.94, 0) for h in ("cabeza", "oreja0", "oreja1")}}
-#: El iris de cada ojo: ámbar el derecho y azul el izquierdo.
-IRIS = (((255, 226, 120), (226, 150, 40)), ((150, 232, 255), (44, 138, 214)))
+          "parpados": ("cabeza", (0, 9.5, -10)), "cola0": ("grupa", (0, 9.39, 8.31)), "cola1": ("cola0", (0, 4.49, 13.92)), **{h: ("pecho", e) for h, e in MANOS.items()}, **{h: ("grupa", e) for h, e in PIES.items()}}
 
 
-# --- Pintar -----------------------------------------------------------------------------------------------------------------
-def pelo(P, N):
-    """Blanco, con mechones apenas marcados y el azul de la sombra por debajo."""
-    c = tono(np.ones((len(P), 3)) * BLANCO, SOMBRA, suave(0.58, 0.30, hebras(P, (0, -0.35, 1), 0.9, 3.4, 5)) * 0.30)
-    return tono(c, SOMBRA, suave(0.1, -0.9, N[..., 1]) * 0.55)
-
-
-def pata(P, N):
-    """Con los dedos marcados por delante."""
-    x, y, z = P.T
-    x = np.abs(x) - 1.18
-    dedo = np.abs(np.abs(x) - 0.36) < 0.10
-    return tono(pelo(P, N), (176, 178, 200), (dedo & (y < 1.05) & (N[..., 2] < -0.25)) * 0.9)
-
-
-def hocico(P, N):
-    """La boca, una uve doble debajo de la nariz."""
-    x, y, z = np.abs(P[..., 0]), P[..., 1], P[..., 2]
-    raya = np.maximum(suave(0.10, 0.04, x) * (np.abs(y - 8.12) < 0.24), suave(0.10, 0.04, np.abs(np.hypot(x - 0.42, y - 7.96) - 0.42)) * (y < 7.98))
-    return tono(pelo(P, N), (150, 104, 124), raya * (N[..., 2] < -0.35))
-
-
-PALETA = {
-    **{n: dict(c=(1, 1, 1), pinta=p, hondo=0.7, filo=0.22, plano=0.36) for n, p in (("pelo", pelo), ("pata", pata), ("hocico", hocico))},  # con pocas sombras: con las de las demás parecería gris
-    "rosa": dict(c=ROSA), "collar": dict(c=(70, 150, 228)), "oro": dict(c=(250, 200, 76)),
-}
-
-
-def ojo(j, s):
-    """Abierto: el iris de su color, la pupila alta y dos brillos. @param s su lado"""
-    def pinta(a, b):
-        arriba, abajo = (np.array(q, float) for q in IRIS[j])
-        r, t = np.hypot(a / 0.74, b / 0.80), np.clip(0.5 - b / 1.5, 0, 1)[..., None]
-        c = abajo + (arriba - abajo) * t
-        c = tono(c, TINTA, suave(0.80, 0.90, r + 0.10 * (b > 0.25)))
-        c = tono(c, (26, 24, 38), suave(1.06, 0.94, np.hypot((a + 0.05 * s) / 0.33, b / 0.58)))
-        c = tono(c, (255, 255, 255), np.maximum(suave(0.22, 0.16, np.hypot(a + 0.24, b - 0.30)), suave(0.13, 0.09, np.hypot(a - 0.26, b + 0.34)) * 0.8))
-        return c, r < 1.0
-    return pinta
-
-
-def cerrado(a, b):
-    """Una raya que sonríe."""
-    return np.ones((*a.shape, 3)) * (96, 84, 108), (np.abs(b + 0.28 - 0.42 * a * a) < 0.12) & (np.abs(a) < 0.72)
-
-
-# --- Esculpir ---------------------------------------------------------------------------------------------------------------
-def lomo(e, fin, hacia):
-    """Una mitad del cuerpo, igual de gruesa hasta la articulación. De ahí en adelante se afina poco a poco dentro de la otra: casan sin que se note y, al arquearse, no se abre nada.
-    @param fin hasta dónde llega por el otro lado @param hacia 1 si la otra queda detrás, o -1"""
-    x, y, z = np.moveaxis(e.p, -1, 0)
-    fina = 1 - 0.05 * np.maximum((z - 1) * hacia, 0) ** 2
-    d = ((np.abs(x / 2.08) ** 2.5 + np.abs((y - 7) / 2.86) ** 2.5) ** 0.4 - fina) * 2.1
-    return np.maximum(d, np.maximum((z - 1) * hacia - 2.4, (fin - z) * hacia))
+def _parpado():
+    """Un ojo cerrado: el blanco de la cara con la raya de las pestañas abajo."""
+    im = np.full((4, 8, 4), (244, 243, 246, 255), np.uint8)
+    im[3, 1:7] = (120, 118, 134, 255)
+    im[2, (0, 7)] = (168, 166, 180, 255)
+    return im
 
 
 def esculpir():
-    m = Redondas(CENIT)
-    pon = lambda h, e, encima=None: m.pon(h, e, PALETA, HUESOS[h][1], encima)
-    # El lomo va en dos mitades, para que lo arquee.
-    e = Redonda(((-4, 2, -11), (4, 12, 5)), 0.25, 2.5)
-    c = e.unir(lomo(e, -4.8, 1), e.cojin((0, 6.9, -5.0), (2.14, 2.78, 2.6), 2.3), 0.5)
-    c = e.unir(e.unir(c, e.hueso((0, 7.6, -5.4), (0, 8.7, -8.0), 1.9, 1.5), 0.5), e.hueso((0, 6.4, -6.5), (0, 4.5, -6.9), 1.35, 0.35), 0.5)  # con el cuello y la pechera
-    e.forma(c, "pelo", 90)
-    eje = unitario((0, 0.36, -0.93))
-    e.pisos((0, 7.9, -6.85), np.stack(((1, 0, 0), eje, np.cross((1, 0, 0), eje)), 1), redondo(2.32, 12, 15), [(0, 0, 1, 0), (0.66, 0, 0.98, 0)], "collar")
-    e.losa((0, 5.45, -8.1), (0.56, 0.56, 0.50), 0.34, "oro", pasos=1, sin="s")
-    pon("pecho", e)
-    e = Redonda(((-4, 2, -3), (4, 12, 11)), 0.25, 2.5)
-    e.forma(e.unir(lomo(e, 6.4, -1), e.cojin((0, 6.95, 6.2), (2.2, 2.85, 2.9), 2.3), 0.5), "pelo", 60)
-    pon("grupa", e)
-    e = Redonda(((-5, 5, -15), (5, 13, -5)), 0.2, 3.5)
-    c = e.unir(e.cojin((0, 9.25, -9.45), (2.85, 2.35, 2.55), 2.6), e.cojin((0, 8.20, -9.5), (3.10, 1.35, 2.1), 2.1), 0.5)
-    e.forma(c, "pelo", 90)
-    e.forma(np.minimum(e.cojin((0.55, 8.12, -11.95), (0.82, 0.66, 0.85), 2.3), e.cojin((-0.55, 8.12, -11.95), (0.82, 0.66, 0.85), 2.3)), "hocico", 50)
-    e.forma(e.cojin((0, 7.44, -11.6), (0.60, 0.42, 0.72), 2.3), "pelo", 20)
-    e.forma(e.cojin((0, 8.60, -12.66), (0.44, 0.27, 0.30), 2.2), "rosa", 16)
-    pon("cabeza", e)
-    for j, s in ((0, 1), (1, -1)):
-        e = Redonda(((min(0, s * 5), 10, -12), (max(0, s * 5), 15, -5)), 0.2, 3.5)
-        e.pua((s * 1.62, 11.0, -8.75), (s * 0.26, 1, 0.10), [(-0.95, 0.25), (-0.55, -0.42), (0.55, -0.42), (0.95, 0.25), (0, 0.55)], 2.15, "pelo", (0, 0.1), arriba=(0, 0, 1), pisos=((0.0, 1.0), (0.5, 0.72), (1.0, 0.12)), hondo=0.7)
-        dentro = lambda a, b: (tono(np.ones((*a.shape, 3)) * ROSA, (255, 206, 210), suave(-0.1, 0.7, b)), (np.abs(a) < 0.46 * (0.95 - b) / 1.7) & (b > -0.75))
-        pon(f"oreja{j}", e, lambda l: estampa(l, (s * 1.84, 11.95, -9.24), (s * 0.05, 0.16, -1), (1.1, 1.9), dentro, 10, (s * 0.24, 1, 0)))
-    abierto = lambda j, s: dict(c=(s * 1.38, 9.42, -12.02), mira=(s * 0.33, 0.06, -1), medida=(1.5, 1.62), pinta=ojo(j, s), px=12)
-    m.planos("ojos", HUESOS["ojos"][1], abierto(0, 1), abierto(1, -1))
-    m.planos("parpados", HUESOS["parpados"][1], *(dict(c=(s * 1.38, 9.42, -11.99), mira=(s * 0.33, 0.06, -1), medida=(1.5, 1.0), pinta=cerrado, px=12) for s in (1, -1)))
-    e = Redonda(((-3, 1, 5), (3, 13, 18)), 0.25, 2.5)
-    e.forma(e.tubo([(0, 8.9, 7.4), (0, 7.2, 10.6), (0, 4.49, 13.92)], (0.95, 0.95, 1.0)), "pelo", 44)
-    pon("cola0", e)
-    e = Redonda(((-3, 1, 11), (3, 12, 27)), 0.25, 2.5)
-    e.forma(e.tubo([(0, 4.49, 13.92), (0, 4.55, 16.6), (0, 5.3, 19.4), (0, 6.9, 21.9), (0, 8.0, 22.9)], (1.0, 1.20, 1.38, 1.0, 0.25)), "pelo", 64)
-    pon("cola1", e)
-    # Por arriba se afinan, metidas en el cuerpo: así no asoman al andar y, sentado, llegan desde el pecho hasta el suelo.
-    e = Redonda(((-1, -1, -8), (4, 11, 0)), 0.2, 3)
-    c = e.tubo([(0.95, 8.75, -4), (1.06, 6.6, -4.0), (1.12, 4.6, -4.0), (1.18, 1.0, -3.95)], (0.55, 0.92, 0.98, 0.82))
-    e.forma(e.unir(c, e.cojin((1.18, 0.72, -4.45), (1.02, 0.72, 1.35), 2.4), 0.3), "pata", 64)
-    pon("mano0", e)
-    e = Redonda(((-1, -1, 2), (4, 11, 11)), 0.2, 3)
-    c = e.unir(e.cojin((1.05, 6.0, 6.4), (1.28, 2.4, 2.2), 2.2, giro(x=14)), e.tubo([(1.16, 3.9, 6.5), (1.18, 1.0, 7.2)], (0.98, 0.82)), 0.5)
-    e.forma(e.unir(c, e.cojin((1.18, 0.72, 6.65), (1.02, 0.72, 1.45), 2.4), 0.3), "pata", 64)
-    pon("pie0", e)
-    for h in ("mano", "pie"):
-        m.espeja(f"{h}1", f"{h}0", HUESOS[f"{h}1"][1])
+    m = Cajas()
+    # El cuerpo es una caja de pie, tumbada. Va en dos mitades, para que arquee el lomo, y otro trozo por dentro que tapa la junta.
+    cuerpo, tumbado = GATO.caja(20, 0, 4, 16, 6), (-90, 0, 0)
+    a_lo_largo = lambda z0, z1: ((-2, 7 - (z1 - z0) / 2, (z0 + z1) / 2 - 3), (2, 7 + (z1 - z0) / 2, (z0 + z1) / 2 + 3))
+    lados = ("up", "down")
+    m.pieza("tronco", HUESOS["tronco"][1]).caja(*a_lo_largo(0, 2), tramo(cuerpo, 7, 9), tumbado, engorda=-0.1, sin=lados)
+    m.pieza("pecho", HUESOS["pecho"][1]).caja(*a_lo_largo(-7, 1), tramo(cuerpo, 0, 8), tumbado)
+    m.caja((-1.7, 7.15, -9), (1.7, 9.8, -7), {l: cuerpo["up"] for l in ("east", "west", "up", "down")})  # el cuello, dentro de la cabeza: se ve al volverla
+    m.pieza("grupa", HUESOS["grupa"][1]).caja(*a_lo_largo(1, 9), tramo(cuerpo, 8, 16), tumbado)
+    m.pieza("cabeza", HUESOS["cabeza"][1]).caja((-2.5, 7, -12), (2.5, 11, -7), GATO.caja(0, 0, 5, 4, 5)).caja((-1.5, 7.001, -13), (1.5, 9.001, -11), GATO.caja(0, 24, 3, 2, 2), sin=("south",))
+    for h, u in (("oreja0", 0), ("oreja1", 6)):
+        x, y, z = HUESOS[h][1]
+        m.pieza(h, (x, y, z)).caja((x - 0.5, 11, -9), (x + 0.5, 12, -7), GATO.caja(u, 10, 1, 1, 2))
+    m.pieza("parpados", HUESOS["parpados"][1])
+    for x in (0.5, -2.5):
+        m.caja((x - 0.03, 8.97, -12.05), (x + 2.03, 10.03, -12), {l: _parpado() for l in ("north", "up", "down", "east", "west")})
+    for h, u, g in (("cola0", 0, -51.57), ("cola1", 4, -99)):
+        x, y, z = HUESOS[h][1]
+        m.pieza(h, (x, y, z)).caja((-0.5, y - 8, z - 0.5), (0.5, y, z + 0.5), GATO.caja(u, 15, 1, 8, 1), (g, 0, 0), por=(x, y, z))
+    # Las manos llegan hasta el lomo. Lo de arriba se queda en el pecho: si subiera con ellas, asomaría por encima.
+    mano, (x, _, z) = GATO.caja(40, 0, 2, 10, 2), MANOS["mano0"]
+    for s in (1, -1):
+        m.sigue("pecho").caja((s * x - 1, 4.9, z - 1), (s * x + 1, 9.9, z + 1), tramo(mano, 0, 5), engorda=-0.03, sin=lados)
+    m.pieza("mano0", MANOS["mano0"]).caja((x - 1, 0, z - 1), (x + 1, 8, z + 1), {**mano, **tramo(mano, 2, 10)}, engorda=-0.01).repite("mano1", "mano0", MANOS["mano1"])
+    x, _, z = PIES["pie0"]
+    m.pieza("pie0", PIES["pie0"]).caja((x - 1, 0, z - 1), (x + 1, 6, z + 1), GATO.caja(8, 13, 2, 6, 2), engorda=-0.01).repite("pie1", "pie0", PIES["pie1"])
     return m
 
 
 # --- Cómo se mueve ---------------------------------------------------------------------------------------------------------------------------------
-#: Los ojos, cerrados y abiertos. Los que no tocan van encogidos dentro de la cabeza.
-CIERRA, ABRE = ({"parpados": dict(talla=v), "ojos": dict(talla=1.01 - v)} for v in (1.0, 0.01))
+#: Los ojos, cerrados y abiertos. Abiertos, los párpados van encogidos dentro de la cabeza.
+CIERRA, ABRE = ({"parpados": dict(talla=v)} for v in (1.0, 0.01))
 #: Lo que dura cada brinco, en segundos, y lo que sube, en píxeles: lo mismo que antes.
 BRINCO, SUBE = 0.5, 9.0
 

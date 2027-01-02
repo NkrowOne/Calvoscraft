@@ -13,7 +13,7 @@ from PIL import Image
 
 import esculpir_juguetes as J
 import generar_iconos_objeto
-from criaturas import dinosaurio, dragon_papel
+from criaturas import dinosaurio
 from encuadrar import revisar
 from escultor import RES
 from generar_armas import posturas, suelto
@@ -40,7 +40,7 @@ EN_MANO = {
     "tarta_nata": (con_dado(.625, J.tarta), suelto(.42, alto=27, primera={"escala": .85}), NADA),
     "cometa_tiburon": (J.cometa, suelto(.5, alto=44), m("cometa_tiburon_1")), "cometa_tiburon_1": (J.carrete, suelto(.42, alto=22), None),
     "platillo": (lambda: J.platillo(.75), suelto(.4, alto=38, primera={"escala": .8}), NADA), "bola_disco": (J.bola_disco, suelto(.42, alto=34, primera={"escala": .8}), NADA),
-    "dragon_papel": (dragon_papel.desfile, suelto(.5, alto=42), NADA), "disfraz_dino": (lambda: dinosaurio.entero(True), suelto(.42, alto=46, primera={"escala": .8}), NADA),
+    "dragon_papel": (lambda: J.dragon(.75), suelto(.5, alto=42), NADA), "disfraz_dino": (lambda: dinosaurio.entero(True), suelto(.42, alto=46, primera={"escala": .8}), NADA),
     "tiovivo": (J.tiovivo, suelto(.42, alto=42, primera={"escala": .8}), NADA),
     "detonador": (J.detonador, suelto(.42, alto=34, primera={"escala": .8}), m("detonador_1")), "detonador_1": (lambda: J.detonador(abajo=True), "detonador", None),
     # No se vende: es lo que se queda en la cara. En Bedrock va como si fuera un casco.
@@ -49,7 +49,7 @@ EN_MANO = {
 #: Piezas del mundo. Los caballos, la cabeza del dragón y el disfraz puesto se mueven: los parte y los anima generar_criaturas.py. «dino» es el disfraz entero, para quien juega sin el modpack.
 SUELTAS = {
     "platillo": J.platillo, "bola": lambda: J.bola_disco(sola=True), "dino": lambda: dinosaurio.entero(False), "tiovivo": lambda: J.tiovivo(True),
-    "dragon_tramo": dragon_papel.tramo, "dragon_cola": dragon_papel.cola,
+    "dragon_tramo": J.dragon_tramo, "dragon_cola": J.dragon_cola,
 }
 
 
