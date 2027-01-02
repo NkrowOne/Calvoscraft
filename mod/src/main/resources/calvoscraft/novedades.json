@@ -12,7 +12,7 @@
      "cambios": [
       "El Centinela tiene un diseño nuevo: una cabeza blindada con un foco que gira y vigila la base.",
       "Si se acerca alguien que no es tu amigo, el foco se pone rojo y lo sigue, suena una alarma y salta una exclamación encima. Si estás cerca, también la oyes.",
-      "Si un jugador intenta poner un bloque en tu base sin permiso, oye cómo lo enfoca el Centinela y salta una exclamación en ese hueco.",
+      "Si un jugador intenta poner un bloque en tu base sin permiso, oye cómo lo enfoca el Centinela, que se vuelve hacia él.",
       "A ti y a tus amigos os mira, asiente y os recibe con un acorde de arpa."
      ]
     }

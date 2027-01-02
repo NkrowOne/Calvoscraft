@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import com.mojang.math.Axis;
+import com.mojang.math.Transformation;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.virtualentity.api.BlockWithElementHolder;
 import eu.pb4.polymer.virtualentity.api.ElementHolder;
@@ -66,6 +67,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /** El atril con el escudo y la torreta: los bloques del mundo y cómo se elige su sitio. Lo que vale es lo que apunta {@link Bases}; los bloques solo lo enseñan. */
 public final class PiezaBase extends Block implements PolymerBlock, BlockWithElementHolder {
@@ -90,8 +92,8 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	/** Hasta dónde oyen la alarma los de la base. La misma cifra que en herramientas/generar_sonidos_base.py. */
 	private static final int OYEN = 16;
 	private static final SoundEvent ALARMA = sonido("base.alarma"), OBSERVA = sonido("base.observa"), SALUDO = sonido("base.saludo");
-	/** Lo que tarda en repetirse el aviso a quien intenta construir en una base que no es suya, y lo que dura su exclamación. */
-	private static final int OTRA_VEZ = 30, AVISA = 26;
+	/** Lo que tarda en repetirse el aviso a quien intenta construir en una base que no es suya. */
+	private static final int OTRA_VEZ = 30;
 	/** En qué tics, desde que sale, late la exclamación: con las notas altas de la alarma. */
 	private static final List<Integer> LATE = List.of(6, 23);
 	private static PiezaBase bloque;
@@ -158,27 +160,32 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	/** Cuándo ha intentado construir cada uno por última vez en una base que no es suya. */
 	private static final Map<UUID, Integer> OBSERVADOS = new HashMap<>();
 
-	/** Una exclamación roja que salta, late con la alarma y se recoge. */
+	/** Una exclamación roja encima del Centinela: salta, late con la alarma y se recoge. Hay una por Centinela. */
 	private static final class Aviso {
+		/** El tamaño, y la altura de su centro desde el suelo y desde su punta: crece y gira alrededor de él, así que se ve entera de cerca y desde arriba. */
+		private static final float ESCALA = 0.85F, CENTRO = 2.4F, MEDIA = 6.2F / 16;
 		/** Un poco echada hacia atrás: así le da la luz de arriba, que es la que aclara los objetos. */
 		private static final Quaternionf POSTURA = new Quaternionf().rotateX((float) Math.toRadians(-15));
 		final Maqueta figura;
 		final Vec3 donde;
-		final float escala;
-		final int desde;
+		int desde;
 		/** El tic en el que se recoge. */
-		int hasta;
+		int hasta = Integer.MAX_VALUE;
 
-		Aviso(ServerLevel nivel, Vec3 donde, float rumbo, float escala, int desde, int hasta) {
-			this.figura = new Maqueta(nivel, "base/atril_aviso", "base/atril_aviso", donde, rumbo, 0, Maqueta.forma(POSTURA, 0.01F), SIGUE).encendida().deFrente();
-			this.donde = donde;
-			this.escala = escala;
+		Aviso(ServerLevel nivel, BlockPos p, float rumbo, int desde) {
+			this.donde = Vec3.atBottomCenterOf(p).add(0, CENTRO, 0);
+			this.figura = new Maqueta(nivel, "base/atril_aviso", "base/atril_aviso", this.donde, rumbo, 0, forma(0.01F), SIGUE).encendida().deCara().enBedrock(-MEDIA, 0);
+			this.figura.ir(this.donde, rumbo, 0);
 			this.desde = desde;
-			this.hasta = hasta;
+		}
+
+		private static Transformation forma(float escala) {
+			Vector3f centro = new Vector3f(0, -MEDIA * escala, 0).rotate(POSTURA);
+			return Maqueta.forma(centro.x, centro.y, centro.z, POSTURA, escala, escala, escala);
 		}
 
 		private void crece(float cuanto, int tics) {
-			this.figura.forma(Maqueta.forma(POSTURA, this.escala * cuanto), tics);
+			this.figura.forma(forma(ESCALA * cuanto), tics);
 		}
 
 		/** @return si ha terminado */
@@ -200,9 +207,6 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			return this.figura.perdida();
 		}
 	}
-
-	/** Las de quienes intentan construir donde no pueden. La de cada Centinela la lleva su cabeza. */
-	private static final List<Aviso> AVISOS = new ArrayList<>();
 
 	/** La cabeza de un Centinela y la luz de su foco, en Java y en Bedrock. */
 	private static final class Cabeza {
@@ -250,7 +254,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		/** Por encima de la cabeza, si no hay techo: a través de él delataría dónde está. */
 		void avisar(ServerLevel nivel, BlockPos p, int t) {
 			if (this.aviso == null && this.alerta && nivel.getBlockState(p.above(2)).isAir()) {
-				this.aviso = new Aviso(nivel, Vec3.atBottomCenterOf(p).add(0, 2.02, 0), this.rumbo, 0.85F, t, Integer.MAX_VALUE);
+				this.aviso = new Aviso(nivel, p, this.rumbo, t);
 			} else if (this.aviso != null) {
 				if (!this.alerta && this.aviso.hasta > t) {
 					this.aviso.hasta = t;
@@ -491,7 +495,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 	}
 
-	/** Ha intentado construir en una base que no es suya: el Centinela se vuelve hacia él, se oye cómo lo enfoca y salta una exclamación en el hueco. Suena ahí, no en el Centinela, para no decirle dónde está. */
+	/** Ha intentado construir en una base que no es suya: el Centinela se vuelve hacia él, se oye cómo lo enfoca y su exclamación salta. Suena en el hueco, no en el Centinela, para no decirle dónde está. */
 	static void observar(ServerPlayer j, Bases.Base b, BlockPos p) {
 		int t = CalvosCraft.servidor().getTickCount();
 		Integer antes = OBSERVADOS.get(j.getUUID());
@@ -499,10 +503,13 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			return;
 		}
 		OBSERVADOS.put(j.getUUID(), t);
-		// Le llega el bloque que ha tocado: la exclamación va en el hueco donde quería poner el suyo.
+		// Le llega el bloque que ha tocado: suena en el hueco donde quería poner el suyo.
 		Vec3 hueco = Vec3.atBottomCenterOf(j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult m && m.getType() == HitResult.Type.BLOCK ? sitio(j.level(), m) : p);
-		AVISOS.add(new Aviso(j.level(), hueco.add(0, 0.12, 0), j.getYRot() + 180, 0.7F, t, t + AVISA));
 		fijar(j, b, t, LO_OBSERVA, true);
+		Cabeza c = CABEZAS.get(b.sitio());
+		if (c != null && c.aviso != null) {
+			c.aviso.desde = t;
+		}
 		suena(j, OBSERVA, SoundEvents.SPYGLASS_USE, hueco, VOLUMEN_OBSERVA);
 	}
 
@@ -790,7 +797,6 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 				return false;
 			});
 		}
-		AVISOS.removeIf(a -> a.tick(t));
 		CABEZAS.forEach((p, c) -> {
 			if (nivel.isPositionEntityTicking(p)) {
 				c.avisar(nivel, p, t);
