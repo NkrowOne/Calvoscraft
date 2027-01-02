@@ -778,6 +778,10 @@ public final class PruebaVolver implements ModInitializer {
 			q.snapTo(-6, 75, -4.5, 90, 0);
 			Calvomatica.abrir(q);
 		}));
+		l.add(new Raiz("toca muebles", q -> { // Solo se abren en el modo creativo.
+			q.setGameMode(GameType.CREATIVE);
+			MenuMuebles.abrir(q, "");
+		}));
 		l.add(new Raiz("toca poste", q -> MenuPostes.abrir(q, Postes.TODOS.getFirst())));
 		l.add(new Raiz("toca ivy", MenuIvy::abrir));
 		Field f = Misiones.class.getDeclaredField("HISTORIAS");

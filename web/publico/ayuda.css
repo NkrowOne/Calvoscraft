@@ -138,6 +138,10 @@ summary::-webkit-details-marker { display: none; }
 .parte h3 { margin-bottom: 1.1rem; font-size: 1.9rem; }
 .parte h4 { margin: 1.6rem 0 .7rem; font-size: 1.4rem; }
 .parte .ordenes li { grid-template-columns: 1fr; }
+.parte.ancha { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+.parte.ancha > h3 { margin-bottom: 0; }
+.parte.ancha > img { width: min(100%, 46rem); box-shadow: none; }
+.parte.ancha .ordenes li { grid-template-columns: 13rem minmax(0, 1fr); }
 .hallado { animation: hallado 2.4s ease-out; }
 @keyframes hallado { from, 45% { box-shadow: 0 0 0 5px var(--oro); } }
 
@@ -203,7 +207,7 @@ dl.teclas b { font: 400 1.32rem/1.2 var(--titulos); }
   .pasar .boton::before { display: block; font-size: .8em; }
 }
 @container capitulos (max-width: 36rem) {
-  .ordenes li, .ordenes.largas li { grid-template-columns: 1fr; gap: .25rem; }
+  .ordenes li, .ordenes.largas li, .parte.ancha .ordenes li { grid-template-columns: 1fr; gap: .25rem; }
   .copiables { grid-template-columns: 1fr; }
   .fichas:not(.cinco), .con-menu > .fichas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fichas.tres { grid-template-columns: 1fr; }

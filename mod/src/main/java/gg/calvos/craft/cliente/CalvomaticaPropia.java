@@ -113,11 +113,12 @@ final class CalvomaticaPropia extends MenuPropio {
 			if (this.elegida != null && !f.vale(this.elegida)) {
 				this.elegida = null;
 			}
-			if (this.elegida == null && !f.vale(this.sale) && !this.visibles().isEmpty()) { // El que se ve deja su sitio al primero de la lista.
+			if (this.elegida == null && f != Filtro.TODOS && !this.visibles().isEmpty()) { // El que se ve deja su sitio al primero de la lista.
 				this.sale = this.visibles().getFirst();
 				this.desde = this.lee = Util.getMillis();
 				this.turno = 0;
 				this.solo = true;
+				this.elegida = f == Filtro.TIENE ? this.sale : null; // De los suyos no van pasando: está a punto de pulsar su botón.
 			}
 		})).toList();
 		// El que tenía puesto antes de que contestase el servidor: ya está sobre la tarima.

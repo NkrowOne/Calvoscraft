@@ -401,10 +401,10 @@ public final class Calvomatica {
 		return "";
 	}
 
-	/** Dónde está lo que acaba de salir. Lo que va a la espalda ya lo cuenta {@link Feria#conseguir}. */
+	/** Dónde está lo que acaba de salir. Lo que va al baúl y lo que va a la espalda ya llevan su propio mensaje. */
 	private static String donde(ServerPlayer j, Premios.Premio p, String linea) {
 		Coleccion.Pieza suya = linea.endsWith(")") ? null : Coleccion.de(j, p); // Repetido: se ha cambiado por vales.
-		return suya == null ? "" : p.aura() != null ? "&f. Ya la llevas puesta." : suya.pie().startsWith("En tu ") ? "&f. Está en t" + suya.pie().substring("En t".length()) + "." : "";
+		return suya == null ? "" : p.aura() != null ? "&f. Ya la llevas puesta." : suya.pie().equals("En tu inventario") ? "&f. Está en tu inventario." : "";
 	}
 
 	/** Los épicos y los ultrarraros se cuentan a todo el servidor. */
