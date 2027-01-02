@@ -31,6 +31,7 @@ import gg.calvos.craft.juego.Cabezas;
 import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Carga;
 import gg.calvos.craft.juego.Citas;
+import gg.calvos.craft.juego.Consejos;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Caza;
@@ -318,6 +319,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Carga.tick(s);
 			Concurso.tick(s);
 			Citas.tick(s);
+			Consejos.tick(s);
 			Paseo.tick(s);
 			Caza.tick(s);
 			Explora.tick(s);
