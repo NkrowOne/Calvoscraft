@@ -15,7 +15,7 @@ HUESOS = {
     "capa": ("cuerpo", (0, -1.6 + ALTO, 2.5)),
     "cabeza": ("cuerpo", (0, -1.5 + ALTO, -0.2)),
     "corona": ("cabeza", (1.2, 8.8 + ALTO, -0.3)),
-    **{f"{p}{j}": ("cabeza", (s * 2.7, 4.2 + ALTO, -4.6)) for p in ("parpado", "aprieta") for j, s in ((0, 1), (1, -1))},
+    **{f"{p}{j}": ("cabeza", (s * 2.7, 4.2 + ALTO, -4.6)) for p in ("ojo", "parpado", "aprieta") for j, s in ((0, 1), (1, -1))},
 }
 
 
@@ -33,20 +33,20 @@ def esculpir():
         pon(p, armas.mechita((p,))[0])
     # La cabeza, sin la sombra de la corona: al saltarle, se vería la marca.
     pon("cabeza", armas.mechita(("cabeza",))[0], armas.mechita(("cuerpo", "cabeza", "capa"))[0].tallar(paleta))
-    # Lo único que no estaba: los párpados, contentos y apretados. Abiertos, van encogidos dentro de la cabeza.
+    # Lo único que no estaba: la raya de los ojos cerrados, contentos y apretados. Lo que no toca va encogido dentro de la cabeza.
     for j, s in ((0, 1), (1, -1)):
+        pon(f"ojo{j}", armas.mechita((f"ojo{s}",))[0])
         for p in ("parpado", "aprieta"):
             e = Escultura(lienzo, dado)
             x, y = (e.p[..., 0] - s * 2.7) * s, e.p[..., 1] - 4.2
-            e.pon(e.bloque((s * 2.7, 4.2, -5.75), (2.1, 2.3, 0.95), 0.3), "v1")
             raya = np.abs(y - 0.5 + 0.30 * x * x if p == "parpado" else np.abs(y) - 0.62 * (x + 1.3)) - 0.36
-            e.tinta(np.maximum.reduce([raya, np.abs(x) - 1.7, e.p[..., 2] + 6.4, e.d]), "negro")
-            pon(f"{p}{j}", e)
+            e.pon(np.maximum.reduce([raya, np.abs(x) - 1.7, np.abs(e.p[..., 2] + 5.6) - 0.5]), "negro")
+            pon(f"{p}{j}", e, e.tallar(paleta))
     return m
 
 
 #: Los ojos: abiertos, cerrados de gusto y apretados.
-ABRE, CIERRA, APRIETA = ({f"{p}{j}": dict(talla=1.0 if p == q else 0.01) for p in ("parpado", "aprieta") for j in (0, 1)} for q in ("", "parpado", "aprieta"))
+ABRE, CIERRA, APRIETA = ({f"{p}{j}": dict(talla=1.0 if p == q else 0.01) for p in ("ojo", "parpado", "aprieta") for j in (0, 1)} for q in ("ojo", "parpado", "aprieta"))
 
 
 def ojos(desde, hasta, como=CIERRA):
