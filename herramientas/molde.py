@@ -69,6 +69,7 @@ def iluminar(c, n, hueco, filo, m):
     f = (0.34 + 0.30 * cielo) * hondo + (0.56 + 0.2 * metal) * directa * (0.45 + 0.55 * hondo)
     f = f - metal * 0.16 * np.exp(-(((n[..., 1] + 0.1) / 0.22) ** 2))
     f = f * (1 + m.get("filo", 0.30) * np.where(filo > 0, filo, filo * 1.1))
+    f = np.maximum(f, 0) ** (1 - m.get("plano", 0))  # lo blanco, casi sin sombra
     frio = np.clip(0.85 - f, 0, 1)[..., None]
     salida = c * f[..., None] * 1.12 * (1 + frio * np.array((-0.10, -0.06, 0.13))) + np.clip(f - 0.95, 0, 1)[..., None] * np.array((26, 20, 8))
     r = m.get("brillo", 0) * np.clip(lado @ REFLEJO, 0, 1) ** m.get("fino", 18) * (0.35 + 0.65 * hondo)
@@ -96,8 +97,19 @@ def _levanta(hacia, y, n):
     return np.where(alza > -2, plano * np.sqrt(np.maximum(0, 1 - alza**2)) + np.array((0, 1, 0)) * alza, hacia)
 
 
-def descontar(l):
-    """Quita de lo pintado en las caras de un Liso la luz que les va a poner el juego cuando la criatura está de pie."""
+def al_cielo(hacia, n, cenit):
+    """La luz de lo muy claro. El juego solo alumbra del todo a lo que mira hacia arriba, y lo blanco, al moverse, se quedaba a manchas grises: así, cada esquina mira a medio camino entre la forma y el cielo,
+    sin pasar al otro lado. Las sombras, suaves, van pintadas. @param n hacia dónde mira la cara @param cenit dónde le queda el cielo a esa pieza, de media entre todas sus posturas"""
+    alto = (hacia @ cenit)[..., None]
+    uno = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
+    mira = uno(hacia + np.minimum(1.2, 0.95 / np.maximum(-alto, 1e-6)) * cenit)
+    while (mira @ n).mean() < 0.02:  # en una cara muy doblada, las esquinas pueden quedar al otro lado de ella
+        mira = uno(mira + 0.1 * n)
+    return mira
+
+
+def descontar(l, cenit=None):
+    """Quita de lo pintado en las caras de un Liso la luz que les va a poner el juego cuando la criatura está de pie. @param cenit si es de un color muy claro: ver al_cielo()"""
     for q in l.caras:
         n = np.cross(q["v"], q["u"])
         if q["luz"]:  # lo que da luz no tiene sombra, mire hacia donde mire
@@ -106,7 +118,7 @@ def descontar(l):
         hay, hacia = q["im"][..., 3] > 0, q.setdefault("hacia", np.tile(n, (2, 2, 1)))
         claro = np.percentile(q["im"][hay, :3].max(-1), 97) / 255 if hay.any() else 0
         # Lo muy claro tiene que mirar hacia arriba: el juego no puede aclararlo más.
-        hacia = q["hacia"] = _levanta(hacia, np.interp(min(claro, ALUMBRA[1][-1]), ALUMBRA[1], ALUMBRA[0]), n)
+        hacia = q["hacia"] = _levanta(hacia, np.interp(min(claro, ALUMBRA[1][-1]), ALUMBRA[1], ALUMBRA[0]), n) if cenit is None else al_cielo(hacia, n, unitario(cenit))
         w = np.interp(hacia[..., 1], *ALUMBRA)
         h, k = q["im"].shape[:2]
         a, b = (np.arange(k) + 0.5) / k, ((np.arange(h) + 0.5) / h)[:, None]

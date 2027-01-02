@@ -69,14 +69,14 @@ def ojo(P, N):
 PALETA = {n: dict(c=(1, 1, 1), pinta=f) for n, f in dict(pelo=pelo, cara=cara, collar=collar, pardo=pardo, polen=polen, ojo=ojo).items()} | {"naranja": dict(c=NARANJA)}
 
 
-def ala(largo, ancho, nervios, lado):
-    """De cristal, con los nervios marcados. @param nervios los que salen de la raíz: los grados y lo que se curvan @param lado 1 si la raíz queda a la izquierda de quien la mira, o -1"""
+def ala(largo, ancho, nervios, lado, debajo):
+    """De cristal, con los nervios marcados. Por arriba, más de medio opaca, porque Bedrock no dibuja lo que no llega. @param nervios los que salen de la raíz: los grados y lo que se curvan @param lado 1 si la raíz queda a la izquierda de quien la mira, o -1 @param debajo la cara de abajo, casi transparente: recibe poca luz y se vería gris. En Bedrock no sale y se ve la de arriba, que allí tiene dos lados"""
     def pinta(a, b):
         u = a * lado / largo + 0.5
         canto = 0.5 * ancho * np.sqrt(1 - np.abs(2 * np.clip(u, 0, 1) ** 1.35 - 1) ** 2.4) - np.abs(b)
         raya = np.maximum.reduce([suave(0.32, 0.14, np.abs(b - np.tan(np.radians(g)) * u * largo - curva * u * u * largo)) for g, curva in nervios]
                                  + [suave(0.26, 0.12, np.abs((u - q) * largo + 0.10 * b * b)) * 0.8 for q in (0.40, 0.64, 0.84)] + [suave(0.60, 0.34, canto)])
-        return tono(np.ones((*a.shape, 3)) * (206, 236, 255), (255, 255, 255), raya), (canto > 0) * (0.48 + 0.44 * raya)
+        return tono(np.ones((*a.shape, 3)) * (206, 236, 255), (255, 255, 255), raya), (canto > 0) * (0.12 + 0.34 * raya if debajo else 0.53 + 0.40 * raya)
     return pinta
 
 
@@ -86,7 +86,7 @@ ALAS = ((19.0, 10.5, -7, -1.2, ((0, 0), (15, -0.16), (-15, 0.16))), (13.0, 8.0, 
 
 
 def esculpir():
-    m = Redondas()
+    m = Redondas({})
     pon = lambda h, e, encima=None: m.pon(h, e, PALETA, HUESOS[h][1], encima)
     planta = lambda w: [(-w, 0), (0, -0.55 * w), (w, 0), (0, 0.45 * w)]
     e = Redonda(((-15, 1, -21), (15, 31, 27)), 0.6, 1.4)
@@ -119,9 +119,9 @@ def esculpir():
             a_lo_largo = np.array((s * np.cos(np.radians(20)) * np.cos(np.radians(g)), np.sin(np.radians(20)), np.sin(np.radians(g))))
             n = unitario(np.cross((0, 0, 1), a_lo_largo) * s)
             delante = np.cross(a_lo_largo, n) * s
-            dibujos += [dict(c=np.array(HUESOS[f"ala{j}"][1]) + (0, 0.1 * z0, z0) + a_lo_largo * (largo / 2 - 0.6), mira=n * lado, medida=(largo, ancho), pinta=ala(largo, ancho, nervios, s * lado), px=3.5, arriba=delante) for lado in (1, -1)]
+            dibujos += [dict(c=np.array(HUESOS[f"ala{j}"][1]) + (0, 0.1 * z0, z0) + a_lo_largo * (largo / 2 - 0.6), mira=n * lado, medida=(largo, ancho), pinta=ala(largo, ancho, nervios, s * lado, lado < 0), px=3.5, arriba=delante) for lado in (1, -1)]
         m.planos(f"ala{j}", HUESOS[f"ala{j}"][1], *dibujos)
-        for q in m.piezas[f"ala{j}"].caras:  # la cara de abajo toma la luz a lo largo del ala: si mirara al suelo, el cristal se vería gris oscuro
+        for q in m.piezas[f"ala{j}"].caras:  # la cara de abajo toma la luz a lo largo del ala, para no quedarse a oscuras
             n, punta = np.cross(q["v"], q["u"]), q["u"] * np.sign(q["u"][0] * s)
             q["hacia"] = np.tile(unitario(punta + 0.1 * n if n[1] < 0 else n * 0.2 + (0, 1, 0)), (2, 2, 1))
     for i in range(3):

@@ -305,7 +305,7 @@ def zancas(m, pon, px, basta):
 
 def esculpir(basta=False):
     """@param basta con menos caras y menos dibujo, para el trofeo"""
-    m, px = Redondas(), 1.3 if basta else 2.0
+    m, px = Redondas({}), 1.3 if basta else 2.0
     pon = lambda h, e, encima=None: m.pon(h, e, PALETA, HUESOS[h][1], encima)
     for parte in (tronco, abdomen, boca, zancas):
         parte(m, pon, px, basta)

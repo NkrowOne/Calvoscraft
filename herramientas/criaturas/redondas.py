@@ -406,8 +406,13 @@ def _cabe(q):
 class Redondas(Bloques):
     """Lo mismo que Bloques, con piezas lisas: se escriben y se miden igual."""
 
+    def __init__(self, cenit=None):
+        """@param cenit solo para las muy claras, que si no se ven a manchas grises al moverse: hacia dónde le queda el cielo a cada hueso, a medio camino entre todas sus posturas; el que falta, arriba (molde.al_cielo)"""
+        super().__init__()
+        self.cenit = cenit
+
     def _guarda(self, hueso, l, c, articula):
-        for q in descontar(l).caras:  # lo que da luz mira hacia arriba, para que nada lo oscurezca, pero nunca hacia el lado de atrás de su cara: el juego daría por mala la luz de toda la pieza (cliente/Suaves.java)
+        for q in descontar(l, None if self.cenit is None else self.cenit.get(hueso, (0, 1, 0))).caras:  # lo que da luz mira hacia arriba, para que nada lo oscurezca, pero nunca hacia el lado de atrás de su cara: el juego daría por mala la luz de toda la pieza (cliente/Suaves.java)
             n = np.cross(q["v"], q["u"])
             if q["luz"] and n[1] < 0.05:
                 q["hacia"] = np.tile(unitario((0, 1, 0) - n * (n[1] - 0.05)), (2, 2, 1))

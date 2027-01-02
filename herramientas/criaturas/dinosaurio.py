@@ -102,7 +102,7 @@ PALETA = {
 
 def esculpir(suelto=False):
     """@param suelto sin nadie dentro: con sus pies, de tres uñas, en vez de las botas, y menos caras, porque se ve pequeño"""
-    m, px = Redondas(), 1.3 if suelto else 1.8
+    m, px = Redondas({}), 1.3 if suelto else 1.8
     pon = lambda h, e, encima=None: m.pon(h, e, PALETA, HUESOS[h][1], encima)
     # Tripa y cuello, como una pera hinchada; a un lado, el ventilador que lo infla.
     e = Redonda(((-12, -19, -12), (12, 18, 14)), 0.5, px, suelto)

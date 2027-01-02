@@ -12,6 +12,8 @@ MANOS, PIES = {"mano0": (1.2, 8.4, -4), "mano1": (-1.2, 8.4, -4)}, {"pie0": (1.1
 HUESOS = {"raiz": (None, (0, 0, 0)), "tronco": ("raiz", (0, 7, 1)), "pecho": ("tronco", (0, 7, 1)), "grupa": ("tronco", (0, 7, 1)), "cabeza": ("pecho", (0, 8.6, -7.6)), "oreja0": ("cabeza", (1.5, 11, -7.6)), "oreja1": ("cabeza", (-1.5, 11, -7.6)),
           "ojos": ("cabeza", (0, 9.5, -10)), "parpados": ("cabeza", (0, 9.5, -10)), "cola0": ("grupa", (0, 9.39, 8.31)), "cola1": ("cola0", (0, 4.49, 13.92)), **{h: ("pecho", e) for h, e in MANOS.items()}, **{h: ("grupa", e) for h, e in PIES.items()}}
 BLANCO, SOMBRA, ROSA, TINTA = (253, 250, 252), (206, 212, 230), (236, 146, 164), (58, 50, 66)
+#: Dónde le queda el cielo a cada hueso, de media: de pie, arriba; sentado, el cuerpo se empina y las patas de atrás apuntan hacia delante; dormido, se echa siempre del mismo lado. Se lame una mano, y la cola sube y baja.
+CENIT = {"pecho": (0.35, 0.88, -0.33), "grupa": (0.36, 0.86, -0.36), "pie0": (0, 0.75, -0.66), "mano0": (0, 0.68, -0.73), "cola0": (0.25, 0.60, 0.76), "cola1": (0.30, 0.71, 0.64), **{h: (0.34, 0.94, 0) for h in ("cabeza", "oreja0", "oreja1")}}
 #: El iris de cada ojo: ámbar el derecho y azul el izquierdo.
 IRIS = (((255, 226, 120), (226, 150, 40)), ((150, 232, 255), (44, 138, 214)))
 
@@ -39,7 +41,7 @@ def hocico(P, N):
 
 
 PALETA = {
-    "pelo": dict(c=(1, 1, 1), pinta=pelo), "pata": dict(c=(1, 1, 1), pinta=pata), "hocico": dict(c=(1, 1, 1), pinta=hocico),
+    **{n: dict(c=(1, 1, 1), pinta=p, hondo=0.7, filo=0.22, plano=0.36) for n, p in (("pelo", pelo), ("pata", pata), ("hocico", hocico))},  # con pocas sombras: con las de las demás parecería gris
     "rosa": dict(c=ROSA), "collar": dict(c=(70, 150, 228)), "oro": dict(c=(250, 200, 76)),
 }
 
@@ -73,7 +75,7 @@ def lomo(e, fin, hacia):
 
 
 def esculpir():
-    m = Redondas()
+    m = Redondas(CENIT)
     pon = lambda h, e, encima=None: m.pon(h, e, PALETA, HUESOS[h][1], encima)
     # El lomo va en dos mitades, para que lo arquee.
     e = Redonda(((-4, 2, -11), (4, 12, 5)), 0.25, 2.5)

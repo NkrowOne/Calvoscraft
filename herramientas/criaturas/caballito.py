@@ -121,7 +121,7 @@ def mecha(e, p, hacia, largo, ancho, material, dobla=0.0, grueso=0.3, arriba=(0,
 
 def esculpir(cual=0, basta=False):
     """@param basta con menos caras, para el tiovivo que se lleva en la mano"""
-    m, px, color = Redondas(), 3.0 if basta else 5.0, paleta(cual)
+    m, px, color = Redondas({}), 3.0 if basta else 5.0, paleta(cual)
     pon = lambda h, e, encima=None: m.pon(h, e, color, HUESOS[h][1], encima)
     caja = lambda a, b: Redonda((_en(*a), _en(*b)), 0.16, px, basta)
     e = caja((-2.6, -2.6, -4.4), (2.6, 3.6, 4.4))

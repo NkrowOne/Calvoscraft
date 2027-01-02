@@ -141,7 +141,7 @@ def _llama(e, p, hacia, largo, ancho, grueso, material, dobla=0.0, pisos=((0.0, 
 
 def esculpir(basta=False):
     """@param basta con menos caras, para la mano"""
-    m, px = Redondas(), 1.6 if basta else 2.2
+    m, px = Redondas({}), 1.6 if basta else 2.2
     pon = lambda h, e: m.pon(h, e, PALETA, HUESOS[h][1])
     v, r = (lambda *p: K * np.array(p, float)), (lambda *p: K * np.array(p, float))
     e = Redonda((v(-9, -6, -13), v(9, 17, 11)), 0.4, px, basta)
@@ -219,7 +219,7 @@ def _trozo(puntos, radios, puas, punta, encima=None):
     l = e.tallar(COLA)
     # El lomo sube hacia la punta de la cola.
     l.tubo(puntos, radios, dict(CARTON, pinta=lambda u, v, P: escamas(np.arctan2(P[..., 0], P[..., 1] - 0.02 * np.clip(P[..., 2], 0, 12) ** 2) * 4 / np.pi, P[..., 2], P).reshape(P.shape)), 11, punta)
-    return descontar(l)
+    return descontar(l, (0, 1, 0))
 
 
 def tramo():
@@ -263,7 +263,7 @@ def desfile():
     r.tubo(c.p[de], c.r[de], dict(CARTON, pinta=piel), 8, "")
     for x in (8.4, -10.4):
         r.tronco((x, -19, 0.8), (x, 1, 0.8), 0.62, 0.62, dict(c=(1, 1, 1), brillo=0.1, pinta=lambda u, v, P: madera(P.reshape(-1, 3), None).reshape(P.shape)), 6, "")
-    l.caras += descontar(r).caras
+    l.caras += descontar(r, (0, 1, 0)).caras
     return l
 
 
