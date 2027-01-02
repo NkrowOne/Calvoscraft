@@ -41,4 +41,11 @@ for x, y, z in sitio_("iron_bars"):
     if y == P + 1 and aire_(x, y + 1, z) and sum(not aire_(i, y, k) for i, k in al_lado(x, z)) == 0:
         L.pon(x, y, z, "air")
         cuentas["piedras"] += 1
+# El agua que se salió de la piscina del hotel no se va sola de un mundo ya creado: se quita donde cambia el dibujo, y una luz apagada, que no se ve, cuenta como cambio.
+hotel_ = next(e for e in meta["edificios"] if e["n"] == "HOTEL IVY")
+for x in range(hotel_["x0"], hotel_["x1"] + 1):
+    for z in range(hotel_["z0"], hotel_["z1"] + 1):
+        if L.ver(x, hotel_["y1"] + 1, z) == "air":
+            L.pon(x, hotel_["y1"] + 1, z, "light[level=0]")
+            cuentas["agua"] = cuentas.get("agua", 0) + 1
 print("sueltos:", cuentas)

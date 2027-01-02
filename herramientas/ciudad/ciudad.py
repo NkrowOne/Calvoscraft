@@ -764,10 +764,14 @@ def mercado(x0, z0):
     meta["mercado"] = {**punto(2, 1), "giro": -90, "llegada": {**punto(2, -2), "giro": 90}}
     meta["neones"].append({"t": "MERCADO", "x": x0 + 1.06, "y": P + 4.13, "z": z0 + 2.5, "giro": -90, "e": 3.0,
                           "m": {"n": "rotulo/mercado_puesto", "x": x0 + 1.1, "y": P + 4.55, "z": z0 + 2.5, "ancho": 5}})
-    ocupado[idx(x0 - 4, z0 - 2)[0]:idx(x0 + 5, 0)[0], idx(0, z0 - 2)[1]:idx(0, z0 + 7)[1]] = True
+    ocupado[idx(x0 - 4, z0 - 2)[0]:idx(x0 + 7, 0)[0], idx(0, z0 - 2)[1]:idx(0, z0 + 7)[1]] = True
+    # La espalda va pegada a la jardinera, sin pasillo: el muro redondo se completa en las dos esquinas para que no quede ningún hueco.
+    for z in (z0, z0 + 4):
+        L.pon(x0 - 4, P + 1, z, "stone_bricks")
+        L.pon(x0 - 4, P + 2, z, "stone_brick_slab[type=bottom]")
 
 
-mercado(-11, 3)
+mercado(-13, 3)
 exec((Path(__file__).parent / "puestos.py").read_text())
 
 
