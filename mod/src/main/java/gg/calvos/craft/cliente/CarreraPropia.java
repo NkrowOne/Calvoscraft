@@ -57,7 +57,7 @@ public final class CarreraPropia extends Screen {
 	/** La carrera que acaba de terminar, mientras se enseña; y cuándo terminó. */
 	private CarreraPayload fin;
 	private long acabo;
-	private long llega = Util.getMillis(), avisado, pedido, pintado;
+	private long llega = Util.getMillis(), avisado, pedido, pintado, vuelve;
 	private String aviso = "";
 	private boolean mano;
 	/** De dónde a dónde va cada cerdo mientras llega lo siguiente, en milésimas; cuándo ha tropezado; y cuánto destaca su tarjeta. */
@@ -173,7 +173,7 @@ public final class CarreraPropia extends Screen {
 	}
 
 	private void apostar() {
-		if (!this.espera() && this.admite() && RuletaPropia.FICHAS[elegida] <= this.mesa.saldo()) {
+		if (!this.espera() && this.pausa() && this.admite() && RuletaPropia.FICHAS[elegida] <= this.mesa.saldo()) {
 			this.pedido = Util.getMillis();
 			this.aviso = "";
 			ClientPlayNetworking.send(new CarreraClic(CarreraClic.APUESTA, cerdo, RuletaPropia.FICHAS[elegida]));
@@ -183,7 +183,12 @@ public final class CarreraPropia extends Screen {
 	/** Del podio, a elegir para la siguiente. */
 	private void siguiente() {
 		this.fin = null;
-		this.elegido = Util.getMillis();
+		this.elegido = this.vuelve = Util.getMillis();
+	}
+
+	/** El botón de apostar sale donde estaba el de seguir: un clic que iba a aquel no debe apostar. */
+	private boolean pausa() {
+		return Util.getMillis() - this.vuelve > 900;
 	}
 
 	@Override
@@ -347,23 +352,25 @@ public final class CarreraPropia extends Screen {
 		p.caja(px, ty + 42, mide, 31, 15.5F, 0xD8240A14);
 		p.texto("fina_14", si, px + 14, RuletaPropia.medio("fina_14", ty + 57.5F), CREMA);
 		p.texto("gruesa_18", premio, px + 22 + dice, RuletaPropia.medio("gruesa_18", ty + 57.5F), ORO);
-		this.reloj(p, x + 38, y + 38);
+		this.reloj(p, x + 9, y + 9);
 	}
 
-	/** Lo que queda para apostar o, con las apuestas cerradas, para que salgan. */
+	/** Lo que queda para apostar o, con las apuestas cerradas, para que salgan: en una esquina de la tarima, sin tocar al cerdo. */
 	private void reloj(Pintor p, float x, float y) {
 		float quedan = this.tics();
 		if (quedan <= 0) {
 			return;
 		}
-		boolean cerradas = quedan <= CarreraPayload.CIERRE;
-		float para = cerradas ? quedan : quedan - CarreraPayload.CIERRE;
+		boolean cerradas = quedan <= CarreraPayload.CIERRE, hecha = this.mia() != null, salida = cerradas || hecha;
+		float para = salida ? quedan : quedan - CarreraPayload.CIERRE, alto = 34, r = 12.5F;
 		int s = Mth.ceil(para / 20), color = cerradas || s <= 5 ? CORAL : ORO;
-		p.caja(x - 26, y - 26, 52, 52, 26, 0x90140810);
-		RuletaPropia.anillo(p, x, y, 24, 1, 0x60000000);
-		RuletaPropia.anillo(p, x, y, 24, Mth.clamp(para / (cerradas ? CarreraPayload.CIERRE : ESPERA - CarreraPayload.CIERRE), 0, 1), color);
-		RuletaPropia.centro(p, "gruesa_21", String.valueOf(s), x, y, BLANCO);
-		RuletaPropia.centro(p, "gruesa_10", cerradas ? "para salir" : "para apostar", Math.max(x, 52 + p.mide("gruesa_10", "para apostar") / 2F - 30), y + 36, CREMA);
+		String dice = salida ? "para la salida" : "para apostar";
+		p.caja(x, y, alto + p.mide("gruesa_10", dice) + 17, alto, alto / 2, 0xB0140810);
+		float cx = x + alto / 2, cy = y + alto / 2;
+		RuletaPropia.anillo(p, cx, cy, r, 1, 0x70000000);
+		RuletaPropia.anillo(p, cx, cy, r, Mth.clamp(para / (hecha ? ESPERA : cerradas ? CarreraPayload.CIERRE : ESPERA - CarreraPayload.CIERRE), 0, 1), color);
+		RuletaPropia.centro(p, "gruesa_13", String.valueOf(s), cx, cy, BLANCO);
+		p.texto("gruesa_10", dice, x + alto + 4, RuletaPropia.medio("gruesa_10", cy), CREMA);
 	}
 
 	private void tarjetas(Pintor p, float x, float y, float w, float h) {
@@ -476,7 +483,7 @@ public final class CarreraPropia extends Screen {
 			return;
 		}
 		boolean encima = this.zona(bx, y, bw, BARRA, this::apostar);
-		VentanaPropia.macizo(p, bx, y, bw, BARRA, 0xFFFFDE7C, 0xFFF0AC36, 0xFFFFF0B8, encima && !this.espera() ? 1 : 0, 0);
+		VentanaPropia.macizo(p, bx, y, bw, BARRA, 0xFFFFDE7C, 0xFFF0AC36, 0xFFFFF0B8, encima && !this.espera() && this.pausa() ? 1 : 0, 0);
 		// El precio, en su hueco oscuro, para que la moneda se vea encendida.
 		String t = "Apostar por " + this.cerdos.get(cerdo).nombre(), precio = "¤" + cuanto;
 		float dice = p.mide("gruesa_18", t), vale = p.mide("gruesa_18", precio) + 20, dx = bx + bw / 2 - (dice + 12 + vale) / 2, alto = medio - 1;
@@ -534,7 +541,7 @@ public final class CarreraPropia extends Screen {
 			this.vallas(p, x - cam - ancho * .52F, pies, calle, false);
 		}
 		this.nombres(p, x, py, calle, acaba);
-		this.mapa(p, x + w / 2, y + 13, va);
+		this.mapa(p, x + w / 2, y + 16, va);
 		p.sinRecortar();
 		p.borde(x, y, w, h, 12, 1, 0x60FFD0A0);
 		p.esquinas(x - 1, y - 1, w + 2, h + 2, 13, VentanaPropia.PANEL, VentanaPropia.PANEL);
@@ -583,6 +590,15 @@ public final class CarreraPropia extends Screen {
 			// La cuerda entre una calle y otra, con su sombra.
 			p.caja(x, cy, w, 5, 0, 0x50000000, 0x00000000, false);
 			p.caja(x, cy - 1, w, 2, 0, 0xFFF1E3C6);
+		}
+		List<Integer> mia = this.mia();
+		if (mia != null) {
+			// La calle del suyo, encendida de su color.
+			int c = mia.getFirst(), luz = VitrinaPropia.encendido(this.color(c));
+			float cy = y + c * calle;
+			p.caja(x, cy, w, calle, 0, ARGB.color(74, luz), ARGB.color(40, luz), false);
+			p.caja(x, cy - 1, w, 2, 0, ARGB.srgbLerp(.45F, luz, BLANCO));
+			p.caja(x, cy + calle - 1, w, 2, 0, ARGB.srgbLerp(.45F, luz, BLANCO));
 		}
 		float salida = x + this.sitio(0) - cam, meta = x + this.sitio(1000) - cam, fin = y + calle * this.cerdos.size();
 		// Los cajones de los que salen, cada uno de su color.
@@ -657,6 +673,11 @@ public final class CarreraPropia extends Screen {
 		p.girar(ix + ancho / 2, pies + calle * .05F - sube, 1, caido ? .34F : -.10F * salta);
 		p.fotograma("cerdo/corre_" + (c + 1), zancada, PASOS, -ancho / 2, -alto, Math.round(ancho), Math.round(alto), BLANCO);
 		p.soltar();
+		if (this.mia() != null && this.mia().getFirst() == c) {
+			float fx = ix + ancho * .66F, fy = pies - alto * 1.02F - sube - 3 * Math.abs(Mth.sin(t * 4)), luz = 1.6F;
+			p.cinta(new float[] {fx, fx}, new float[] {fy - 11 - luz, fy + luz * 1.6F}, new float[] {16 + 2 * luz, .6F}, new int[] {0xF0140A10, 0xF0140A10}, 2);
+			p.cinta(new float[] {fx, fx}, new float[] {fy - 11, fy - .6F}, new float[] {14, .6F}, new int[] {ARGB.srgbLerp(.30F, VitrinaPropia.encendido(this.color(c)), BLANCO), VitrinaPropia.encendido(this.color(c))}, 2);
+		}
 		if (caido) {
 			// Lo que se ve al darse contra una valla.
 			for (int k = 0; k < 3; k++) {
@@ -700,18 +721,25 @@ public final class CarreraPropia extends Screen {
 
 	/** Lo que llevan recorrido, en pequeño. */
 	private void mapa(Pintor p, float medio, float y, float[] va) {
-		float w = 250, x = medio - w / 2;
-		p.caja(x - 12, y - 7, w + 30, 15, 7.5F, 0xB4140A18);
-		p.caja(x, y - .5F, w, 2, 1, 0x60FFFFFF);
-		for (int k = 0; k < 6; k++) {
-			p.caja(x + w + 3 + k % 2 * 3, y - 4 + k / 2 * 3, 3, 3, 0, k % 2 == k / 2 % 2 ? 0xFFF8F4EC : 0xFF3A3038);
+		float w = 270, x = medio - w / 2;
+		List<Integer> orden = this.mesa.orden(), mia = this.mia();
+		p.caja(x - 15, y - 10, w + 38, 20, 10, 0xEC140A18);
+		p.borde(x - 15, y - 10, w + 38, 20, 10, 1, 0x50FFE0C0);
+		p.caja(x, y - 1, w, 2, 1, 0x60FFFFFF);
+		for (int k = 0; k < 8; k++) {
+			p.caja(x + w + 5 + k % 2 * 3.5F, y - 7 + k / 2 * 3.5F, 3.5F, 3.5F, 0, k % 2 == k / 2 % 2 ? 0xFFF8F4EC : 0xFF3A3038);
 		}
-		List<Integer> orden = this.mesa.orden();
-		for (int k = orden.size() - 1; k >= 0; k--) {
-			int c = orden.get(k);
-			float r = k == 0 ? 5 : 4, px = x + w * Math.min(1, va[c] / 1000);
-			p.caja(px - r - 1, y + .5F - r - 1, 2 * r + 2, 2 * r + 2, r + 1, 0xFF140A18);
-			p.caja(px - r, y + .5F - r, 2 * r, 2 * r, r, VitrinaPropia.encendido(this.color(c)));
+		// El del que mira, encima de los demás y con un aro blanco.
+		for (int vez = 0; vez < 2; vez++) {
+			for (int k = orden.size() - 1; k >= 0; k--) {
+				int c = orden.get(k);
+				boolean suya = mia != null && mia.getFirst() == c;
+				if (suya == (vez == 1)) {
+					float r = suya ? 5.5F : 4.5F, px = x + w * Math.min(1, va[c] / 1000);
+					p.caja(px - r - 1.2F, y - r - 1.2F, 2 * r + 2.4F, 2 * r + 2.4F, r + 1.2F, suya ? BLANCO : 0xFF140A18);
+					p.caja(px - r, y - r, 2 * r, 2 * r, r, VitrinaPropia.encendido(this.color(c)));
+				}
+			}
 		}
 	}
 
@@ -792,7 +820,7 @@ public final class CarreraPropia extends Screen {
 		if (recibe > 0) {
 			this.capsula(p, x, y, k, "¡Gana el tuyo! Recibes", "¤" + recibe, 1);
 		} else {
-			this.capsula(p, x, y, k, this.cerdos.get(mia.getFirst()).nombre() + " llega " + puesto + ".º. Pierdes", "¤" + mia.get(1), -1);
+			this.capsula(p, x, y, k, this.cerdos.get(mia.getFirst()).nombre() + " queda en el " + puesto + ".º puesto. Pierdes", "¤" + mia.get(1), -1);
 		}
 	}
 
