@@ -70,11 +70,11 @@ final class Reaccion {
 		SimpleParticleType suelta = switch (cual) {
 			case "enfado" -> ParticleTypes.ANGRY_VILLAGER;
 			case "beso" -> ParticleTypes.HEART;
-			case "baila" -> ParticleTypes.NOTE;
+			case "baila", "menea", "palmas" -> ParticleTypes.NOTE;
 			default -> null;
 		};
 		if (suelta != null) {
-			nivel.sendParticles(suelta, muneco.getX(), muneco.getY() + 2.1, muneco.getZ(), cual.equals("beso") ? 1 : 3, 0.35, 0.15, 0.35, cual.equals("baila") ? 1 : 0);
+			nivel.sendParticles(suelta, muneco.getX(), muneco.getY() + 2.1, muneco.getZ(), cual.equals("beso") ? 1 : 3, 0.35, 0.15, 0.35, suelta == ParticleTypes.NOTE ? 1 : 0);
 		}
 		return Math.round(this.hace.dura() * 20);
 	}

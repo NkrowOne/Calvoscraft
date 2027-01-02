@@ -103,6 +103,11 @@ public final class Ademan {
 		return en(this.raiz, t)[1] / 16;
 	}
 
+	/** Lo que se aparta hacia su derecha, en bloques. */
+	public float lado(float t) {
+		return en(this.raiz, t)[2] / 16;
+	}
+
 	/** Los grados que abre las piernas y los que adelanta la derecha. */
 	public float[] piernas(float t) {
 		return en(this.piernas, t);
