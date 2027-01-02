@@ -207,10 +207,14 @@ public final class Camino {
 		en(j, volver == null ? null : new Paso(0, null, nombre, true, q -> volver.run()), que);
 	}
 
-	/** Cumple una orden en el momento, como si la escribiera: por el camino normal esperaría su turno y ya no se sabría desde qué ventana se pidió. */
+	/**
+	 * Cumple una orden en el momento, como si la escribiera: por el camino normal esperaría su turno y ya no se sabría desde qué
+	 * ventana se pidió. El espacio del final lo deja un campo sin rellenar, y con él Minecraft no la entendería: sin él, la
+	 * ventana vuelve a salir.
+	 */
 	static void ejecutar(ServerPlayer j, String orden) {
 		if (Sesion.iniciada(j)) {
-			CalvosCraft.servidor().getCommands().performPrefixedCommand(j.createCommandSourceStack(), orden);
+			CalvosCraft.servidor().getCommands().performPrefixedCommand(j.createCommandSourceStack(), orden.stripTrailing());
 		}
 	}
 

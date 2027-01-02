@@ -114,8 +114,12 @@ public final class Escritura {
 		}
 	}
 
-	/** @param texto con el nombre del comando ya corregido */
-	public static String corregir(CommandDispatcher<CommandSourceStack> comandos, CommandSourceStack quien, String texto) {
+	/**
+	 * @param escrito con el nombre del comando ya corregido. El espacio del final se quita: lo deja una ventana con un campo
+	 *     sin rellenar, y con él Minecraft no entiende el comando; sin él, la ventana vuelve a salir
+	 */
+	public static String corregir(CommandDispatcher<CommandSourceStack> comandos, CommandSourceStack quien, String escrito) {
+		String texto = escrito.stripTrailing();
 		String[] p = texto.strip().split("\\s+", 3);
 		CommandNode<CommandSourceStack> raiz = comandos.getRoot().getChild(p[0]);
 		if (p.length == 1 || raiz == null || !Ordenes.visible(p[0])) {
