@@ -25,7 +25,9 @@ final class Escenario {
 	private static final float BLOQUE = 25;
 	private static final float TAU = 2 * (float) Math.PI;
 	private static final int[] IRIS = {0xFFFF4B4B, 0xFFFFA63D, 0xFFFFE94D, 0xFF5BE36B, 0xFF4DB8FF, 0xFFB070FF}, FIESTA = {0xFFFF5A6E, 0xFFFFC83C, 0xFF5AD1FF, 0xFF8CF06E, 0xFFD98CFF};
-	private static final float[] ALA_X = {.3F, .5F, .72F, .96F, 1.22F, 1.3F, 1.2F, 1.22F, 1.06F, 1.04F, .86F, .78F, .56F, .38F, .62F, .8F, 1}, ALA_Y = {1.3F, 1.62F, 1.92F, 2.14F, 2.24F, 2, 1.78F, 1.56F, 1.38F, 1.16F, 1.04F, .84F, .86F, 1.02F, 1.3F, 1.56F, 1.84F};
+	private static final float[] ALA_X = {.3F, .5F, .72F, .96F, 1.22F, 1.3F, 1.2F, 1.22F, 1.06F, 1.04F, .86F, .78F, .56F, .38F}, ALA_Y = {1.3F, 1.62F, 1.92F, 2.14F, 2.24F, 2, 1.78F, 1.56F, 1.38F, 1.16F, 1.04F, .84F, .86F, 1.02F};
+	/** Para que el dibujo de un solo punto de Minecraft (generic_0), que ocupa el centro del suyo, mida uno nuestro. */
+	private static final float PUNTO = 8;
 
 	/** Cómo se mueve cada aura. Son las partículas que emite en el mundo (juego/Auras.java): si cambian allí, cambian aquí. */
 	enum Aura {
@@ -39,9 +41,7 @@ final class Escenario {
 		PETALOS(18, 4600, 0xFFFFB7DB, "cherry_0", "cherry_1", "cherry_2", "cherry_3", "cherry_4", "cherry_5", "cherry_6", "cherry_7", "cherry_8", "cherry_9", "cherry_10", "cherry_11") {
 			@Override
 			void poner(Suelta s) {
-				s.x = MEDIO + (s.a - .5F) * 62 + 5 * Mth.sin(s.vida * 6.5F + s.b * 6);
-				s.y = CABEZA - 12 + 62 * s.vida;
-				s.delante = s.c > .5F;
+				s.en((s.a - .5F) * 2.5F + .2F * Mth.sin(s.vida * 6.5F + s.b * 6), 2.4F - 2.45F * s.vida, 1.6F * (s.c - .5F));
 				s.pintar(s.cual % 12, 3 + 1.4F * s.b, s.b * 6 + s.vida * (s.c - .5F) * 9, 0xFFFFFFFF, s.entraYSale(.12F, .18F));
 			}
 		},
@@ -100,25 +100,25 @@ final class Escenario {
 				s.pintar(0, 6 * Mth.sin((float) Math.PI * s.vida), 0, 0xFFFFFFFF, 1);
 			}
 		},
-		LUCIERNAGAS(10, 4200, 0xFFE6F56B, "firefly") {
+		LUCIERNAGAS(14, 4200, 0xFFE6F56B, "generic_0") {
 			@Override
 			void poner(Suelta s) {
 				s.vuelta(s.a * TAU + .6F * Mth.sin(s.vida * 5), .7F + .5F * s.b, .4F + 1.6F * s.c + .15F * Mth.sin(s.vida * 9));
-				s.pintar(0, 4.5F, 0, 0xFFFFFFFF, Math.max(0, Mth.sin(s.vida * 3 * TAU)) * s.entraYSale(.1F, .1F));
+				s.pintar(0, PUNTO * 2.5F, 0, 0xFFF4FF8A, Math.max(0, Mth.sin(s.vida * 3 * TAU)) * s.entraYSale(.1F, .1F));
 			}
 		},
-		RUNAS(20, 1500, 0xFFC9B8FF, "sga_a", "sga_c", "sga_e", "sga_g", "sga_k", "sga_m", "sga_r", "sga_s", "sga_t", "sga_w") {
+		RUNAS(30, 1500, 0xFFC9B8FF, "sga_a", "sga_c", "sga_e", "sga_g", "sga_k", "sga_m", "sga_r", "sga_s", "sga_t", "sga_w") {
 			@Override
 			void poner(Suelta s) {
 				s.vuelta(s.a * TAU, 1.15F * (1 - .8F * s.vida * s.vida), .3F + 1.9F * s.vida);
-				s.pintar(s.cual % 10, 4.5F, 0, 0xFFD9C8FF, s.entraYSale(.15F, .15F));
+				s.pintar(s.cual % 10, 5.5F, 0, 0xFFD9C8FF, s.entraYSale(.15F, .15F));
 			}
 		},
-		PORTAL(26, 1600, 0xFFC56BFF, "generic_0", "generic_2", "generic_4", "generic_6") {
+		PORTAL(40, 1600, 0xFFC56BFF, "generic_0", "generic_2", "generic_4", "generic_6") {
 			@Override
 			void poner(Suelta s) {
 				s.vuelta(s.a * TAU, 1.3F * (1 - s.vida * s.vida) + .25F, .2F + 1.8F * s.b);
-				s.pintar(s.cual % 4, 2 + 3.5F * s.vida, 0, ARGB.srgbLerp(s.c, 0xFF8B33DE, 0xFFE07BFF), s.entraYSale(.15F, .1F));
+				s.pintar(s.cual % 4, 3 + 5 * s.vida, 0, ARGB.srgbLerp(s.c, 0xFF8B33DE, 0xFFE07BFF), s.entraYSale(.15F, .1F));
 			}
 		},
 		ALMAS(28, 2200, 0xFF5FE3F0, "soul_fire_flame") {
@@ -129,55 +129,68 @@ final class Escenario {
 				s.pintar(0, 6, 0, 0xFFFFFFFF, Math.min(1, 6 * Math.min(sube, 1 - sube)));
 			}
 		},
-		TORMENTA(28, 1100, 0xFFA9BEDD, "generic_7", "drip_fall", "glow") {
+		TORMENTA(34, 1100, 0xFFA9BEDD, "generic_7", "drip_fall", "glow") {
 			@Override
 			void poner(Suelta s) {
 				if (s.cual < 14) {
 					s.vuelta(s.cual * 2.4F, .6F * Mth.sqrt(s.cual / 14F), 2.25F);
 					s.pintar(0, 12, 0, s.cual % 2 == 0 ? 0xFFB4C0D4 : 0xFF7C89A3, .95F);
-				} else if (s.cual < 24) {
+				} else if (s.cual < 30) {
 					s.en((s.a - .5F) * 1.3F, 2.1F - 2 * s.vida, s.b - .5F);
-					s.pintar(1, 5, 0, 0xFF5AA8FF, s.entraYSale(.05F, .1F));
+					s.pintar(1, 9, 0, 0xFF6AB2FF, s.entraYSale(.05F, .1F));
 				} else if (s.reloj % 2600 < 180) {
-					s.en(.5F + .1F * (s.cual % 2), 2.05F - .2F * (s.cual - 24), .2F);
+					s.en(.5F + .1F * (s.cual % 2), 2.05F - .2F * (s.cual - 30), .2F);
 					s.pintar(2, 7, 0, 0xFFD8F2FF, 1);
 				}
 			}
 		},
-		RAYO(24, 350, 0xFF9BE8FF, "glow") {
+		RAYO(40, 420, 0xFF9BE8FF, "glow", "generic_0") {
 			@Override
 			void poner(Suelta s) {
-				// Cada seis, una descarga: comparten los números de la primera.
-				long vez = s.reloj / 350 + s.cual / 6 * 7L;
-				float a = azar(s.cual / 6, vez, 4) * TAU, y = .3F + 1.5F * azar(s.cual / 6, vez, 5), z = .3F + 1.5F * azar(s.cual / 6, vez, 6), k = s.cual % 6 / 5F;
-				s.vuelta(a + 1.5F * k, .55F + s.cual % 2 * .16F, Mth.lerp(k, y, z));
-				s.pintar(0, 6, 0, 0xFFC8F2FF, (s.reloj + s.cual / 6 * 90) % 350 < 170 ? 1 : 0);
+				// Cada diez, una descarga que salta en zigzag: comparten los números de la primera.
+				int cual = s.cual / 10;
+				long hora = s.reloj + cual * 105, vez = hora / 420;
+				float a = azar(cual, vez, 4) * TAU, y = .3F + 1.5F * azar(cual, vez, 5), z = .3F + 1.5F * azar(cual, vez, 6), k = s.cual % 10 / 9F, queda = 1 - hora % 420 / 300F;
+				s.vuelta(a + 1.7F * k, .58F + s.cual % 2 * .13F, Mth.lerp(k, y, z) + (s.cual % 2 - .5F) * .12F);
+				s.pintar(s.cual % 3 == 0 ? 0 : 1, s.cual % 3 == 0 ? 6.5F : PUNTO * 1.7F, 0, 0xFFC8F2FF, Math.max(0, Math.min(1, 2 * queda)));
 			}
 		},
-		PIROTECNIA(24, 2000, 0xFFFF8FA3, "generic_6", "generic_4", "generic_2") {
+		PIROTECNIA(64, 2000, 0xFFFF8FA3, "generic_0", "glow") {
 			@Override
 			void poner(Suelta s) {
-				long vez = s.reloj / 2000;
-				float vida = s.reloj % 2000 / 2000F, sale = 1 - (1 - vida) * (1 - vida), r = (s.cual % 2 == 0 ? .75F : .5F) * sale, a = s.cual * TAU / 24;
-				s.en((azar(0, vez, 7) - .5F) * 1.1F + r * Mth.cos(a), 1.85F + r * Mth.sin(a) - .15F * vida * vida, -.1F);
-				s.pintar((int) (vida * 2.99F), 4, 0, FIESTA[(int) (vez % FIESTA.length)], Math.min(1, 2.2F * (1 - vida)));
+				int cual = s.cual / 32, n = s.cual % 32;
+				long hora = s.reloj + cual * 1000, vez = hora / 2000;
+				float vida = hora % 2000 / 2000F, x = (cual == 0 ? 1 : -1) * (.5F + .35F * azar(cual, vez, 7)), alto = 2.02F + .16F * azar(cual, vez, 8), z = -.45F;
+				int color = FIESTA[(int) (azar(cual, vez, 3) * FIESTA.length)];
+				if (vida < .22F) {
+					// Sube, con su estela.
+					float sube = vida / .22F - n * .05F;
+					s.en(x, alto * sube, z);
+					s.pintar(1, n < 5 && sube > .15F ? 5 - n * .8F : 0, 0, 0xFFFFF1C0, 1 - n * .18F);
+					return;
+				}
+				float q = (vida - .22F) / .78F, sale = 1 - (1 - q) * (1 - q) * (1 - q), r = (n % 3 == 0 ? .27F : .52F) * sale, a = n * TAU / 32;
+				s.en(x + r * Mth.cos(a), alto + r * Mth.sin(a) - .22F * q * q, z + .1F * (n % 2));
+				s.pintar(n % 4 == 0 ? 1 : 0, n % 4 == 0 ? 5 : PUNTO * 1.7F, 0, n % 3 == 0 ? 0xFFFFF6DC : color, Math.min(1, 2.4F * (1 - q)));
 			}
 		},
-		ARCOIRIS(132, 1400, 0xFFFFD36B, "generic_7") {
+		ARCOIRIS(168, 1400, 0xFFFFD36B, "generic_0") {
 			@Override
 			void poner(Suelta s) {
-				float a = (float) Math.PI * (s.cual / 6 + .5F) / 22, r = 1.2F - .1F * (s.cual % 6);
+				float a = (float) Math.PI * (s.cual / 6 + .5F) / 28, r = 1.25F - .1F * (s.cual % 6);
 				s.en(r * Mth.cos(a), .85F + r * Mth.sin(a), -.3F);
-				s.pintar(0, 4.6F, 0, IRIS[s.cual % 6], .78F + .22F * Mth.sin(s.reloj / 260F - s.cual / 6 * .5F));
+				s.pintar(0, PUNTO * 2.1F, 0, IRIS[s.cual % 6], .8F + .2F * Mth.sin(s.reloj / 260F - s.cual / 6 * .4F));
 			}
 		},
-		ALAS(34, 1600, 0xFFBFE4FF, "generic_7") {
+		ALAS(82, 1600, 0xFFBFE4FF, "generic_0") {
 			@Override
 			void poner(Suelta s) {
-				int n = s.cual / 2;
-				float abre = .94F + .06F * Mth.sin(s.reloj / 560F);
-				s.en((s.cual % 2 == 0 ? 1 : -1) * ALA_X[n] * abre, ALA_Y[n] - .1F, -.3F);
-				s.pintar(0, 5.5F, 0, n < 14 ? 0xFF8CCBFF : 0xFFF2FAFF, .8F + .2F * Mth.sin(s.reloj / 300F + n));
+				// El borde, con un punto más entre cada dos, y tres plumas blancas desde el hombro.
+				int n = s.cual / 2, pluma = n - 28, punta = 4 + 2 * (pluma / 5), otro = n % 2 == 0 ? n / 2 : (n / 2 + 1) % 14;
+				float k = (pluma % 5 + .6F) / 5, lado = n < 28 ? (ALA_X[n / 2] + ALA_X[otro]) / 2 : Mth.lerp(k, ALA_X[0], ALA_X[punta]), alto = n < 28 ? (ALA_Y[n / 2] + ALA_Y[otro]) / 2 : Mth.lerp(k, ALA_Y[0], ALA_Y[punta]);
+				lado *= .93F + .07F * Mth.sin(s.reloj / 560F);
+				s.en(s.cual % 2 == 0 ? lado : -lado, alto - .1F, -.25F - .25F * lado);
+				s.pintar(0, PUNTO * (n < 28 ? 2 : 1.6F), 0, n < 28 ? 0xFF8CCBFF : 0xFFF2FAFF, .82F + .18F * Mth.sin(s.reloj / 300F + n * .5F));
 			}
 		};
 
@@ -197,6 +210,14 @@ final class Escenario {
 
 		abstract void poner(Suelta s);
 
+		/** Si sus partículas son de luz: en grande llevan su resplandor. */
+		private boolean luce() {
+			return switch (this) {
+				case FUEGO, BRILLO, ESTRELLAS, PRIMAVERA, LUCIERNAGAS, RUNAS, PORTAL, ALMAS, RAYO, PIROTECNIA, ALAS -> true;
+				default -> false;
+			};
+		}
+
 		/** @return null si es una que esta versión del modpack no conoce */
 		static Aura de(String clave) {
 			for (Aura a : values()) {
@@ -208,6 +229,7 @@ final class Escenario {
 		}
 	}
 
+	private static final Identifier SUELTO = particulas("generic_0")[0];
 	private static final Identifier[] EFECTO = particulas(IntStream.rangeClosed(0, 7).mapToObj(i -> "effect_" + (7 - i)).toArray(String[]::new));
 
 	private Escenario() {
@@ -224,8 +246,11 @@ final class Escenario {
 	/** Una partícula en este momento: cuánto ha vivido, de 0 a 1, y tres números al azar que cambian cada vez que nace de nuevo. */
 	private static final class Suelta {
 		private final Pintor p;
-		private final float x0, y0;
+		/** Dónde están sus pies, cuánto mide cada punto y hacia dónde está vuelto, en la pantalla en la que se dibuja. */
+		private final float medio, pies, k, coseno, seno;
 		private final boolean deDelante;
+		/** En grande, las que son de luz llevan su resplandor. */
+		private boolean luce;
 		private Identifier[] dibujos;
 		int cual;
 		/** La hora, para lo que se mueve todo a la vez. */
@@ -233,10 +258,13 @@ final class Escenario {
 		float vida, a, b, c, x, y;
 		boolean delante;
 
-		Suelta(Pintor p, float x0, float y0, boolean deDelante) {
+		Suelta(Pintor p, float medio, float pies, float k, float giro, boolean deDelante) {
 			this.p = p;
-			this.x0 = x0;
-			this.y0 = y0;
+			this.medio = medio;
+			this.pies = pies;
+			this.k = k;
+			this.coseno = Mth.cos(giro);
+			this.seno = Mth.sin(giro);
 			this.deDelante = deDelante;
 		}
 
@@ -261,9 +289,10 @@ final class Escenario {
 
 		/** En bloques, como en el mundo: a la derecha, hacia arriba desde los pies y hacia quien mira. */
 		void en(float lado, float alto, float cerca) {
-			this.x = MEDIO + BLOQUE * lado;
-			this.y = PIES - BLOQUE * alto + 5 * cerca;
-			this.delante = cerca > 0;
+			float fondo = cerca * this.coseno - lado * this.seno;
+			this.x = MEDIO + BLOQUE * (lado * this.coseno + cerca * this.seno);
+			this.y = PIES - BLOQUE * alto + 5 * fondo;
+			this.delante = fondo > 0;
 		}
 
 		void vuelta(float angulo, float radio, float alto) {
@@ -277,7 +306,11 @@ final class Escenario {
 		/** @param lado en puntos */
 		void pintar(int dibujo, float lado, float giro, int color, float opaca) {
 			if (this.delante == this.deDelante && lado > .2F && opaca > 0) {
-				this.p.particula(this.dibujos[dibujo], 2 * (this.x0 + this.x), 2 * (this.y0 + this.y), 2 * lado * (this.delante ? 1 : .86F), giro, ARGB.color(Math.round(255 * opaca * (this.delante ? 1 : .8F)), color));
+				if (this.luce) {
+					int halo = Math.round(this.k * (this.dibujos[dibujo].equals(SUELTO) ? 9 : 2.1F * lado));
+					this.p.imagenDe("escena/brillo", this.medio + this.k * (this.x - MEDIO) - halo / 2F, this.pies + this.k * (this.y - PIES) - halo / 2F, halo, ARGB.color(Math.round(62 * opaca), color));
+				}
+				this.p.particula(this.dibujos[dibujo], this.medio + this.k * (this.x - MEDIO), this.pies + this.k * (this.y - PIES), this.k * lado * (this.delante ? 1 : .86F), giro, ARGB.color(Math.round(255 * opaca * (this.delante ? 1 : .8F)), color));
 			}
 		}
 	}
@@ -287,15 +320,26 @@ final class Escenario {
 		return (h & 0xFFFF) / 65536F;
 	}
 
+	private static void emitir(Suelta s, Aura aura, long ahora) {
+		s.luce = aura != null && s.k > 3 && aura.luce();
+		for (int i = 0; aura != null && i < aura.cuantas; i++) {
+			s.nacer(aura.dibujos, i, aura.cuantas, aura.dura, ahora);
+			aura.poner(s);
+		}
+	}
+
+	/**
+	 * La mitad de un aura, la de delante o la de detrás del personaje, en cualquier ventana.
+	 * @param bloque lo que mide allí un bloque, y giro, lo que se ha vuelto el personaje, en radianes
+	 */
+	static void aura(Pintor p, Aura aura, float medio, float pies, float bloque, float giro, boolean delante) {
+		emitir(new Suelta(p, medio, pies, bloque / BLOQUE, giro, delante), aura, Util.getMillis());
+	}
+
 	private static void sueltas(Pintor p, float x0, float y0, Aura aura, boolean delante) {
 		long ahora = Util.getMillis();
-		Suelta s = new Suelta(p, x0, y0, delante);
-		if (aura != null) {
-			for (int i = 0; i < aura.cuantas; i++) {
-				s.nacer(aura.dibujos, i, aura.cuantas, aura.dura, ahora);
-				aura.poner(s);
-			}
-		}
+		Suelta s = new Suelta(p, 2 * (x0 + MEDIO), 2 * (y0 + PIES), 2, 0, delante);
+		emitir(s, aura, ahora);
 		// Los remolinos de las pociones: los mismos colores que se ven en el mundo, subiendo desde los pies.
 		List<MobEffectInstance> l = Minecraft.getInstance().player.getActiveEffects().stream().filter(MobEffectInstance::isVisible).sorted().toList();
 		int cuantas = Math.min(12, 5 * l.size());
