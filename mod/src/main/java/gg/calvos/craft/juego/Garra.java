@@ -19,13 +19,13 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * La Garra: con un clic la pinza sale a pasear por encima de cinco montones de peluches y, con otro, baja al que tiene debajo. Cuanto más vale un peluche, más se escurre.
- * Lo que se ve está en {@link MaquinaGarra}. Todos los montones devuelven lo mismo de media: lo comprueba herramientas/pruebas/casino_maquinas.py.
+ * Lo que se ve está en {@link MaquinaGarra}. La gallina casi nunca se escurre y devuelve la apuesta; los demás montones devuelven lo mismo de media: lo comprueba herramientas/pruebas/casino_maquinas.py.
  */
 public final class Garra {
 	static final int PRECIO = 30;
 	/** Lo que vale cada peluche y con qué probabilidad lo agarra, de izquierda a derecha. */
-	static final int[] PAGA = {45, 75, 150, 400, 1500};
-	static final double[] AGARRA = {0.585, 0.35, 0.175, 0.066, 0.0176};
+	static final int[] PAGA = {30, 75, 150, 400, 1500};
+	static final double[] AGARRA = {0.8, 0.35, 0.175, 0.066, 0.0176};
 	private static final String[] PELUCHES = {"Gallina", "Cerdo", "Creeper", "Enderman", "Dragón"};
 	/** Desde qué premio se celebra como grande. */
 	private static final int GRANDE = 400;
@@ -183,7 +183,7 @@ public final class Garra {
 		Maquinas.cifras(gana, grande ? 1.3F : 1, p, m.rumbo(), grande ? 50 : 30);
 		m.dar(q.quien, Maquinas.caen(gana, PRECIO));
 		if (j != null) {
-			Maquinas.ensenar(j, "&aHas pescado: &f" + PELUCHES[q.columna] + "&a. Ganas &e¤" + Texto.numero(gana));
+			Maquinas.ensenar(j, "&aHas pescado: &f" + PELUCHES[q.columna] + (gana > PRECIO ? "&a. Ganas &e¤" : "&a. Recuperas tus &e¤") + Texto.numero(gana));
 		}
 		Casino.premio(q.quien, "La Garra", gana, m.encima(), m.rumbo());
 	}

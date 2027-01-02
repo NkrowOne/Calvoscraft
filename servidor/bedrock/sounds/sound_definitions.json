@@ -337,92 +337,6 @@
 				"sounds/instrumento/keytar_82a"
 			]
 		},
-		"calvoscraft:sala.ambiente_0": {
-			"category": "ambient",
-			"min_distance": 14,
-			"max_distance": 38,
-			"sounds": [
-				{
-					"name": "sounds/sala/ambiente_0",
-					"stream": true
-				}
-			]
-		},
-		"calvoscraft:sala.ambiente_1": {
-			"category": "ambient",
-			"min_distance": 14,
-			"max_distance": 38,
-			"sounds": [
-				{
-					"name": "sounds/sala/ambiente_1",
-					"stream": true
-				}
-			]
-		},
-		"calvoscraft:sala.ambiente_2": {
-			"category": "ambient",
-			"min_distance": 14,
-			"max_distance": 38,
-			"sounds": [
-				{
-					"name": "sounds/sala/ambiente_2",
-					"stream": true
-				}
-			]
-		},
-		"calvoscraft:sala.ambiente_3": {
-			"category": "ambient",
-			"min_distance": 14,
-			"max_distance": 38,
-			"sounds": [
-				{
-					"name": "sounds/sala/ambiente_3",
-					"stream": true
-				}
-			]
-		},
-		"calvoscraft:sala.ambiente_4": {
-			"category": "ambient",
-			"min_distance": 14,
-			"max_distance": 38,
-			"sounds": [
-				{
-					"name": "sounds/sala/ambiente_4",
-					"stream": true
-				}
-			]
-		},
-		"calvoscraft:sala.ambiente_5": {
-			"category": "ambient",
-			"min_distance": 14,
-			"max_distance": 38,
-			"sounds": [
-				{
-					"name": "sounds/sala/ambiente_5",
-					"stream": true
-				}
-			]
-		},
-		"calvoscraft:sala.gran_premio": {
-			"category": "block",
-			"min_distance": 6,
-			"max_distance": 20,
-			"sounds": [
-				{
-					"name": "sounds/sala/gran_premio"
-				}
-			]
-		},
-		"calvoscraft:sala.premio_mayor": {
-			"category": "block",
-			"min_distance": 6,
-			"max_distance": 40,
-			"sounds": [
-				{
-					"name": "sounds/sala/premio_mayor"
-				}
-			]
-		},
 		"calvoscraft:suerte.moneda": {
 			"category": "block",
 			"min_distance": 2,
@@ -3101,6 +3015,158 @@
 			"max_distance": 16,
 			"sounds": [
 				"sounds/base/saludo"
+			]
+		},
+		"calvoscraft:sala.ambiente_0": {
+			"category": "ambient",
+			"min_distance": 14,
+			"max_distance": 38,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_0_oeste": {
+			"category": "ambient",
+			"min_distance": 20,
+			"max_distance": 42,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_1": {
+			"category": "ambient",
+			"min_distance": 14,
+			"max_distance": 38,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_1_oeste": {
+			"category": "ambient",
+			"min_distance": 20,
+			"max_distance": 42,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_2": {
+			"category": "ambient",
+			"min_distance": 14,
+			"max_distance": 38,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_2_oeste": {
+			"category": "ambient",
+			"min_distance": 20,
+			"max_distance": 42,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_3": {
+			"category": "ambient",
+			"min_distance": 14,
+			"max_distance": 38,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_3",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_3_oeste": {
+			"category": "ambient",
+			"min_distance": 20,
+			"max_distance": 42,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_3",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_4": {
+			"category": "ambient",
+			"min_distance": 14,
+			"max_distance": 38,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_4",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_4_oeste": {
+			"category": "ambient",
+			"min_distance": 20,
+			"max_distance": 42,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_4",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_5": {
+			"category": "ambient",
+			"min_distance": 14,
+			"max_distance": 38,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_5",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_5_oeste": {
+			"category": "ambient",
+			"min_distance": 20,
+			"max_distance": 42,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_5",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.gran_premio": {
+			"category": "block",
+			"min_distance": 6,
+			"max_distance": 20,
+			"sounds": [
+				{
+					"name": "sounds/sala/gran_premio"
+				}
+			]
+		},
+		"calvoscraft:sala.premio_mayor": {
+			"category": "block",
+			"min_distance": 6,
+			"max_distance": 40,
+			"sounds": [
+				{
+					"name": "sounds/sala/premio_mayor"
+				}
 			]
 		}
 	}

@@ -284,12 +284,12 @@ def rayos():
 
 def veta():
     """Una pared de mina: cinco por cinco bloques que se rompen y caen. Los bloques los pone el juego."""
-    e = Pieza("veta", ((-24, 0, -18.4), (24, 60.4, 14)))
+    e = Pieza("veta", ((-24, 0, -18.4), (24, 60.4, 4)))
     b = e.caja
     x0, y0, lado = (java("MaquinaVeta", n)[0] for n in ("IZQUIERDA", "ABAJO", "LADO"))
     x1, y1 = x0 + 5 * lado, y0 + 5 * lado
-    e.pon(b(-19, 0, -14, 19, 4, 13), "pizarra")
-    e.pon(b(-18, 3, -12, 18, 48, 12), "pizarra")
+    e.pon(b(-19, 0, -14, 19, 4, 3), "pizarra")
+    e.pon(b(-18, 3, -12, 18, 48, 2), "pizarra")
     e.quita(b(x0, y0, -20, x1, y1, -5.5, 0))
     e.tinta(b(x0 - 1, y0 - 1, -11.4, x1 + 1, y1 + 1, -4.5, 0), "hondo")
     for s in (-1, 1):
@@ -312,7 +312,7 @@ def veta():
         e.pon(e.hueso((s * -7, 53, -10), (s * 8, 59, -10), 0.8), "tronco")
         e.pon(e.tubo([(s * 3.4, 59.4, -10), (s * 8.4, 58.8, -10), (s * 11.6, 55, -10)], [0.7, 1.3, 0.6]), "diamante")
     a = np.random.default_rng(4)
-    for c, m in (((-19, 8, -8), "diamante"), ((19, 22, -4), "oro"), ((-18, 38, 2), "esmeralda"), ((18.6, 9, 2), "diamante")):
+    for c, m in (((-19, 8, -8), "diamante"), ((18, 22, -5), "oro"), ((-18, 38, -4), "esmeralda"), ((18, 10, -3), "diamante")):
         for _ in range(6):
             v = np.array((np.sign(c[0]), 0.3, -0.3)) + a.uniform(-0.7, 0.7, 3)
             v *= a.uniform(2, 4) / np.linalg.norm(v)

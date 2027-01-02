@@ -131,7 +131,7 @@ public final class Caida {
 		}
 		List<DialogBody> cuerpo = List.of(
 			texto("&fLa bola baja entre los clavos hasta una casilla. Las de los extremos dan los premios más altos."),
-			Ventanas.vista("caida", "casillas=" + Arrays.stream(PAGA).mapToObj(Caida::veces).collect(Collectors.joining("/")), Ventanas.tabla("Casilla:230,Premio:230,Probabilidad", filas)),
+			Ventanas.vista("caida", "casillas=" + Arrays.stream(PAGA).mapToObj(Caida::veces).collect(Collectors.joining("/")) + ";precio=" + PRECIO, Ventanas.tabla("Casilla:230,Premio:230,Probabilidad", filas)),
 			Ventanas.cartel("clasica", "caida_0_3d", "Premio mayor", gana(0), Maquinas.monedas(j), new Ventanas.Cifra("Probabilidad de ir a cada lado en un clavo", "50 %").marca("titulo=En cada clavo").nota("A cada lado"))
 		);
 		Maquinas.ventana(j, "La Caída", "caida", cuerpo, PRECIO, "/casino caida");

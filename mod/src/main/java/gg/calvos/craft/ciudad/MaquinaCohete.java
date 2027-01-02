@@ -14,7 +14,8 @@ import net.minecraft.world.phys.Vec3;
 public final class MaquinaCohete extends Recreativa {
 	/** La altura de la plataforma y la de la Luna, lo que sobresale y lo que mide. */
 	static final float ABAJO = 21.5F, ARRIBA = 44, SALE = 3.4F, MIDE = 0.62F;
-	/** Cuántas veces la apuesta se ganan en la Luna y lo que tarda en llegar, en tics. */
+	/** Cuántas veces la apuesta se ganan al despegar y en la Luna, y lo que tarda en llegar a ella, en tics. */
+	public static final double EMPIEZA = 0.5;
 	public static final int LUNA = 100, SUBE = 340;
 	/** Menos de 1: al principio sube deprisa y después cada vez más despacio. Así también se ve moverse en los vuelos cortos. */
 	public static final float CURVA = 0.65F;
@@ -92,10 +93,10 @@ public final class MaquinaCohete extends Recreativa {
 		this.saltan(ParticleTypes.CLOUD, this.sitio.en(0, ABAJO - 4, SALE + 1), 10, 0.12, 0.03);
 	}
 
-	/** Un tic del vuelo. @param veces cuántas veces la apuesta se ganan ahora: «x3,42» @param seguro si ya se puede cobrar */
-	public void sube(String veces, int monedas, boolean seguro) {
+	/** Un tic del vuelo. @param veces cuántas veces la apuesta se ganan ahora: «x3,42» @param gana si ya se ganaría más de lo apostado */
+	public void sube(String veces, int monedas, boolean gana) {
 		if (this.t % Puesto.PASO == 0) {
-			this.escribir(luz(veces, seguro ? VERDE : BLANCO).append(luz("  ¤" + monedas, ORO)), monedas);
+			this.escribir(luz(veces, gana ? VERDE : BLANCO).append(luz("  ¤" + monedas, ORO)), monedas);
 		}
 		if (this.t % 4 == 0) {
 			this.saltan(ParticleTypes.WHITE_SMOKE, this.cola(), 1, 0.03, 0.01);
@@ -116,7 +117,7 @@ public final class MaquinaCohete extends Recreativa {
 		this.escribir(luz("¡Bum!  " + veces, ROJO), 0);
 	}
 
-	/** Quien juega cobra: el cohete se deshace en fuegos artificiales. @param quieto cuántos tics se queda la cifra en la pantalla */
+	/** Quien juega cobra: el cohete se deshace en fuegos artificiales. @param chispas cuántas, o 0 si no ha ganado nada @param quieto cuántos tics se queda la cifra en la pantalla */
 	public void cobra(String veces, int monedas, int chispas, int quieto) {
 		this.vuelve = quieto;
 		Vec3 p = this.cohete();
@@ -124,7 +125,7 @@ public final class MaquinaCohete extends Recreativa {
 		this.pasar(Fase.FUERA);
 		this.mover(0, 0);
 		this.chispas(p, chispas);
-		this.escribir(luz(veces, VERDE).append(luz("  +¤" + monedas, ORO)), monedas);
+		this.escribir(luz(veces, chispas > 0 ? VERDE : BLANCO).append(luz("  +¤" + monedas, ORO)), monedas);
 	}
 
 	public void tick() {

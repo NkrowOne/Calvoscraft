@@ -106,17 +106,45 @@ def tablero_cohete():
 
 
 def tablero_torre():
-    y, x = np.mgrid[0:91, 0:73]
+    y, x = np.mgrid[0:91, 0:113]
     azar = np.random.default_rng(4)
     fila, u = y // 7, x + 6 * (y // 7 % 2)
     junta = (y % 7 == 0) | (u % 12 == 0)
     tinte = azar.uniform(0.86, 1.08, (20, 12))[fila, u // 12]
     im = np.array((74, 74, 88)) * np.where(junta, 0.55, tinte)[..., None]
-    return q.dorado(170, MARCO, relleno(170, Image.fromarray(im.astype(np.uint8), "RGB")))
+    return q.dorado(250, MARCO, relleno(250, Image.fromarray(im.astype(np.uint8), "RGB")))
 
 
 def tablero_garra():
     return q.dorado(250, MARCO, relleno(250, r.rombos(226, 182)))
+
+
+#: La mano que hace clic en los ejemplos: el contorno, oscuro, y el guante, blanco. La punta del dedo está arriba, a un cuarto del ancho.
+MANO = """
+....###...........
+...#ooo#..........
+...#ooo#..........
+...#ooo#..........
+...#ooo#..........
+...#ooo####.......
+...#ooo#ooo###....
+...#ooo#ooo#oo##..
+.###ooo#ooo#oo#o#.
+#oo#oooooooooo#oo#
+#ooooooooooooooos#
+.#ooooooooooooooo#
+..#oooooooooooos#.
+..#oooooooooooos#.
+...#ooooooooooss#.
+...#oooooooooss#..
+....#osssssssss#..
+....###########...
+"""
+
+
+def mano():
+    tono = {".": (0, 0, 0, 0), "#": (34, 24, 40, 255), "o": (255, 255, 255, 255), "s": (206, 206, 222, 255)}
+    return punteado(Image.fromarray(np.array([[tono[c] for c in f] for f in MANO.split()], np.uint8), "RGBA"), 7)
 
 
 if __name__ == "__main__":
@@ -136,6 +164,7 @@ if __name__ == "__main__":
     hechos["cohete_0_3d"], hechos["cohete_llama"] = nave(LADO * 2, **recta), suelta(lambda f: pon(f, "casino/llama", (0, 12, 0), 1), LADO, 30, **recta)
     hechos["torre_0_3d"], hechos["torre_cofre"], hechos["torre_si"], hechos["torre_no"] = simbolo("esmeralda", LADO), *(punteado(im) for im in (r.cofre_cerrado(), r.cofre_abierto(False), r.cofre_abierto(True)))
     hechos["garra_pinza"], hechos["garra_cierra"] = (suelta(lambda f, n=n: pon(f, f"casino/{n}", (0, 12, 0), 1), LADO, 30, vuelta=30, cabeceo=-8) for n in ("pinza", "pinza_cierra"))
+    hechos["mano"] = mano()
     for i in range(5):
         hechos[f"garra_{i}_3d"] = peluche(i, LADO, vuelta=-14, cabeceo=-6)
     for n, im in hechos.items():

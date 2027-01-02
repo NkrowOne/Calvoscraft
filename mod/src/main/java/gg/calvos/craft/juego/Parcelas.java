@@ -224,8 +224,9 @@ public final class Parcelas {
 		/** Tiradas gratis para las tragaperras, de la Calvomática. */
 		public int suerteTiradas;
 		public boolean suerteVista;
-		/** Las tiradas en la Megaloot sin un premio épico o mejor, y las máquinas del Casino cuya ventana ya ha visto (ver Megaloot y Maquinas). */
+		/** Las tiradas en la Megaloot sin un premio épico o mejor, las que lleva sin un objeto (hasta Megaloot.SOLO_MONEDAS) y las máquinas del Casino cuya ventana ya ha visto (ver Megaloot y Maquinas). */
 		public int megalootSin;
+		public int megalootMonedas;
 		public Set<String> maquinasVistas = new HashSet<>();
 		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
 		public int presentaciones;

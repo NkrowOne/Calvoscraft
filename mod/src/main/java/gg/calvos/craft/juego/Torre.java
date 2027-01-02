@@ -25,10 +25,10 @@ import net.minecraft.world.level.Level;
  */
 public final class Torre {
 	static final int PRECIO = 50;
-	/** Lo que se gana al cobrar después de cada planta. */
-	static final int[] PAGA = {65, 100, 150, 220, 340, 500, 750, 1150};
+	/** Lo que se cobra después de cada planta. La primera devuelve la mitad de la apuesta: se gana desde la segunda. */
+	static final int[] PAGA = {25, 65, 110, 180, 300, 480, 750, 1150};
 	/** Desde qué premio se celebra como grande. */
-	private static final int GRANDE = 340;
+	private static final int GRANDE = 300;
 	/** Sin tocar nada durante ese tiempo, o si se aleja más de esos bloques, cobra solo. */
 	private static final int ESPERA = 20 * 45;
 	private static final double LEJOS = 14;
@@ -189,7 +189,7 @@ public final class Torre {
 		m.dar(q.quien, Maquinas.caen(gana, PRECIO));
 		ServerPlayer j = Maquinas.jugador(q.quien);
 		if (j != null) {
-			Maquinas.ensenar(j, (cima ? "&6&l¡Has llegado a la cima! &aGanas &e¤" : "&aCobras &e¤") + Texto.numero(gana));
+			Maquinas.ensenar(j, (cima ? "&6&l¡Has llegado a la cima! &aGanas &e¤" : (gana < PRECIO ? "&f" : "&a") + "Cobras &e¤") + Texto.numero(gana));
 		}
 		Casino.premio(q.quien, "La Torre", gana, m.encima(), m.rumbo());
 	}

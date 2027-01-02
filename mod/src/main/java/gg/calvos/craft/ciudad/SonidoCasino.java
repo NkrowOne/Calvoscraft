@@ -34,8 +34,8 @@ public final class SonidoCasino {
 	private static final int[] DURA = {1980, 1870, 1980, 1880, 1980, 1970};
 	/** De fondo: por debajo del efecto más flojo de las máquinas y unos 8 dB por debajo de la sala más tranquila del Party Club Sahur. */
 	private static final float AMBIENTE = 0.14F;
-	/** La sala por dentro, con sus dos plantas: hasta dónde llega desde su centro. La rotonda sobresale de las alas, que empiezan a 15 bloques. */
-	private static final int CENTRO_Z = 400, ALA = 15, LARGO = 40, ANCHO_ALA = 12, ANCHO_ROTONDA = 14, SUELO = 74, TECHO = 98;
+	/** La sala por dentro, con sus dos plantas: hasta dónde llega desde su centro. La rotonda sobresale de las alas, que empiezan a 15 bloques. Al oeste sigue el Salón del Jardín. */
+	private static final int CENTRO_Z = 400, ALA = 15, LARGO = 40, SALON = 58, ANCHO_ALA = 12, ANCHO_ROTONDA = 14, SUELO = 74, TECHO = 98;
 	/** Lo que suena en la rotonda, de 0 a 1, y a cuánto del centro ha terminado de subir desde la puerta. */
 	private static final float EN_ROTONDA = 0.5F;
 	private static final int TRAS_LA_PUERTA = 6;
@@ -43,12 +43,15 @@ public final class SonidoCasino {
 	private static final int SUBE = 9, ENTERA = 21;
 	/** Hasta dónde llega el sonido en los archivos del juego: la «attenuation_distance» de sounds.json. */
 	private static final int ALCANCE = 100;
+	/** En Bedrock, un sitio del que sale la música. @param nombre lo que añade al del tema en sound_definitions.json, donde están sus distancias @param llega la mayor: más lejos no se oye */
+	private record Foco(Vec3 donde, String nombre, int llega) {
+	}
+
 	/**
-	 * Para Bedrock, dónde suena: un foco en cada ala, a tantos bloques del centro, los dos con el mismo tema y a la vez. Con las distancias de sound_definitions.json (14 y 38)
-	 * se oye entero en su ala y a algo más de la mitad en la rotonda, donde se suman los dos.
+	 * Uno en cada ala, los dos con el mismo tema y a la vez: se oye entero en su ala y a algo más de la mitad en la rotonda, donde se suman los dos.
+	 * El del oeste está en medio de las tragaperras y el Salón del Jardín, y llega más lejos (de 20 a 42, en vez de 14 a 38), para que suene igual en las dos salas.
 	 */
-	private static final List<Vec3> FOCOS = List.of(new Vec3(-30, 80, CENTRO_Z), new Vec3(30, 80, CENTRO_Z));
-	private static final int FOCO_LLEGA = 38;
+	private static final List<Foco> FOCOS = List.of(new Foco(new Vec3(-36, 80, CENTRO_Z), "_oeste", 42), new Foco(new Vec3(30, 80, CENTRO_Z), "", 38));
 	/** Lo que se deja el tema que acaba, para que se funda con el que empieza. */
 	private static final int FINAL = 100;
 	private static final int LEJOS = 40;
@@ -60,10 +63,10 @@ public final class SonidoCasino {
 		/** En Java, lo que está oyendo. */
 		private Altavoz altavoz;
 		/** En Bedrock, dónde suena lo que está oyendo. */
-		private List<Vec3> focos = List.of();
+		private List<Foco> focos = List.of();
 
 		/** Los oye todos, cada vez en un orden, antes de repetir ninguno; y nunca el mismo dos veces seguidas. */
-		private Holder<SoundEvent> siguiente(int ahora) {
+		private void siguiente(int ahora) {
 			if (this.quedan.isEmpty()) {
 				this.quedan.addAll(TEMAS);
 				Collections.shuffle(this.quedan);
@@ -73,7 +76,14 @@ public final class SonidoCasino {
 			}
 			this.tema = this.quedan.removeLast();
 			this.hasta = ahora + DURA[this.tema];
-			return Holder.direct(SoundEvent.createFixedRangeEvent(clave("ambiente_" + this.tema), ALCANCE));
+		}
+
+		private Identifier suena(String foco) {
+			return clave("ambiente_" + this.tema + foco);
+		}
+
+		private Holder<SoundEvent> sonido(String foco) {
+			return Holder.direct(SoundEvent.createFixedRangeEvent(this.suena(foco), ALCANCE));
 		}
 	}
 
@@ -94,7 +104,7 @@ public final class SonidoCasino {
 
 	private static boolean dentro(ServerPlayer j) {
 		double x = Math.abs(j.getX());
-		return j.level().dimension() == Level.OVERWORLD && x < LARGO && Math.abs(j.getZ() - CENTRO_Z) < (x < ALA ? ANCHO_ROTONDA : ANCHO_ALA) && j.getY() > SUELO && j.getY() < TECHO;
+		return j.level().dimension() == Level.OVERWORLD && x < (j.getX() < 0 ? SALON : LARGO) && Math.abs(j.getZ() - CENTRO_Z) < (x < ALA ? ANCHO_ROTONDA : ANCHO_ALA) && j.getY() > SUELO && j.getY() < TECHO;
 	}
 
 	/** Empieza a subir al cruzar la puerta de la rotonda, sigue hasta cualquiera de las dos alas y baja igual al salir. */
@@ -147,12 +157,14 @@ public final class SonidoCasino {
 				principio = o.altavoz.volumen();
 				o.altavoz.acabar(FINAL);
 			}
-			o.altavoz = Altavoz.poner(j, SoundSource.AMBIENT, List.of(new Altavoz.Voz(o.siguiente(ahora), ALCANCE, AMBIENTE, principio))).getFirst();
+			o.siguiente(ahora);
+			o.altavoz = Altavoz.poner(j, SoundSource.AMBIENT, List.of(new Altavoz.Voz(o.sonido(""), ALCANCE, AMBIENTE, principio))).getFirst();
 		}
 	}
 
-	private static List<Vec3> cerca(ServerPlayer j, List<Vec3> focos, int bloques) {
-		return j.level().dimension() != Level.OVERWORLD ? List.of() : focos.stream().filter(f -> j.getEyePosition().distanceToSqr(f) < bloques * bloques).toList();
+	/** @param margen los bloques de más o de menos */
+	private static List<Foco> cerca(ServerPlayer j, List<Foco> focos, int margen) {
+		return j.level().dimension() != Level.OVERWORLD ? List.of() : focos.stream().filter(f -> j.getEyePosition().distanceTo(f.donde) < f.llega + margen).toList();
 	}
 
 	/**
@@ -160,18 +172,18 @@ public final class SonidoCasino {
 	 * en la otra empieza otro, pero cuando el primero ya no se oye. Así nunca hay dos temas a la vez.
 	 */
 	private static void enBedrock(ServerPlayer j, Oyente o, boolean dentro, int ahora) {
-		boolean oye = !cerca(j, o.focos, FOCO_LLEGA + 1).isEmpty();
+		boolean oye = !cerca(j, o.focos, 1).isEmpty();
 		if (!oye && !o.focos.isEmpty()) {
+			o.focos.forEach(f -> j.connection.send(new ClientboundStopSoundPacket(o.suena(f.nombre), SoundSource.AMBIENT)));
 			o.focos = List.of();
-			j.connection.send(new ClientboundStopSoundPacket(clave("ambiente_" + o.tema), SoundSource.AMBIENT));
 		}
 		if (dentro && (!oye || ahora >= o.hasta)) {
-			List<Vec3> focos = cerca(j, FOCOS, FOCO_LLEGA - 1);
+			List<Foco> focos = cerca(j, FOCOS, -1);
 			// Junto a la puerta puede no llegar aún uno de los dos: se le espera, salvo que el jugador vaya ya hacia un ala.
 			if (focos.size() == FOCOS.size() || !focos.isEmpty() && Math.abs(j.getX()) > SUBE / 2) {
 				o.focos = focos;
-				Holder<SoundEvent> tema = o.siguiente(ahora);
-				focos.forEach(f -> j.connection.send(new ClientboundSoundPacket(tema, SoundSource.AMBIENT, f.x, f.y, f.z, AMBIENTE, 1, 0)));
+				o.siguiente(ahora);
+				focos.forEach(f -> j.connection.send(new ClientboundSoundPacket(o.sonido(f.nombre), SoundSource.AMBIENT, f.donde.x, f.donde.y, f.donde.z, AMBIENTE, 1, 0)));
 			}
 		}
 	}

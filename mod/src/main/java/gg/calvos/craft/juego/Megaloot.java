@@ -28,13 +28,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * La Megaloot: la máquina cara del Casino. Cada tirada da siempre algo, monedas o un objeto, de uno de cinco niveles. Lo que se ve está en {@link MaquinaMegaloot}.
+ * La Megaloot: la máquina cara del Casino. Cada tirada da siempre algo, de uno de cinco niveles: monedas o, si ya lleva varias sin ninguno, quizá un objeto. Lo que se ve está en {@link MaquinaMegaloot}.
  * El premio se sortea al pagar y queda apuntado desde ese momento ({@link Caja}). Lo que devuelve lo comprueba herramientas/pruebas/casino_maquinas.py.
  */
 public final class Megaloot {
 	static final int PRECIO = 150;
 	/** Con tantas tiradas seguidas sin un premio épico o mejor, la última lo es. La cuenta no se pierde de un día para otro. */
 	static final int SEGURO = 40;
+	/** Las tiradas que dan solo monedas antes de que pueda salir un objeto: así nadie se lleva diamantes por lo que cuesta una. Con cada objeto se vuelve a empezar; la cuenta tampoco se pierde de un día para otro. */
+	static final int SOLO_MONEDAS = 3;
 
 	/** Cabe siempre en un hueco del inventario. @param valor lo que cuesta conseguirlo, en monedas: solo para comparar los premios entre sí */
 	record Premio(Item item, int cuantos, String nombre, int valor) {
@@ -43,7 +45,7 @@ public final class Megaloot {
 		}
 	}
 
-	/** @param tono el de su rodillo, para la ventana @param veces de cada {@link #TODAS} @param monedas lo que da la mitad de las veces; la otra mitad, uno de los objetos */
+	/** @param tono el de su rodillo, para la ventana @param veces de cada {@link #TODAS} @param monedas lo que da cuando no lleva un objeto ({@link #SOLO_MONEDAS}); cuando puede llevarlo, la mitad de las veces */
 	record Nivel(String nombre, String color, int tono, int veces, int monedas, List<Premio> objetos) {
 		MutableComponent titulo() {
 			return Component.literal(this.nombre).withColor(this.tono);
@@ -52,7 +54,7 @@ public final class Megaloot {
 
 	private static final int TODAS = 1000;
 	static final List<Nivel> NIVELES = List.of(
-		new Nivel("Común", "&f", 0xC9CCD6, 570, 40, List.of(new Premio(Items.IRON_INGOT, 16, "lingotes de hierro", 32), new Premio(Items.GOLD_INGOT, 8, "lingotes de oro", 32), new Premio(Items.ENDER_PEARL, 4, "perlas de ender", 30))),
+		new Nivel("Común", "&f", 0xC9CCD6, 570, 35, List.of(new Premio(Items.IRON_INGOT, 16, "lingotes de hierro", 32), new Premio(Items.GOLD_INGOT, 8, "lingotes de oro", 32), new Premio(Items.ENDER_PEARL, 4, "perlas de ender", 30))),
 		new Nivel("Raro", "&a", 0x58C47A, 280, 90, List.of(new Premio(Items.DIAMOND, 2, "diamantes", 80), new Premio(Items.EMERALD, 8, "esmeraldas", 80), new Premio(Items.GOLDEN_APPLE, 1, "manzana dorada", 90))),
 		new Nivel("Muy raro", "&b", 0x5AA9F2, 110, 225, List.of(new Premio(Items.DIAMOND, 5, "diamantes", 200), new Premio(Items.SHULKER_SHELL, 3, "caparazones de shulker", 202), new Premio(Items.EXPERIENCE_BOTTLE, 16, "frascos con experiencia", 270))),
 		new Nivel("Épico", "&d", 0xC07AF0, 35, 750, List.of(new Premio(Items.TOTEM_OF_UNDYING, 1, "tótem de la inmortalidad", 1350), new Premio(Items.ENCHANTED_GOLDEN_APPLE, 1, "manzana dorada encantada", 450), new Premio(Items.NETHERITE_INGOT, 1, "lingote de netherita", 450))),
@@ -72,13 +74,16 @@ public final class Megaloot {
 		final int nivel;
 		/** null si son monedas. */
 		final Premio premio;
+		/** Las tiradas que le quedan de solo monedas después de esta. */
+		final int faltan;
 		final Caja.Jugada caja;
 		int t;
 
-		Tirada(UUID quien, int nivel, Premio premio, Caja.Jugada caja) {
+		Tirada(UUID quien, int nivel, Premio premio, int faltan, Caja.Jugada caja) {
 			this.quien = quien;
 			this.nivel = nivel;
 			this.premio = premio;
+			this.faltan = faltan;
 			this.caja = caja;
 		}
 
@@ -116,15 +121,20 @@ public final class Megaloot {
 		return sin + 1 >= SEGURO ? Math.max(nivel, EPICO) : nivel;
 	}
 
+	/** Las tiradas que le quedan de solo monedas: con 0, la siguiente puede llevar un objeto. */
+	private static int faltan(ServerPlayer j) {
+		return Math.max(0, SOLO_MONEDAS - Parcelas.cuenta(j.getUUID()).megalootMonedas);
+	}
+
 	private static void tirar(ServerPlayer j, MaquinaMegaloot m) {
 		Tirada otra = TIRADAS.get(m);
 		if (otra != null) {
 			Maquinas.ensenar(j, otra.quien.equals(j.getUUID()) ? "&eEspera a que termine tu tirada" : "&eEsta máquina está en uso. Prueba en otra");
 			return;
 		}
-		int n = sortear(Parcelas.cuenta(j.getUUID()).megalootSin);
+		int n = sortear(Parcelas.cuenta(j.getUUID()).megalootSin), faltan = faltan(j);
 		Nivel nivel = NIVELES.get(n);
-		Premio premio = Azar.SORTEO.nextBoolean() ? null : nivel.objetos.get(Azar.SORTEO.nextInt(nivel.objetos.size()));
+		Premio premio = faltan > 0 || Azar.SORTEO.nextBoolean() ? null : nivel.objetos.get(Azar.SORTEO.nextInt(nivel.objetos.size()));
 		Caja.Jugada caja = Caja.abrir(j, "Megaloot", PRECIO, premio == null ? nivel.monedas : 0);
 		if (caja == null) {
 			return;
@@ -132,9 +142,12 @@ public final class Megaloot {
 		if (premio != null) {
 			caja.objeto(premio.item, premio.cuantos);
 		}
-		Parcelas.cambiar(j.getUUID(), c -> c.megalootSin = n >= EPICO ? 0 : c.megalootSin + 1);
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.megalootSin = n >= EPICO ? 0 : c.megalootSin + 1;
+			c.megalootMonedas = premio != null ? 0 : Math.min(c.megalootMonedas + 1, SOLO_MONEDAS);
+		});
 		Caja.alBote(PRECIO);
-		TIRADAS.put(m, new Tirada(j.getUUID(), n, premio, caja));
+		TIRADAS.put(m, new Tirada(j.getUUID(), n, premio, faltan(j), caja));
 		m.pagar(Maquinas.nivel(), j.getUUID(), Maquinas.entran(PRECIO));
 		Maquinas.cifras(-PRECIO, 0.9F, m.junto(), m.rumbo(), 30);
 		m.tirar(MaquinaMegaloot.caras(n, Azar.SORTEO::nextInt), n, premio == null ? null : new ItemStack(premio.item));
@@ -191,7 +204,7 @@ public final class Megaloot {
 		Maquinas.cartel(nivel.color + "&l" + nivel.nombre + "\n&f" + que, tamano, m.letrero(tamano), m.rumbo(), MaquinaMegaloot.QUEDA[t.nivel] + 6);
 		ServerPlayer j = Maquinas.jugador(t.quien);
 		if (j != null) {
-			Maquinas.ensenar(j, nivel.color + "Premio " + nivel.nombre.toLowerCase(Locale.ROOT) + ": &e" + t.texto());
+			Maquinas.ensenar(j, nivel.color + "Premio " + nivel.nombre.toLowerCase(Locale.ROOT) + ": &e" + t.texto() + (t.premio != null ? "" : t.faltan == 0 ? "&f. En la próxima puede salir un objeto" : "&f. Podrás ganar objetos tras " + (t.faltan == 1 ? "una tirada más" : t.faltan + " tiradas más")));
 		}
 		if (t.premio == null) {
 			Casino.premio(t.quien, "Megaloot", nivel.monedas, m.encima(), m.rumbo());
@@ -231,10 +244,11 @@ public final class Megaloot {
 				Marca.poner(Texto.de("&f" + objetos), "celda;premios=" + n.objetos.stream().map(p -> dibujo(p.item)).collect(Collectors.joining(",")))
 			));
 		}
-		int van = Parcelas.cuenta(j.getUUID()).megalootSin, faltan = SEGURO - van;
+		int van = Parcelas.cuenta(j.getUUID()).megalootSin, faltan = SEGURO - van, monedas = faltan(j);
 		List<DialogBody> cuerpo = List.of(
-			texto("&fCada corona seguida sube el premio un nivel. El cofre contiene monedas o uno de los objetos."),
-			Ventanas.vista("mega", "", Ventanas.tabla("Nivel:104,Probabilidad:92,Monedas:78,Objetos", filas)),
+			texto("&fCada corona seguida sube el premio un nivel. " + (monedas == 0 ? "La mitad de los cofres lleva monedas y la otra mitad, un objeto."
+				: (monedas == 1 ? "La próxima tirada da" : "Las " + monedas + " próximas tiradas dan") + " monedas. Después, la mitad de los cofres lleva un objeto.")),
+			Ventanas.vista("mega", "objetos=" + monedas, Ventanas.tabla("Nivel:104,Probabilidad:92,Monedas:78,Objetos", filas)),
 			Ventanas.cartel("clasica", "Premio " + NIVELES.getLast().nombre.toLowerCase(Locale.ROOT), NIVELES.getLast().monedas, Maquinas.monedas(j),
 				new Ventanas.Cifra("Premio épico o legendario asegurado", faltan == 1 ? "en la próxima" : "en " + faltan + " tiradas").marca("titulo=Premio asegurado;van=" + van + "/" + SEGURO).nota("Épico o legendario"))
 		);

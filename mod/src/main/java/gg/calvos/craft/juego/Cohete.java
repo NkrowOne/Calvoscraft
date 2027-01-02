@@ -21,16 +21,19 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * El Cohete: con un clic despega y, mientras sube, crece lo que se gana. Con otro clic se cobra; si explota antes, no se gana nada. Lo que se ve está en {@link MaquinaCohete}.
- * Hasta dónde va a llegar se sortea al pagar. Se cobre cuando se cobre, devuelve de media lo mismo: lo comprueba herramientas/pruebas/casino_maquinas.py.
+ * Al despegar paga la mitad de la apuesta, así que quien cobra antes de x1 pierde parte. Hasta dónde va a llegar se sortea al pagar. Desde x1 devuelve de media lo mismo, se cobre cuando se cobre: lo comprueba herramientas/pruebas/casino_maquinas.py.
  */
 public final class Cohete {
 	static final int PRECIO = 25;
-	/** Lo que devuelve: llega a x10, por ejemplo, 0,88 de cada diez veces. */
-	static final double DEVUELVE = 0.88;
-	/** Desde cuándo se puede cobrar: antes, tampoco cuenta un doble clic al despegar. */
-	static final double DESDE = 1.2;
+	/** Una de cada tantas partidas explota antes de x1, y nunca por debajo de {@link #SEGURO}: explotar nada más despegar parecería un fallo. */
+	static final int TEMPRANO = 7;
+	static final double SEGURO = 0.6;
+	/** Lo que devuelve desde x1: llega a x10, por ejemplo, 0,857 de cada diez veces. */
+	static final double DEVUELVE = 1 - 1.0 / TEMPRANO;
+	/** Los tics en los que un doble clic al despegar no cobra. */
+	private static final int SEGUIDOS = 7;
 	/** Las alturas de la ventana. */
-	private static final double[] ALTURAS = {1.5, 2, 3, 5, 10, 25, 50, MaquinaCohete.LUNA};
+	private static final double[] ALTURAS = {MaquinaCohete.EMPIEZA, 1, 1.5, 2, 5, 10, 25, MaquinaCohete.LUNA};
 	/** Si se aleja más que esto, en bloques, cobra solo. */
 	private static final double LEJOS = 14;
 	private static final int CADA_PULSO = 6;
@@ -67,7 +70,7 @@ public final class Cohete {
 				return j -> {
 					Vuelo v = VUELOS.get(m);
 					if (v != null && v.quien.equals(j.getUUID())) { // Con el suyo en marcha, toque donde toque, cobra.
-						tocar(j, v);
+						tocar(v);
 					} else {
 						Maquinas.tocar(j, "cohete", m.tabla(j, p.getY()), () -> jugar(j, m), Cohete::ventana);
 					}
@@ -89,13 +92,17 @@ public final class Cohete {
 
 	/** Cuántas veces la apuesta se ganan al cobrar en ese tic. */
 	static double veces(int tic) {
-		return Math.pow(MaquinaCohete.LUNA, (double) tic / MaquinaCohete.SUBE);
+		return MaquinaCohete.EMPIEZA * Math.pow(MaquinaCohete.LUNA / MaquinaCohete.EMPIEZA, (double) tic / MaquinaCohete.SUBE);
 	}
 
-	/** Hasta dónde llega. Pasa de un premio, desde {@link #DESDE}, con probabilidad {@link #DEVUELVE} partido por él; por debajo, las explosiones se reparten igual. @param azar de 0 a 1 */
+	/** La probabilidad de llegar a ese premio: desde x1, {@link #DEVUELVE} partido por él; antes, las explosiones se reparten por igual. */
+	static double probable(double veces) {
+		return veces >= 1 ? DEVUELVE / veces : 1 - (1 - DEVUELVE) * Math.max(0, veces - SEGURO) / (1 - SEGURO);
+	}
+
+	/** Hasta dónde llega: el premio que se alcanza con esa probabilidad, al revés que {@link #probable}. @param azar de 0 a 1 */
 	static double llega(double azar) {
-		double primero = DEVUELVE / DESDE;
-		return azar < primero ? DEVUELVE / azar : 1 + (DESDE - 1) * (1 - azar) / (1 - primero);
+		return azar < DEVUELVE ? DEVUELVE / azar : SEGURO + (1 - SEGURO) * (1 - azar) / (1 - DEVUELVE);
 	}
 
 	static int gana(double veces) {
@@ -136,10 +143,8 @@ public final class Cohete {
 		SonidoSuerte.sonar(m.delante(), v.quien, "cohete_sale", 0.9F, 1, SoundEvents.FIREWORK_ROCKET_LAUNCH);
 	}
 
-	private static void tocar(ServerPlayer j, Vuelo v) {
-		if (v.veces() < DESDE) {
-			Maquinas.ensenar(j, "&fPuedes cobrar desde &ax" + String.valueOf(DESDE).replace('.', ','));
-		} else {
+	private static void tocar(Vuelo v) {
+		if (v.t > SEGUIDOS) {
 			cobrar(v);
 		}
 	}
@@ -153,7 +158,7 @@ public final class Cohete {
 				explotar(v, j);
 			} else if (v.t >= MaquinaCohete.SUBE) {
 				cobrar(v);
-			} else if (veces >= DESDE && (j == null || j.level().dimension() != Level.OVERWORLD || j.position().distanceTo(v.maquina.delante()) > LEJOS)) {
+			} else if (j == null || j.level().dimension() != Level.OVERWORLD || j.position().distanceTo(v.maquina.delante()) > LEJOS) {
 				cobrar(v);
 			} else {
 				subir(v, j, veces);
@@ -163,12 +168,12 @@ public final class Cohete {
 	}
 
 	private static void subir(Vuelo v, ServerPlayer j, double veces) {
-		v.maquina.sube(dice(veces), gana(veces), veces >= DESDE);
+		v.maquina.sube(dice(veces), gana(veces), veces >= 1);
 		if (v.t % CADA_PULSO == 0) { // Un pulso cada vez más agudo.
 			SonidoSuerte.sonar(v.maquina.delante(), v.quien, "cohete_sube", 0.45F, Maquinas.nota(-9 + 21F * v.t / MaquinaCohete.SUBE), SoundEvents.NOTE_BLOCK_HAT.value());
 		}
 		if (j != null && v.t % 2 == 0) {
-			Maquinas.ensenar(j, (veces < DESDE ? "&f" : "&a") + "&l" + dice(veces) + "&r  &e¤" + Texto.numero(gana(veces)) + (veces < DESDE ? "" : "  &fHaz clic para cobrar"));
+			Maquinas.ensenar(j, (veces < 1 ? "&f" : "&a") + "&l" + dice(veces) + "&r  &e¤" + Texto.numero(gana(veces)) + (v.t > SEGUIDOS ? "  &fHaz clic para cobrar" : ""));
 		}
 	}
 
@@ -188,26 +193,26 @@ public final class Cohete {
 		VUELOS.remove(m);
 		double veces = v.veces();
 		int gana = gana(veces);
-		boolean luna = v.t >= MaquinaCohete.SUBE, grande = veces >= 8;
+		boolean luna = v.t >= MaquinaCohete.SUBE, grande = veces >= 8, pierde = gana < PRECIO;
 		Vec3 p = m.cohete();
 		v.caja.debe(gana);
 		v.caja.pagar();
-		m.cobra(dice(veces), gana, luna ? 90 : grande ? 45 : 18, luna ? 80 : grande ? 40 : MaquinaCohete.VUELVE);
-		SonidoSuerte.sonar(m.delante(), v.quien, luna ? "cohete_luna" : "cohete_cobra", grande ? 1 : 0.85F, 1, luna ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : grande ? SoundEvents.PLAYER_LEVELUP : SoundEvents.NOTE_BLOCK_BELL.value());
+		m.cobra(dice(veces), gana, luna ? 90 : grande ? 45 : pierde ? 0 : 18, luna ? 80 : grande ? 40 : MaquinaCohete.VUELVE);
+		SonidoSuerte.sonar(m.delante(), v.quien, luna ? "cohete_luna" : "cohete_cobra", grande ? 1 : pierde ? 0.5F : 0.85F, 1, luna ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : grande ? SoundEvents.PLAYER_LEVELUP : SoundEvents.NOTE_BLOCK_BELL.value());
 		Maquinas.cifras(gana, grande ? 1.3F : 1, p, m.rumbo(), grande ? 50 : 30);
-		m.dar(v.quien, Maquinas.caen(gana, PRECIO));
+		m.dar(v.quien, pierde ? 1 : Maquinas.caen(gana, PRECIO));
 		ServerPlayer j = Maquinas.jugador(v.quien);
 		if (j != null) {
-			Maquinas.ensenar(j, luna ? "&6&l¡Has llegado a la Luna! &aGanas &e¤" + Texto.numero(gana) : "&aCobras en " + dice(veces) + ": &e¤" + Texto.numero(gana));
+			Maquinas.ensenar(j, luna ? "&6&l¡Has llegado a la Luna! &aGanas &e¤" + Texto.numero(gana) : (pierde ? "&f" : "&a") + "Cobras en " + dice(veces) + ": &e¤" + Texto.numero(gana));
 		}
 		Casino.premio(v.quien, "El Cohete", gana, m.encima(), m.rumbo());
 	}
 
-	/** Se va del servidor a mitad del vuelo, o el servidor se apaga: cobra lo que llevaba y, si era pronto para cobrar, recupera la apuesta. */
+	/** Se va del servidor a mitad del vuelo, o el servidor se apaga: cobra lo que llevaba. */
 	private static void irse(Vuelo v) {
 		VUELOS.remove(v.maquina);
 		double veces = v.veces();
-		v.caja.debe(veces < DESDE ? PRECIO : gana(veces));
+		v.caja.debe(gana(veces));
 		v.maquina.cobra(dice(veces), v.caja.debe(), 10, MaquinaCohete.VUELVE);
 	}
 
@@ -218,13 +223,13 @@ public final class Cohete {
 		for (double a : ALTURAS) {
 			filas.add(List.of(
 				Texto.de("&f" + (a == Math.rint(a) ? "x" + (int) a : "x" + String.valueOf(a).replace('.', ','))), Texto.de("&e¤" + Texto.numero(gana(a))),
-				Texto.de("&f" + Megaloot.porcentaje(DEVUELVE / a))
+				Texto.de("&f" + Megaloot.porcentaje(probable(a)))
 			));
 		}
 		List<DialogBody> cuerpo = List.of(
-			texto("&fCuanto más sube, más ganas. Haz clic otra vez para cobrar antes de que explote."),
+			texto("&fEmpieza en la mitad de lo que pagas y crece al subir. Haz clic otra vez para cobrar antes de que explote."),
 			Ventanas.vista("cohete", "devuelve=" + DEVUELVE + ";precio=" + PRECIO, Ventanas.tabla("Si cobras en:230,Ganas:230,Llega", filas)),
-			Ventanas.cartel("clasica", "cohete_0_3d", "Premio mayor", mayor(), Maquinas.monedas(j), new Ventanas.Cifra("Se puede cobrar desde", dice(DESDE).replaceAll("0$", "")).marca("titulo=Cobra desde"))
+			Ventanas.cartel("clasica", "cohete_0_3d", "Premio mayor", mayor(), Maquinas.monedas(j), new Ventanas.Cifra("Empiezas a ganar en", "x1").marca("titulo=Ganas desde"))
 		);
 		Maquinas.ventana(j, "El Cohete", "cohete", cuerpo, PRECIO, "/casino cohete");
 	}

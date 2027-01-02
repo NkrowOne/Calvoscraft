@@ -69,13 +69,13 @@ def boton(s, lado, alto, color, radio=3.3):
 #: El hueco del cielo.
 CIELO = (-19, 15.6, 19, 48.6)
 #: Las alturas que se señalan y su color, del gris al dorado.
-MARCAS = ((2, (66, 178, 84)), (5, (52, 124, 230)), (10, (156, 72, 220)), (25, (226, 72, 72)), (50, (240, 138, 34)), (100, (248, 190, 44)))
+MARCAS = ((1, (122, 132, 150)), (2, (66, 178, 84)), (5, (52, 124, 230)), (10, (156, 72, 220)), (25, (226, 72, 72)), (100, (248, 190, 44)))
 
 
 def altura(veces):
     """A qué altura está el cohete con ese premio: la misma cuenta que MaquinaCohete."""
-    abajo, arriba, curva, luna = (java("MaquinaCohete", n)[0] for n in ("ABAJO", "ARRIBA", "CURVA", "LUNA"))
-    return abajo + (arriba - abajo) * (math.log(veces) / math.log(luna)) ** curva
+    abajo, arriba, curva, empieza, luna = (java("MaquinaCohete", n)[0] for n in ("ABAJO", "ARRIBA", "CURVA", "EMPIEZA", "LUNA"))
+    return abajo + (arriba - abajo) * (math.log(veces / empieza) / math.log(luna / empieza)) ** curva
 
 
 def cielo():
@@ -152,7 +152,7 @@ def escala_cohete():
     w, h = round(ancho * por), round((y1 - y0) * por)
     im = Image.new("RGBA", (w, h))
     d = ImageDraw.Draw(im)
-    d.line((8, (y1 - altura(100)) * por, 8, (y1 - altura(1)) * por), fill=(255, 255, 255, 190), width=4)
+    d.line((8, (y1 - altura(100)) * por, 8, (y1 - altura(java("MaquinaCohete", "EMPIEZA")[0])) * por), fill=(255, 255, 255, 190), width=4)
     for v, c in MARCAS:
         y, alto = (y1 - altura(v)) * por, 2.15 * por
         d.rounded_rectangle((18, y - alto / 2, w - 2, y + alto / 2), 9, fill=tono(c, (0, 0, 0), 0.35))

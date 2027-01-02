@@ -115,6 +115,22 @@ final class Pintor {
 		this.recorte = null;
 	}
 
+	/** Como {@link #recortar}, sin salirse del recorte que ya hubiera. @return ese, para devolvérselo a {@link #salir} */
+	ScreenRectangle entrar(float x, float y, float w, float h) {
+		ScreenRectangle antes = this.recorte;
+		this.recortar(x, y, w, h);
+		if (antes != null) {
+			ScreenRectangle los = this.recorte.intersection(antes);
+			this.recorte = los == null ? new ScreenRectangle(antes.left(), antes.top(), 0, 0) : los;
+		}
+		return antes;
+	}
+
+	void salir(ScreenRectangle antes) {
+		this.sinRecortar();
+		this.recorte = antes;
+	}
+
 	private int color(int c) {
 		return ARGB.color(Math.round(ARGB.alpha(c) * this.alfa), c);
 	}

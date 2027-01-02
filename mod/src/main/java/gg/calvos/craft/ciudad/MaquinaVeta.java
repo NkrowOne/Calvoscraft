@@ -25,8 +25,8 @@ import org.joml.Vector3f;
  */
 public final class MaquinaVeta {
 	static final float TALLA = 1.3F, CABE = 0.78F;
-	/** Lo que ocupa, en bloques. */
-	private static final double ANCHO = 4, FONDO = 2, ALTO = 4;
+	/** Lo que ocupa, en bloques. El mueble tiene menos fondo que su hueco: va tan atrás del centro como {@link #ATRAS}, apoyado en la pared. */
+	private static final double ANCHO = 4, FONDO = 2, ALTO = 4, ATRAS = 0.9;
 	public static final int LADO_BLOQUES = 5, BLOQUES = LADO_BLOQUES * LADO_BLOQUES;
 	/** El hueco de los bloques, en puntos: dónde empieza por la izquierda y por abajo, lo que mide cada uno y dónde queda su cara. */
 	static final float IZQUIERDA = -14, ABAJO = 16, LADO = 5.6F, CARA = 11.4F;
@@ -49,7 +49,8 @@ public final class MaquinaVeta {
 		QUIETA, VACIA, CAE, ROMPE
 	}
 
-	private final Puesto sitio;
+	/** El hueco es lo que ocupa y lo que se toca; el sitio, el del mueble. */
+	private final Puesto hueco, sitio;
 	private final Puesto monedas;
 	private final Vida.Pieza[] bloques = new Vida.Pieza[BLOQUES];
 	private final Vida.Pieza enBedrock;
@@ -63,7 +64,10 @@ public final class MaquinaVeta {
 	private int t;
 	private int pasos;
 
-	private MaquinaVeta(ServerLevel nivel, Puesto sitio) {
+	private MaquinaVeta(ServerLevel nivel, Puesto hueco) {
+		Vec3 pared = hueco.en(0, 0, -ATRAS * 16 / TALLA);
+		Puesto sitio = new Puesto(pared.x, pared.y, pared.z, hueco.giro(), TALLA, CABE);
+		this.hueco = hueco;
 		this.sitio = sitio;
 		this.monedas = sitio.monedas(6.6);
 		sitio.cuerpo(nivel, "casino/veta", 0.6F);
@@ -324,7 +328,7 @@ public final class MaquinaVeta {
 	}
 
 	public boolean es(int x, int y, int z) {
-		return this.sitio.es(x, y, z, ANCHO, FONDO, ALTO);
+		return this.hueco.es(x, y, z, ANCHO, FONDO, ALTO);
 	}
 
 	/** @param y la altura del bloque que toca */
