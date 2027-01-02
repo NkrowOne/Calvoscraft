@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import iconos_bedrock
 import ver_bedrock
 from generar_bedrock import P, brillo, entidad, separar
 
@@ -578,6 +579,7 @@ def iconos(pak, objetos, escribir, imagen):
         apuntar(f"brewery:{f.stem}", "minecraft:trial_key", "minecraft:potion", beber, dicho=nombres[clave],
             **({"predicate": [{"type": "match", "property": "custom_model_data", "index": n, "value": v} for n, v in datos.items()]} if datos else {}))
     escribir(BEDROCK / "textures/item_texture.json", atlas)
+    iconos_bedrock.principal()
     escribir(RAIZ / "servidor/config/Geyser-Fabric/custom_mappings/objetos_muebles.json", {"format_version": 2, "items": definiciones})
     escribir(RAIZ / "mod/src/main/resources/calvoscraft/iconos_muebles.json", menus)
     print(len(menus), "iconos,", sin_nombre, "sin nombre en español")

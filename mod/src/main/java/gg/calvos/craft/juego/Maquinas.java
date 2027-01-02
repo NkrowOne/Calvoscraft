@@ -111,14 +111,14 @@ final class Maquinas {
 	}
 
 	/** Las monedas que se ganan o, en negativo, las que se pagan. */
-	static void cifras(int monedas, float tamano, Vec3 p, int dura) {
-		Cifras c = Cifras.poner(nivel(), monedas, tamano, p);
+	static void cifras(int monedas, float tamano, Vec3 p, float rumbo, int dura) {
+		Cifras c = Cifras.poner(nivel(), monedas, tamano, p, rumbo);
 		CARTELES.add(new Cartel(c::quitar, sube -> c.subir(sube, CADA), nivel().getServer().getTickCount() + dura, monedas < 0 ? 0.07 : 0.05));
 	}
 
 	/** Un aviso quieto. Para que en Bedrock se vea dibujado, tiene que estar en globos(), en herramientas/generar_bedrock.py. */
-	static void cartel(String texto, float tamano, Vec3 p, int dura) {
-		Globo g = Globo.aviso(nivel(), texto, tamano).poner(nivel(), p.x, p.y, p.z);
+	static void cartel(String texto, float tamano, Vec3 p, float rumbo, int dura) {
+		Globo g = Globo.aviso(nivel(), texto, tamano).fijo(rumbo).poner(nivel(), p.x, p.y, p.z);
 		CARTELES.add(new Cartel(g::quitar, sube -> {
 		}, nivel().getServer().getTickCount() + dura, 0));
 	}

@@ -172,6 +172,8 @@ def guarda(nombre, modelo, hoja, animada=None):
         (RES / c).mkdir(parents=True, exist_ok=True)
     if nombre in ICONOS:
         modelo = {**modelo, "gui_light": "front", "display": {"gui": {"scale": [0.34] * 3}}}
+    if nombre in EN_MANO:
+        modelo = {**modelo, "display": {"thirdperson_righthand": EN_MANO[nombre]}}
     (RES / f"models/item/fiesta/{nombre}.json").write_text(json.dumps(modelo, separators=(",", ":")))
     (RES / f"items/fiesta/{nombre}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"calvoscraft:item/fiesta/{nombre}"}}, separators=(",", ":")))
     hoja.save(RES / f"textures/item/fiesta/{nombre}.png", optimize=True)
@@ -816,6 +818,10 @@ COPAS = ("atardecer", "marea", "menta", "rubi")
 ICONOS = {"bola", "cartel_vinilo", "flecha_arriba", "flecha_der", "flecha_abajo", *(f"copa_{n}" for n in COPAS)}
 
 
+#: Lo que alguien lleva en la mano: girado, movido y a qué escala.
+EN_MANO = {"coctelera": {"rotation": [0, 0, 0], "translation": [0, 2.5, 0], "scale": [0.15] * 3}}
+
+
 def copa(nombre):
     """El dibujo de una bebida, para el menú de la barra. Vaso, contenido y adorno, vistos de frente."""
     p, f = Pieza(f"copa_{nombre}"), Cara(1, 1, px=96)
@@ -892,6 +898,95 @@ def copa(nombre):
     return p
 
 
+def vaso(nombre):
+    """La bebida que se deja en la barra (ciudad/Camareros.java): la misma del menú, con cuerpo."""
+    p, vidrio, borde = Pieza(f"vaso_{nombre}"), (214, 232, 240), (246, 251, 254)
+
+    def cuerpo(a, y0, y1, arriba, abajo, aire=0.0, hielo=None):
+        """Un tramo cuadrado del vaso: contenido, canto de cristal y brillo. `aire`: lo que queda sin llenar, por arriba."""
+        w, h = 2 * a, y1 - y0
+        f = Cara(w, h, px=160)
+        for q in range(24):
+            y = aire + (h - aire) * q / 24
+            f.rect(0, y, w, y + (h - aire) / 24 + 0.004, mezcla(arriba, abajo, q / 23))
+        if hielo:
+            for x, y in ((0.22, 0.3), (0.6, 0.48), (0.34, 0.7)):
+                f.rect(x * w, y * h, x * w + 0.034, y * h + 0.034, hielo, 0.005).rect(x * w + 0.005, y * h + 0.005, x * w + 0.02, y * h + 0.013, mezcla(hielo, (255, 255, 255), 0.75))
+        if aire:
+            f.rect(0, 0, w, aire, vidrio, a=120).rect(0, 0, w, 0.008, borde)
+        f.rect(0, 0, 0.006, h, borde).rect(w - 0.006, 0, w, h, borde).rect(w * 0.16, aire + 0.008, w * 0.16 + 0.012, h - 0.008, mezcla(arriba, (255, 255, 255), 0.6))
+        p.caja(-a, y0, -a, a, y1, a, frente=f, dorso=f, izq=f, der=f, abajo=vidrio)
+        p.caja(0.004 - a, y1 - aire, 0.004 - a, a - 0.004, y1 - aire, a - 0.004, arriba=mezcla(arriba, (255, 255, 255), 0.18))
+
+    def pie(alto, a=0.055):
+        p.caja(-a, 0, -a, a, 0.012, a, todo=vidrio)
+        p.caja(-0.009, 0.012, -0.009, 0.009, alto, 0.009, frente=borde, dorso=borde, izq=vidrio, der=vidrio)
+
+    def pajita(x, z, y0, y1, c):
+        f = Cara(0.016, y1 - y0, CREMA, px=160)
+        for k in range(int((y1 - y0) / 0.04) + 1):
+            f.rect(0, k * 0.04, 0.016, k * 0.04 + 0.02, c)
+        p.caja(x - 0.008, y0, z - 0.008, x + 0.008, y1, z + 0.008, giro=("z", -22.5, (x, y0, z)), frente=f, dorso=f, izq=f, der=f, arriba=c)
+    if nombre == "atardecer":
+        p.caja(-0.065, 0, -0.065, 0.065, 0.016, 0.065, todo=borde)
+        cuerpo(0.065, 0.016, 0.3, (250, 196, 74), (214, 62, 70), 0.035, (252, 214, 150))
+        pajita(0.0, 0.02, 0.22, 0.42, CORAL)
+        f = Cara(0.12, 0.12, px=160).disco(0.06, 0.06, 0.059, (240, 140, 40)).disco(0.06, 0.06, 0.048, (254, 206, 104))
+        for q in range(4):
+            a = math.pi * q / 4 + 0.3
+            f.linea([(0.06 - 0.044 * math.cos(a), 0.06 - 0.044 * math.sin(a)), (0.06 + 0.044 * math.cos(a), 0.06 + 0.044 * math.sin(a))], (240, 150, 50), 0.007)
+        p.caja(-0.125, 0.24, 0, -0.005, 0.36, 0, frente=f, dorso=f)
+    elif nombre == "marea":
+        pie(0.08)
+        cuerpo(0.038, 0.08, 0.14, (48, 130, 196), (24, 96, 176))
+        cuerpo(0.056, 0.14, 0.31, (150, 234, 226), (48, 130, 196), 0.03)
+        pajita(0.01, -0.02, 0.24, 0.43, CREMA)
+        # La sombrilla, abierta sobre el borde.
+        lona = Cara(0.17, 0.17, CORAL, px=160)
+        for k in range(4):
+            lona.poli([(0.085, 0.085), *[(0.085 + 0.13 * math.cos(math.pi * (k / 2 + d)), 0.085 + 0.13 * math.sin(math.pi * (k / 2 + d))) for d in (0, 0.25)]], CREMA)
+        eje = ("z", 22.5, (-0.03, 0.28, 0.02))
+        p.caja(-0.034, 0.26, 0.016, -0.026, 0.39, 0.024, giro=eje, todo=(120, 84, 56))
+        p.caja(-0.115, 0.375, -0.065, 0.055, 0.387, 0.105, giro=eje, arriba=lona, abajo=lona, frente=CORAL, dorso=CORAL, izq=CORAL, der=CORAL)
+        p.caja(-0.07, 0.387, -0.02, 0.01, 0.402, 0.06, giro=eje, arriba=CORAL, frente=CREMA, dorso=CREMA, izq=CREMA, der=CREMA)
+    elif nombre == "menta":
+        p.caja(-0.08, 0, -0.08, 0.08, 0.018, 0.08, todo=borde)
+        cuerpo(0.08, 0.018, 0.215, (206, 236, 150), (74, 168, 108), 0.03, (222, 244, 208))
+        pajita(0.03, 0.03, 0.14, 0.34, (58, 150, 84))
+        f = Cara(0.2, 0.14, px=160)
+        for x, y, g in ((0.055, 0.08, -0.7), (0.1, 0.06, 0.05), (0.145, 0.08, 0.75)):
+            c, q = math.cos(g), math.sin(g)
+            f.poli([(x + u * c - v * q, y + u * q + v * c) for u, v in ((0, 0.058), (-0.03, 0.006), (0, -0.055), (0.03, 0.006))], (58, 150, 84))
+            f.linea([(x - 0.045 * q * -1, y - 0.045 * c), (x + 0.045 * q * -1, y + 0.045 * c)], (134, 208, 140), 0.006)
+        for g in (45, -45):
+            p.caja(-0.12, 0.17, 0, 0.08, 0.31, 0, giro=("y", g, (-0.02, 0.2, 0)), frente=f, dorso=f)
+    else:
+        pie(0.15, 0.06)
+        cuerpo(0.05, 0.15, 0.185, (190, 42, 74), (140, 18, 54))
+        cuerpo(0.088, 0.185, 0.27, (236, 74, 98), (190, 42, 74), 0.026)
+        # El palillo, apoyado de lado a lado, con tres frutos.
+        p.caja(-0.13, 0.27, -0.004, 0.13, 0.278, 0.004, todo=ORO)
+        for x, c in ((-0.05, (186, 28, 62)), (0, (74, 50, 122)), (0.05, (186, 28, 62))):
+            f = Cara(0.04, 0.04, c, px=160).rect(0.006, 0.006, 0.016, 0.014, (255, 220, 226))
+            p.caja(x - 0.02, 0.256, -0.02, x + 0.02, 0.296, 0.02, todo=f)
+    return p
+
+
+def coctelera():
+    """La que agita quien sirve: va en su mano."""
+    p, plata, brillo, sombra = Pieza("coctelera"), (196, 204, 216), (246, 249, 252), (132, 142, 160)
+
+    def tramo(a, y0, y1):
+        f = Cara(2 * a, y1 - y0, plata, px=128)
+        f.rect(0, 0, 0.3 * a, y1 - y0, sombra).rect(0.55 * a, 0, 0.95 * a, y1 - y0, brillo).rect(1.7 * a, 0, 2 * a, y1 - y0, sombra)
+        p.caja(-a, y0, -a, a, y1, a, frente=f, dorso=f, izq=f, der=f, arriba=plata, abajo=sombra)
+    tramo(0.065, 0, 0.2)
+    p.caja(-0.069, 0.19, -0.069, 0.069, 0.212, 0.069, todo=ORO)
+    tramo(0.052, 0.212, 0.28)
+    tramo(0.026, 0.28, 0.325)
+    return p
+
+
 def burbuja():
     """La de quien ha bebido de más (ciudad/Burbujas.java): casi todo es aire, con el borde claro, un brillo y un reflejo."""
     p, f = Pieza("burbuja"), Cara(1, 1, px=32)
@@ -907,7 +1002,7 @@ def main():
         shutil.rmtree(RES / c / "fiesta", ignore_errors=True)
     piezas = [cabina(), altavoz(), bola(), botellero(), taburete(), sofa("sofa_granate", 2.8, (142, 44, 60)), sofa("sofa_verde", 2.4, (46, 104, 92)), sofa("sofa_azul", 2.8, (54, 76, 128)), mesita(), maquina(), fotomaton(), perchero(), cordon(),
               cartelera("cartel_bola", (112, 58, 122), dib_bola), cartelera("cartel_vinilo", (196, 88, 70), dib_vinilo), pantalla(), *(flecha_suelta(n, g, c) for n, g, c in (("izq", 270, TURQUESA), ("abajo", 180, CORAL), ("arriba", 0, AMBAR), ("der", 90, VIOLETA))),
-              botellero("botellero_vip", (34, 32, 38), ORO, ORO2), sofa("sofa_vip", 2.4, ESMERALDA, ORO, ORO2), taburete("taburete_vip", ESMERALDA, ORO, ORO2), mesita("mesita_vip", ORO, ORO2, (-0.27, 0.27)), cubitera(), cordon("cordon_vip", ORO, ORO2), arana(), barra_vip(), cartel_vip(), *(copa(n) for n in COPAS), burbuja()]
+              botellero("botellero_vip", (34, 32, 38), ORO, ORO2), sofa("sofa_vip", 2.4, ESMERALDA, ORO, ORO2), taburete("taburete_vip", ESMERALDA, ORO, ORO2), mesita("mesita_vip", ORO, ORO2, (-0.27, 0.27)), cubitera(), cordon("cordon_vip", ORO, ORO2), arana(), barra_vip(), cartel_vip(), *(copa(n) for n in COPAS), burbuja(), *(vaso(n) for n in COPAS), coctelera()]
     datos = {p.nombre: p.escribir() for p in piezas}
     for n, (zocalo, muro, dibujo) in PAPELES.items():
         datos[n] = papel(n, CARAS[n], zocalo, muro, dibujo).escribir()

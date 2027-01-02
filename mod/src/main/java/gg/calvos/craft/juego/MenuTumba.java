@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import eu.pb4.graves.grave.Grave;
+import eu.pb4.graves.grave.GraveManager;
 import eu.pb4.graves.grave.PositionedItemStack;
 import eu.pb4.graves.other.VanillaInventoryMask;
 import gg.calvos.craft.CalvosCraft;
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -84,6 +86,14 @@ public final class MenuTumba extends Botonera {
 		}
 		mostrar(j, new Apertura(j, tumba, junto && tumba.canTakeFrom(j)), estado(j, tumba));
 		return true;
+	}
+
+	/** A quien toca la tumba de otro mientras está protegida: el mod no dice nada. */
+	public static void ajena(ServerPlayer j, BlockPos sitio) {
+		Grave tumba = GraveManager.INSTANCE == null ? null : GraveManager.INSTANCE.getByLocation(j.level(), sitio);
+		if (tumba != null && !tumba.hasAccess(j)) {
+			Proteccion.decir(j, "tumba", tumba.isTimeProtected() ? "&fLa tumba está protegida. Podrás abrirla dentro de &e" + MuertesSeguidas.minutos(tumba) : "&fLa tumba está protegida: solo puede abrirla su propietario");
+		}
 	}
 
 	/** Minecraft crea el menú antes de pedir su título: así sale con el dibujo desde el principio, sin que asome antes un cofre. */

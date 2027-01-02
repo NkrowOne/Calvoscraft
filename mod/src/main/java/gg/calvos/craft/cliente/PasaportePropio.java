@@ -70,7 +70,10 @@ final class PasaportePropio {
 
 	private void cabecera(Pintor p, float x, float y, float w, int van, int de, boolean completo, Boton salida) {
 		p.figura(completo ? "pasaporte_oro" : "pasaporte", x + 14, y - 6, 74);
+		float px = x + 98 + p.mide("gruesa_18", "Pasaporte") + 12;
 		p.texto("gruesa_18", "Pasaporte", x + 98, y + 30, 0xFFFFFFFF);
+		p.caja(px, y + 15, 1, 18, 0, 0x80FFFFFF);
+		p.texto("gruesa_13", van + " de " + de + " sellos", px + 12, y + 29, VentanaPropia.ORO);
 		p.texto("fina_12", this.marcas.get("pasaporte"), x + 98, y + 49, 0xFFFFE9DC);
 		float der = x + w - M;
 		if (salida != null) {
@@ -80,16 +83,11 @@ final class PasaportePropio {
 			p.caja(der - 32 + k, y + 17 + k, 32 - 2 * k, 32 - 2 * k, 8, ARGB.srgbLerp(salida.sobre, 0x90081024, 0xC8081024));
 			p.borde(der - 32 + k, y + 17 + k, 32 - 2 * k, 32 - 2 * k, 8, 1, ARGB.srgbLerp(salida.sobre, 0x38FFFFFF, 0xA0FFFFFF));
 			p.icono("cerrar", der - 16, y + 33, 14, 0xFFFFFFFF);
-			der -= 46;
 		}
-		// Cuántos lleva, con un punto por sello.
-		String n = van + " de " + de + " sellos";
-		p.caja(der - 196, y + 11, 196, 44, 10, 0xE61A0A14);
-		p.borde(der - 196, y + 11, 196, 44, 10, 1, 0x40FFFFFF);
-		p.texto("gruesa_13", n, der - 98 - p.mide("gruesa_13", n) / 2F, y + 29, VentanaPropia.ORO);
-		float cada = 180F / de;
+		// Al pie de la cabecera, un tramo por sello: dorado, si ya lo tiene.
+		float cada = w / de;
 		for (int i = 0; i < de; i++) {
-			p.caja(der - 188 + i * cada + 1.5F, y + 39, cada - 3, 7, 3.5F, i < van ? 0xFFFFCC4D : 0x55FFFFFF);
+			p.caja(x + i * cada + .5F, y + CAB - 4, cada - 1, 4, 0, i < van ? 0xFFFFCC4D : 0x48000000);
 		}
 	}
 
@@ -174,11 +172,11 @@ final class PasaportePropio {
 				p.caja(cx - r, cy - r, 2 * r, 2 * r, r, 0xFFFFF9E4);
 				p.borde(cx - r, cy - r, 2 * r, 2 * r, r, 3, 0xFFEFA92E);
 				p.figura(figura, cx - 30, cy - 35, 60);
+				// En una banda, como la fecha de los que ya están.
 				String t = "Siguiente";
-				float tw = p.mide("gruesa_10", t) + 14;
-				p.caja(cx - tw / 2, cy + 23, tw, 18, 9, 0xFFC97F12);
-				p.caja(cx - tw / 2, cy + 22, tw, 17, 8.5F, 0xFFFFD873, 0xFFF2AE38, false);
-				p.texto("gruesa_10", t, cx - p.mide("gruesa_10", t) / 2F, cy + 34.3F, TINTA);
+				p.caja(cx - r - 4, cy + 18, 2 * r + 8, 17, 3, 0xFFC97F12);
+				p.caja(cx - r - 4, cy + 17, 2 * r + 8, 16.5F, 3, 0xFFFFD873, 0xFFF2AE38, false);
+				p.texto("gruesa_10", t, cx - p.mide("gruesa_10", t) / 2F, cy + 29.3F, TINTA);
 			} else {
 				for (int i = 0; i < 34; i++) {
 					p.girar(cx, cy, 1, (float) (Math.PI * 2 * i / 34));
@@ -220,11 +218,12 @@ final class PasaportePropio {
 			if (q.isEmpty()) {
 				continue;
 			}
-			float pw = p.mide("gruesa_10", q) + 16;
-			p.caja(px, y + 56, pw, 19, 9.5F, hecho && q.equals("Conseguido") ? 0xFF2F8F55 : 0x66000000);
-			p.borde(px, y + 56, pw, 19, 9.5F, 1, hecho && q.equals("Conseguido") ? 0x80FFFFFF : 0x66FFCC4D);
-			p.texto("gruesa_10", q, px + 8, y + 69, hecho && q.equals("Conseguido") ? 0xFFFFFFFF : VentanaPropia.ORO);
-			px += pw + 6;
+			if (px > tx) {
+				p.caja(px + 9, y + 60, 1, 12, 0, VentanaPropia.LINEA);
+				px += 19;
+			}
+			p.texto("gruesa_13", q, px, y + 71, hecho && q.equals("Conseguido") ? VentanaPropia.VERDE : VentanaPropia.ORO);
+			px += p.mide("gruesa_13", q);
 		}
 	}
 }

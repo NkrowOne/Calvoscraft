@@ -160,6 +160,8 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 
 	/** Una exclamación roja que salta, late con la alarma y se recoge. */
 	private static final class Aviso {
+		/** Un poco echada hacia atrás: así le da la luz de arriba, que es la que aclara los objetos. */
+		private static final Quaternionf POSTURA = new Quaternionf().rotateX((float) Math.toRadians(-15));
 		final Maqueta figura;
 		final Vec3 donde;
 		final float escala;
@@ -168,7 +170,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		int hasta;
 
 		Aviso(ServerLevel nivel, Vec3 donde, float rumbo, float escala, int desde, int hasta) {
-			this.figura = new Maqueta(nivel, "base/atril_aviso", "base/atril_aviso", donde, rumbo, 0, Maqueta.forma(new Quaternionf(), 0.01F), SIGUE).encendida().deFrente();
+			this.figura = new Maqueta(nivel, "base/atril_aviso", "base/atril_aviso", donde, rumbo, 0, Maqueta.forma(POSTURA, 0.01F), SIGUE).encendida().deFrente();
 			this.donde = donde;
 			this.escala = escala;
 			this.desde = desde;
@@ -176,7 +178,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 
 		private void crece(float cuanto, int tics) {
-			this.figura.forma(Maqueta.forma(new Quaternionf(), this.escala * cuanto), tics);
+			this.figura.forma(Maqueta.forma(POSTURA, this.escala * cuanto), tics);
 		}
 
 		/** @return si ha terminado */

@@ -16,9 +16,11 @@ import gg.calvos.craft.cliente.Ajuste.Pestana;
 import gg.calvos.craft.cliente.Ajuste.Pieza;
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -27,6 +29,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.caffeinemc.mods.sodium.client.config.ConfigManager;
 import net.caffeinemc.mods.sodium.client.config.structure.BooleanOption;
 import net.caffeinemc.mods.sodium.client.config.structure.EnumOption;
@@ -52,6 +55,7 @@ import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 
 /**
  * Las opciones del apartado «Gráficos» (AjustesPropios), leídas de los mods. Las de Sodium, y las de cualquier mod que se
@@ -62,6 +66,8 @@ public final class GraficosDeLosMods implements Ajuste.Opciones {
 	private final List<Suya> suyas = new ArrayList<>();
 	private final Sombras sombras;
 	private final Luces luces;
+	/** La última calidad que ha elegido el jugador: lo sigue siendo aunque después cambie alguna opción. */
+	private Calidad suya;
 
 	/** Un mod cuyas opciones no están en el menú de Sodium. */
 	private interface Suya {
@@ -76,6 +82,7 @@ public final class GraficosDeLosMods implements Ajuste.Opciones {
 		ConfigManager.CONFIG.resetAllOptionsFromBindings();
 		this.sombras = this.siEsta("iris", Sombras::new);
 		this.luces = this.siEsta("lambdynlights", Luces::new);
+		this.suya = Calidad.deAntes(this.sombras);
 	}
 
 	/** La pantalla de Iris, abierta solo para los ajustes del paquete (PantallaDeIrisMixin). */
@@ -128,6 +135,8 @@ public final class GraficosDeLosMods implements Ajuste.Opciones {
 
 	@Override
 	public void aplica() {
+		this.suya = this.calidad();
+		this.suya.recuerda();
 		ConfigManager.CONFIG.applyAllOptions();
 		this.suyas.stream().filter(Suya::cambiada).forEach(Suya::aplica);
 		this.relee();
@@ -137,6 +146,7 @@ public final class GraficosDeLosMods implements Ajuste.Opciones {
 	public void deshaz() {
 		ConfigManager.CONFIG.resetAllOptionsFromBindings();
 		this.suyas.forEach(Suya::deshaz);
+		this.suya = Calidad.deAntes(this.sombras);
 	}
 
 	@Override
@@ -181,7 +191,7 @@ public final class GraficosDeLosMods implements Ajuste.Opciones {
 					salen.add(new Pestana(nombre, () -> {
 						List<Grupo> l = de(p);
 						if (primera) {
-							l.addFirst(new Grupo(Component.literal("Elige una calidad o ajusta cada opción"), Calidad.botones(this.sombras), 3));
+							l.addFirst(new Grupo(null, this::frase, this.calidades(), 3));
 						} else if (avanzado) {
 							l.addFirst(new Grupo(Component.literal("Cambia estas opciones solo si el juego falla o va a tirones."), List.of(), 1));
 						}
@@ -292,55 +302,128 @@ public final class GraficosDeLosMods implements Ajuste.Opciones {
 
 	// ---- Las tres calidades, las mismas que en el launcher ----
 
+	/** La que se enseña elegida: la que coincide en todo o, con alguna opción cambiada, la última que eligió el jugador. */
+	private Calidad calidad() {
+		return Objects.requireNonNullElse(Calidad.exacta(this.sombras), this.suya);
+	}
+
+	private List<Pieza> calidades() {
+		return Arrays.stream(Calidad.values()).map(c -> new Boton(c.nombre, () -> this.calidad() == c, () -> {
+			c.pon(this.sombras);
+			this.suya = c;
+		}).con(() -> c.explica(this.sombras, this.calidad() == c), () -> true, () -> false)).toList();
+	}
+
+	/** Lo que se lee encima de los tres botones. */
+	private Component frase() {
+		Calidad c = this.calidad();
+		return Component.literal(c.cambios(this.sombras).isEmpty() ? "Elige una calidad o ajusta cada opción" : "Tienes elegida «" + c.nombre.getString() + "», con alguna opción cambiada por ti.");
+	}
+
 	/** Los valores son los de `src-tauri/src/quality.rs`, de CalvosCraft Launcher: si cambian allí, aquí también. */
 	private enum Calidad {
-		RENDIMIENTO("Rendimiento", "Más fluido. Para ordenadores modestos.", 8, 5, 75, "DECREASED", "OFF", false, 0, false, 5),
-		EQUILIBRADO("Equilibrado", "Buena imagen sin exigir demasiado.", 12, 8, 100, "ALL", "FANCY", true, 2, true, 10),
-		ALTA("Alta calidad", "Con los shaders BSL. Requiere una buena tarjeta gráfica.", 16, 10, 125, "ALL", "FANCY", true, 5, true, 10);
+		RENDIMIENTO("fast", "Rendimiento", "Más fluido. Para ordenadores modestos.", 8, 5, 75, "DECREASED", "OFF", false, 0, false, 5),
+		EQUILIBRADO("balanced", "Equilibrado", "Buena imagen sin exigir demasiado.", 12, 8, 100, "ALL", "FANCY", true, 2, true, 10),
+		ALTA("high", "Alta calidad", "Con los shaders BSL. Requiere una buena tarjeta gráfica.", 16, 10, 125, "ALL", "FANCY", true, 5, true, 10);
 
+		/** Las opciones de Sodium que cambia cada una, en el orden de sus valores. */
+		private static final List<String> OPCIONES = List.of("general.render_distance", "general.simulation_distance", "quality.entity_distance", "quality.particles",
+			"quality.clouds", "quality.entity_shadows", "quality.biome_blend", "quality.leaves", "quality.weather");
+		/** La última elegida, con el nombre que le da el launcher. */
+		private static final Path ARCHIVO = FabricLoader.getInstance().getConfigDir().resolve("calvoscraft-calidad.txt");
+
+		private final String clave;
 		private final Component nombre, frase;
-		private final Map<String, Object> valores;
+		private final List<Object> valores;
 
-		Calidad(String nombre, String frase, int ver, int simular, int entidades, String particulas, String nubes, boolean sombras, int biomas, boolean hojas, int tiempo) {
+		Calidad(String clave, String nombre, String frase, Object... valores) {
+			this.clave = clave;
 			this.nombre = Component.literal(nombre);
 			this.frase = Component.literal(frase);
-			this.valores = Map.of("general.render_distance", ver, "general.simulation_distance", simular, "quality.entity_distance", entidades, "quality.particles", particulas,
-				"quality.clouds", nubes, "quality.entity_shadows", sombras, "quality.biome_blend", biomas, "quality.leaves", hojas, "quality.weather", tiempo);
+			this.valores = List.of(valores);
 		}
 
 		private static Option opcion(String cual) {
 			return ConfigManager.CONFIG.getOption(Identifier.fromNamespaceAndPath("sodium", cual));
 		}
 
-		static List<Pieza> botones(Sombras sombras) {
-			return Arrays.stream(values()).map(c -> new Boton(c.nombre, () -> c.puesta(sombras), () -> c.pon(sombras)).con(() -> c.explica(sombras), () -> true, () -> false)).toList();
+		/** @return la que tiene todos sus valores puestos, o null */
+		static Calidad exacta(Sombras s) {
+			return Arrays.stream(values()).filter(c -> c.cambios(s).isEmpty()).findFirst().orElse(null);
 		}
 
-		private Component explica(Sombras s) {
+		/** La del jugador al abrir el menú. Si no consta ninguna, la más parecida a lo que tiene puesto; los shaders BSL solo los pone «Alta calidad». */
+		static Calidad deAntes(Sombras s) {
+			Calidad c = exacta(s);
+			if (c == null) {
+				c = recordada();
+			}
+			if (c != null) {
+				return c;
+			}
+			return s != null && Sombras.esBsl(s.puesto()) ? ALTA : Stream.of(EQUILIBRADO, RENDIMIENTO, ALTA).min(Comparator.comparingInt(x -> x.cambios(s).size())).get();
+		}
+
+		private static Calidad recordada() {
+			try {
+				String clave = Files.exists(ARCHIVO) ? Files.readString(ARCHIVO).strip() : "";
+				return Arrays.stream(values()).filter(c -> c.clave.equals(clave)).findFirst().orElse(null);
+			} catch (IOException e) {
+				CalvosCraft.LOG.warn("No se ha podido leer la calidad elegida", e);
+				return null;
+			}
+		}
+
+		private void recuerda() {
+			try {
+				if (recordada() != this) {
+					Files.writeString(ARCHIVO, this.clave + "\n");
+				}
+			} catch (IOException e) {
+				CalvosCraft.LOG.warn("No se ha podido guardar la calidad elegida", e);
+			}
+		}
+
+		/** @return los nombres de las opciones que no tienen el valor de esta calidad */
+		private List<String> cambios(Sombras s) {
+			List<String> l = new ArrayList<>();
+			for (int i = 0; i < OPCIONES.size(); i++) {
+				if (opcion(OPCIONES.get(i)) instanceof StatefulOption<?> o) {
+					Object ahora = o.getValidatedValue();
+					if (!(ahora instanceof Enum<?> e ? e.name() : ahora).equals(this.valores.get(i))) {
+						l.add(traduce(o.getName()).getString());
+					}
+				}
+			}
+			// Sin BSL en la carpeta, «Alta calidad» deja los shaders como estén.
+			if (s != null && (this == ALTA ? s.bsl() != null && !Sombras.esBsl(s.puesto()) : s.puesto() != null)) {
+				l.add("Shaders");
+			}
+			return l;
+		}
+
+		private Component explica(Sombras s, boolean elegida) {
+			List<String> l = elegida ? this.cambios(s) : List.of();
+			if (!l.isEmpty()) {
+				int van = l.size() > 4 ? 3 : l.size();
+				String ultima = l.size() > van ? l.size() - van + " opciones más" : "«" + l.get(--van) + "»", otras = String.join("», «", l.subList(0, van));
+				return Component.literal("Has cambiado " + (otras.isEmpty() ? "" : "«" + otras + "» y ") + ultima + ". Haz clic para recuperar los valores de esta calidad.");
+			}
 			return this == ALTA && s != null && s.bsl() == null ? Component.literal("Más distancia y más detalle. Para añadir los shaders BSL, elige «Alta calidad» en los ajustes de CalvosCraft Launcher.") : this.frase;
 		}
 
-		private boolean puesta(Sombras s) {
-			for (var v : this.valores.entrySet()) {
-				Object ahora = opcion(v.getKey()) instanceof StatefulOption<?> o ? o.getValidatedValue() : null;
-				if (ahora != null && !(ahora instanceof Enum<?> e ? e.name() : ahora).equals(v.getValue())) {
-					return false;
-				}
-			}
-			return s == null || s.bsl() == null && this == ALTA || Objects.equals(s.puesto(), this == ALTA ? s.bsl() : null);
-		}
-
 		private void pon(Sombras s) {
-			this.valores.forEach((cual, v) -> {
-				switch (opcion(cual)) {
+			for (int i = 0; i < OPCIONES.size(); i++) {
+				Object v = this.valores.get(i);
+				switch (opcion(OPCIONES.get(i))) {
 					case BooleanOption b -> GraficosDeLosMods.pon(b, (Boolean) v);
 					case IntegerOption n -> GraficosDeLosMods.pon(n, (Integer) v);
 					case EnumOption<?> e -> elige(e, (String) v);
 					case null, default -> {
 					}
 				}
-			});
-			if (s != null) {
+			}
+			if (s != null && (this != ALTA || s.bsl() != null)) {
 				s.pon(this == ALTA ? s.bsl() : null);
 			}
 		}
@@ -359,6 +442,8 @@ public final class GraficosDeLosMods implements Ajuste.Opciones {
 		private String nuevo;
 		private boolean toca;
 		private Component aviso = ARRASTRA;
+		private String bsl;
+		private long mirado = -1001;
 
 		private static String elegido() {
 			return Iris.getIrisConfig().getShaderPackName().orElse(null);
@@ -378,8 +463,18 @@ public final class GraficosDeLosMods implements Ajuste.Opciones {
 			return this.toca ? this.nuevo : Iris.getIrisConfig().areShadersEnabled() ? elegido() : null;
 		}
 
+		static boolean esBsl(String cual) {
+			return cual != null && cual.toLowerCase(Locale.ROOT).startsWith("bsl_v");
+		}
+
+		/** El de «Alta calidad», o null si no está en la carpeta: con varias versiones, la que ya usa el jugador. Se pregunta en cada fotograma. */
 		String bsl() {
-			return todos().stream().filter(n -> n.toLowerCase(Locale.ROOT).startsWith("bsl_v")).findFirst().orElse(null);
+			if (Util.getMillis() - this.mirado > 1000) {
+				this.mirado = Util.getMillis();
+				List<String> l = todos().stream().filter(Sombras::esBsl).toList();
+				this.bsl = l.contains(elegido()) ? elegido() : l.isEmpty() ? null : l.getLast();
+			}
+			return this.bsl;
 		}
 
 		void pon(String cual) {
