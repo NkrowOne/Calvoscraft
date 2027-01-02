@@ -2004,7 +2004,30 @@ def haces():
     return {"haces": donde}
 
 
-FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "pizarra", "marcador", "cordel", "cubos", "haces")
+def carteles():
+    """Las tablas de los postes de cartel de PolyDecorations (CartelBedrock.java): una por entidad, con la madera que le toca. El poste es su valla de siempre."""
+    suyo = RAIZ / "herramientas/carteles"
+    dato, hoja = json.loads((suyo / "tabla.json").read_text()), Image.open(suyo / "tablas.png").convert("RGBA")
+    dibujos = dato["maderas"]
+    for i, m in enumerate(dibujos):
+        guardar(BEDROCK / f"textures/entity/cartel/{m}.png", hoja.crop((0, 16 * i, 32, 16 * i + 16)))
+    lista = []
+    for e in dato["elements"]:
+        a, b = ([v - 8 for v in e[q]] for q in ("from", "to"))
+        caras = {}
+        for cara, c in e["faces"].items():
+            u0, v0, u1, v1 = c["uv"]
+            if cara in ("up", "down"):
+                u0, v0, u1, v1 = u1, v1, u0, v0
+            caras[cara] = {"uv": [r(2 * u0), r(v0)], "uv_size": [r(2 * (u1 - u0)), r(v1 - v0)]}
+        lista.append({"origin": [r(-b[0]), r(a[1]), r(a[2])], "size": [r(q - p) for p, q in zip(a, b)], "uv": caras})
+    guardar(BEDROCK / "models/entity/cartel.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("cartel.tabla", 32, 16, [{"name": "todo", "pivot": [0, 0, 0], "cubes": lista}], (2, 1, 0))]})
+    entidad("cartel", ["tabla"], dibujos, {"todo": {"arrays": {"textures": {"Array.maderas": [f"Texture.{m}" for m in dibujos]}}, "geometry": "Geometry.tabla", "materials": [{"*": "Material.default"}],
+            "textures": [f"Array.maderas[{P('cual')}]"]}}, animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["postura"]})
+    return {"carteles": dibujos}
+
+
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "pizarra", "marcador", "cordel", "cubos", "haces", "cartel")
 
 if __name__ == "__main__":
     import bedrock_avance
@@ -2019,7 +2042,7 @@ if __name__ == "__main__":
     particulas()
     for n in FIGURAS:
         shutil.rmtree(BEDROCK / f"textures/entity/{n}", ignore_errors=True)
-    datos = {**personas(), **rotulos(), **piezas(), **obras(), **expuestos(), **postes(), **ruleta(), **haces()}
+    datos = {**personas(), **rotulos(), **piezas(), **obras(), **expuestos(), **postes(), **ruleta(), **haces(), **carteles()}
     zona()
     avioneta()
     suerte()

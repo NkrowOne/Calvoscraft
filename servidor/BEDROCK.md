@@ -48,7 +48,7 @@ los móviles vuelven a preguntar si confían en el servidor.
 
 - La avioneta con la pancarta, los rótulos de los comercios y de los portales y la zona de juego de Ivy son los mismos dibujos que en Java, con cuerpo propio.
 - Los textos flotantes se verían a través de las paredes: el servidor solo manda los que cada jugador tiene a la vista (`TextosBedrock.java`).
-- Los muebles de mods se ven con su forma, tanto en la ciudad como los que coloca un jugador, y también como objetos, con su nombre en español. Los postes de cartel salen como un bloque normal parecido (`Muebles.java`).
+- Los muebles de mods se ven con su forma, tanto en la ciudad como los que coloca un jugador, y también como objetos, con su nombre en español. Los postes de cartel son la valla de su madera (`Muebles.java`) con sus tablas, una figura `cartel` cada una (`carteles()`, en `generar_bedrock.py`), y lo que dicen va encima del poste, una línea por tabla (`CartelBedrock.java`).
 - La cocina (Farmer's Delight), las bebidas (Brewery) y el ajedrez (PolyChess) también tienen su forma, su icono y su nombre, y los platos y las bebidas se pueden tomar. Lo que se coloca sobre la tabla de cortar o en la sartén solo se ve en Java. Una bebida que aún hay que envejecer o destilar se llama «Mezcla sin terminar», sin decir cuál es.
 - La tumba es la misma lápida que en Java, con corona, velas, flores y el texto flotando encima. Cuando deja de estar protegida y la puede abrir cualquiera, sale agrietada y con las velas apagadas. También se ven la cabeza del jugador y los objetos que la acompañan (`TumbaBedrock.java`).
 - Los carteles de la ciudad son los mismos que en Java: flechas, pilares y planos.

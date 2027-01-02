@@ -279,6 +279,7 @@
     "MobMixin",
     "MuebleDePieMixin",
     "MuebleQueGuardaMixin",
+    "PosteDeCartelMixin",
     "NaturalSpawnerMixin",
     "SpawnStateMixin",
     "NetherPortalBlockMixin",
