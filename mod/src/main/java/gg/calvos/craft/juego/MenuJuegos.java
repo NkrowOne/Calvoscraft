@@ -87,6 +87,10 @@ final class MenuJuegos {
 
 	/** @param aviso lo que acaba de pasar, o null */
 	static void abrir(ServerPlayer j, String aviso) {
+		Camino.orden(j, "juegos", () -> ahora(j, aviso));
+	}
+
+	private static void ahora(ServerPlayer j, String aviso) {
 		List<ActionButton> botones = new ArrayList<>();
 		List<DialogBody> cuerpo = new ArrayList<>();
 		Partida p = Juegos.actual();

@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.social.SocialInteractionsPlayerList;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen.Page;
 import net.minecraft.network.chat.Component;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -40,6 +41,9 @@ abstract class SocialInteractionsScreenMixin extends Screen implements Sociales.
 	private Button blockedButton;
 	@Shadow
 	private Button blockingHintButton;
+	@Shadow
+	@Final
+	private Screen lastScreen;
 	@Unique
 	private final Sociales.Ficha[] calvoscraft$fichas = new Sociales.Ficha[3];
 
@@ -73,7 +77,7 @@ abstract class SocialInteractionsScreenMixin extends Screen implements Sociales.
 		if (!Sociales.deSerie()) {
 			return suya.call(l, hecho);
 		}
-		Sociales.cerrar(this);
+		Sociales.cerrar(this, this.lastScreen != null);
 		return hecho;
 	}
 

@@ -4,6 +4,7 @@
 
 - `../comprobar_coherencia.py --todo` compara textos, cifras, comandos, menús y archivos entre sí, y pasa las comprobaciones que no necesitan el juego. Es lo primero después de unir ramas. No necesita `S`.
 - `ivy.sh` comprueba, sin abrir el juego, que Ivy entiende las preguntas de `ivy/preguntas.tsv`; con una pregunta entre comillas, enseña qué contesta en Java y en Bedrock. Los temas están en `mod/src/main/resources/calvoscraft/saber_ivy.json`. Necesita Java 25.
+- `volver.sh [sin|con|tactil] [cómo empieza la entrada]` pulsa todos los botones de todos los menús, sin modpack, con él y en Bedrock, y comprueba que «Volver» regresa a la pantalla de la que se viene, también a las del propio juego (inventario, Escape, Opciones, mapa). Anota cada recorrido en `srv/volver.tsv`; lo que haya que arreglar lleva «MAL» o «CANCELAR CIERRA». Pásala al añadir un menú. Con `dibuja "puesto armeria > Kits"` guarda ese formulario de Bedrock en `srv/formulario.json`, y `../visor_bedrock.py` lo dibuja.
 - `servidor.sh` reinicia el servidor de pruebas y espera a que arranque (registro en `srv/out.log`).
 - `despliegue.sh IMAGEN_ANTERIOR IMAGEN_NUEVA` comprueba con Docker que una versión nueva conserva los datos y que se pueden restaurar tanto su copia de seguridad como una periódica. No necesita `S`. Pásala antes de fusionar cambios de `despliegue/`, `Dockerfile`, `Copias.java` o `Parcelas.java`.
 - `rcon.py "orden"` manda órdenes por RCON (contraseña de pruebas `x`).

@@ -32,6 +32,7 @@ import gg.calvos.craft.juego.Buscador;
 import gg.calvos.craft.juego.Cabecillas;
 import gg.calvos.craft.juego.Cabezas;
 import gg.calvos.craft.juego.Calvomatica;
+import gg.calvos.craft.juego.Camino;
 import gg.calvos.craft.juego.Carga;
 import gg.calvos.craft.juego.Citas;
 import gg.calvos.craft.juego.Consejos;
@@ -240,6 +241,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		}
 		Vida.registrar();
 		MapaBedrock.registrar();
+		Camino.registrar();
 		Amigos.registrar();
 		AccesoLauncher.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
@@ -445,7 +447,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Acceso.olvidar(j.getUUID());
 			AccesoLauncher.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());
-			Amigos.olvidar(j.getUUID());
+			Amigos.salir(j);
 			Necesita.olvidar(j.getUUID());
 			Lugares.olvidar(j.getUUID());
 			TituloVisible.salir(j);

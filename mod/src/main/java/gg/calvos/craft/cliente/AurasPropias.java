@@ -116,13 +116,16 @@ final class AurasPropias {
 	private void cabecera(Pintor p, float x, float y, float w, List<Boton> l, Boton salida) {
 		float der = x + w - M, izq = x + 16;
 		if (salida != null) {
+			// Como en las demás ventanas: la flecha, a la izquierda; el aspa, a la derecha.
+			boolean vuelve = salida.marcas.containsKey("volver");
+			float sx = vuelve ? izq : der - 32, k = salida.hundido;
 			salida.visible = true;
-			this.ventana.colocar(salida, izq, y + 11, 32, 32);
-			float k = salida.hundido;
-			p.caja(izq + k, y + 11 + k, 32 - 2 * k, 32 - 2 * k, 8, ARGB.srgbLerp(salida.sobre, 0x90081024, 0xC8081024));
-			p.borde(izq + k, y + 11 + k, 32 - 2 * k, 32 - 2 * k, 8, 1, ARGB.srgbLerp(salida.sobre, 0x38FFFFFF, 0xA0FFFFFF));
-			p.icono(salida.marcas.containsKey("volver") ? "volver" : "cerrar", izq + 16, y + 27, 14, 0xFFFFFFFF);
-			izq += 44;
+			this.ventana.colocar(salida, sx, y + 11, 32, 32);
+			p.caja(sx + k, y + 11 + k, 32 - 2 * k, 32 - 2 * k, 8, ARGB.srgbLerp(salida.sobre, 0x90081024, 0xC8081024));
+			p.borde(sx + k, y + 11 + k, 32 - 2 * k, 32 - 2 * k, 8, 1, ARGB.srgbLerp(salida.sobre, 0x38FFFFFF, 0xA0FFFFFF));
+			p.icono(vuelve ? "flecha" : "cerrar", sx + 16, y + 27, 14, 0xFFFFFFFF);
+			izq += vuelve ? 44 : 0;
+			der -= vuelve ? 0 : 42;
 		}
 		p.figura("auras", izq, y + 3, 48);
 		p.texto("gruesa_18", "Auras", izq + 60, y + 26, 0xFFFFFFFF);

@@ -66,11 +66,12 @@ final class MenuMisiones {
 			return;
 		}
 		Mision m = new Mision(j, que, puesto);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> m.botones(id, inventario), m.titulo(m.saludo())), "«" + m.saludo() + "»");
+		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> m.botones(id, inventario), m.botones(0, j.getInventory()).titulo(m.saludo())), "«" + m.saludo() + "»");
 	}
 
 	static void libreta(ServerPlayer j) {
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Libreta(id, inventario, j), Libreta.titulo(j, Libreta.primero(j))), Libreta.frase(j));
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Libreta(id, inventario, j), new Libreta(0, j.getInventory(), j).titulo("")), Libreta.frase(j));
 	}
 
 	static String arte(String clave) {
@@ -278,7 +279,8 @@ final class MenuMisiones {
 			};
 		}
 
-		Component titulo(String frase) {
+		/** @param salida el dibujo del botón de la izquierda */
+		Component titulo(String frase, Component salida) {
 			if (!PaqueteRecursos.tiene(this.j)) {
 				return Texto.de("&0&l" + Vecinos.nombre(this.vecino));
 			}
@@ -311,13 +313,13 @@ final class MenuMisiones {
 				for (int i = 0; i < 3; i++) {
 					t.append(LAMINA.escribir("mision_opcion" + i, 7, 21, p.opciones.get(orden.get(i)), CLARO));
 				}
-				return t.append(Pie.volver(true, this.salida(), color(this.vecino)));
+				return t.append(salida);
 			}
 			Orden o = this.orden();
 			t.append(Pie.rotulo("Recompensa", this.cual()));
 			boolean ultima = this.que.ultimo();
 			this.recompensa(t, "", this.que.paga(), this.que.recado() ? "Por este recado" : "Por este capítulo", ultima ? "Con este capítulo" : this.completar(), this.que.recado() ? "Al terminar, vuelve con " + Misiones.corto(this.vecino) : this.que.deSerie() ? TIRADAS : "", ultima);
-			return t.append(Pie.volver(true, this.salida(), color(this.vecino))).append(Pie.principal(true, o.dibujo, o.texto, color(this.vecino)));
+			return t.append(salida).append(Pie.principal(true, o.dibujo, o.texto, color(this.vecino)));
 		}
 
 		/** Los cinco de la historia de un vecino. La semanal tiene más y un recado, ninguno. */
@@ -346,19 +348,6 @@ final class MenuMisiones {
 		/** Lo que cuenta al terminar. */
 		String relato() {
 			return this.que.capitulo().despues != null ? this.que.capitulo().despues : Vecinos.historia(this.j, this.vecino, this.que.n());
-		}
-
-		/** Lo que dice el botón de la izquierda. */
-		String salida() {
-			return this.puesto ? "Tienda" : "Volver";
-		}
-
-		void salir(ServerPlayer j) {
-			if (this.puesto) {
-				Mostrador.abrir(j, Vecinos.puestoDe(this.vecino));
-			} else {
-				libreta(j);
-			}
 		}
 
 		/** La ficha de lo que se gana. @param falta lo que se lee debajo del regalo, o vacío */
@@ -463,7 +452,33 @@ final class MenuMisiones {
 
 		@Override
 		protected Component titulo(String frase) {
-			return this.m.titulo(frase);
+			return this.m.titulo(frase, this.m.puesto ? Pie.volver(true, TIENDA, this.tono()) : this.pieSalir());
+		}
+
+		@Override
+		protected int tono() {
+			return color(this.m.vecino);
+		}
+
+		private static final String TIENDA = "Tienda";
+
+		/** El botón de la izquierda: a la tienda de quien lo encarga, si se le tiene delante, o a la ventana de la que se viene. */
+		private void aSalir(int hueco, int ancho) {
+			if (this.m.puesto) {
+				this.boton(hueco, ancho, 1, icono(Items.BARREL, "&f" + TIENDA), x -> this.irse(j -> Mostrador.abrir(j, Vecinos.puestoDe(this.m.vecino))));
+			} else {
+				this.boton(hueco, ancho, 1, this.iconoSalir(), x -> this.salir());
+			}
+		}
+
+		@Override
+		protected void soltar() {
+			this.m.seguro = false;
+		}
+
+		@Override
+		protected String alVolver() {
+			return this.m.cobro == null ? this.m.saludo() : this.m.relato();
 		}
 
 		@Override
@@ -520,7 +535,6 @@ final class MenuMisiones {
 				this.ensenar();
 				return;
 			}
-			ItemStack volver = icono(this.m.puesto ? Items.BARREL : Items.ARROW, "&f" + this.m.salida());
 			Misiones.Paso p = this.m.pregunta();
 			Misiones.Capitulo c = this.m.que.capitulo();
 			if (!this.dibujado) {
@@ -537,7 +551,7 @@ final class MenuMisiones {
 						this.contestar(bien ? this.m.saludo() : p.falla);
 					}, 5, 139.6 + 18 * i, 166, 15.8);
 				}
-				this.boton(this.entero() ? PIE : 53, this.entero() ? 3 : 1, 1, volver, x -> this.irse(this.m::salir));
+				this.aSalir(this.entero() ? PIE : 53, this.entero() ? 3 : 1);
 				return;
 			}
 			if (!this.dibujado) {
@@ -562,14 +576,14 @@ final class MenuMisiones {
 					premio.set(DataComponents.LORE, new ItemLore(List.of(linea("&7" + this.m.completar()))));
 					this.poner(FICHA + 14, premio);
 				}
-				this.boton(PIE, 3, 1, volver, x -> this.irse(this.m::salir));
+				this.aSalir(PIE, 3);
 				this.boton(PIE + 3, 6, 1, icono(o.icono, "&f&l" + o.texto), x -> o.accion.accept(this));
 				return;
 			}
 			this.poner(45, pago);
 			// Sin dibujo, el icono sale en la casilla del centro.
 			this.boton(47, 5, 1, icono(o.icono, "&f&l" + o.texto), x -> o.accion.accept(this));
-			this.boton(53, 1, 1, volver, x -> this.irse(this.m::salir));
+			this.aSalir(53, 1);
 		}
 	}
 
@@ -646,7 +660,7 @@ final class MenuMisiones {
 			return (n == 0 ? "Cada vecino tiene una historia. " : n + " de " + todas + " historias completadas. ") + (quedan == 1 ? "Hoy te queda un capítulo." : "Hoy te quedan " + quedan + " capítulos.");
 		}
 
-		static Component titulo(ServerPlayer j, String elegido) {
+		private static Component titulo(ServerPlayer j, String elegido, Component salida) {
 			UUID id = j.getUUID();
 			if (!PaqueteRecursos.tiene(j)) {
 				return Texto.de("&0&lMisiones &8· &0" + Misiones.historias(id) + " de " + Misiones.vecinos().size());
@@ -683,7 +697,7 @@ final class MenuMisiones {
 				t.append(LAMINA.escribir("mision_premio", 5.8, 60, "Recompensa", SUAVE)).append(LAMINA.escribir("mision_premio_valor", 8, 65 + LAMINA.ancho("Recompensa", 5.8), a.cuenta, ORO));
 			}
 			Ir ir = ir(j, elegido);
-			return t.append(Pie.volver(true, Titulos.color("vecinos"))).append(Pie.principal(true, ir.accion == null ? Pie.DEJAR : Pie.ACEPTAR, ir.texto));
+			return t.append(salida).append(Pie.principal(true, ir.accion == null ? Pie.DEJAR : Pie.ACEPTAR, ir.texto));
 		}
 
 		/** Dónde empieza el nombre de cada casilla. */
@@ -735,7 +749,17 @@ final class MenuMisiones {
 
 		@Override
 		protected Component titulo(String frase) {
-			return titulo(this.jugador, this.elegido);
+			return titulo(this.jugador, this.elegido, this.pieSalir());
+		}
+
+		@Override
+		protected int tono() {
+			return Titulos.color("vecinos");
+		}
+
+		@Override
+		protected Runnable atras() {
+			return this.ficha ? () -> this.ver(false) : null;
 		}
 
 		@Override
@@ -801,7 +825,7 @@ final class MenuMisiones {
 			if (ir.accion != null) {
 				this.boton(49, 1, 1, icono(Items.COMPASS, "&a" + ir.texto), x -> this.irse(ir.accion));
 			}
-			this.boton(53, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(false));
+			this.boton(53, 1, 1, this.iconoSalir(), x -> this.salir());
 		}
 
 		private void ver(boolean ficha) {
@@ -817,7 +841,7 @@ final class MenuMisiones {
 			}
 			UUID id = this.jugador.getUUID();
 			int modo = Parcelas.cuenta(id).avanceVisto;
-			this.boton(this.entero() ? PIE : 53, this.entero() ? 3 : 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver));
+			this.boton(this.entero() ? PIE : 53, this.entero() ? 3 : 1, 1, this.iconoSalir(), x -> this.salir());
 			// En una lista, los ajustes van al final.
 			this.boton(this.tactil ? 52 : 8, 1, 1, icono(Items.ENDER_EYE, "&fMostrar el objetivo en pantalla: &e" + MODOS[modo], "&7Haz clic para cambiarlo"), x -> {
 				Parcelas.cambiar(id, c -> c.avanceVisto = (c.avanceVisto + 1) % MODOS.length);

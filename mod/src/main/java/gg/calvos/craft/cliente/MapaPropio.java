@@ -224,10 +224,23 @@ public final class MapaPropio {
 
 	/** La tecla de la lista de puntos abre el mapa, que es donde están ahora. */
 	public static void abrir() {
+		abrir(null);
+	}
+
+	/** @param desde la pantalla a la que lleva su «Volver»; con null, el mapa solo se cierra */
+	static void abrir(Screen desde) {
 		WorldMapSession s = WorldMapSession.getCurrentSession();
 		Minecraft mc = Minecraft.getInstance();
 		if (s != null && mc.getCameraEntity() != null) {
-			mc.gui.setScreen(new GuiMap(null, null, s.getMapProcessor(), mc.getCameraEntity()));
+			mc.gui.setScreen(new GuiMap(desde, null, s.getMapProcessor(), mc.getCameraEntity()));
+		}
+	}
+
+	/** Con ese sitio en el centro. */
+	static void en(Screen desde, int x, int z) {
+		abrir(desde);
+		if (actual != null) {
+			actual.centrar(x, z);
 		}
 	}
 
@@ -872,11 +885,8 @@ public final class MapaPropio {
 
 	/** Cierra el mapa y ejecuta el comando: el viaje sigue las reglas del servidor. */
 	private void orden(String orden) {
-		Minecraft mc = Minecraft.getInstance();
-		mc.gui.setScreen(null);
-		if (mc.getConnection() != null) {
-			mc.getConnection().sendCommand(orden);
-		}
+		Pantallas.orden(Pantallas.Cual.MAPA, orden);
+		Minecraft.getInstance().gui.setScreen(null);
 	}
 
 	private void centrar(int x, int z) {
@@ -1183,9 +1193,11 @@ public final class MapaPropio {
 		VentanaPropia.marco(p, x, y, ANCHO, h);
 		VentanaPropia.cabecera(p, x, y, ANCHO, CABECERA, "amanecer_c", ANCHO, CABECERA);
 		VentanaPropia.bajoCabecera(p, x, y + CABECERA, ANCHO);
-		p.figura(this.anade ? "amigos" : "descubre", x + 12, y + 3, 42);
-		p.texto("gruesa_18", this.anade ? "Añadir un amigo" : "Mapa", x + 64, y + CABECERA / 2F + 6, 0xFFFFFFFF);
-		cerrar(p, x + ANCHO - 38, y + 10, this.zona(x + ANCHO - 38, y + 10, 28, 28, this.pantalla::onClose, null));
+		boolean vuelve = this.pantalla.parent != null;
+		float dentro = x + (vuelve ? 44 : 12), aspa = x + (vuelve ? 10 : ANCHO - 38);
+		p.figura(this.anade ? "amigos" : "descubre", dentro, y + 3, 42);
+		p.texto("gruesa_18", this.anade ? "Añadir un amigo" : "Mapa", dentro + 52, y + CABECERA / 2F + 6, 0xFFFFFFFF);
+		salir(p, vuelve ? "flecha" : "cerrar", aspa, y + 10, this.zona(aspa, y + 10, 28, 28, this.pantalla::goBack, null));
 		float cx = x + 14, cy = y + CABECERA + 14, cw = ANCHO - 28;
 		this.zonas.removeIf(q -> q.que == null); // El fondo del panel no debe tapar la casilla de escribir.
 		int[] c = Puntos.coordenadas(this.buscador.texto());
@@ -1446,9 +1458,14 @@ public final class MapaPropio {
 
 	/** El aspa para cerrar, como en las demás ventanas. */
 	static boolean cerrar(Pintor p, float x, float y, boolean encima) {
+		return salir(p, "cerrar", x, y, encima);
+	}
+
+	/** @param cual «cerrar» o, si regresa a otra ventana, «flecha» */
+	static boolean salir(Pintor p, String cual, float x, float y, boolean encima) {
 		p.caja(x, y, 28, 28, 8, encima ? 0xB0081024 : 0x70081024);
 		p.borde(x, y, 28, 28, 8, 1, encima ? 0x90FFFFFF : 0x30FFFFFF);
-		p.icono("cerrar", x + 14, y + 14, 14, 0xFFFFFFFF);
+		p.icono(cual, x + 14, y + 14, 14, 0xFFFFFFFF);
 		return encima;
 	}
 

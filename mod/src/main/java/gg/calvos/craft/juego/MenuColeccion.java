@@ -33,8 +33,8 @@ final class MenuColeccion extends Compras {
 	private static final int HUECO = 98;
 	private static final int PESTANAS = 3;
 
+	/** Por dónde se abrió, o null si fue por el principio. */
 	private final Apartado desde;
-	private final boolean deMonedas;
 	/** El apartado que se ve, o null si es el principio. */
 	private Apartado apartado;
 	private int grupo;
@@ -43,10 +43,9 @@ final class MenuColeccion extends Compras {
 	private List<Grupo> grupos = List.of();
 	private Pieza pieza;
 
-	private MenuColeccion(int id, Inventory inventario, ServerPlayer j, Apartado desde, int grupo, String elegida, boolean deMonedas) {
+	private MenuColeccion(int id, Inventory inventario, ServerPlayer j, Apartado desde, int grupo, String elegida) {
 		super(id, inventario, j);
 		this.desde = this.apartado = desde;
-		this.deMonedas = deMonedas;
 		this.grupo = grupo;
 		this.elegida = elegida;
 		if (desde != null && elegida == null) {
@@ -57,14 +56,14 @@ final class MenuColeccion extends Compras {
 	}
 
 	static void abrir(ServerPlayer j) {
-		abrir(j, null, 0, null, false);
+		abrir(j, null, 0, null);
 	}
 
 	static void abrir(ServerPlayer j, Apartado a) {
 		if (a == Apartado.AURAS && VentanaAuras.usa(j)) {
 			VentanaAuras.abrir(j, null, null);
 		} else {
-			abrir(j, a, 0, null, false);
+			abrir(j, a, 0, null);
 		}
 	}
 
@@ -77,28 +76,28 @@ final class MenuColeccion extends Compras {
 		List<Grupo> l = Apartado.AURAS.grupos(j);
 		for (int g = 0; g < l.size(); g++) {
 			if (l.get(g).piezas().stream().anyMatch(p -> p.clave().equals(clave))) {
-				abrir(j, Apartado.AURAS, g, clave, false);
+				abrir(j, Apartado.AURAS, g, clave);
 				return;
 			}
 		}
 	}
 
 	/** Los premios de una obra, con uno elegido o null. */
-	static void obra(ServerPlayer j, Monumento m, String elegida, boolean deMonedas) {
-		abrir(j, Apartado.ESTATUAS, Math.max(0, Monumento.anunciadas().indexOf(m)), elegida, deMonedas);
+	static void obra(ServerPlayer j, Monumento m, String elegida) {
+		abrir(j, Apartado.ESTATUAS, Math.max(0, Monumento.anunciadas().indexOf(m)), elegida);
 	}
 
 	/** Los trofeos de la noche de caza, con uno elegido o null. Si el elegido es del Rey Creeper, su pestaña. */
 	static void trofeos(ServerPlayer j, String elegido) {
 		int g = Monumento.anunciadas().size();
 		boolean delRey = elegido != null && Apartado.ESTATUAS.grupos(j).get(g).piezas().stream().noneMatch(p -> p.clave().equals(elegido));
-		abrir(j, Apartado.ESTATUAS, delRey ? g + 1 : g, elegido, false);
+		abrir(j, Apartado.ESTATUAS, delRey ? g + 1 : g, elegido);
 	}
 
-	private static void abrir(ServerPlayer j, Apartado a, int grupo, String elegida, boolean deMonedas) {
+	private static void abrir(ServerPlayer j, Apartado a, int grupo, String elegida) {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
-		MenuColeccion m = new MenuColeccion(0, j.getInventory(), j, a, grupo, elegida, deMonedas);
-		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuColeccion(id, inventario, j, a, grupo, elegida, deMonedas), m.titulo(m.saludo())), m.saludo());
+		MenuColeccion m = new MenuColeccion(0, j.getInventory(), j, a, grupo, elegida);
+		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuColeccion(id, inventario, j, a, grupo, elegida), m.titulo(m.saludo())), m.saludo());
 	}
 
 	// --- Qué se ve --------------------------------------------------------------------------------------------
@@ -206,18 +205,13 @@ final class MenuColeccion extends Compras {
 		this.contestar(this.saludo());
 	}
 
-	private void volver() {
-		if (this.deMonedas && this.apartado == this.desde) {
-			if (this.apartado == Apartado.ESTATUAS) {
-				MenuMonedas.obra(this.jugador, Monumento.anunciadas().get(Math.min(this.grupo, Monumento.anunciadas().size() - 1)));
-			} else {
-				MenuMonedas.abrir(this.jugador);
-			}
-			return;
-		}
-		this.apartado = null;
-		this.seguro = false;
-		this.contestar(this.saludo());
+	@Override
+	protected Runnable atras() {
+		return this.apartado == this.desde ? null : () -> {
+			this.apartado = null;
+			this.seguro = false;
+			this.contestar(this.saludo());
+		};
 	}
 
 	/** Lo que lleva puesto de ese apartado, o en cuántas obras ha conseguido algo. */
@@ -325,7 +319,7 @@ final class MenuColeccion extends Compras {
 			int van = (int) m.values().stream().filter(x -> x).count();
 			resumen(t, "Tu colección", van + " de " + m.size(), van == m.size() ? "Colección completa" : "Te faltan " + (m.size() - van) + " premios", "Se consiguen con misiones, eventos y monedas", van, m.size(),
 				LAMINA.recortar("Título: " + this.ahora(Apartado.TITULOS, this.piezas(Apartado.TITULOS)), 6.6, 148), "");
-			return t.append(Pie.volver(this.entero(), this.tono()));
+			return t.append(this.pieSalir());
 		}
 		this.dibujarPiezas(t);
 		if (this.grupos.size() > 1) {
@@ -468,7 +462,7 @@ final class MenuColeccion extends Compras {
 	protected void rellenar() {
 		this.leer();
 		if (this.apartado == null) {
-			this.boton(this.pie(), this.entero() ? 3 : 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver));
+			this.boton(this.pie(), this.entero() ? 3 : 1, 1, this.iconoSalir(), x -> this.salir());
 			for (Apartado a : Apartado.values()) {
 				List<Pieza> l = this.piezas(a);
 				var icono = icono(a.icono, "&e" + a.nombre, a == Apartado.ESTATUAS ? "&fPremios por aportar y trofeos" : "&fAhora: &e" + this.ahora(a, l), "&7Tienes " + cuenta(l));
@@ -515,6 +509,6 @@ final class MenuColeccion extends Compras {
 		if (!this.dibujado) {
 			this.getContainer().setItem(16, icono(this.pieza.icono(), this.pieza.letra() + "&l" + this.pieza.nombre(), (this.pieza.suya() ? "&a" : "&e") + this.pieza.pie(), this.tactil ? "" : "&7" + this.pieza.que()));
 		}
-		this.abajo(x -> this.volver(), this::orden);
+		this.abajo(this::orden);
 	}
 }

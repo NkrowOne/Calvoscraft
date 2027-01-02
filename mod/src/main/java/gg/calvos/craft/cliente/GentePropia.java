@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.red.AvisoMapaPayload;
 import gg.calvos.craft.red.GentePayload;
+import gg.calvos.craft.red.MisAmigosPayload;
 import gg.calvos.craft.red.PermisosPayload;
 import gg.calvos.craft.red.PideGentePayload;
 import gg.calvos.craft.red.PideGentePayload.Que;
@@ -35,6 +36,7 @@ final class GentePropia {
 
 	static void registrar() {
 		PayloadTypeRegistry.clientboundPlay().register(GentePayload.TYPE, GentePayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MisAmigosPayload.TYPE, MisAmigosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PermisosPayload.TYPE, PermisosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AvisoMapaPayload.TYPE, AvisoMapaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SitioPayload.TYPE, SitioPayload.STREAM_CODEC);
@@ -42,7 +44,14 @@ final class GentePropia {
 		PayloadTypeRegistry.serverboundPlay().register(SitioPayload.TYPE, SitioPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(GentePayload.TYPE, (g, contexto) -> gente = g);
 		ClientPlayNetworking.registerGlobalReceiver(PermisosPayload.TYPE, (p, contexto) -> permisos = p);
-		ClientPlayNetworking.registerGlobalReceiver(AvisoMapaPayload.TYPE, (a, contexto) -> aviso.accept(a.texto()));
+		ClientPlayNetworking.registerGlobalReceiver(MisAmigosPayload.TYPE, (m, contexto) -> AmigosPropio.recibir(m));
+		ClientPlayNetworking.registerGlobalReceiver(AvisoMapaPayload.TYPE, (a, contexto) -> {
+			if (Minecraft.getInstance().gui.screen() instanceof AmigosPropio q) {
+				q.decir(a.texto());
+			} else {
+				aviso.accept(a.texto());
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(SitioPayload.TYPE, (s, contexto) -> {
 			if (s.guia()) {
 				guia.accept(s);

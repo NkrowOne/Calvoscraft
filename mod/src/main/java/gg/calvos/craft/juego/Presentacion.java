@@ -77,7 +77,7 @@ public final class Presentacion {
 		}
 		Ventanas.abrir(
 			j, "&lIvy · " + n + " de " + PAGINAS, true, DialogAction.CLOSE, cuerpo, List.of(), todos,
-			n == 1 ? Ventanas.boton("Cerrar", null, 100, null) : Ventanas.boton("Volver", null, 100, pagina(n - 1)), 1
+			n == 1 ? Ventanas.boton("Cerrar", null, 100, null) : Ventanas.con(Ventanas.boton("Volver", null, 100, pagina(n - 1)), Camino.FIJA), 1
 		);
 	}
 
