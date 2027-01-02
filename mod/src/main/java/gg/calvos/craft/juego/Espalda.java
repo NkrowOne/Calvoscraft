@@ -43,7 +43,7 @@ import org.joml.Vector3f;
  * y en Bedrock va como si fuera un peto, así que con uno puesto no se ve.
  */
 public final class Espalda {
-	private static final int CADA = 10;
+	private static final int CADA = 10, REPITE = 20;
 	/** Lo que mide un punto del dibujo de un jugador, en bloques, y a qué altura tiene los hombros, en puntos. */
 	private static final float PUNTO = 0.9375F / 16, HOMBROS = 24;
 	/** Desde cuántos grados de giro del cuerpo se avisa. */
@@ -166,7 +166,7 @@ public final class Espalda {
 
 	/** Lo que añade la ficha de lo que se lleva a la espalda para quien no se lo va a ver puesto. */
 	static String aviso(ServerPlayer j) {
-		return conCapa(j) ? "" : (Bedrock.es(j) ? " En Minecraft Bedrock" : " Sin el modpack") + " no verás cómo te queda. Los demás, sí.";
+		return conCapa(j) || Bedrock.es(j) ? "" : " Sin el modpack no verás cómo te queda. Los demás, sí.";
 	}
 
 	public static void salir(UUID id) {
@@ -183,15 +183,22 @@ public final class Espalda {
 	private static void enBedrock(ServerPlayer j, Puesta p) {
 		ItemStack peto = j.getItemBySlot(EquipmentSlot.CHEST);
 		Puesta toca = peto.isEmpty() || p != null && p.modelo().equals(DISFRAZ) ? p : null;
-		for (ServerPlayer quien : PlayerLookup.tracking(j)) {
-			if (quien == j || !Bedrock.es(quien)) {
-				continue;
-			}
-			Map<UUID, Puesta> ve = EN_BEDROCK.computeIfAbsent(quien.getUUID(), x -> new HashMap<>());
-			Puesta antes = toca == null ? ve.remove(j.getUUID()) : ve.put(j.getUUID(), toca);
-			if (toca == null ? antes != null : !toca.equals(antes)) {
-				quien.connection.send(new ClientboundSetEquipmentPacket(j.getId(), List.of(Pair.of(EquipmentSlot.CHEST, toca == null ? peto : enElPecho(toca)))));
-			}
+		PlayerLookup.tracking(j).stream().filter(quien -> quien != j).forEach(quien -> vestir(j, quien, peto, toca));
+		// Él también se ve con ello. No está en su inventario, así que se lo quita cualquier ventana, otro mundo o volver a nacer: se le repite.
+		if (toca != null && j.tickCount % REPITE < CADA) {
+			olvidar(j.getUUID(), j);
+		}
+		vestir(j, j, peto, toca);
+	}
+
+	private static void vestir(ServerPlayer j, ServerPlayer quien, ItemStack peto, Puesta toca) {
+		if (!Bedrock.es(quien)) {
+			return;
+		}
+		Map<UUID, Puesta> ve = EN_BEDROCK.computeIfAbsent(quien.getUUID(), x -> new HashMap<>());
+		Puesta antes = toca == null ? ve.remove(j.getUUID()) : ve.put(j.getUUID(), toca);
+		if (toca == null ? antes != null : !toca.equals(antes)) {
+			quien.connection.send(new ClientboundSetEquipmentPacket(j.getId(), List.of(Pair.of(EquipmentSlot.CHEST, toca == null ? peto : enElPecho(toca)))));
 		}
 	}
 
