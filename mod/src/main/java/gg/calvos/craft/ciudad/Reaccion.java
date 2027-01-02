@@ -50,6 +50,10 @@ final class Reaccion {
 		return this.hace != null;
 	}
 
+	boolean hace(String cual) {
+		return this.hace == Ademan.de(Ademan.cual(cual));
+	}
+
 	/** Empieza ese gesto, aunque esté a medias de otro. @param sencillo el que ve quien juega sin nuestros gráficos, que puede ser el mismo @return los tics que dura */
 	int empezar(ServerLevel nivel, String cual, Adorno.Muneco muneco, Adorno.Muneco sencillo, FigurasBedrock.Persona deBedrock, int t) {
 		this.acabar(muneco, sencillo, null);
@@ -70,10 +74,17 @@ final class Reaccion {
 		SimpleParticleType suelta = switch (cual) {
 			case "enfado" -> ParticleTypes.ANGRY_VILLAGER;
 			case "beso" -> ParticleTypes.HEART;
-			case "baila", "menea", "palmas" -> ParticleTypes.NOTE;
+			case "baila", "menea", "palmas", "jota", "vuelta" -> ParticleTypes.NOTE;
+			case "sacude", "tapa" -> ParticleTypes.SPLASH;
+			case "suspira" -> ParticleTypes.POOF;
 			default -> null;
 		};
-		if (suelta != null) {
+		if (suelta == ParticleTypes.SPLASH) {
+			nivel.sendParticles(suelta, muneco.getX(), muneco.getY() + 1.7, muneco.getZ(), 12, 0.3, 0.3, 0.3, 0.1);
+		} else if (suelta == ParticleTypes.POOF) {
+			double a = Math.toRadians(muneco.getYRot());
+			nivel.sendParticles(suelta, muneco.getX() - Math.sin(a) * 0.5, muneco.getY() + 1.5, muneco.getZ() + Math.cos(a) * 0.5, 2, 0.05, 0.05, 0.05, 0.01);
+		} else if (suelta != null) {
 			nivel.sendParticles(suelta, muneco.getX(), muneco.getY() + 2.1, muneco.getZ(), cual.equals("beso") ? 1 : 3, 0.35, 0.15, 0.35, suelta == ParticleTypes.NOTE ? 1 : 0);
 		}
 		return Math.round(this.hace.dura() * 20);

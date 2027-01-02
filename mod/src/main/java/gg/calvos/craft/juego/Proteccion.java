@@ -539,7 +539,9 @@ public final class Proteccion {
 			}
 			if (e.entityTags().contains(Vida.VECINO)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
-					Vecinos.hablar(sp, e);
+					if (!Vecinos.pasea(e) || !Feria.broma(sp)) {
+						Vecinos.hablar(sp, e);
+					}
 				}
 				return InteractionResult.SUCCESS;
 			}

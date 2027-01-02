@@ -37,7 +37,7 @@ public final class Vecinos {
 	private static final int VISTA = 72;
 	private static final double SE_PARA = 2.6;
 	/** Lo que avanzan cada dos tics, en puntos de la ruta, que están a medio bloque. */
-	private static final double PASO = 0.34;
+	static final double PASO = 0.34;
 	/** Desde dónde atiende a quien se acerca a su puesto. */
 	private static final double ATIENDE = 5;
 	/** Pasado este tiempo con el menú abierto, ya no dice nada al cerrarlo. */
@@ -65,10 +65,14 @@ public final class Vecinos {
 		PENAS = List.of("pena", "lamenta", "encoge"), QUEJAS = List.of("palma", "niega", "lamenta", "pena"), HARTO = List.of("oidos", "oidos", "enfado");
 	/** Dos saltos o dos veces agachado en este tiempo, y los vecinos de al lado lo imitan. */
 	private static final int SEGUIDOS = 30;
+	/** Los bloques que hay que caer para que lo comenten, y los que no se avanzan en dos tics si no es con un teletransporte. */
+	private static final double BATACAZO = 4, SALTA_DE_SITIO = 9;
 
-	private static final class Vecino {
+	static final class Vecino {
 		final Charla.Repertorio voz;
-		final double[][] ruta;
+		/** Por donde pasea ahora, y su ruta de siempre: solo cambian si va de visita (ver Jota). */
+		double[][] ruta;
+		final double[][] suya;
 		/** Sitio fijo (x, y, z y giro) de quien atiende un puesto; null si pasea. */
 		final double[] puesto;
 		double en;
@@ -98,12 +102,26 @@ public final class Vecinos {
 		boolean camina;
 		/** Hasta cuándo está hablando con alguien. */
 		int habla;
+		/** El gesto que va a hacer por algo que ha visto, cuándo, hacia dónde mira, hasta cuándo sigue pendiente, hasta cuándo se aleja y desde cuándo se fija en otra cosa (ver Sucesos). */
+		String pendiente;
+		Vec3 foco;
+		int cuando, atento, aparta, libre;
+		/** La última broma que le han gastado, y desde cuándo le vuelve a asustar un arma. */
+		int broma = -SE_LE_PASA, valor;
+		/** Si le ha pillado la lluvia, el punto de su ruta donde se cobija, -1 si no hay, y hasta cuándo espera allí. */
+		boolean lluvia;
+		int refugio = -1, escampa;
+		/** Quién le pega, cuántos golpes seguidos lleva, cuándo llega su empujón y desde cuándo puede dar otro. */
+		UUID pega;
+		/** Cuándo explota la pompa que tiene al lado. */
+		int pincha;
+		int golpes, empuja, descansa;
 		/** Lo que lleva encima para cada jugador: que tiene algo que pedir, que espera la entrega o que hay que hablar con él. */
 		final Globo[] senales = new Globo[2 * SENALES.length];
 
 		Vecino(Charla.Repertorio voz, double[][] ruta, double en, double[] puesto) {
 			this.voz = voz;
-			this.ruta = ruta;
+			this.ruta = this.suya = ruta;
 			this.puesto = puesto;
 			this.en = en;
 			this.colocar();
@@ -208,7 +226,7 @@ public final class Vecinos {
 		}
 	}
 
-	private static final List<Vecino> VECINOS = new ArrayList<>();
+	static final List<Vecino> VECINOS = new ArrayList<>();
 	/** Lo que tiene que decir quien atiende un puesto, cuando se cierre su menú: antes no se vería. */
 	private record Luego(Vecino quien, int hasta) {
 	}
@@ -223,6 +241,9 @@ public final class Vecinos {
 		LUEGO.clear();
 		Bocadillo.limpiar();
 		Oido.limpiar();
+		Vacas.limpiar();
+		Sucesos.limpiar();
+		Jota.limpiar();
 		Charla.cargar(nivel.getServer());
 		Gson gson = new Gson();
 		JsonObject datos = Boceto.json("vecinos.json");
@@ -368,6 +389,7 @@ public final class Vecinos {
 		}
 		for (Vecino v : VECINOS) {
 			if (t % 20 == 0) {
+				Jota.vuelve(v, t);
 				aparecer(nivel, v);
 			}
 			if (v.muneco != null) {
@@ -464,14 +486,20 @@ public final class Vecinos {
 				cerca = j;
 			}
 		}
-		if (!v.reaccion.ocupada()) {
+		Sucesos.aMitad(nivel, v, t);
+		if (!v.reaccion.ocupada() && v.pendiente == null) {
 			reaccionar(nivel, v, t);
 		}
 		if (v.oye != null && v.habla <= t) {
+			v.pendiente = null;
+			v.foco = null;
 			if (!v.camina) {
 				v.mirarA(v.oye.quien.getX(), v.oye.quien.getZ());
 				v.aplicar();
 			}
+			return;
+		}
+		if (Sucesos.seguir(nivel, v, t)) {
 			return;
 		}
 		if (cerca != null) {
@@ -484,7 +512,7 @@ public final class Vecinos {
 			v.aplicar();
 			return;
 		}
-		if (v.quieto > t) {
+		if (Sucesos.llover(nivel, v, t) || v.quieto > t) {
 			return;
 		}
 		if (nivel.getRandom().nextInt(400) == 0) {
@@ -502,12 +530,16 @@ public final class Vecinos {
 	private static final class Gracia {
 		private boolean sube, agachado;
 		private double y;
+		/** Desde dónde cae, y dónde estaba hace dos tics. */
+		private double alto;
+		private Vec3 antes = Vec3.ZERO;
 		private final int[] veces = new int[2], ultima = new int[2];
 		/** El gesto con el que le imitan en este tic, o null. */
 		String imita;
 
 		void mirar(ServerPlayer j, int t) {
 			this.imita = null;
+			this.caer(j);
 			// Sin mirar si ha tocado el suelo: entre dos saltos seguidos lo pisa un solo tic y aquí se mira cada dos.
 			boolean sube = !j.onGround() && j.getY() > this.y + 0.05;
 			if (sube && !this.sube) {
@@ -519,6 +551,20 @@ public final class Vecinos {
 			this.sube = sube;
 			this.agachado = j.isShiftKeyDown();
 			this.y = j.getY();
+		}
+
+		/** Si acaba de aterrizar desde alto sin querer: ni volando, ni nadando, ni porque lo hayan llevado a otro sitio. */
+		private void caer(ServerPlayer j) {
+			Vec3 p = j.position();
+			boolean suelta = j.getAbilities().flying || j.isFallFlying() || j.isInWater() || j.isPassenger() || j.onClimbable() || p.distanceToSqr(this.antes) > SALTA_DE_SITIO * SALTA_DE_SITIO;
+			this.alto = suelta ? p.y : Math.max(this.alto, p.y);
+			this.antes = p;
+			if (j.onGround()) {
+				if (this.alto - p.y >= BATACAZO) {
+					Sucesos.pasa(j, Suceso.CAIDA);
+				}
+				this.alto = p.y;
+			}
 		}
 
 		private void otra(int cual, String gesto, int t) {
@@ -536,6 +582,8 @@ public final class Vecinos {
 	static void olvidar(UUID id) {
 		GRACIAS.remove(id);
 		Oido.olvidar(id);
+		Sucesos.olvidar(id);
+		Jota.olvidar(id);
 	}
 
 	/** Imita a quien salta o se agacha a su lado, y saluda a quien llega. */
@@ -587,19 +635,25 @@ public final class Vecinos {
 		if (v.habla > t) {
 			return;
 		}
+		boolean jota = Jota.sabe(v) && v.oye.castanuelas();
 		if (antes == Oido.Suena.NADA) {
+			if (jota) {
+				Jota.empieza(nivel, v);
+			}
 			v.otro = t + nivel.getRandom().nextInt(10); // Que no vayan todos a la vez.
 		}
-		if (v.puesto == null) {
-			v.camina = v.siente == Oido.Suena.ESTRIDENTE ? seguir(v, SE_VA, true) : v.siente == Oido.Suena.BIEN && !v.reaccion.ocupada() && seguir(v, CORRO + VECINOS.indexOf(v) % 3 * 0.8, false);
+		if (jota && Jota.visita(v)) {
+			v.camina = Jota.acercarse(v);
+		} else if (v.puesto == null) {
+			v.camina = v.siente == Oido.Suena.ESTRIDENTE ? seguir(v, v.oye.quien.position(), SE_VA, true) : v.siente == Oido.Suena.BIEN && !v.reaccion.ocupada() && seguir(v, v.oye.quien.position(), CORRO + VECINOS.indexOf(v) % 3 * 0.8, false);
 		}
 		boolean deGolpe = v.siente == Oido.Suena.ESTRIDENTE && antes != v.siente;
-		if (!deGolpe && (v.reaccion.ocupada() || t < v.otro || v.camina && v.siente == Oido.Suena.BIEN)) {
+		if (!deGolpe && (v.reaccion.ocupada() || t < v.otro || v.camina && (jota || v.siente == Oido.Suena.BIEN))) {
 			return;
 		}
 		boolean alegre = v.voz.musica.equals("baila");
 		List<String> cuales = switch (v.siente) {
-			case BIEN -> alegre || v.oido[v.siente.ordinal()] > SE_ANIMA ? BAILES : SERIOS;
+			case BIEN -> jota ? Jota.toca(nivel, v, t) : alegre || v.oido[v.siente.ordinal()] > SE_ANIMA ? BAILES : SERIOS;
 			case MAL -> alegre ? PENAS : QUEJAS;
 			case ESTRIDENTE -> alegre || deGolpe ? List.of("oidos") : HARTO;
 			default -> List.of("compas");
@@ -609,7 +663,7 @@ public final class Vecinos {
 	}
 
 	/** Uno de esos gestos, a ser posible distinto del anterior. */
-	private static void dedicar(ServerLevel nivel, Vecino v, List<String> cuales) {
+	static void dedicar(ServerLevel nivel, Vecino v, List<String> cuales) {
 		List<String> otros = cuales.stream().filter(g -> !g.equals(v.gesto) || g.equals("oidos")).toList();
 		v.gesto = Charla.una(otros.isEmpty() ? cuales : otros, nivel.getRandom());
 		v.hacer(nivel, v.gesto);
@@ -637,9 +691,8 @@ public final class Vecinos {
 		v.siente = Oido.Suena.NADA;
 	}
 
-	/** Da un paso por su ruta hacia quien toca, o en contra. @param lejos a qué distancia se para @return si lo ha dado */
-	private static boolean seguir(Vecino v, double lejos, boolean huye) {
-		ServerPlayer j = v.oye.quien;
+	/** Da un paso por su ruta hacia allí, o en contra. @param lejos a qué distancia se para @return si lo ha dado */
+	static boolean seguir(Vecino v, Vec3 j, double lejos, boolean huye) {
 		double d = Math.sqrt(j.distanceToSqr(v.x, v.y, v.z));
 		if (huye ? d >= lejos : d <= lejos) {
 			return false;
@@ -679,16 +732,13 @@ public final class Vecinos {
 			.min(Comparator.comparingDouble(v -> j.distanceToSqr(v.x, v.y, v.z))).ifPresent(v -> v.hacer(j.level(), gesto));
 	}
 
-	/** Le han dado un golpe: la primera vez se asusta; si siguen, se enfada. */
+	/** Le han dado un golpe (ver Sucesos). */
 	public static void golpear(ServerPlayer j, Entity e) {
 		ServerLevel nivel = j.level();
 		int t = nivel.getServer().getTickCount();
 		for (Vecino v : VECINOS) {
 			if ((e == v.muneco || e == v.sencillo || e == v.deBedrock) && t - v.golpe > 10) {
-				v.mirarA(j.getX(), j.getZ());
-				v.aplicar();
-				v.hacer(nivel, t - v.golpe < SE_LE_PASA ? "enfado" : "susto");
-				v.golpe = t;
+				Sucesos.golpe(j, v, t);
 				Bocadillo.sonido(j, e, SoundEvents.VILLAGER_NO, 0.4F, 0.85F + VECINOS.indexOf(v) * 0.045F);
 				return;
 			}
@@ -752,6 +802,11 @@ public final class Vecinos {
 	public static boolean atiende(String id) {
 		Vecino v = de(id);
 		return v != null && v.puesto != null;
+	}
+
+	/** Si es uno de los que pasean. */
+	public static boolean pasea(Entity e) {
+		return VECINOS.stream().anyMatch(v -> v.puesto == null && (e == v.muneco || e == v.sencillo || e == v.deBedrock));
 	}
 
 	public static String nombre(String id) {

@@ -13,6 +13,7 @@ import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.Tumbas;
+import gg.calvos.craft.ciudad.Vacas;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Ambientes;
 import gg.calvos.craft.juego.Anuncios;
@@ -379,6 +380,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			}
 			Tumbas.tick(s);
 			Vida.tick(s.overworld());
+			Vacas.tick(s);
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
 			Armas.tick(s);

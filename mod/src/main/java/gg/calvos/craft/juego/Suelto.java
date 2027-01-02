@@ -156,6 +156,7 @@ public abstract class Suelto {
 			antes.fin();
 		}
 		FUERA.put(j.getUUID(), s);
+		Curioseo.juguete(j, o.clave(), s.donde());
 		vestir(j);
 	}
 
@@ -250,6 +251,9 @@ public abstract class Suelto {
 				x.fin();
 			} else if (x.t % 5 == 0) {
 				vestir(x.j);
+				if (x.t % 100 == 0) {
+					Curioseo.sigue(x.j, x.objeto.clave(), x.donde());
+				}
 			}
 		}
 		if (s.getTickCount() % 10 == 0) {
