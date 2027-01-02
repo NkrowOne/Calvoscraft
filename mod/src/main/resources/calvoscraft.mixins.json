@@ -172,6 +172,8 @@
     "ListaConPielMixin"
   ],
   "server": [
+    "DistanciaPropiaMixin",
+    "DistanciaBedrockMixin",
     "AguaRecienCreadaMixin",
     "ZonaLeidaMixin",
     "RetoquesHechosMixin",
@@ -269,7 +271,8 @@
     "MartilloMixin",
     "ChunkMapAccessor",
     "DistanceManagerAccessor",
-    "DistanciaPropiaMixin",
+    "ServerChunkCacheAccessor",
+    "ThrottlingChunkTaskDispatcherAccessor",
     "TrackedEntityAccessor",
     "MinecraftServerMixin",
     "ServerHandshakePacketListenerImplMixin",

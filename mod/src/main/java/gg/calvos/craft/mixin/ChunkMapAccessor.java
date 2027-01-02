@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkMap;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.level.ChunkPos;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,4 +34,7 @@ public interface ChunkMapAccessor {
 
 	@Accessor("mainThreadExecutor")
 	BlockableEventLoop<Runnable> calvoscraft$hiloDelJuego();
+
+	@Invoker("getPlayerViewDistance")
+	int calvoscraft$distancia(ServerPlayer jugador);
 }
