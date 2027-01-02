@@ -288,7 +288,9 @@ def tamanos():
 def contadas():
     """(qué, cifras del código, dónde de la guía, qué tema de Ivy). Cada cifra tiene que estar escrita allí."""
     podio, juego = valor("Torneo.java", "PREMIOS"), valor("Torneo.java", "JUEGO") * 3
-    ambientes, entradas = de_lista("Ambientes.java", "Ambiente", 0), [p for p in de_lista("Caprichos.java", "Capricho", 0) if p >= 800]
+    ambientes = de_lista("Ambientes.java", "Ambiente", 0)
+    # Los títulos que ya no se venden no llevan frase.
+    entradas, titulos = ([int(p.replace("_", "")) for p in re.findall(r'new Capricho\("\w+", "[^"]+", ([\d_]+), 0x\w+, "', c)] for c in lee(JUEGO / "Caprichos.java").split("ENTRADA(List.of(")[1].split("TITULO(List.of("))
     return [
         ("parcelas", tamanos(), "parcela", None),
         ("mochilas", suma(*valor("Mochila.java", "PRECIOS")), "usar-mochila", "mochila"),
@@ -297,6 +299,7 @@ def contadas():
         ("ambientes, el más barato", [min(ambientes)], "gastar", "ambiente"),
         ("ambientes, el más caro", [max(ambientes)], "gastar", None),
         ("entradas de parcela", entradas, "entradas", None),
+        ("títulos", titulos, "titulos", None),
         ("Centinela", valor("Bases.java", "PRECIO"), "bases", "proteger_base"),
         ("torreta", valor("Bases.java", "PRECIO_TORRETA"), "torretas", "torretas"),
         ("aparato pirata", valor("Pirateo.java", "PRECIO"), "asaltos", None),

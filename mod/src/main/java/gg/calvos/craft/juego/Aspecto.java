@@ -30,7 +30,9 @@ final class Aspecto {
 	private static final String FOTOS = "textures/ui/calvos/";
 	/** La barra de una tarjeta, en el sitio del precio: justo los bytes de {@link #CIFRA}. */
 	private static final String BARRA = "textures/ui/calvos/b/b%02d";
-	private static final Boton VACIO = new Boton(campos('z', ""), null, () -> {
+	/** Cómo lleva un botón su precio, o un artículo lo de debajo: no lo lleva, lo lleva además de lo que dice, o no dice nada más. */
+	private static final char SIN_PRECIO = '.', AL_LADO = '|', SOLO_PRECIO = 'u';
+	private static final Boton VACIO = new Boton(campos('z', SIN_PRECIO, ""), null, () -> {
 	});
 
 	/** De qué color es un botón: oro, verde, gris, azul marino o rojo. */
@@ -50,9 +52,9 @@ final class Aspecto {
 
 	private final ServerPlayer j;
 	private final String ventana, figura, dibujo, nombre, frase;
-	/** En «Mi perfil», la letra de su página; en lo que se ve como una tienda sin serlo, {@link #SIN_TOLDO}. */
+	/** En «Mi perfil», la letra de su página; en una tienda, si lleva toldo. */
 	private char reparto = '.';
-	private static final char SIN_TOLDO = 's';
+	private static final char CON_TOLDO = 't', SIN_TOLDO = 's';
 	private final List<Boton> pestanas = new ArrayList<>(), puestos = new ArrayList<>();
 	/** Lo que se ve en la ficha al abrir, y si es un artículo o solo lo que explica. */
 	private List<Boton> entrada;
@@ -69,7 +71,9 @@ final class Aspecto {
 
 	/** Con toldo, quien atiende, los artículos y la ficha del que se toca. @param puesto la clave de la tienda (ver Mostrador) */
 	static Aspecto tienda(ServerPlayer j, String puesto, String nombre, String frase) {
-		return new Aspecto(j, "tienda", puesto, "ui/calvos/cara-" + puesto, nombre, frase);
+		Aspecto a = new Aspecto(j, "tienda", puesto, "ui/calvos/cara-" + puesto, nombre, frase);
+		a.reparto = CON_TOLDO;
+		return a;
 	}
 
 	/** Lo mismo, donde no atiende nadie: sin toldo, con el paisaje y la figura de su cabecera en Java. */
@@ -216,8 +220,12 @@ final class Aspecto {
 	}
 
 	private static Boton boton(char papel, String precio, String texto, String imagen, Runnable accion) {
+		return boton(papel, precio.isEmpty() ? SIN_PRECIO : AL_LADO, precio, texto, imagen, accion);
+	}
+
+	private static Boton boton(char papel, char como, String precio, String texto, String imagen, Runnable accion) {
 		// Bedrock no escribe lo que empieza por una cifra.
-		return new Boton(campos(papel, precio) + (!texto.isEmpty() && Character.isDigit(texto.charAt(0)) ? "§r" : "") + texto, imagen, accion);
+		return new Boton(campos(papel, como, precio) + (!texto.isEmpty() && Character.isDigit(texto.charAt(0)) ? "§r" : "") + texto, imagen, accion);
 	}
 
 	/** Un campo que siempre mide lo mismo. FormulariosGeyser manda dobles los «%»: el relleno es menor para que siga midiéndolo. */
@@ -226,8 +234,8 @@ final class Aspecto {
 	}
 
 	/** Lo que va delante de lo que se lee en un botón: su papel, si lleva precio, si es el que se acaba de tocar y el precio. */
-	private static String campos(char papel, String precio) {
-		return papel + (precio.isEmpty() ? "." : "|") + SIN_FOCO + campo(CIFRA, precio, true);
+	private static String campos(char papel, char como, String precio) {
+		return "" + papel + como + SIN_FOCO + campo(CIFRA, precio, true);
 	}
 
 	// --- El botón que se acaba de tocar: ver Formularios.conFoco ------------------------------------------------------
@@ -267,13 +275,7 @@ final class Aspecto {
 	 * @param primero si es el que sale al abrir
 	 */
 	Aspecto articulo(ItemStack ver, String nombre, int precio, String estado, boolean puede, List<Component> que, List<Toque> toques, boolean primero) {
-		return this.articulo(estado != null ? estado.isEmpty() ? 'i' : puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? this.cuesta(precio) : "", nombre, Formularios.imagen(this.j, ver), que, toques, primero);
-	}
-
-	/** Un precio, con la moneda en blanco para que no tome el color de la cifra. */
-	String cuesta(int precio) {
-		String t = this.liso("¤" + Texto.numero(precio));
-		return Character.isDigit(t.charAt(0)) ? Texto.numero(precio) : "§f" + t.charAt(0) + "§r " + Texto.numero(precio);
+		return this.articulo(estado != null ? estado.isEmpty() ? 'i' : puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? Texto.numero(precio) : "", nombre, Formularios.imagen(this.j, ver), que, toques, primero);
 	}
 
 	/** Un artículo con lo que lleve debajo ya escrito. @param papel «a», un precio; «r», uno que no puede pagar; «t», en verde; «x», apagado, o «i», nada */
@@ -286,7 +288,7 @@ final class Aspecto {
 		if (this.puestos.size() >= ARTICULOS * (2 + ACCIONES)) {
 			return this;
 		}
-		List<Boton> l = this.ficha(papel, debajo, nombre, imagen, foto, que, toques);
+		List<Boton> l = this.ficha(debajo.isEmpty() && papel != 'd' ? 'i' : papel, debajo, nombre, imagen, foto, que, toques);
 		this.puestos.addAll(l);
 		if (primero || this.entrada == null) {
 			this.entrada = l;
@@ -333,12 +335,12 @@ final class Aspecto {
 		return l;
 	}
 
-	/** Un botón de una ficha. Su precio viaja aparte, sin la moneda: se dibuja a la derecha, sobre oscuro. */
+	/** Un botón de una ficha. Su precio viaja aparte, sin la moneda: se dibuja sobre oscuro, a la derecha o, si no dice nada más, en el centro. */
 	private Boton conPrecio(Toque t) {
 		String[] partes = Precio.partes(t.texto);
 		String cuesta = partes == null ? t.texto : partes[1], que = partes == null ? "" : partes[0];
 		boolean monedas = cuesta.matches("¤\\d[\\d \u202F]*");
-		return boton(t.papel.letra, monedas ? cuesta.substring(1) : "", this.liso(monedas ? que : partes == null ? t.texto : que + " " + cuesta), null, t.accion);
+		return boton(t.papel.letra, !monedas ? SIN_PRECIO : que.isEmpty() ? SOLO_PRECIO : AL_LADO, monedas ? cuesta.substring(1) : "", this.liso(monedas ? que : partes == null ? t.texto : que + " " + cuesta), null, t.accion);
 	}
 
 	/** En el estante, algo que no se vende: al tocarlo se hace en el momento. */

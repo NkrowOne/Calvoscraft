@@ -248,7 +248,7 @@ public final class MenuTaller extends Botonera {
 		String suma = "¤" + Texto.numero(equipo);
 		v.dato("equipo", equipo == 0 ? "GRIS Tu equipo está como nuevo" : this.pendiente.equals(clave(equipo)) ? "VERDE " + this.confirma(suma) : (this.paga(equipo) ? "OTRO " : "GRIS ") + Compras.rotulo("Reparar todo el equipo", equipo)).hace("equipo", () -> {
 			int ahora = Forja.equipo(this.jugador);
-			if (ahora < Compras.CARO || this.seguro(clave(ahora), "¿Reparo todo lo que llevas puesto y a mano?")) {
+			if (ahora < Compras.CARO || this.seguro(clave(ahora), "¿Reparo tu armadura y los objetos de tu barra?")) {
 				this.contestar(Forja.repararEquipo(this.jugador));
 			}
 		});
@@ -333,7 +333,7 @@ public final class MenuTaller extends Botonera {
 		}
 		int equipo = Forja.equipo(this.jugador);
 		if (equipo > 0) {
-			l.articulo(this.paga(equipo) ? 'a' : 'r', Texto.numero(equipo), "Todo el equipo", Formularios.imagen(this.jugador, new ItemStack(Items.IRON_CHESTPLATE)), List.of(linea("&7Repara de una vez lo que llevas puesto y a mano.")),
+			l.articulo(this.paga(equipo) ? 'a' : 'r', Texto.numero(equipo), "Todo el equipo", Formularios.imagen(this.jugador, new ItemStack(Items.IRON_CHESTPLATE)), List.of(linea("&7Repara de una vez tu armadura y los objetos de tu barra.")),
 				List.of(this.cobra("Reparar todo", equipo, clave(equipo), () -> {
 					int ahora = Forja.equipo(this.jugador);
 					if (ahora < Compras.CARO || !this.paga(ahora) || this.seguro(clave(ahora), Compras.quedaran(this.jugador, ahora))) {

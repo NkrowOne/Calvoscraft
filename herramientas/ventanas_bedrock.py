@@ -26,7 +26,7 @@ PESTANAS, SALIDA, ARTICULOS, POR_ARTICULO, COLUMNAS = 8, 7, 48, 5, 4
 #: Las tarjetas de las demás listas, que llevan delante el botón de volver.
 SUELTAS, SUELTAS_POR_FILA = 50, 5
 VENTANAS = ("tienda", "perfil", "ruleta", "naipes", "fichas", "franja", "listas", "cortas", "partes")
-#: Lo que va delante de lo que se lee en un botón: su papel, si lleva precio («|» o «.»), si es el que se acaba de tocar («9» o «0») y el precio.
+#: Lo que va delante de lo que se lee en un botón: su papel, cómo lleva el precio («|», «.» o «u», ver boton_de_color), si es el que se acaba de tocar («t» o «n») y el precio.
 PAPEL, HAY_PRECIO, FOCO, PRECIO = 1, 1, 1, 24
 BOTON = PAPEL + HAY_PRECIO + FOCO + PRECIO
 #: Lo mismo, en las listas que solo llevan texto: no se ve. Lo escribe Formularios.java.
@@ -168,28 +168,32 @@ def si_hay(dentro, cuando=HAY, **mas):
     return {"type": "panel", **mas, "controls": [DEL_BOTON, {"dentro": {"type": "panel", "size": ["100%", "100%"], "visible": False, "bindings": [vista(cuando)], "controls": [DEL_BOTON, *dentro]}}]}
 
 
+#: Cómo lleva el precio un botón de color, en el sitio de «si lleva precio»: ninguno, al lado de lo que dice, o solo. Una letra para cada caso y una sola igualdad por pieza: con «and» entre dos campos, Bedrock no es de fiar.
+SIN_PRECIO, AL_LADO, SOLO_PRECIO = ".", "|", "u"
+
+
 def boton_de_color(talla=1.0, botones=pulsar):
     """
     Un botón de texto que cambia de color según su papel. Si lleva precio, va aparte: a la derecha, sobre oscuro, con su moneda; si solo lleva precio, en el centro.
     @param botones con qué se hace: los de una ficha que no sale al abrir no necesitan quedarse el foco
     """
-    ancho, dice = 52 if talla == 1 else 41, f"(not ({texto_} = ''))"
-    sin_, con_, solo = f"(not {hay_precio_})", f"({hay_precio_} and {dice})", f"({hay_precio_} and ({texto_} = ''))"
-    tintas = (("claro", BLANCO, f"(not ({papel_} = 'o'))"), ("oscuro", TINTA, f"({papel_} = 'o')"))
-    precio = lambda cual, cuando, **donde: [
-        {f"capsula{cual}": imagen("capsula" if talla == 1 else "capsula_menor", (ancho, 15 if talla == 1 else 11), **donde, layer=6, bindings=[vista(cuando)])},
-        {f"cifra{cual}": {"type": "panel", "size": [ancho - 12, "100%"], **donde, "layer": 7, "controls": [DEL_BOTON, {"texto": letra(precio_, ORO, 0.95 * talla, bindings=[vista(precio_, "#text"), vista(cuando)])}]}}]
+    grande = talla == 1
+    ancho = 52 if grande else 41
+    letras = lambda margen: [{c: letra(texto_, tinta, talla, max_size=[f"100% - {margen}px", 10], bindings=[vista(texto_, "#text"), vista(suyo)])}
+                             for c, tinta, suyo in (("claro", BLANCO, f"(not ({papel_} = 'o'))"), ("oscuro", TINTA, f"({papel_} = 'o')"))]
+    precio = lambda **donde: [{"capsula": imagen("capsula" if grande else "capsula_menor", (ancho, 15 if grande else 11), **donde, layer=1)},
+                              {"cifra": {"type": "panel", "size": [ancho - 12, "100%"], **donde, "layer": 2, "controls": [DEL_BOTON, {"texto": letra(precio_, ORO, 0.95 * talla, layer=1)}]}}]
     return si_hay([
         *({f"fondo_{p}": {"type": "panel", "size": ["100%", "100%"], "bindings": [vista(f"({papel_} = '{p}')")], "controls": [DEL_BOTON, *botones(d, d + "_encima", d + "_pulsado")]}} for p, d in CLASES.items()),
-        *({c: letra(texto_, tinta, talla, max_size=["100% - 8px", 10], bindings=[vista(texto_, "#text"), vista(f"({suyo} and {sin_})")])} for c, tinta, suyo in tintas),
-        {"al_lado": {"type": "panel", "size": [f"100% - {ancho + 6}px", "100%"], **en("left_middle", 2, 0), "layer": 5, "controls": [
-            DEL_BOTON, *({c: letra(texto_, tinta, talla, max_size=["100% - 3px", 10], bindings=[vista(texto_, "#text"), vista(f"({suyo} and {con_})")])} for c, tinta, suyo in tintas)]}},
-        *precio("", con_, **en("right_middle", -5 if talla == 1 else -4, -1)), *precio("_sola", solo, **en("center", 0, -1)),
+        *({n: {"type": "panel", "size": ["100%", "100%"], "layer": 5, "visible": False, "bindings": [vista(f"({como_} = '{como}')")], "controls": dentro}} for n, como, dentro in (
+            ("dice", SIN_PRECIO, [DEL_BOTON, *letras(8)]),
+            ("dice_y_cuesta", AL_LADO, [{"al_lado": {"type": "panel", "size": [f"100% - {ancho + 6}px", "100%"], **en("left_middle", 2, 0), "controls": [DEL_BOTON, *letras(3)]}}, *precio(**en("right_middle", -5 if grande else -4, -1))]),
+            ("cuesta", SOLO_PRECIO, precio(**en("center", 0, -1))))),
     ])
 
 
-#: La letra del reparto de lo que se enseña como una tienda sin serlo.
-SIN_TOLDO = "s"
+#: La letra del reparto de una tienda: con su toldo, o sin él, en lo que se enseña como una sin serlo. Las dos escritas: un «not» sobre un campo recortado tampoco es de fiar.
+CON_TOLDO, SIN_TOLDO = "t", "s"
 
 
 def monedero(*donde):
@@ -199,8 +203,8 @@ def monedero(*donde):
 
 
 def marco(cual, tam, tope, dentro, toldo=False, frase=True, arriba=(), nombre=(1.25, "55%")):
-    """El panel del color de la ventana, con su cabecera: figura, nombre, frase, monedas y el aspa. @param toldo si lo lleva cuando el título no dice lo contrario"""
-    alto, con, sin_ = 36, vista(f"(not ({reparto_} = '{SIN_TOLDO}'))"), vista(f"({reparto_} = '{SIN_TOLDO}')")
+    """El panel del color de la ventana, con su cabecera: figura, nombre, frase, monedas y el aspa. @param toldo si puede llevarlo: lo dice la letra de su reparto"""
+    alto, con, sin_ = 36, *(vista(f"({reparto_} = '{r}')") for r in (CON_TOLDO, SIN_TOLDO))
     letras = lambda sufijo, y, yf, *cuando: [{f"nombre{sufijo}": letra(titulo_, BLANCO, nombre[0], **en("top_left", 44, y), max_size=[nombre[1], 13], bindings=[vista(titulo_, "#text"), *cuando])},
         *([{f"frase{sufijo}": letra(F, CLARO, 0.75, **en("top_left", 44, yf), max_size=["100% - 212px" if arriba else "62%", 8], bindings=[vista(F, "#text"), *cuando])}] if frase else [])]
     return {"type": "panel", "size": tam, "max_size": tope, "visible": False, "layer": 1, "bindings": [vista(es_ventana(cual))], "controls": [
@@ -287,17 +291,13 @@ def elegido(k):
     return {"binding_type": "view", "source_control_name": f"calvos_art_{k}", "source_property_name": "#toggle_state", "target_property_name": "#visible"}
 
 
-#: Los que no llevan nada debajo del nombre: su dibujo, mayor, y los dos más centrados.
-SOLO = f"(({papel_} = 'd') or ({papel_} = 'i'))"
-
-
 def articulo():
-    """Lo que se ve de él encima del interruptor. Los de papel «d» no tienen ficha: avisan al servidor."""
+    """Lo que se ve de él encima del interruptor. Los de papel «d» no tienen ficha: avisan al servidor. Si no lleva nada debajo del nombre, su dibujo es mayor, y los dos van más centrados."""
     return {"type": "panel", "size": ["100%", "100%"], "layer": 1, "controls": [
         DEL_BOTON,
         {"directo": {"type": "panel", "size": ["100% - 3px", "100% - 3px"], "bindings": [vista(f"({papel_} = 'd')")], "layer": 3, "controls": [
             DEL_BOTON, *pulsar("casilla_directa", "casilla_directa_encima", "casilla_directa_encima")]}},
-        *(pieza for cual, suyo, tam, y in (("", f"(not {SOLO})", 28, 4), ("_solo", SOLO, 36, 10)) for pieza in (
+        *(pieza for cual, suyo, tam, y in (("", f"({como_} = '{AL_LADO}')", 28, 4), ("_solo", f"({como_} = '{SIN_PRECIO}')", 36, 10)) for pieza in (
             {f"ver{cual}": {"type": "panel", "size": ["100%", tam], **en("top_middle", 0, y), "bindings": [vista(suyo)], "layer": 4, "controls": [{"dibujo": dibujo(tam)}]}},
             {f"nombre{cual}": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, y + tam + 2), size=["100% - 8px", "default"], max_size=["100% - 8px", 24], text_alignment="center", bindings=[vista(texto_, "#text"), vista(suyo)])})),
         *etiqueta("a", "etiqueta_precio", ORO), *etiqueta("r", "etiqueta_precio", [0.95, 0.60, 0.60]), *etiqueta("t", "etiqueta_tuyo", BLANCO), *etiqueta("x", "etiqueta", SUAVE),
