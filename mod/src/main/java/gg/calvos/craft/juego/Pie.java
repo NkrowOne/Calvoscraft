@@ -1,5 +1,7 @@
 package gg.calvos.craft.juego;
 
+import com.google.gson.JsonElement;
+import gg.calvos.craft.Precio;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -95,7 +97,13 @@ final class Pie {
 	/** @param x los que empiezan en 61,5 se colocan en 61: el medio píxel ya va en su dibujo @param ancho el de su imagen */
 	private static MutableComponent boton(boolean entero, String color, double x, int ancho, String texto, int tono) {
 		int n = entero ? 1 : 0;
-		double alto = 5.6, medio = (ancho == 110 ? LARGO : ancho == 54 ? CORTO : ancho) / 2;
+		double alto = 5.6, real = ancho == 110 ? LARGO : ancho == 54 ? CORTO : ancho, medio = real / 2;
+		int tinta = color.equals(DEJAR) ? SUAVE : color.equals(SEGURO) || color.equals(OTRO) ? CLARO : TINTA;
+		String[] partes = Precio.partes(texto);
+		MutableComponent aparte = partes == null ? null : conPrecio(n, x, real, partes, tinta);
+		if (aparte != null) {
+			return Component.empty().append(dibujo(n, color, (int) x, ancho, tono)).append(aparte);
+		}
 		String letra = "pie_menudo";
 		for (Object[] q : List.of(new Object[] {"pie_boton", 8.0}, new Object[] {"pie_chico", 6.4})) {
 			if (LAMINA.ancho(texto, (double) q[1]) <= ancho - 8) {
@@ -105,7 +113,26 @@ final class Pie {
 			}
 		}
 		return Component.empty().append(dibujo(n, color, (int) x, ancho, tono))
-			.append(LAMINA.centrar(letra + n, alto, x + medio, texto, color.equals(DEJAR) ? SUAVE : color.equals(SEGURO) || color.equals(OTRO) ? CLARO : TINTA));
+			.append(LAMINA.centrar(letra + n, alto, x + medio, texto, tinta));
+	}
+
+	/**
+	 * Lo que dice un botón con precio ({@link Precio#boton}): lo que hace, en el medio de lo que queda, y el precio en su hueco oscuro, a la derecha.
+	 * @return null si no cabe en ninguna letra
+	 */
+	private static MutableComponent conPrecio(int n, double x, double ancho, String[] partes, int tinta) {
+		for (Object[] q : List.of(new Object[] {"pie_boton", 8.0}, new Object[] {"pie_chico", 6.4}, new Object[] {"pie_menudo", 5.6})) {
+			double alto = (double) q[1], precio = LAMINA.ancho(partes[1], alto);
+			int hueco = 2 * (int) Math.ceil((precio + 8) / 2);
+			JsonElement dibujo = LAMINA.datos.getAsJsonArray("huecos").get(n).getAsJsonObject().get(String.valueOf(Math.max(20, hueco)));
+			double libre = ancho - 2 - Math.max(20, hueco);
+			if (dibujo != null && LAMINA.ancho(partes[0], alto) <= libre - 6) {
+				int donde = (int) Math.round(x + libre);
+				return Component.empty().append(LAMINA.en(dibujo.getAsString(), donde, Math.max(20, hueco) + 1, CLARO)).append(LAMINA.centrar(q[0].toString() + n, alto, x + libre / 2, partes[0], tinta))
+					.append(LAMINA.centrar(q[0].toString() + n, alto, donde + Math.max(20, hueco) / 2D, partes[1], CLARO));
+			}
+		}
+		return null;
 	}
 
 	/** La tarjeta de lo elegido, en las tres filas de abajo. */

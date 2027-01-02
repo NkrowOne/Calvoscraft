@@ -20,6 +20,8 @@ ALTURAS = (110, 198)
 ANCHOS = {"53": (53, 0), "54": (53, 0.5), "110": (109.5, 0.5), "166": (166, 0)}
 COLORES = {"aceptar": (ORO, ORO2), "entregar": (VERDE, (52, 146, 80)), "dejar": (CARTA2, (20, 30, 54)), "seguro": (CORAL, (186, 72, 78))}
 ALTO = 14.6
+#: Lo que puede medir el hueco de un precio, dentro de su botón: el servidor elige el más justo.
+HUECOS = range(20, 74, 2)
 
 
 def boton(cual, color=None, sombra=None):
@@ -32,6 +34,14 @@ def boton(cual, color=None, sombra=None):
     l.caja(x, 1.4, ancho, 15.2, 6, sombra)
     l.caja(x, 0, ancho, ALTO, 6, color)
     return velo(l.lista()) if color == CARTA2 else l.lista()
+
+
+def hueco(ancho):
+    """El de un precio, a la derecha de lo que hace el botón: oscuro, para que la moneda se vea encendida. Deja ver algo de lo de debajo y así vale para todos los colores."""
+    l = Lienzo(0, 0, ancho + 1, 18)
+    l.caja(0, 2, ancho, ALTO - 4, 4.4, (20, 10, 2, 120))
+    l.caja(0.4, 2.5, ancho - 0.8, ALTO - 4.9, 4, (26, 15, 4, 190))
+    return l.lista()
 
 
 def flecha():
@@ -60,10 +70,11 @@ def main():
         viejo.unlink()
     letras = iter(range(0xE300, 0xE3FF))
     prov = [{"type": "space", "advances": ESPACIOS}]
-    trozos = {"ficha": piezas(ficha(), 4, 138, letras, prov, "pie_ficha"), "tarima": piezas(tarima(), 8, 142, letras, prov, "pie_tarima"), "botones": [], "flecha": []}
+    trozos = {"ficha": piezas(ficha(), 4, 138, letras, prov, "pie_ficha"), "tarima": piezas(tarima(), 8, 142, letras, prov, "pie_tarima"), "botones": [], "flecha": [], "huecos": []}
     for n, y in enumerate(ALTURAS):
         trozos["botones"].append({c: {w: suelta(boton(w, *q), y, letras, prov, f"pie_{c}{w}_{n}") for w in ANCHOS} for c, q in (COLORES | {"otro": ()}).items()})
         trozos["flecha"].append(suelta(flecha(), y, letras, prov, f"pie_flecha_{n}"))
+        trozos["huecos"].append({w: suelta(hueco(w), y, letras, prov, f"pie_hueco{w}_{n}") for w in HUECOS})
     (RES / "font/pie.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     textos = [(f"pie_{nombre}{n}", tam, y + dy) for n, y in enumerate(ALTURAS) for nombre, tam, dy in (("boton", 8, 10.3), ("chico", 6.4, 9.7), ("menudo", 5.6, 9.4))]
     textos.append(("pie_rotulo", 6.6, 134.8))
