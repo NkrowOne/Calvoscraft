@@ -71,7 +71,7 @@ abstract class CreativeModeInventoryScreenMixin implements Creativo.Interior {
 	@Inject(method = "checkTabClicked", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$pulsada(CreativeModeTab t, double x, double y, CallbackInfoReturnable<Boolean> ci) {
 		if (this.calvoscraft$lleva()) {
-			ci.setReturnValue(Creativo.visible(this.calvoscraft$yo(), t) && Creativo.encima(t, x, y));
+			ci.setReturnValue(Creativo.visible(this.calvoscraft$yo(), t) && Creativo.encima(this.calvoscraft$yo(), t, x, y));
 		}
 	}
 

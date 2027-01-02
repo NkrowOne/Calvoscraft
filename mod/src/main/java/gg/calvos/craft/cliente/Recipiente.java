@@ -429,7 +429,7 @@ public final class Recipiente {
 	}
 
 	private void cabecera(float x, float y, float w, float h) {
-		Tinte t = this.tinte;
+		Tinte t = this.estacion.cabecera(this);
 		float a = this.u(x, true), b = this.u(y, false), c = 2 * w, d = 2 * h;
 		int lado = this.compacta ? 32 : 44;
 		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.avisa() ? aviso : this.estacion.frase(this);
@@ -451,6 +451,9 @@ public final class Recipiente {
 			boton(this.p, this.estacion.signo(), this.u(s.x + 8 - ANCHO_RECETAS / 2, true), this.u(s.y + 8 - ALTO_RECETAS / 2, false), 2 * ANCHO_RECETAS, 2 * ALTO_RECETAS, t, this.senalado() == s);
 		}
 		rotulos(this.p, t, nombre, frase, letras, b, d, hasta);
+		if (!this.compacta) {
+			this.estacion.adornar(this, fin(this.p, nombre, frase, letras, hasta), hasta, b + d);
+		}
 	}
 
 	// ---- El botón de las recetas, arriba a la derecha ----

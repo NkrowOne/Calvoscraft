@@ -1130,6 +1130,16 @@ enum Estacion {
 	},
 	CREATIVO("creative_inventory/tab_items", Tinte.AZUL, null, Creativo.CONTENIDO - 40, Creativo.BAJA) {
 		@Override
+		Tinte cabecera(Recipiente r) {
+			return Creativo.color(Creativo.elegida(r));
+		}
+
+		@Override
+		void adornar(Recipiente r, float desde, float hasta, float suelo) {
+			Creativo.adornar(r, desde, hasta, suelo);
+		}
+
+		@Override
 		String titulo(Recipiente r) {
 			return Creativo.nombre(Creativo.elegida(r));
 		}
@@ -1587,6 +1597,15 @@ enum Estacion {
 
 	Tinte tinte(AbstractContainerScreen<?> s) {
 		return this.tinte;
+	}
+
+	/** El de la cabecera, si no es el de la ventana. */
+	Tinte cabecera(Recipiente r) {
+		return r.tinte;
+	}
+
+	/** Lo que se dibuja en la cabecera, entre las letras y el borde, sobre el suelo del paisaje. En unidades del pintor. */
+	void adornar(Recipiente r, float desde, float hasta, float suelo) {
 	}
 
 	String figura(Recipiente r) {
