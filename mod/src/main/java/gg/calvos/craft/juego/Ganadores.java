@@ -59,7 +59,7 @@ public final class Ganadores {
 		}
 
 		/** Lo que ocupa en la letra de Minecraft. */
-		private static int ancho(String t) {
+		static int ancho(String t) {
 			return t.chars().map(c -> "i!.,:;|'í".indexOf(c) >= 0 ? 2 : c == 'l' ? 3 : " tI[]\"".indexOf(c) >= 0 ? 4 : "fk()<>*{}".indexOf(c) >= 0 ? 5 : c == '¤' ? 10 : 6).sum();
 		}
 

@@ -32,6 +32,9 @@ final class Aspecto {
 	private static final String BARRA = "textures/ui/calvos/b/b%02d";
 	/** Cómo lleva un botón su precio, o un artículo lo de debajo: no lo lleva, lo lleva además de lo que dice, o no dice nada más. */
 	private static final char SIN_PRECIO = '.', AL_LADO = '|', SOLO_PRECIO = 'u';
+	/** Cómo va un artículo que no lleva nada debajo y cuyo nombre no cabe en tres renglones de una tarjeta, en un móvil: con el dibujo menor. */
+	private static final char NOMBRE_LARGO = 'l';
+	private static final int ANCHO_NOMBRE = 72, RENGLONES_NOMBRE = 3;
 	private static final Boton VACIO = new Boton(campos('z', SIN_PRECIO, ""), null, () -> {
 	});
 
@@ -325,17 +328,31 @@ final class Aspecto {
 		return puesto ? this.leer("✔") + " En uso" : "Tuyo";
 	}
 
+	private static boolean largo(String nombre) {
+		int renglones = 1, van = 0;
+		for (String palabra : nombre.split("[ \n]")) {
+			int ancho = Ganadores.Ganado.ancho(palabra + " ");
+			if (van > 0 && van + ancho > ANCHO_NOMBRE) {
+				renglones++;
+				van = 0;
+			}
+			van += ancho;
+		}
+		return renglones > RENGLONES_NOMBRE;
+	}
+
 	private List<Boton> ficha(char papel, String debajo, String nombre, String imagen, String foto, List<Component> que, List<Toque> toques) {
 		StringBuilder texto = new StringBuilder();
 		que.forEach(c -> texto.append(texto.isEmpty() ? "" : "\n").append(Formularios.texto(this.j, c).replace("§7", "§r")));
+		String n = this.liso(nombre);
 		List<Boton> l = new ArrayList<>(List.of(
-			boton(papel, debajo, this.liso(nombre), imagen, () -> {
+			boton(papel, !debajo.isEmpty() ? AL_LADO : largo(n) ? NOMBRE_LARGO : SIN_PRECIO, debajo, n, imagen, () -> {
 			}),
 			boton('a', "", texto.isEmpty() ? " " : texto.toString(), foto, () -> {
 			})
 		));
-		for (int n = 0; n < ACCIONES; n++) {
-			l.add(n < toques.size() ? this.conPrecio(toques.get(n)) : VACIO);
+		for (int k = 0; k < ACCIONES; k++) {
+			l.add(k < toques.size() ? this.conPrecio(toques.get(k)) : VACIO);
 		}
 		return l;
 	}

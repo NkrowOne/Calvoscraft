@@ -173,7 +173,7 @@ def si_hay(dentro, cuando=HAY, **mas):
 
 
 #: Cómo lleva el precio un botón de color, en el sitio de «si lleva precio»: ninguno, al lado de lo que dice, o solo. Una letra para cada caso y una sola igualdad por pieza: con «and» entre dos campos, Bedrock no es de fiar.
-SIN_PRECIO, AL_LADO, SOLO_PRECIO = ".", "|", "u"
+SIN_PRECIO, AL_LADO, SOLO_PRECIO, NOMBRE_LARGO = ".", "|", "u", "l"
 
 
 def boton_de_color(talla=1.0, botones=pulsar):
@@ -296,14 +296,14 @@ def elegido(k):
 
 
 def articulo():
-    """Lo que se ve de él encima del interruptor. Los de papel «d», y los de papel «e», con algo debajo del nombre, no tienen ficha: avisan al servidor. Si no lleva nada debajo del nombre, su dibujo es mayor, y los dos van más centrados."""
+    """Lo que se ve de él encima del interruptor. Los de papel «d», y los de papel «e», con algo debajo del nombre, no tienen ficha: avisan al servidor. Si no lleva nada debajo del nombre, su dibujo es mayor, y los dos van más centrados, salvo con un nombre de cuatro renglones."""
     return {"type": "panel", "size": ["100%", "100%"], "layer": 1, "controls": [
         DEL_BOTON,
         *({f"directo_{de}": {"type": "panel", "size": ["100% - 3px", "100% - 3px"], "bindings": [vista(f"({papel_} = '{de}')")], "layer": 3, "controls": [
             DEL_BOTON, *pulsar("casilla_directa", "casilla_directa_encima", "casilla_directa_encima")]}} for de in "de"),
-        *(pieza for cual, suyo, tam, y in (("", f"({como_} = '{AL_LADO}')", 28, 4), ("_solo", f"({como_} = '{SIN_PRECIO}')", 36, 10)) for pieza in (
+        *(pieza for cual, suyo, tam, y, alto in (("", f"({como_} = '{AL_LADO}')", 28, 4, 24), ("_solo", f"({como_} = '{SIN_PRECIO}')", 36, 10, 24), ("_largo", f"({como_} = '{NOMBRE_LARGO}')", 28, 6, 32)) for pieza in (
             {f"ver{cual}": {"type": "panel", "size": ["100%", tam], **en("top_middle", 0, y), "bindings": [vista(suyo)], "layer": 4, "controls": [{"dibujo": dibujo(tam)}]}},
-            {f"nombre{cual}": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, y + tam + 2), size=["100% - 8px", "default"], max_size=["100% - 8px", 24], text_alignment="center", bindings=[vista(texto_, "#text"), vista(suyo)])})),
+            {f"nombre{cual}": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, y + tam + 2), size=["100% - 8px", "default"], max_size=["100% - 8px", alto], text_alignment="center", bindings=[vista(texto_, "#text"), vista(suyo)])})),
         *etiqueta("a", "etiqueta_precio", ORO), *etiqueta("r", "etiqueta_precio", [0.95, 0.60, 0.60]), *etiqueta("t", "etiqueta_tuyo", BLANCO), *etiqueta("x", "etiqueta", SUAVE), *etiqueta("e", "etiqueta", SUAVE),
     ]}
 
