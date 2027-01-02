@@ -189,7 +189,11 @@ public enum Monumento implements StringRepresentable {
 
 	/** «5 de enero». */
 	public String fecha() {
-		return LocalDate.ofEpochDay(Math.max(this.inicio(), Economia.hoy())).format(FECHA);
+		return this.dia().format(FECHA);
+	}
+
+	public LocalDate dia() {
+		return LocalDate.ofEpochDay(Math.max(this.inicio(), Economia.hoy()));
 	}
 
 	/** La última que se ha empezado. */

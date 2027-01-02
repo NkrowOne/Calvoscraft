@@ -4,11 +4,11 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
-import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Monumento;
 import gg.calvos.craft.juego.Recompensas;
 import gg.calvos.craft.juego.Texto;
+import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -59,6 +59,8 @@ public final class Estatua {
 	private static final float ESCALA = 4, CENTRO = 6, PLACA = 1.9F, LETRA = 0.9F;
 	private static final int MITAD = 6, ALTO = 13, PEDESTAL = 3;
 	private static final int FONDO = 0xD01E1A2C;
+	/** Lo que cabe en el cartel de Bedrock. */
+	private static final int TOPE = 999999;
 	private static final Brightness TARDE = new Brightness(11, 15), PLENA = new Brightness(15, 15);
 	private static final double TAMANO_PRIMERO = 1.7, TAMANO = 1.1;
 	/** Dónde están los cuatro que siguen al primero: lo que se apartan del centro y lo que se adelantan. */
@@ -79,8 +81,9 @@ public final class Estatua {
 	private boolean puesta;
 	private Adorno.Figura figura;
 	private FigurasBedrock.Ancla enBedrock;
-	/** El cartel, con las palabras de Java y con las de Bedrock. */
-	private Display.TextDisplay placa, cartel, tactil;
+	private Display.TextDisplay placa, cartel;
+	/** El cartel en Bedrock, con sus cifras: ver herramientas/bedrock_avance.py. */
+	private FigurasBedrock.Ancla cifras;
 
 	private Estatua(Monumento obra, JsonObject sitio) {
 		this.obra = obra;
@@ -149,7 +152,11 @@ public final class Estatua {
 			return this.placa;
 		});
 		Vida.poner(this.x, this.y + 2.9, this.z + 6.4 * this.frente, () -> this.cartel = this.letras(nivel, this.avance(), 1.05F, true, j -> !Adorno.esBedrock(j)));
-		Vida.poner(this.x, this.y + 2.9, this.z + 6.4 * this.frente, () -> this.tactil = this.letras(nivel, Bedrock.tactil(this.avance()), 1.05F, true, Adorno::esBedrock));
+		Vida.poner(this.x, this.y + 2.9, this.z + 6.4 * this.frente, () -> {
+			this.cifras = new FigurasBedrock.Ancla(nivel, "avance");
+			this.cifrar();
+			return this.cifras;
+		});
 		Vida.poner(this.x, this.y, this.z, () -> new Adorno.Zona(nivel, 7, 3.4F, ETIQUETA + this.obra.clave, j -> true));
 		this.primeros(nivel);
 	}
@@ -255,7 +262,15 @@ public final class Estatua {
 			return Component.empty();
 		}
 		return Texto.de(" &6&l" + m.titular() + " \n" + (!m.empezada() ? " &fLa obra empieza el &e" + m.fecha() + " \n &7Clic derecho para saber más "
-			: " &fFase " + (m.fase() + 1) + " de " + Monumento.FASES + " · &e" + m.lleva() + " de " + m.meta() + " \n &7Clic derecho en la obra para aportar "));
+			: " &fFase " + (m.fase() + 1) + " de " + Monumento.FASES + " · &e" + Texto.numero(m.lleva()) + " de " + Texto.numero(m.meta()) + " \n &7Clic derecho en la obra para aportar "));
+	}
+
+	/** Lo mismo que {@link #avance}, para Bedrock. Antes de empezar, el día y el mes en que empieza. */
+	private void cifrar() {
+		Monumento m = this.obra;
+		LocalDate dia = m.terminada() || m.empezada() ? null : m.dia();
+		this.cifras.con("obra", m.ordinal()).con("fase", m.fase()).con("mes", dia == null ? 0 : dia.getMonthValue())
+			.con("lleva", dia == null ? Math.min(TOPE, m.lleva()) : dia.getDayOfMonth()).con("meta", Math.min(TOPE, m.meta()));
 	}
 
 	/** Pone al día lo que se ve. @param estreno si acaba de completarse una fase */
@@ -269,9 +284,8 @@ public final class Estatua {
 			this.cartel.setText(this.avance());
 			this.cartel.setBackgroundColor(this.fondo());
 		}
-		if (viva(this.tactil)) {
-			this.tactil.setText(Bedrock.tactil(this.avance()));
-			this.tactil.setBackgroundColor(this.fondo());
+		if (viva(this.cifras)) {
+			this.cifrar();
 		}
 		if (viva(this.enBedrock)) {
 			this.enBedrock.con("cual", FigurasBedrock.obra(this.modelo()));
