@@ -5598,6 +5598,552 @@
 					"is3D": false
 				}
 			]
+		},
+		"calvoscraft:trozos.vueltaacasa_base_0": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_base_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_base_0": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_base_0",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_base_1": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_base_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_base_1": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_base_1",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_base_2": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_base_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_base_2": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_base_2",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_melodia_0": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_melodia_0": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_0",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_melodia_1": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_melodia_1": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_1",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_melodia_2": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_melodia_2": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_2",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_melodia_3": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_3",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_melodia_3": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_3",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_melodia_4": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_4",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_melodia_4": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_4",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_melodia_5": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_5",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_melodia_5": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_5",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_melodia_6": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_6",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_melodia_6": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_6",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_melodia_7": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_7",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_melodia_7": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_melodia_7",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_acordes_0": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_acordes_0": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_0",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_acordes_1": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_acordes_1": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_1",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_acordes_2": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_acordes_2": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_2",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_acordes_3": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_3",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_acordes_3": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_3",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_acordes_4": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_4",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_acordes_4": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_4",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_acordes_5": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_5",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_acordes_5": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_5",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_acordes_6": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_6",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_acordes_6": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_6",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_acordes_7": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_7",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_acordes_7": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_acordes_7",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_bajo_0": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_bajo_0": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_0",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_bajo_1": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_bajo_1": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_1",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_bajo_2": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_bajo_2": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_2",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_bajo_3": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_3",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_bajo_3": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_3",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_bajo_4": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_4",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_bajo_4": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_4",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_bajo_5": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_5",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_bajo_5": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_5",
+					"stream": true,
+					"is3D": false
+				}
+			]
+		},
+		"calvoscraft:trozos.vueltaacasa_bajo_6": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_6",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.mio.vueltaacasa_bajo_6": {
+			"category": "record",
+			"max_distance": 30.0,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vueltaacasa_bajo_6",
+					"stream": true,
+					"is3D": false
+				}
+			]
 		}
 	}
 }

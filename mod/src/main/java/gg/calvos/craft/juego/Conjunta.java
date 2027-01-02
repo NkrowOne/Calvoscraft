@@ -47,7 +47,7 @@ public final class Conjunta {
 	}
 
 	/** El orden viaja por la red: las nuevas, siempre al final. */
-	private static final List<String> CUALES = List.of("manoamano");
+	private static final List<String> CUALES = List.of("manoamano", "vueltaacasa");
 	/** Los compases de una frase: se entra y se cambia de parte al principio de una. */
 	private static final int FRASE = 4;
 	private static final List<String> VOCES = List.of("trompeta", "violin", "acordeon", "saxofon", "bocina"), TECLAS = List.of("piano", "keytar"), GOLPES = List.of("tambor", "castanuelas", "pandereta", "maracas", "cencerro", "triangulo");
