@@ -833,7 +833,12 @@ public final class Teclas {
 			rotulo.append("textures/ui/calvos/nota_").append(String.format("%02d", hay ? teclas.get(i).rotulo : 0));
 		}
 		return PREFIJO + campo(Campo.REPARTO, teclas.size() > 4 ? "o" : teclas.size() > 2 ? "c" : "d") + campo(Campo.LUZ, luz.toString()) + campo(Campo.AGUDA, aguda.toString())
-			+ campo(Campo.ROTULO, rotulo.toString()) + campo(Campo.DEDOS, tablero.con(j.getUUID()) == Juega.DEDOS ? "s" : "n") + titulo(j, p);
+			+ campo(Campo.ROTULO, rotulo.toString()) + campo(Campo.DEDOS, tablero.con(j.getUUID()) == Juega.DEDOS ? "s" : "n") + seLee(titulo(j, p));
+	}
+
+	/** Bedrock no escribe lo que empieza por una cifra, como la cuenta atrás: delante lleva un código que no se ve. */
+	private static String seLee(String t) {
+		return !t.isEmpty() && Character.isDigit(t.charAt(0)) ? "§r" + t : t;
 	}
 
 	/** Lo que pone arriba. */
