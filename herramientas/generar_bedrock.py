@@ -896,6 +896,16 @@ def guion_escudo():
             "animate": [{f"{vista}{mano}{cubre}": f"{a}v.dentro && {b}v.izquierda && {c}v.cubre"} for vista, a in (("mano", "!"), ("primera", "")) for mano, b in (("", "!"), ("_izquierda", "")) for cubre, c in (("", "!"), ("_cubre", ""))]}
 
 
+def al_cuerpo(forma):
+    """
+    La misma figura para llevarla puesta en el pecho. Como en las armaduras del juego, un hueso con el nombre de uno del jugador lo sigue: al agacharse, se inclina con él.
+    Colgarla con «binding» hacía lo mismo, pero dejaba en el registro del jugador cuatro errores por fotograma.
+    """
+    primero, *otros = forma["bones"]
+    return {**forma, "description": {**forma["description"], "identifier": forma["description"]["identifier"] + "_puesta"},
+            "bones": [{"name": "body", "pivot": [0, 24, 0]}, {**{k: v for k, v in primero.items() if k != "binding"}, "parent": "body"}, *otros]}
+
+
 def mochilas(iconos, dibujos):
     """Bedrock no tiñe los objetos: hay uno por estilo, tamaño y color, y todos los colores comparten forma. El que se ve en la espalda (juego/Espalda.java) es otro objeto, que va en el pecho."""
     for carpeta in ("textures/entity/mochila", "models/entity/mochila", "animations/mochila"):
@@ -911,9 +921,9 @@ def mochilas(iconos, dibujos):
             medio, grande = [r((p + q) / 2) for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor))
             tela = atlas.imagen()
             forma = geometria(f"mochila.{n}", *tela.size, [
-                {"name": "mochila", "binding": "c.item_slot == 'chest' ? 'body' : q.item_slot_to_bone_name(c.item_slot)", "pivot": [0, 8, 0]},
+                {"name": "mochila", "binding": "q.item_slot_to_bone_name(c.item_slot)", "pivot": [0, 8, 0]},
                 {"name": "forma", "parent": "mochila", "pivot": [0, 8, 0], "cubes": todos}])
-            guardar(BEDROCK / f"models/entity/mochila/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [forma]})
+            guardar(BEDROCK / f"models/entity/mochila/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [forma, al_cuerpo(forma)]})
             baja = 1 + generar_mochilas.ALTOS[estilo][talla] / 2
             posturas = {
                 # Vuelta hacia atrás, colgada de los hombros, que están a 24 píxeles del suelo.
@@ -932,7 +942,7 @@ def mochilas(iconos, dibujos):
                     cual = f"mochila_puesta_{c}" if puesta else f"mochila_{c}"
                     guardar(BEDROCK / f"attachables/{cual}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
                         "identifier": f"calvoscraft:{cual}", "materials": MATERIALES, "textures": {"default": f"textures/entity/mochila/{c}", **BRILLO},
-                        "geometry": {"default": f"geometry.calvoscraft.mochila.{n}"}, "animations": {a: f"animation.calvoscraft.mochila.{n}.{a}" for a in posturas},
+                        "geometry": {"default": f"geometry.calvoscraft.mochila.{n}{'_puesta' if puesta else ''}"}, "animations": {a: f"animation.calvoscraft.mochila.{n}.{a}" for a in posturas},
                         "scripts": {"animate": ["puesta"] if puesta else [{"mano": "!c.is_first_person"}, {"primera": "c.is_first_person"}]},
                         "render_controllers": ["controller.render.item_default"]}}})
                     definiciones.append({"type": "definition", "model": f"calvoscraft:mochila/{'puesta/' if puesta else ''}{c}", "bedrock_identifier": f"calvoscraft:{cual}",
@@ -973,11 +983,13 @@ def gorros():
         guardar(BEDROCK / f"textures/entity/gorro/{n}.png", dibujo)
         # Un hueso para cada giro, para que se apliquen en el orden de Java.
         forma = geometria(f"gorro.{n}", *dibujo.size, [
-            {"name": "gorro", "binding": "c.item_slot == 'head' ? 'head' : c.item_slot == 'chest' ? 'body' : q.item_slot_to_bone_name(c.item_slot)", "pivot": [0, 8, 0]},
+            {"name": "gorro", "binding": "c.item_slot == 'head' ? 'head' : q.item_slot_to_bone_name(c.item_slot)", "pivot": [0, 8, 0]},
             {"name": "x", "parent": "gorro", "pivot": [0, 8, 0]}, {"name": "y", "parent": "x", "pivot": [0, 8, 0]},
             {"name": "z", "parent": "y", "pivot": [0, 8, 0], "cubes": todos}])
         formas.append(forma)
-        guardar(BEDROCK / f"models/entity/gorro/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [forma]})
+        cuelga = COLGADOS.get(m.split("/")[-1]) if arma else None
+        viva = cuelga and m.split("/")[-1] in puesta.PUESTAS
+        guardar(BEDROCK / f"models/entity/gorro/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [forma, *([al_cuerpo(forma)] if cuelga and not viva else [])]})
         posturas = {f"animation.calvoscraft.{n}.puesto": {"loop": True, "bones": {"gorro": {"position": [0, 19.9, 0]}, "x": {"scale": 0.625}}}}
         ver = json.loads((RES / f"models/item/{m}.json").read_text())["display"]
         posturas[f"animation.calvoscraft.{n}.mano"] = {"loop": True, "bones": en_mano(ver["thirdperson_righthand"])}
@@ -991,8 +1003,7 @@ def gorros():
                 posturas[f"animation.calvoscraft.{n}.primera{cual}"] = {"loop": True, "bones": en_primera(todos, v["firstperson_righthand"], m.split("/")[-1], arma=True)}
                 posturas[f"animation.calvoscraft.{n}.primera_izquierda{cual}"] = {"loop": True, "bones": en_izquierda(en_primera(todos, v["firstperson_lefthand"], m.split("/")[-1], arma=True))}
         guardar(BEDROCK / f"animations/gorro/{n}.animation.json", {"format_version": "1.8.0", "animations": posturas})
-        cuelga = COLGADOS.get(m.split("/")[-1]) if arma else None
-        if cuelga and m.split("/")[-1] in puesta.PUESTAS:
+        if viva:
             puesta.colgar(n, m.split("/")[-1])
         elif cuelga:
             x, y, z, vuelta, ladea, escala = cuelga
@@ -1000,7 +1011,7 @@ def gorros():
                 "gorro": {"position": [x, r(16 - y), z]}, "x": {"scale": escala}, "y": {"rotation": [0, 180 + vuelta, 0]}, "z": {"rotation": [0, 0, ladea]}}}}})
             guardar(BEDROCK / f"attachables/{n}_puesta.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
                 "identifier": f"calvoscraft:{n}_puesta", "materials": MATERIALES, "textures": {"default": f"textures/entity/gorro/{n}", **BRILLO},
-                "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {"espalda": f"animation.calvoscraft.{n}.espalda"},
+                "geometry": {"default": f"geometry.calvoscraft.gorro.{n}_puesta"}, "animations": {"espalda": f"animation.calvoscraft.{n}.espalda"},
                 "scripts": {"animate": ["espalda"]}, "render_controllers": ["controller.render.item_default"]}}})
         if cuelga:
             definiciones.append({"type": "definition", "model": f"calvoscraft:arma/puesta/{m.split('/')[-1]}", "bedrock_identifier": f"calvoscraft:{n}_puesta", "bedrock_options": {"icon": f"calvoscraft_{n}"},
