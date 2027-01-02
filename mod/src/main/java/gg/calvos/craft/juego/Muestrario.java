@@ -162,7 +162,7 @@ public final class Muestrario {
 
 	// --- El menú --------------------------------------------------------------------------------------------
 
-	/** Las pestañas de /muebles, para quien no tiene el modpack. Las fotos van aparte: cada uno tiene las suyas. */
+	/** Las pestañas de Polymer, que salen en /muebles a quien no tiene el modpack. En Bedrock las enseña {@link MenuMuebles}. Las fotos van aparte: cada uno tiene las suyas. */
 	public static void registrar() {
 		for (Grupo g : Grupo.values()) {
 			if (g != Grupo.FOTOS) {
@@ -187,11 +187,11 @@ public final class Muestrario {
 		});
 	}
 
-	private static ItemStack icono(Grupo g) {
+	static ItemStack icono(Grupo g) {
 		return de(g).stream().filter(i -> g.icono.equals(String.valueOf(i.get(DataComponents.ITEM_MODEL)))).findFirst().orElse(de(g).getFirst()).copy();
 	}
 
-	private static List<ItemStack> de(Grupo g) {
+	static List<ItemStack> de(Grupo g) {
 		return todas().values().stream().filter(c -> c.grupo == g).map(Copia::objeto).toList();
 	}
 

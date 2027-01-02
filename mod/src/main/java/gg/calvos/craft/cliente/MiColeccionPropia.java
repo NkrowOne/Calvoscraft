@@ -61,15 +61,19 @@ final class MiColeccionPropia extends VitrinaPropia {
 			Escenario.aura(p, a, medio, pies, bloque, vuelta, false);
 		}
 		LocalPlayer yo = Minecraft.getInstance().player;
+		float suNombre = 2.16F;
 		if (yo != null) {
 			AvatarRenderState s = con(yo, gorro == null ? null : gorro.marcas.get("gorro"));
 			CapaEspalda.preparar(yo, s);
+			if (!s.headItem.isEmpty()) { // Por encima del gorro, que el juego pone a un cuarto de bloque del cuello y a 0,625 de su tamaño.
+				suNombre = Math.max(suNombre, .9375F * (1.75F + .625F * (float) s.headItem.getModelBoundingBox().maxY) + .24F);
+			}
 			this.personaje(p, s, x, y, w, h, medio, pies, bloque, AurasPropias.CABECEO, giro, true);
 		}
 		if (a != null) {
 			Escenario.aura(p, a, medio, pies, bloque, vuelta, true);
 		}
-		letrero(p, titulo == null ? null : titulo.marcas.get("dice"), tono(titulo), medio, pies - (gorro == null ? 2.16F : 2.62F) * bloque, w - 24);
+		letrero(p, titulo == null ? null : titulo.marcas.get("dice"), tono(titulo), medio, Math.max(y + 20, pies - suNombre * bloque), w - 24);
 		if (Math.abs(giro) < 1) {
 			String t = "Arrastra para girar";
 			p.texto("fina_12", t, medio - p.mide("fina_12", t) / 2F, y + h - 9, 0x90FFFFFF);

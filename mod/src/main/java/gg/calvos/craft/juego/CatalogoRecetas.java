@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -111,6 +112,19 @@ final class CatalogoRecetas {
 	/** El apartado de ese objeto, o null si su tema no los tiene. */
 	static Apartado de(Recetas.Objeto o) {
 		return de(Recetas.tema(o.icono())).stream().filter(a -> a.puesto(id(o)) >= 0).findFirst().orElse(null);
+	}
+
+	/** Lo mismo de una vez para muchos: cada apartado con lo suyo, en su orden. */
+	static Map<Apartado, List<Recetas.Objeto>> repartidos(List<Recetas.Objeto> todos) {
+		Map<Apartado, List<Recetas.Objeto>> l = new EnumMap<>(Apartado.class);
+		todos.forEach(o -> {
+			Apartado a = de(o);
+			if (a != null) {
+				l.computeIfAbsent(a, k -> new ArrayList<>()).add(o);
+			}
+		});
+		l.forEach((a, suyos) -> suyos.sort(Comparator.comparingInt(o -> a.puesto(id(o)))));
+		return l;
 	}
 
 	/** Los de ese apartado, en su orden. */

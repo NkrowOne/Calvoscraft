@@ -298,7 +298,12 @@ final class Aspecto {
 
 	/** Lo que se ve en la ficha al abrir si no se elige ningún artículo. Va antes que ellos. */
 	Aspecto entrada(String nombre, String imagen, List<Component> que, List<Toque> toques) {
-		this.entrada = this.ficha('i', "", nombre, imagen, null, que, toques);
+		return this.entrada(nombre, imagen, null, que, toques);
+	}
+
+	/** @param foto como en {@link #articulo(char, String, String, String, String, List, List, boolean)} */
+	Aspecto entrada(String nombre, String imagen, String foto, List<Component> que, List<Toque> toques) {
+		this.entrada = this.ficha('i', "", nombre, imagen, foto, que, toques);
 		return this;
 	}
 

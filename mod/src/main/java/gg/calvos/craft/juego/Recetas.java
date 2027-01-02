@@ -8,6 +8,7 @@ import eu.pb4.polydex.api.v1.recipe.PolydexIngredient;
 import eu.pb4.polydex.api.v1.recipe.PolydexPage;
 import eu.pb4.polydex.api.v1.recipe.PolydexPageUtils;
 import eu.pb4.polydex.api.v1.recipe.PolydexStack;
+import eu.pb4.polymer.core.api.item.PolymerCreativeModeTabUtils;
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
 import gg.calvos.craft.CalvosCraft;
 import java.io.IOException;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -35,8 +37,10 @@ import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackLinkedSet;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
@@ -133,7 +137,7 @@ final class Recetas {
 		}
 	}
 
-	private static final Map<ServerPlayer, Leido> OBJETOS = new WeakHashMap<>(), POSIBLES = new WeakHashMap<>();
+	private static final Map<ServerPlayer, Leido> OBJETOS = new WeakHashMap<>(), POSIBLES = new WeakHashMap<>(), GRATIS = new WeakHashMap<>();
 
 	/** Todo lo que tiene receta y puede ver ese jugador, en el orden de Polydex. */
 	static List<Objeto> objetos(ServerPlayer j) {
@@ -155,10 +159,35 @@ final class Recetas {
 		return new Objeto(e, e.stack().toItemStack(j), nombre, Ordenes.llana(nombre));
 	}
 
+	/** Lo de los mods, que no sale en el inventario del modo creativo, y los muebles de Minecraft: lo que se coge gratis en él ({@link MenuMuebles}). Ninguno tiene su entrada de Polydex. */
+	static List<Objeto> gratis(ServerPlayer j) {
+		return Leido.de(GRATIS, j, 60 * 20, Recetas::leerGratis);
+	}
+
+	private static List<Objeto> leerGratis(ServerPlayer j) {
+		Set<ItemStack> van = ItemStackLinkedSet.createTypeAndComponentsSet();
+		for (CreativeModeTab t : PolymerCreativeModeTabUtils.getCreativeModeTabs(j)) {
+			if (!PolymerCreativeModeTabUtils.getId(t).getNamespace().equals(CalvosCraft.ID)) { // Los nuestros van aparte: Muestrario.
+				PolymerCreativeModeTabUtils.getContentsFor(j, t).main().forEach(i -> van.add(i.copyWithCount(1)));
+			}
+		}
+		objetos(j).stream().map(Objeto::icono).filter(i -> tema(i) == Tema.MUEBLES).forEach(i -> van.add(i.copyWithCount(1)));
+		return van.stream().map(i -> suelto(j, i)).toList();
+	}
+
+	static Objeto suelto(ServerPlayer j, ItemStack i) {
+		String nombre = nombre(j, i);
+		return new Objeto(null, i, nombre, Ordenes.llana(nombre));
+	}
+
 	/** Lo que lleva esas letras en el nombre; delante, lo que más se parece. */
 	static List<Objeto> buscar(ServerPlayer j, String que) {
+		return buscar(objetos(j), que);
+	}
+
+	static List<Objeto> buscar(List<Objeto> l, String que) {
 		String busca = Ordenes.llana(que.strip());
-		return objetos(j).stream().filter(o -> o.llano.contains(busca))
+		return l.stream().filter(o -> o.llano.contains(busca))
 			.sorted(Comparator.comparing((Objeto o) -> !o.llano.equals(busca)).thenComparing(o -> !o.llano.startsWith(busca)).thenComparing(o -> o.llano.length())).toList();
 	}
 

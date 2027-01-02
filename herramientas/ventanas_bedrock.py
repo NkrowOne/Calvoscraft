@@ -17,6 +17,8 @@ import shutil
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+import fotos_destinos
+
 UI = "textures/ui/calvos/"
 #: Lo que ocupa cada campo del título, con sus dos puntos.
 VENTANA, COLOR, HAY_SALDO, SALDO, PAISAJE, REPARTO, FIGURA = 7, 6, 1, 24, 1, 1, 45
@@ -25,6 +27,8 @@ MARCA = VENTANA + COLOR + HAY_SALDO + SALDO + PAISAJE + REPARTO + FIGURA
 PESTANAS, SALIDA, ARTICULOS, POR_ARTICULO, COLUMNAS = 8, 7, 48, 5, 4
 #: Las tarjetas de las demás listas, que llevan delante el botón de volver.
 SUELTAS, SUELTAS_POR_FILA = 50, 5
+#: Por dónde se corta la foto cuadrada de cada estancia de «Muebles», de 0 (la izquierda) a 1, para que se vea entero lo que la distingue.
+MUEBLE = {"adornos": .66, "almacenaje": .30, "asientos": .47, "bano": .42, "dormitorio": .03, "iluminacion": .47, "jardin": .72, "salon": .25}
 VENTANAS = ("tienda", "perfil", "ruleta", "naipes", "fichas", "franja", "listas", "cortas", "partes")
 #: Lo que va delante de lo que se lee en un botón: su papel, cómo lleva el precio («|», «.» o «u», ver boton_de_color), si es el que se acaba de tocar («t» o «n») y el precio.
 PAPEL, HAY_PRECIO, FOCO, PRECIO = 1, 1, 1, 24
@@ -926,6 +930,17 @@ def dibujos(g, raiz):
             tira.putpixel((x, 0), round(225 * k * k * (3 - 2 * k)))
         medio.putalpha(tira.resize(medio.size))
         medio.quantize(200, method=Image.Quantize.FASTOCTREE).save(g.BEDROCK / f"{UI}l/{nombre:_<{largo}}.png", optimize=True)
+    # Las estancias de «Muebles» (MenuMuebles.foto): una ancha, para la ficha, y otra cuadrada, para el estante, como los destinos de los postes.
+    shutil.rmtree(g.BEDROCK / UI / "mueble", ignore_errors=True)
+    (g.BEDROCK / UI / "mueble").mkdir(parents=True)
+    for cual, sale in [("cama", "casa"), *((r.stem, r.stem.removeprefix("mueble_")) for r in sorted((texturas / "gui/foto").glob("mueble_*.png")))]:
+        foto = Image.open(texturas / f"gui/foto/{cual}.png").convert("RGB")
+        ancho = round(foto.height * fotos_destinos.ANCHA[0] / fotos_destinos.ANCHA[1])
+        ancha = foto.crop(((foto.width - ancho) // 2, 0, (foto.width + ancho) // 2, foto.height)).resize(fotos_destinos.ANCHA, Image.LANCZOS)
+        ancha.quantize(192, dither=Image.Dither.FLOYDSTEINBERG).save(g.BEDROCK / f"{UI}mueble/{sale}.png", optimize=True)
+        x = MUEBLE.get(sale, .5) * (foto.width - foto.height)
+        cuadrada = foto.crop((round(x), 0, round(x) + foto.height, foto.height)).resize((fotos_destinos.CUADRADA,) * 2, Image.LANCZOS)
+        fotos_destinos.redonda(cuadrada, fotos_destinos.ESQUINA).save(g.BEDROCK / f"{UI}mueble/{sale}_m.png", optimize=True)
 
     def con_canto(nombre, arriba, abajo, canto):
         """Un botón con relieve, como los de Java: degradado y un canto oscuro debajo. Pulsado, baja y pierde el canto."""

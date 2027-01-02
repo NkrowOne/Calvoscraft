@@ -139,13 +139,10 @@ public final class Nombres {
 				.then(literal("tema").then(argument("cual", StringArgumentType.word()).executes(c -> Comandos.con(c, (j, x) -> Recetas.tema(j, StringArgumentType.getString(x, "cual"))))))
 				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> Comandos.con(c, (j, x) -> Recetas.escrito(j, StringArgumentType.getString(x, "objeto")))))
 		);
-		d.register(literal("muebles").executes(c -> Comandos.con(c, (j, x) -> {
-			if (j.hasInfiniteMaterials()) {
-				hacer(j, "polymer creative");
-			} else {
-				Obra.sinMuebles(j);
-			}
-		})));
+		d.register(
+			literal("muebles").executes(c -> Comandos.con(c, (j, x) -> MenuMuebles.abrir(j, "")))
+				.then(argument("nombre", StringArgumentType.greedyString()).executes(c -> Comandos.con(c, (j, x) -> MenuMuebles.abrir(j, StringArgumentType.getString(x, "nombre")))))
+		);
 		d.register(
 			literal("pagar").executes(c -> Comandos.con(c, (j, x) -> MenuEnvios.pagar(j, null)))
 				.then(

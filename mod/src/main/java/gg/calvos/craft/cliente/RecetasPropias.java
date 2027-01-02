@@ -10,9 +10,11 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * «Recetas» (juego/MenuRecetas.java), todo a la vez: a la izquierda, el índice; en medio, el buscador y la lista; a la derecha, la receta de lo que se elija, con lo que hace falta, en qué otros colores está y para qué sirve.
+ * «Muebles» ({@link MueblesPropios}) es igual, con otra cosa a la derecha.
  */
-final class RecetasPropias extends MenuPropio {
-	private static final float FILA = 27, SUYA = 20, CAMPO = 30, TITULO = 24, NOMBRE = 46, TIRA = 46, ENTRE = 8, HUECO = 5;
+class RecetasPropias extends MenuPropio {
+	static final float NOMBRE = 46;
+	private static final float FILA = 27, SUYA = 20, CAMPO = 30, TITULO = 24, TIRA = 46, ENTRE = 8, HUECO = 5;
 	/** Lo que se espera desde la última letra para buscar, en milisegundos, y cuántas hacen falta. */
 	private static final int ESPERA = 380, LETRAS = 3, MAXIMAS = 40;
 	private static final int FALTA = 0xFFFF938A;
@@ -26,7 +28,8 @@ final class RecetasPropias extends MenuPropio {
 	private final List<String> temas, iconos, apartados;
 	private final int tema, apartado;
 	private ItemStack[] dibujos;
-	private List<Boton> lista, otros, casillas, materiales, salen, usos;
+	List<Boton> lista, otros;
+	private List<Boton> casillas, materiales, salen, usos;
 	private Boton donde;
 	private Boton[] botonTema, botonSuyo;
 	private Boton ahora, anterior, siguiente, masOtros, masUsos;
@@ -35,6 +38,11 @@ final class RecetasPropias extends MenuPropio {
 	private float sobra, indiceSobra, listaX, listaY, listaW, listaH;
 
 	RecetasPropias(VentanaPropia ventana, Map<String, String> marcas) {
+		this(ventana, marcas, "Busca un objeto");
+	}
+
+	/** @param pista lo que se lee en el buscador antes de escribir */
+	RecetasPropias(VentanaPropia ventana, Map<String, String> marcas, String pista) {
 		super(ventana, marcas);
 		this.temas = List.of(marcas.get("temas").split("/"));
 		this.iconos = List.of(marcas.get("iconos").split("/"));
@@ -51,10 +59,11 @@ final class RecetasPropias extends MenuPropio {
 			bajado = 0;
 		}
 		era = marcas.get("lista");
-		this.campo = ventana.casilla("Busca un objeto", escrito, MAXIMAS);
+		this.campo = ventana.casilla(pista, escrito, MAXIMAS);
 	}
 
-	private void preparar() {
+	/** Una sola vez, al empezar a dibujar. */
+	void preparar() {
 		if (this.ahora != null) {
 			return;
 		}
@@ -161,39 +170,62 @@ final class RecetasPropias extends MenuPropio {
 
 	// ---- La ventana ----
 
+	/** La figura de la cabecera, su paisaje, el nombre de la ventana y lo que se lee debajo mientras no conteste nada. */
+	String figura() {
+		return "recetas";
+	}
+
+	String paisaje() {
+		return "taller_c";
+	}
+
+	String titulo() {
+		return "Recetas";
+	}
+
+	String frase() {
+		return this.lista.isEmpty() ? "Busca un objeto o elige un apartado." : "Elige un objeto para ver cómo se fabrica.";
+	}
+
 	@Override
-	float[] dibujar(Pintor p, Boton salida) {
+	final float[] dibujar(Pintor p, Boton salida) {
 		this.preparar();
 		this.escribiendo();
 		int w = Math.min(p.ancho - 32, VitrinaPropia.ANCHO), h = Math.min(p.alto - 24, VitrinaPropia.ALTO);
 		float x = Math.round((p.ancho - w) / 2F), y = Math.round((p.alto - h) / 2F), arriba = y + CAB + M, alto = h - CAB - 2 * M, cabe = w - 2 * M - 20;
 		float an = Math.round(cabe * .221F), bn = Math.round(cabe * .335F), cn = cabe - an - bn;
 		VentanaPropia.marco(p, x, y, w, h);
-		VentanaPropia.cabecera(p, x, y, w, CAB, "taller_c", 420, 52);
+		VentanaPropia.cabecera(p, x, y, w, CAB, this.paisaje(), 420, 52);
 		VentanaPropia.bajoCabecera(p, x, y + CAB, w);
-		this.cabecera(p, "recetas", "Recetas", this.lista.isEmpty() ? "Busca un objeto o elige un apartado." : "Elige un objeto para ver cómo se fabrica.", x, y, w, salida);
+		this.cabecera(p, this.figura(), this.titulo(), this.frase(), x, y, w, salida);
 		this.girar();
 		this.listaX = x + M + an + 10;
 		this.listaW = bn;
 		this.indice(p, x + M, arriba, an, alto);
 		this.campo.pintar(p, this.listaX, arriba, bn);
 		this.lista(p, this.listaX, arriba + CAMPO + ENTRE, bn, alto - CAMPO - ENTRE);
-		this.receta(p, this.listaX + bn + 10, arriba, cn, alto);
+		this.ficha(p, this.listaX + bn + 10, arriba, cn, alto);
 		return new float[] {x, y, w, h};
+	}
+
+	/** Lo que ocupa en el índice, antes de los temas, lo que se puede fabricar ya. */
+	float primera() {
+		return FILA + 6;
 	}
 
 	/** Los temas y, debajo del que se mira, sus apartados. */
 	private void indice(Pintor p, float x, float y, float w, float h) {
 		VentanaPropia.hueco(p, x, y, w, h);
-		float todo = 12 + FILA + 6 + this.temas.size() * FILA + this.apartados.size() * SUYA + (this.apartados.isEmpty() ? 0 : 5);
+		float todo = 12 + this.primera() + this.temas.size() * FILA + this.apartados.size() * SUYA + (this.apartados.isEmpty() ? 0 : 5);
 		this.indiceSobra = Math.max(0, todo - h);
 		indiceBajado = Mth.clamp(indiceBajado, 0, this.indiceSobra);
 		p.recortar(x + 1, y + 1, w - 2, h - 2);
 		float ly = y + 6 - indiceBajado;
-		this.fila(p, this.ahora, "crafting_table", "Puedes fabricar", this.hay("ahora"), VentanaPropia.VERDE, x + 5, ly, w - 10, y, y + h);
-		ly += FILA + 2;
-		p.caja(x + 12, ly, w - 24, 1, 0, 0x28FFFFFF);
-		ly += 4;
+		if (this.primera() > 0) {
+			this.fila(p, this.ahora, "crafting_table", "Puedes fabricar", this.hay("ahora"), VentanaPropia.VERDE, x + 5, ly, w - 10, y, y + h);
+			p.caja(x + 12, ly + FILA + 2, w - 24, 1, 0, 0x28FFFFFF);
+			ly += this.primera();
+		}
 		for (int k = 0; k < this.temas.size(); k++) {
 			this.fila(p, this.botonTema[k], null, this.temas.get(k), k == this.tema, VentanaPropia.OTRO, x + 5, ly, w - 10, y, y + h);
 			p.objeto(this.dibujos[k], x + 5 + 14, ly + FILA / 2 - .5F, 17);
@@ -243,21 +275,37 @@ final class RecetasPropias extends MenuPropio {
 		Parrafo.enLinea(p, esta ? "gruesa_10" : "fina_10", t, x + 7, y + SUYA / 2 + 2.6F, w - 11, esta || s > .5F ? VentanaPropia.BLANCO : VentanaPropia.ACOMPANA, this.ventana.lleva());
 	}
 
+	/** El nombre de la lista y cuántos son. @return lo que ocupa de alto */
+	float cabeza(Pintor p, float x, float y, float w) {
+		String t = this.cuantos();
+		float mide = p.mide("fina_10", t);
+		Parrafo.enLinea(p, "gruesa_13", this.marcas.get("lista"), x + 11, y + 17, w - 30 - mide, VentanaPropia.BLANCO, this.ventana.lleva());
+		p.texto("fina_10", t, x + w - 11 - mide, y + 16.5F, VentanaPropia.ACOMPANA);
+		return TITULO;
+	}
+
+	final String cuantos() {
+		int hay = this.cuanto("cuantos");
+		return hay == 0 ? "" : hay == 1 ? "1 objeto" : hay + " objetos";
+	}
+
+	/** Lo que se lee donde iría la lista cuando no hay nada. */
+	String[] nada() {
+		return this.hay("ahora") ? new String[] {"crafting_table", "Te faltan materiales", "Con lo que llevas encima no puedes fabricar nada."}
+			: new String[] {"spyglass", "No hay ninguna receta", "Prueba con una palabra más corta o elige un apartado."};
+	}
+
 	private void lista(Pintor p, float x, float y, float w, float h) {
 		VentanaPropia.hueco(p, x, y, w, h);
-		int hay = this.cuanto("cuantos");
-		String cuantos = hay == 0 ? "" : hay == 1 ? "1 objeto" : hay + " objetos";
-		float mide = p.mide("fina_10", cuantos);
-		Parrafo.enLinea(p, "gruesa_13", this.marcas.get("lista"), x + 11, y + 17, w - 30 - mide, VentanaPropia.BLANCO, this.ventana.lleva());
-		p.texto("fina_10", cuantos, x + w - 11 - mide, y + 16.5F, VentanaPropia.ACOMPANA);
-		float gy = y + TITULO, gh = h - TITULO - 1;
+		float titulo = this.cabeza(p, x, y, w), gy = y + titulo, gh = h - titulo - 1;
 		this.listaY = gy;
 		this.listaH = gh;
 		if (this.lista.isEmpty()) {
-			p.objeto(VentanaPropia.objeto(this.hay("ahora") ? "crafting_table" : "spyglass"), x + w / 2, gy + gh * .32F, 46, 0xFF8A8898);
-			p.centrado("gruesa_13", this.hay("ahora") ? "Te faltan materiales" : "No hay ninguna receta", x + w / 2, gy + gh * .32F + 48, w - 24, VentanaPropia.BLANCO);
+			String[] nada = this.nada();
+			p.objeto(VentanaPropia.objeto(nada[0]), x + w / 2, gy + gh * .32F, 46, 0xFF8A8898);
+			p.centrado("gruesa_13", nada[1], x + w / 2, gy + gh * .32F + 48, w - 24, VentanaPropia.BLANCO);
 			float ly = gy + gh * .32F + 68;
-			for (String t : Parrafo.partir(p, this.hay("ahora") ? "Con lo que llevas encima no puedes fabricar nada." : "Prueba con una palabra más corta o elige un apartado.", w - 40)) {
+			for (String t : Parrafo.partir(p, nada[2], w - 40)) {
 				p.centrado("fina_12", t, x + w / 2, ly, w - 24, VentanaPropia.ACOMPANA);
 				ly += Parrafo.LINEA;
 			}
@@ -301,7 +349,8 @@ final class RecetasPropias extends MenuPropio {
 
 	// ---- La receta ----
 
-	private void receta(Pintor p, float x, float y, float w, float h) {
+	/** Lo de la derecha: lo que se ha elegido. */
+	void ficha(Pintor p, float x, float y, float w, float h) {
 		if (!this.hay("objeto")) {
 			VentanaPropia.hueco(p, x, y, w, h);
 			p.objeto(VentanaPropia.objeto("crafting_table"), x + w / 2, y + h * .40F, 74, 0xFF8A8898);

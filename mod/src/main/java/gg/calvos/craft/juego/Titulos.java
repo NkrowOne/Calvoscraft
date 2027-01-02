@@ -131,6 +131,7 @@ final class Titulos {
 			case Recados.TITULO -> "vecinos";
 			case "Pregunta a Ivy", "Ivy · 1 de 3", "Ivy · 2 de 3", "Ivy · 3 de 3" -> "ivy";
 			case Recetas.TITULO, RecetasBedrock.TITULO -> Recetas.FIGURA;
+			case MenuMuebles.TITULO, MenuMuebles.BUSCAR -> MenuMuebles.FIGURA;
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
 			case "¡Te damos la bienvenida!" -> "bienvenida";
