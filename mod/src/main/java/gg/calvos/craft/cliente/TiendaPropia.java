@@ -23,10 +23,11 @@ import net.minecraft.world.phys.AABB;
  * Una tienda (juego/MenuEscaparate.java, juego/Mercado.java): el toldo y quien atiende; a la izquierda, el artículo que se mira, en 3D o puesto, y lo que se puede hacer con él; a la derecha, todos en sus estantes, con el precio debajo.
  * Señalar otro lo enseña, pulsarlo lo elige, y otro clic o el botón grande hacen lo principal. Con muchos, los estantes van por secciones y el nombre solo se lee a la izquierda.
  */
-final class TiendaPropia extends MenuPropio {
+class TiendaPropia extends MenuPropio {
 	/** Lo que mide la cabecera, que aquí lleva el toldo, y lo que sobresale él de la ventana. */
-	private static final float CABECERA = 68, SALE = 7;
-	private static final float PESTANA = 30;
+	static final float CABECERA = 68;
+	private static final float SALE = 7;
+	static final float PESTANA = 30;
 	/** Lo que mide la ficha sin contar la explicación, lo que añaden los botones pequeños y la barra de lo que se lleva, y lo menos que se deja para la escena. */
 	private static final float FICHA = 92, OTROS = 36, LLEVA = 20, ESCENA = 148;
 	/** Lo que ocupan sobre los estantes los colores de las telas y, debajo de ellos, los demás botones; lo que mide el título de una sección. */
@@ -35,11 +36,14 @@ final class TiendaPropia extends MenuPropio {
 	private static final float CHICO = 36;
 	/** La balda, la etiqueta que cuelga de ella, un renglón del nombre y lo más que mide un dibujo. */
 	private static final float BALDA = 8, ETIQUETA = 15, RENGLON = 11, DIBUJO = 92;
+	/** Si no hay más que estos, van en una sola balda y más grandes. */
+	private static final int POCOS = 3;
+	private static final float AMPLIO = 144;
 	/** Lo que vuela: se enseña en el aire. */
 	private static final Set<String> VUELAN = Set.of("avion", "platillo", "cometa_tiburon", "dragon_papel");
 	private static final int MADERA = 0xFFC08A54, MADERA2 = 0xFF8A5A33, CANTO = 0xFFE3B47C, CREMA = 0xFFF8F1E2, NO_LLEGA = 0xFFFF938A;
 
-	private final int color;
+	final int color;
 	private final AvatarRenderState tendero;
 	private final List<Boton> pestanas = new ArrayList<>(), tintes = new ArrayList<>(), acciones = new ArrayList<>(), otros = new ArrayList<>(), hojas = new ArrayList<>();
 	private Boton encargo;
@@ -57,7 +61,7 @@ final class TiendaPropia extends MenuPropio {
 		this.secciones = marcas.containsKey("secciones") ? marcas.get("secciones").split("/") : new String[0];
 	}
 
-	private void preparar() {
+	void preparar() {
 		if (!this.acciones.isEmpty()) {
 			return;
 		}
@@ -75,7 +79,7 @@ final class TiendaPropia extends MenuPropio {
 	}
 
 	/** @param cuales lo que dicen, entre barras, o null. @param cosa lo que se le cuenta al servidor */
-	private void varios(List<Boton> l, String cuales, String cosa) {
+	final void varios(List<Boton> l, String cuales, String cosa) {
 		String[] t = cuales == null ? new String[0] : cuales.split("/");
 		for (int k = 0; k < t.length; k++) {
 			int cual = k;
@@ -141,7 +145,7 @@ final class TiendaPropia extends MenuPropio {
 		return new float[] {x, y, w, h};
 	}
 
-	private static Tinte tinte(String tienda) {
+	static Tinte tinte(String tienda) {
 		return switch (tienda) {
 			case "instrumentos" -> Tinte.MUSICA;
 			case "barra" -> Tinte.ROJO;
@@ -151,7 +155,7 @@ final class TiendaPropia extends MenuPropio {
 
 	// ---- La cabecera ----
 
-	private void toldo(Pintor p, float x, float y, float w, Boton salida) {
+	final void toldo(Pintor p, float x, float y, float w, Boton salida) {
 		VentanaPropia.cabecera(p, x, y, w, CABECERA, null, 0, 0);
 		VentanaPropia.bajoCabecera(p, x, y + CABECERA, w);
 		float der = x + w - M, tx = x + 18, sy = y + 25;
@@ -284,7 +288,7 @@ final class TiendaPropia extends MenuPropio {
 			p.desde("fina_12", tipo, der - an, y + 26, an + 1, rebaja ? VentanaPropia.VERDE : m.containsKey("color") ? letra(mira) : VentanaPropia.ACOMPANA);
 			der -= an + 10;
 		}
-		p.desde("gruesa_18", nombre(mira), tx, y + 26, der - tx, VentanaPropia.BLANCO);
+		this.grande(p, nombre(mira), tx, y + 26, der - tx);
 		if (this.hay("tinte") && !this.hay("lee")) {
 			this.tintes(p, tx, y + 38, w - 28);
 		} else {
@@ -334,7 +338,7 @@ final class TiendaPropia extends MenuPropio {
 
 	// ---- Todos ----
 
-	private void pestanas(Pintor p, float x, float y, float w) {
+	final void pestanas(Pintor p, float x, float y, float w) {
 		int n = this.pestanas.size(), esta = this.cuanto("pestana");
 		float an = (w - 7 * (n - 1)) / n;
 		// Todas con la misma letra: la grande, si caben.
@@ -384,7 +388,7 @@ final class TiendaPropia extends MenuPropio {
 
 	/** Lo que puede medir un dibujo con esas columnas. */
 	private float lado(List<Boton> l, int columnas, int van, float w, float h) {
-		return Math.min(DIBUJO, Math.min(w / columnas * (van == 0 ? .9F : .82F), (h - SECCION * this.secciones.length) / this.filas(l, columnas).size() - bajo(van) - 8));
+		return Math.min(l.size() <= POCOS ? AMPLIO : DIBUJO, Math.min(w / columnas * (van == 0 ? .9F : .82F), (h - SECCION * this.secciones.length) / this.filas(l, columnas).size() - bajo(van) - 8));
 	}
 
 	/** Lo que va en cada estante, de arriba abajo. @param seccion la que empieza en él, o -1 */
@@ -400,7 +404,7 @@ final class TiendaPropia extends MenuPropio {
 				r.add(new Fila(n > 0 || this.secciones.length == 0 ? -1 : s, suyos.subList(n, Math.min(suyos.size(), n + columnas))));
 			}
 		}
-		if (r.size() == 1) { // Dos como poco, aunque el de abajo esté vacío.
+		if (r.size() == 1 && l.size() > POCOS) { // Dos como poco, aunque el de abajo esté vacío.
 			r.add(new Fila(-1, List.of()));
 		}
 		return r;
@@ -411,6 +415,12 @@ final class TiendaPropia extends MenuPropio {
 		int columnas = (int) this.reparto[0];
 		List<Fila> filas = this.filas(l, columnas);
 		float ancho = (w - 12) / columnas, alto = (h - 10 - SECCION * this.secciones.length) / filas.size(), hasta = alto - bajo((int) this.reparto[1]), cy = y + 5;
+		if (filas.size() == 1) { // La única, a media altura.
+			float sobra = Math.max(0, hasta - this.reparto[2] - 46);
+			hasta -= sobra;
+			alto -= sobra;
+			cy += sobra * .45F;
+		}
 		float[] sitio = new float[filas.size()];
 		for (int f = 0; f < filas.size(); f++) {
 			int s = filas.get(f).seccion;

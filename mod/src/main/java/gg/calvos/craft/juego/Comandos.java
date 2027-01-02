@@ -540,7 +540,7 @@ public final class Comandos {
 	}
 
 	/** @param elegida la que quiere, o null para darle la más céntrica del tamaño que le toca */
-	private static void conseguir(ServerPlayer j, Plano.Parcela elegida) {
+	static void conseguir(ServerPlayer j, Plano.Parcela elegida) {
 		Plano.Tamano t = Parcelas.siguiente(j.getUUID());
 		Plano.Parcela p = elegida != null || t == null ? elegida : Parcelas.primeraLibre(t);
 		if (p == null) {

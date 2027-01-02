@@ -6,12 +6,15 @@ import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.juego.Inmobiliaria.Zona;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -57,6 +60,8 @@ public final class MenuInmobiliaria extends Compras {
 	private Plano.Parcela elegida;
 	/** La ficha por la que se abrió, mientras no se pase a una lista. */
 	private Plano.Parcela entrada;
+	/** En la ventana del modpack, las pequeñas: la primera es gratis. */
+	private boolean pequenas;
 
 	private MenuInmobiliaria(int id, Inventory inventario, ServerPlayer j, Plano.Parcela elegida) {
 		super(id, inventario, j);
@@ -64,6 +69,7 @@ public final class MenuInmobiliaria extends Compras {
 		// Se abre por lo que puede comprar; si ya tiene la mediana, por las grandes.
 		this.pestana = elegida != null && this.mia(elegida) ? Pestana.MIAS
 			: elegida != null && elegida.tamano() == Plano.Tamano.GRANDE || elegida == null && Parcelas.siguiente(j.getUUID()) == Plano.Tamano.GRANDE ? Pestana.GRANDES : Pestana.MEDIANAS;
+		this.pequenas = elegida == null && this.conPequenas();
 		this.colocar();
 	}
 
@@ -94,7 +100,7 @@ public final class MenuInmobiliaria extends Compras {
 		Mostrador.visto(j, "inmobiliaria");
 		MenuInmobiliaria m = new MenuInmobiliaria(0, j.getInventory(), j, p);
 		String dice = frase == null ? m.saludo() : frase;
-		mostrar(j, new SimpleMenuProvider((id, inventario, q) -> new MenuInmobiliaria(id, inventario, j, p), m.titulo(dice)), dice);
+		mostrar(j, dice, (id, inventario) -> new MenuInmobiliaria(id, inventario, j, p));
 	}
 
 	private boolean mia(Plano.Parcela p) {
@@ -196,6 +202,11 @@ public final class MenuInmobiliaria extends Compras {
 		}
 		return this.compra(Compras.rotulo("Comprar", precio), precio, "¿Comprar la parcela " + p.id() + " por ¤" + Texto.numero(precio) + "?", () -> {
 			String error = Inmobiliaria.comprar(this.jugador, p, precio);
+			if (error == null && this.propia) {
+				this.pequenas = false;
+				this.ir(Pestana.MIAS, p);
+				return;
+			}
 			if (error == null) {
 				this.cerrar();
 				return;
@@ -405,6 +416,144 @@ public final class MenuInmobiliaria extends Compras {
 		return a;
 	}
 
+	// --- La ventana del modpack -------------------------------------------------------------------------------
+
+	/** La primera se reclama gratis: si aún no la tiene, es lo que viene a buscar. */
+	private boolean conPequenas() {
+		return this.propia && Parcelas.siguiente(this.jugador.getUUID()) == Plano.Tamano.PEQUENA;
+	}
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	/** Allí se pasa de una a otra sin preguntar: con cada clic llega la que tenía delante. */
+	@Override
+	protected void mirando(String clave) {
+		Plano.Parcela p = parcela(clave);
+		if (p != this.elegida) {
+			this.elegida = p;
+			this.seguro = false;
+		}
+	}
+
+	private static String clave(Plano.Parcela p) {
+		return "p" + p.id();
+	}
+
+	private static Plano.Parcela parcela(String clave) {
+		int n = clave.matches("p\\d{1,4}") ? Integer.parseInt(clave.substring(1)) : 0;
+		return n > 0 && n <= Plano.PARCELAS.size() ? Plano.PARCELAS.get(n - 1) : null;
+	}
+
+	/** Las pestañas, con las pequeñas delante para quien aún no tiene la suya. */
+	private void irA(int cual) {
+		boolean con = this.conPequenas();
+		this.pequenas = con && cual == 0;
+		this.ir(this.pequenas ? Pestana.MEDIANAS : Pestana.values()[con ? cual - 1 : cual], null);
+	}
+
+	/**
+	 * La ciudad desde el aire, con las parcelas que se pueden conseguir (cliente/InmobiliariaPropia.java): las que venden otros jugadores y las que están libres, que aquí se reclaman.
+	 * De las libres, que son muchas y se consiguen todas igual, solo viaja el número y cómo es su zona.
+	 */
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		UUID yo = this.jugador.getUUID();
+		boolean mias = this.pestana == Pestana.MIAS, con = this.conPequenas();
+		this.pequenas &= con;
+		Plano.Tamano t = this.pequenas ? Plano.Tamano.PEQUENA : this.pestana.tamano;
+		List<String> pestanas = new ArrayList<>(Stream.of(Pestana.values()).map(p -> p.nombre).toList());
+		if (con) {
+			pestanas.addFirst("Pequeñas");
+		}
+		VentanaDeMenu v = VentanaDeMenu.tienda(this.jugador, "inmobiliaria", "inmobiliaria", "Inmobiliaria", this.tono(), "amparo", frase, frase.equals(this.saludo()))
+			.pestanas(pestanas, this.pequenas ? 0 : this.pestana.ordinal() + (con ? 1 : 0), this::irA)
+			.hace("elige", () -> this.contestar(this.saludo())).hace("visita", VentanaDeMenu.cada(Plano.PARCELAS.size() + 1, n -> this.irse(q -> Comandos.visitar(q, Plano.PARCELAS.get(Math.max(n, 1) - 1)))));
+		if (this.elegida != null) {
+			v.dato("elegido", clave(this.elegida));
+		}
+		v.dato("mias", String.join("/", Parcelas.de(yo).stream().map(p -> String.valueOf(p.id())).toList()))
+			.dato("barrios", Plano.PARCELAS.stream().map(p -> String.valueOf(Zona.de(p).ordinal())).collect(Collectors.joining()));
+		Plano.Parcela antes = this.elegida;
+		boolean seguro = this.seguro;
+		for (Plano.Parcela p : mias ? Parcelas.de(yo) : this.pequenas ? List.<Plano.Parcela>of() : Inmobiliaria.enVenta(t)) {
+			this.elegida = p;
+			this.seguro = seguro && p == antes;
+			int precio = Inmobiliaria.precio(p);
+			boolean mia = this.mia(p), cambia = mia && precio > 0;
+			Orden o = mia && p.tamano() == Plano.Tamano.PEQUENA ? this.nada("Las pequeñas no se venden") : this.orden();
+			String impide = mia ? null : Inmobiliaria.impideComprar(this.jugador, p);
+			if (!mia && impide == null) {
+				impide = Inmobiliaria.limite(this.jugador, p);
+			}
+			List<Runnable> botones = new ArrayList<>(List.of(o.accion()));
+			if (cambia) {
+				botones.add(() -> this.irse(q -> Ventanas.vender(q, p, null)));
+			}
+			v.cosa(
+				clave(p), "Parcela " + p.id(), impide != null ? impide : mia ? this.vaciando(p) ? "Se está vaciando: te avisaremos al terminar." : precio > 0 ? "En venta. Recibirás ¤" + Texto.numero(Inmobiliaria.cobra(precio)) + " cuando alguien la compre." : p.tamano() == Plano.Tamano.PEQUENA ? "Es tuya. Solo se venden las medianas y las grandes." : "Es tuya. Puedes venderla a otro jugador al precio que elijas." : "Compras el terreno, sin lo que haya construido.",
+				net.minecraft.world.item.ItemStack.EMPTY,
+				VentanaDeMenu.marcas("cuesta", precio > 0 ? precio : null, "vende", mia ? null : Parcelas.nombre(Parcelas.titulo(p.id()).dueno), "mia", mia ? "" : null, "a0", tono(o) + " " + o.texto(), "a1", cambia ? "OTRO Cambiar el precio" : null),
+				botones
+			);
+		}
+		this.elegida = antes;
+		this.seguro = seguro;
+		if (mias) {
+			return v.dato("recibes", Inmobiliaria.cobra(100)).dato("vacio", "Aún no tienes parcela").dato("vacio2", con ? "Elige la primera en «Pequeñas»: es gratis." : "Elige una en las demás pestañas.");
+		}
+		Map<UUID, Boolean> activos = new HashMap<>();
+		List<String> libres = Plano.PARCELAS.stream().filter(p -> p.tamano() == t && Parcelas.libre(p)).map(p -> p.id() + "." + Vecindad.de(p, yo, activos).cual()).toList();
+		String turno = Parcelas.turno(yo, t);
+		// El que espera el segundo clic es el de una sola.
+		this.seguro = false;
+		Orden o = this.reclamar(antes, t, turno);
+		this.seguro = seguro;
+		if (seguro && antes != null && Parcelas.libre(antes)) {
+			Orden espera = this.reclamar(antes, t, turno);
+			v.dato("seguro", clave(antes)).dato("a0seguro", tono(espera) + " " + espera.texto());
+		}
+		v.dato("libres", String.join("/", libres)).dato("precio", t.precio).dato("a0", tono(o) + " " + o.texto()).dato("que", turno != null ? turno.replaceAll("&.", "") : t.precio == 0 ? "Está libre. Tu primera parcela es gratis." : "Está libre: es tuya en cuanto la reclames.")
+			.dato("vacio", "No quedan parcelas " + t.nombre + "s").dato("vacio2", "Cuando un jugador venda la suya, aparecerá aquí.")
+			.hace("libre", VentanaDeMenu.cada(Plano.PARCELAS.size() + 1, n -> {
+				this.elegida = Plano.PARCELAS.get(Math.max(n, 1) - 1);
+				this.reclamar(this.elegida, this.elegida.tamano(), Parcelas.turno(yo, this.elegida.tamano())).accion().run();
+			}));
+		return v;
+	}
+
+	/** Lo que se hace con una que está libre. */
+	private Orden reclamar(Plano.Parcela p, Plano.Tamano t, String turno) {
+		if (turno != null) {
+			return new Orden("dejar", "No puedes reclamarla", Items.BARRIER, () -> {
+				this.sonar(false);
+				this.contestar(turno.replaceAll("&.", ""));
+			});
+		}
+		Runnable hacer = () -> {
+			if (Parcelas.libre(p)) {
+				this.irse(q -> Comandos.conseguir(q, p));
+			} else {
+				this.elegida = null;
+				this.sonar(false);
+				this.contestar("Esa parcela ya no está libre.");
+			}
+		};
+		return t.precio == 0 ? new Orden("aceptar", "Reclamar gratis", Items.GRASS_BLOCK, hacer)
+			: this.compra(Compras.rotulo("Reclamar", t.precio), t.precio, p == null ? "" : "¿Reclamar la parcela " + p.id() + " por ¤" + Texto.numero(t.precio) + "?", hacer);
+	}
+
+	private static String tono(Orden o) {
+		return switch (o.dibujo()) {
+			case "aceptar" -> "ORO";
+			case "entregar" -> "VERDE";
+			case "seguro" -> "ROJO";
+			default -> "GRIS";
+		};
+	}
+
 	private static String dibujo(Plano.Tamano t) {
 		return t == Plano.Tamano.GRANDE ? "ui/calvos/figura-parcela-grande" : "ui/calvos/figura-parcela-mediana";
 	}
@@ -426,7 +575,7 @@ public final class MenuInmobiliaria extends Compras {
 
 	@Override
 	protected Runnable atras() {
-		return !this.eligiendo && this.elegida == this.entrada ? null : () -> this.ir(this.pestana, null);
+		return this.propia || !this.eligiendo && this.elegida == this.entrada ? null : () -> this.ir(this.pestana, null);
 	}
 
 	private static String clave(Zona z) {

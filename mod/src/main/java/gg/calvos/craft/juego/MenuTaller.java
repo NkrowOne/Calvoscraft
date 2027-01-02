@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,7 +21,6 @@ import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -123,8 +123,7 @@ public final class MenuTaller extends Botonera {
 			return;
 		}
 		Mostrador.visto(j, CLAVE);
-		MenuTaller m = new MenuTaller(0, j.getInventory(), j, pagina, hueco);
-		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuTaller(id, inventario, j, pagina, hueco), m.titulo(frase)), frase);
+		mostrar(j, frase, (id, inventario) -> new MenuTaller(id, inventario, j, pagina, hueco));
 	}
 
 	/** Un arma inutilizada, que es a lo que habrá venido; si no lleva, lo que tiene en la mano, y si no se puede trabajar, lo más gastado de lo que lleva encima. */
@@ -177,6 +176,129 @@ public final class MenuTaller extends Botonera {
 
 	private int vales() {
 		return Parcelas.cuenta(this.jugador.getUUID()).arreglos;
+	}
+
+	// --- La ventana del modpack ---------------------------------------------------------------------------------------
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	@Override
+	protected int tono() {
+		return Toldo.color(CLAVE);
+	}
+
+	/** El yunque con lo que se ha elegido y sus trabajos, lo que lleva encima y los encantamientos que admite (cliente/TallerPropio.java). La vitrina es una tienda como las demás. */
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		if (!Forja.vale(this.objeto())) {
+			this.hueco = NINGUNO;
+		}
+		this.visto = this.objeto().copy();
+		boolean vitrina = this.pagina == Pagina.VITRINA;
+		VentanaDeMenu v = VentanaDeMenu.tienda(this.jugador, vitrina ? "tienda" : "taller", CLAVE, "Taller", this.tono(), QUIEN, frase, frase.equals(SALUDO) || frase.equals(Vecinos.fraseTienda(this.jugador, CLAVE)))
+			.pestanas(List.of("Trabajos", "Vitrina del día"), vitrina ? 1 : 0, k -> {
+				if (k == 1) {
+					this.verVitrina();
+				} else {
+					this.ir(Pagina.TRABAJOS, SALUDO);
+				}
+			}).hace("elige", () -> {
+				this.pendiente = "";
+				this.contestar(SALUDO);
+			});
+		return vitrina ? this.enVenta(v) : this.enElYunque(v);
+	}
+
+	private VentanaDeMenu enVenta(VentanaDeMenu v) {
+		List<Forja.Pieza> l = Forja.expuestas();
+		boolean ya = Forja.vendida(this.jugador);
+		for (int k = 0; k < l.size(); k++) {
+			Forja.Pieza p = l.get(k);
+			int cual = k;
+			String precio = "¤" + Texto.numero(p.precio());
+			if (this.pendiente.equals(clave(p))) {
+				v.dato("elegido", "v" + k);
+			}
+			v.cosa(
+				"v" + k, p.nombre(), p.explicados().stream().map(e -> e.nombre() + ": " + Character.toLowerCase(e.que().charAt(0)) + e.que().substring(1)).collect(Collectors.joining(" ")), p.hacer(),
+				VentanaDeMenu.marcas("tipo", "", "cuesta", ya ? null : p.precio(), "rotulo", ya ? "GRIS Mañana" : null, "a0",
+					ya ? "GRIS Mañana habrá otras tres" : !this.paga(p.precio()) ? "GRIS " + Compras.leFaltan(this.jugador, p.precio()) : this.pendiente.equals(clave(p)) ? "VERDE " + this.confirma(precio) : "ORO " + Compras.rotulo("Comprar", p.precio())),
+				List.of(() -> {
+					this.expuesta = cual;
+					if (ya || !this.paga(p.precio()) || this.seguro(clave(p), "¿Te la envuelvo?")) {
+						this.contestar(Forja.comprar(this.jugador, p));
+					}
+				})
+			);
+		}
+		return v;
+	}
+
+	private VentanaDeMenu enElYunque(VentanaDeMenu v) {
+		ItemStack i = this.objeto();
+		Inventory inv = this.jugador.getInventory();
+		IntStream.rangeClosed(0, Inventory.SLOT_OFFHAND).filter(n -> Forja.vale(inv.getItem(n))).forEach(n -> {
+			ItemStack q = inv.getItem(n);
+			v.cosa("h" + n, Toldo.nombre(this.jugador, q), null, q, VentanaDeMenu.marcas("lleva", "", "puesto", n >= Inventory.INVENTORY_SIZE && n < Inventory.SLOT_OFFHAND ? "" : null, "estado", estado(q)), List.of(() -> this.elegir(n)));
+		});
+		int equipo = Forja.equipo(this.jugador);
+		String suma = "¤" + Texto.numero(equipo);
+		v.dato("equipo", equipo == 0 ? "GRIS Tu equipo está como nuevo" : this.pendiente.equals(clave(equipo)) ? "VERDE " + this.confirma(suma) : (this.paga(equipo) ? "OTRO " : "GRIS ") + Compras.rotulo("Reparar todo el equipo", equipo)).hace("equipo", () -> {
+			int ahora = Forja.equipo(this.jugador);
+			if (ahora < Compras.CARO || this.seguro(clave(ahora), "¿Reparo todo lo que llevas puesto y a mano?")) {
+				this.contestar(Forja.repararEquipo(this.jugador));
+			}
+		});
+		if (i.isEmpty()) {
+			return v.dato("vacio", "No llevas nada que arreglar").dato("vacio2", "Trae un arma, una herramienta o una armadura.");
+		}
+		int cuesta = Forja.arreglo(i);
+		List<ItemStack> sale = Forja.desguace(i);
+		boolean espera = this.pendiente.equals(DESGUACE);
+		v.dato("sobre", "h" + this.hueco)
+			.dato("a0", cuesta == 0 ? "GRIS No necesita " + (Propio.noSeRompe(i) ? "mantenimiento" : "reparación") : this.vales() == 0 && !this.paga(cuesta) ? "GRIS " + Compras.leFaltan(this.jugador, cuesta) : "ORO " + this.reparar(cuesta))
+			.dato("grabar", (this.paga(Forja.GRABADO) || i.has(DataComponents.CUSTOM_NAME) ? "OTRO " : "GRIS ") + Compras.rotulo("Grabar nombre", Forja.GRABADO))
+			.dato("desguazar", sale.isEmpty() ? "GRIS No se desguaza" : espera ? "VERDE " + breve(this.confirma()) : "ROJO Desguazar")
+			.hace("reparar", () -> this.hacer(q -> this.contestar(Forja.reparar(this.jugador, q))))
+			.hace("grabar", () -> this.hacer(q -> this.preguntarNombre()))
+			.hace("desguazar", () -> {
+				if (!sale.isEmpty()) {
+					this.hacer(q -> this.desguazar());
+				}
+			});
+		if (this.vales() > 0 && cuesta > 0) {
+			v.dato("vales", this.vales() == 1 ? "Te queda 1 reparación gratis" : "Te quedan " + this.vales() + " reparaciones gratis");
+		}
+		List<Forja.Mejora> l = Forja.mejoras(i);
+		for (int n = 0; n < l.size(); n++) {
+			Forja.Mejora m = l.get(n);
+			int precio = m.precio();
+			if (this.elegida.startsWith("mejora " + m.nombre())) { // Tras mejorarlo sigue siendo el elegido, ya con el nivel siguiente.
+				v.dato("elegido", "m" + n);
+			}
+			v.cosa(
+				"m" + n, m.siguiente(), m.que(), ItemStack.EMPTY,
+				VentanaDeMenu.marcas("ahora", m.ahora(), "maximo", m.maximo(), "cuesta", precio > 0 ? precio : null, "a0",
+					precio == 0 ? "GRIS Está al máximo" : !this.paga(precio) ? "GRIS " + Compras.leFaltan(this.jugador, precio) : this.pendiente.equals(clave(m)) ? "VERDE " + this.confirma("¤" + Texto.numero(precio)) : "ORO " + Compras.rotulo(m.ahora() == 0 ? "Añadir" : "Mejorar", precio)),
+				List.of(() -> {
+					this.elegida = clave(m);
+					if (precio < Compras.CARO && precio > 0) {
+						this.pendiente = clave(m);
+					}
+					this.subir(m);
+				})
+			);
+		}
+		return v;
+	}
+
+	/** En una palabra o dos, lo gastado que está. */
+	private static String estado(ItemStack i) {
+		int queda = i.getMaxDamage() - i.getDamageValue();
+		return Propio.rota(i) ? "Inutilizado" : !i.isDamaged() ? "Como nuevo" : queda * 4 >= i.getMaxDamage() * 3 ? "Poco gastado" : queda * 4 > i.getMaxDamage() ? "Gastado" : "Muy gastado";
 	}
 
 	// --- Los botones --------------------------------------------------------------------------------------------------
@@ -599,8 +721,7 @@ public final class MenuTaller extends Botonera {
 			boolean rota = Propio.rota(i);
 			int queda = rota ? 0 : i.getMaxDamage() - i.getDamageValue();
 			// El nombre lo traduce cada cliente: aquí va cómo está, y el objeto lleva el suyo al pasar por encima.
-			String estado = rota ? "Inutilizado" : !i.isDamaged() ? "Como nuevo" : queda * 4 >= i.getMaxDamage() * 3 ? "Poco gastado" : queda * 4 > i.getMaxDamage() ? "Gastado" : "Muy gastado";
-			t.append(LAMINA.centrar("taller_uso", 6.2, IZQUIERDA, estado, rota ? ROTO : CLARO)).append(LAMINA.centrar("taller_uso", 6.2, DERECHA, Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage()), CLARO))
+			t.append(LAMINA.centrar("taller_uso", 6.2, IZQUIERDA, estado(i), rota ? ROTO : CLARO)).append(LAMINA.centrar("taller_uso", 6.2, DERECHA, Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage()), CLARO))
 				.append(arte(d.getAsJsonArray("barra"), rota ? 0 : Math.clamp(Math.round(20F * queda / i.getMaxDamage()), 1, 20)));
 		}
 		for (int k = 0; k < PUESTO.length && !solo; k++) {

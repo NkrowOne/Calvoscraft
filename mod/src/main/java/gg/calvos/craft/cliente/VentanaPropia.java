@@ -227,8 +227,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private static ItemStack catalejo;
 	/** Cuándo se vio una por última vez: de una a otra se pasa sin fundido, que parpadearía. */
 	private static long ultima;
-	/** Lo que se espera a la ventana siguiente, en milisegundos. A lo de un menú con objetos el servidor contesta siempre, aunque sea para cerrarlo. */
-	private static final int ESPERA = 250, CONTESTA = 4000;
+	/** Lo que se espera a la ventana siguiente, en milisegundos. A lo de un menú con objetos el servidor contesta siempre, aunque sea para cerrarlo. Si lo que llega es un mensaje del chat, ya no hay más que esperar: la ventana, si la hubiera, vendría con él. */
+	private static final int ESPERA = 700, CONTESTA = 4000, DICHO = 120;
 
 	private final MultiActionDialog datos;
 	private final Map<String, String> marcas;
@@ -249,6 +249,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private final boolean seguida = Minecraft.getInstance().gui.screen() != null;
 	/** Cuándo se ha pedido algo al servidor, o 0. */
 	private long pedido;
+	/** Se está pidiendo ahora mismo: el juego vuelve a poner esta pantalla, y eso no es volver a ella. */
+	private boolean pidiendo;
 	private int paciencia = ESPERA;
 	private long antes = abierta;
 	private float paso;
@@ -279,7 +281,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		VitrinaPropia v = null;
 		try {
 			v = VitrinaPropia.de(this, this.marcas);
-		} catch (RuntimeException e) { // Con un dato que no se entiende, la ventana de siempre.
+		} catch (RuntimeException | LinkageError e) { // Con un dato que no se entiende, la ventana de siempre.
 			CalvosCraft.LOG.error("No se ha podido preparar la ventana «{}»", plano(datos.common().title()), e);
 		}
 		this.vitrina = v;
@@ -369,7 +371,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		boolean espera = despues == DialogAction.CLOSE && que.isPresent() && (que.get() instanceof ClickEvent.RunCommand || que.get() instanceof ClickEvent.Custom);
 		this.pedido = espera ? Util.getMillis() : 0;
 		this.paciencia = this.marcas.containsKey("menu") ? CONTESTA : ESPERA;
+		this.pidiendo = espera;
 		super.runAction(que, espera ? DialogAction.NONE : despues);
+		this.pidiendo = false;
 	}
 
 	/** Escape la cierra, aunque su botón sea el de volver. Si su botón hace otra cosa, como decir que no, también la hace. */
@@ -391,7 +395,16 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	@Override
 	public void added() {
 		super.added();
-		this.pedido = 0;
+		if (!this.pidiendo) {
+			this.pedido = 0;
+		}
+	}
+
+	/** Ha llegado un mensaje al chat: si era la respuesta a un botón de esta, no va a abrirse nada más. */
+	static void hanDicho() {
+		if (Minecraft.getInstance().gui.screen() instanceof VentanaPropia v && v.pedido != 0 && v.paciencia == ESPERA) {
+			v.paciencia = (int) Math.min(ESPERA, Util.getMillis() - v.pedido + DICHO);
+		}
 	}
 
 	private void cerrar() {
@@ -440,7 +453,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
-		if (this.vitrina != null && this.vitrina.arrastrar((float) dx / this.unidad)) {
+		if (this.vitrina != null && this.vitrina.arrastrar((float) dx / this.unidad, (float) dy / this.unidad)) {
 			return true;
 		}
 		if (this.escribe != null) {
@@ -518,6 +531,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double dx, double dy) {
+		this.ratonX = (float) x / this.unidad; // Puede haberse movido desde el último fotograma.
+		this.ratonY = (float) y / this.unidad;
 		if (this.vitrina != null && this.vitrina.rueda((float) dy)) {
 			return true;
 		}
@@ -565,7 +580,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			b.sobre += ((encima || b.isFocused() ? 1 : 0) - b.sobre) * this.paso;
 			b.hundido += ((this.pulsado == b && encima ? 1 : 0) - b.hundido) * Math.min(1, this.paso * 2);
 			if (this.vitrina != null && this.vitrina.elegida != null) {
-				float e = b == this.vitrina.elegida ? 1 : 0;
+				float e = this.vitrina.es(b) ? 1 : 0;
 				b.elegido = b.elegido < 0 ? e : b.elegido + (e - b.elegido) * this.paso;
 			}
 			if (encima) {
@@ -637,7 +652,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			float[] q;
 			try {
 				q = this.perfil != null ? this.perfil.pintar(p, this.salida) : this.vitrina != null ? this.vitrina.pintar(p, this.salida) : this.pasaporte.pintar(p, this.salida);
-			} catch (RuntimeException e) { // Un dato que no se entiende quita la ventana, no cierra el juego.
+			} catch (RuntimeException | LinkageError e) { // Un dato que no se entiende quita la ventana, no cierra el juego.
 				CalvosCraft.LOG.error("No se ha podido dibujar la ventana «{}»", plano(this.getTitle()), e);
 				this.minecraft.execute(this::onClose);
 				return;

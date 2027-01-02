@@ -130,6 +130,11 @@ abstract class VitrinaPropia {
 		return this.cogido;
 	}
 
+	/** Lo que se ha movido el ratón con algo cogido. */
+	boolean arrastrar(float dx, float dy) {
+		return this.arrastrar(dx);
+	}
+
 	void soltar() {
 		this.cogido = false;
 	}
@@ -155,9 +160,14 @@ abstract class VitrinaPropia {
 		return l.stream().filter(b -> b.isMouseOver(this.ventana.ratonX * this.ventana.medida(), this.ventana.ratonY * this.ventana.medida())).findFirst().orElse(null);
 	}
 
+	/** Si es la elegida o, donde se eligen dos cosas, una de ellas. */
+	boolean es(Boton b) {
+		return b == this.elegida;
+	}
+
 	/** Lo que sobresale una entre las demás: 1, la elegida. De una a otra pasa poco a poco. */
 	final float destaca(Boton b) {
-		return b.elegido < 0 ? b == this.elegida ? 1 : 0 : b.elegido;
+		return b.elegido < 0 ? this.es(b) ? 1 : 0 : b.elegido;
 	}
 
 	/** Lo que crece por cada lado la tarjeta elegida. */
@@ -186,6 +196,15 @@ abstract class VitrinaPropia {
 		p.caja(x, y, w, h, radio, ARGB.srgbLerp(e, arriba, ARGB.srgbLerp(.16F, luz, 0xFFFFFFFF)), ARGB.srgbLerp(e, abajo, ARGB.srgbLerp(.34F, luz, 0xFF0A1026)), false);
 		p.caja(x + radio, y + 1, w - 2 * radio, 1, 0, ARGB.srgbLerp(e, 0x30FFFFFF, 0xA0FFFFFF));
 		p.borde(x, y, w, h, radio, 1, ARGB.srgbLerp(e, filo, ARGB.srgbLerp(.42F, luz, 0xFFFFFFFF)));
+	}
+
+	/** El nombre de lo que se mira: con la letra grande; si no cabe, con la siguiente, y si tampoco, se desliza. */
+	final void grande(Pintor p, String t, float x, float base, float w) {
+		if (p.mide("gruesa_18", t) * .88F <= w) {
+			p.desde("gruesa_18", t, x, base, w, VentanaPropia.BLANCO);
+		} else {
+			Parrafo.enLinea(p, "gruesa_15", t, x, base - 1, w, VentanaPropia.BLANCO, this.ventana.lleva());
+		}
 	}
 
 	final void cabecera(Pintor p, String figura, String titulo, float x, float y, float w, List<Boton> l, Boton salida) {

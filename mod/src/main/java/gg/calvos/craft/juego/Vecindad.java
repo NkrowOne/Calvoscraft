@@ -4,20 +4,27 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Plano;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.world.level.storage.LevelResource;
 
 /** Cómo es la zona de una parcela: cuántas de las que tiene cerca están ocupadas y cuántos de esos vecinos siguen jugando. */
-record Vecindad(int cerca, int ocupadas, int vecinos, int activos) {
+public record Vecindad(int cerca, int ocupadas, int vecinos, int activos) {
 	/** Los bloques entre dos parcelas para que sean vecinas: con estos, cada una tiene de 2 a 11. */
 	private static final int ALCANCE = 40;
 	private static final long SEMANA = 7L * 24 * 60 * 60 * 1000;
 
 	/** @param quien el que mira: él no es su propio vecino */
 	static Vecindad de(Plano.Parcela p, UUID quien) {
+		return de(p, quien, new HashMap<>());
+	}
+
+	/** @param activos quién sigue jugando: se apunta aquí, para no mirarlo otra vez si se pregunta por muchas parcelas a la vez */
+	static Vecindad de(Plano.Parcela p, UUID quien, Map<UUID, Boolean> activos) {
 		List<Plano.Parcela> cerca = Plano.PARCELAS.stream().filter(o -> o != p && distancia(o, p) <= ALCANCE).toList();
 		Set<UUID> vecinos = new HashSet<>();
 		int ocupadas = 0;
@@ -29,7 +36,7 @@ record Vecindad(int cerca, int ocupadas, int vecinos, int activos) {
 			}
 		}
 		vecinos.remove(quien);
-		return new Vecindad(cerca.size(), ocupadas, vecinos.size(), (int) vecinos.stream().filter(Vecindad::activo).count());
+		return new Vecindad(cerca.size(), ocupadas, vecinos.size(), (int) vecinos.stream().filter(v -> activos.computeIfAbsent(v, Vecindad::activo)).count());
 	}
 
 	private static int distancia(Plano.Parcela a, Plano.Parcela b) {
@@ -47,13 +54,24 @@ record Vecindad(int cerca, int ocupadas, int vecinos, int activos) {
 		}
 	}
 
+	private static final List<String> ZONAS = List.of("Sin vecinos", "Tranquila", "Habitada", "Muy transitada");
+
 	/** Muy transitada, con tres vecinos o más que sigan jugando, al menos uno por cada dos parcelas de alrededor. */
+	int cual() {
+		return this.vecinos == 0 ? 0 : this.activos >= 3 && this.activos * 2 >= this.cerca ? 3 : this.activos * 5 >= this.cerca ? 2 : 1;
+	}
+
 	String zona() {
-		return this.vecinos == 0 ? "Sin vecinos" : this.activos >= 3 && this.activos * 2 >= this.cerca ? "Muy transitada" : this.activos * 5 >= this.cerca ? "Habitada" : "Tranquila";
+		return ZONAS.get(this.cual());
 	}
 
 	String frase() {
-		return this.vecinos == 0 ? "Aún no tiene vecinos" : "Zona " + this.zona().toLowerCase(java.util.Locale.ROOT);
+		return frase(this.cual());
+	}
+
+	/** @param cual el de {@link #cual}: también lo escribe el juego de quien mira (cliente/InmobiliariaPropia.java) */
+	public static String frase(int cual) {
+		return cual == 0 ? "Aún no tiene vecinos" : "Zona " + ZONAS.get(cual).toLowerCase(java.util.Locale.ROOT);
 	}
 
 	String detalle() {
@@ -63,7 +81,7 @@ record Vecindad(int cerca, int ocupadas, int vecinos, int activos) {
 	}
 
 	/** De la entrada de la parcela a la plaza. */
-	static int plaza(Plano.Parcela p) {
+	public static int plaza(Plano.Parcela p) {
 		return (int) Math.sqrt(p.umbral().distSqr(Plano.SPAWN));
 	}
 }

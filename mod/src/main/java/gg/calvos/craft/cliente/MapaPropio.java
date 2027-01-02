@@ -185,6 +185,7 @@ public final class MapaPropio {
 		};
 		Tarjetas.aparte = MapaPropio::puesto;
 		ClientReceiveMessageEvents.GAME.register((texto, sobreLaBarra) -> {
+			VentanaPropia.hanDicho();
 			if (actual != null && puesto(Minecraft.getInstance().gui.screen())) {
 				actual.responder(texto);
 			}

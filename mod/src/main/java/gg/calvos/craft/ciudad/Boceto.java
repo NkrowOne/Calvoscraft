@@ -142,6 +142,31 @@ public final class Boceto {
 		}
 	}
 
+	/** La ciudad de esta versión, para dibujarla en un plano (cliente/DesdeElAire.java). No cambia con lo que guarde el mundo, y lo que este juego no conozca queda en null. */
+	public static final class Copia {
+		private final Dibujo dibujo = new Dibujo(archivo(), false);
+
+		/** Cada bloque distinto, una sola vez. */
+		public BlockState[] paleta() {
+			return this.dibujo.paleta;
+		}
+
+		/** La altura más baja. */
+		public int base() {
+			return this.dibujo.base;
+		}
+
+		/** Cuántas alturas hay. */
+		public int alto() {
+			return this.dibujo.alto;
+		}
+
+		/** Los bloques de un chunk, por su sitio en la paleta: primero la altura, después z y después x. */
+		public short[] chunk(int cx, int cz) {
+			return this.dibujo.chunk(cx, cz).celdas;
+		}
+	}
+
 	private Boceto() {
 	}
 

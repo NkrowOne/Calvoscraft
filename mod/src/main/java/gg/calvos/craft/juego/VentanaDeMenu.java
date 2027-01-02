@@ -69,7 +69,12 @@ final class VentanaDeMenu {
 
 	/** Una tienda (cliente/TiendaPropia.java). @param quien quien atiende. @param dice lo que se lee arriba. @param saluda si solo es su saludo, y no lo que contesta a algo */
 	static VentanaDeMenu tienda(ServerPlayer j, String cual, String nombre, int color, String quien, String dice, boolean saluda) {
-		return new VentanaDeMenu(j, "tienda", cual, nombre).dato("color", color).dato("quien", quien).dato("monedas", Parcelas.cuenta(j.getUUID()).monedas).dato(saluda ? "saluda" : "dice", dice);
+		return tienda(j, "tienda", cual, nombre, color, quien, dice, saluda);
+	}
+
+	/** Una que se dibuja de otra manera, aunque con el mismo toldo. @param como su nombre en cliente/MenuPropio.java */
+	static VentanaDeMenu tienda(ServerPlayer j, String como, String cual, String nombre, int color, String quien, String dice, boolean saluda) {
+		return new VentanaDeMenu(j, como, cual, nombre).dato("color", color).dato("quien", quien).dato("monedas", Parcelas.cuenta(j.getUUID()).monedas).dato(saluda ? "saluda" : "dice", dice);
 	}
 
 	VentanaDeMenu pestanas(List<String> l, int cual, IntConsumer ir) {

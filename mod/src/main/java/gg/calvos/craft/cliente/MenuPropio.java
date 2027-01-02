@@ -56,6 +56,8 @@ abstract class MenuPropio extends VitrinaPropia {
 		return switch (marcas.get("menu")) {
 			case "tumba" -> new TumbaPropia(v, marcas);
 			case "tienda" -> new TiendaPropia(v, marcas);
+			case "inmobiliaria" -> new InmobiliariaPropia(v, marcas);
+			case "taller" -> new TallerPropio(v, marcas);
 			case "misiones" -> new MisionesPropias(v, marcas);
 			case "mision" -> new MisionPropia(v, marcas);
 			case "semana" -> new SemanaPropia(v, marcas);
@@ -268,7 +270,7 @@ abstract class MenuPropio extends VitrinaPropia {
 	private final Map<Boton, AvatarRenderState> vestidos = new IdentityHashMap<>();
 
 	/** Dónde se lleva puesto, o null si no es ropa ni armadura. */
-	private static EquipmentSlot seViste(ItemStack i) {
+	static EquipmentSlot seViste(ItemStack i) {
 		Equippable e = i.get(DataComponents.EQUIPPABLE);
 		return e == null || e.assetId().isEmpty() || e.slot().getType() != EquipmentSlot.Type.HUMANOID_ARMOR ? null : e.slot();
 	}

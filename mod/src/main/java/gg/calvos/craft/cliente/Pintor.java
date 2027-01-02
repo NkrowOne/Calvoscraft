@@ -572,6 +572,15 @@ final class Pintor {
 		this.g.pose().popMatrix();
 	}
 
+	/** Una imagen hecha al vuelo, entera. @param escala lo que mide cada uno de sus puntos */
+	void lamina(Identifier cual, float x, float y, int w, int h, float escala, int color) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x), this.encajar(y));
+		this.g.pose().scale(escala);
+		this.g.blit(RenderPipelines.GUI_TEXTURED, cual, 0, 0, 0, 0, w, h, w, h, this.color(color));
+		this.g.pose().popMatrix();
+	}
+
 	/** Un icono de las ventanas (herramientas/generar_ventanas.py), centrado en ese punto. */
 	void icono(String cual, float x, float y, int lado, int color) {
 		this.g.pose().pushMatrix();
