@@ -16,6 +16,9 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Los gráficos propios, que reparte Polymer. Aparte para que el mod arranque también sin él. */
 public final class PaqueteRecursos {
+	/** Se pregunta por cada figura y cada jugador: la lista de mods no cambia con el servidor en marcha. */
+	private static final boolean HAY = FabricLoader.getInstance().isModLoaded("polymer-resource-pack");
+
 	private PaqueteRecursos() {
 	}
 
@@ -62,12 +65,12 @@ public final class PaqueteRecursos {
 
 	/** Si este jugador los ha cargado. Los de Bedrock no los ven nunca. */
 	public static boolean tiene(ServerPlayer j) {
-		return FabricLoader.getInstance().isModLoaded("polymer-resource-pack") && Polymer.tiene(j);
+		return HAY && Polymer.tiene(j);
 	}
 
 	/** Lo mismo, cuando se está preparando algo para enviárselo. */
 	public static boolean tiene(PacketContext quien) {
-		return FabricLoader.getInstance().isModLoaded("polymer-resource-pack") && Polymer.tiene(quien);
+		return HAY && Polymer.tiene(quien);
 	}
 
 	private static final class Polymer {

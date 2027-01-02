@@ -47,7 +47,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.Vec3;
 
 /** Una partida de uno de los Juegos del Calvo: sus reglas. De llevar y traer a los jugadores se encarga {@link Juegos}. */
@@ -203,6 +202,8 @@ abstract class Partida {
 	/** Lo que se lee encima de la barra de objetos, y hasta cuándo. */
 	private String aviso = "";
 	private int avisoHasta;
+	/** La rebanada del entorno que se está colocando y la siguiente, que se va leyendo. */
+	private PocoAPoco rebanada, despues;
 
 	Partida(Tipo tipo, ServerLevel nivel) {
 		this.tipo = tipo;
@@ -236,25 +237,30 @@ abstract class Partida {
 		return this.datos.has("entorno") ? this.datos.getAsJsonArray("entorno").size() / 2 : 3;
 	}
 
-	/** Coloca una rebanada de lo que rodea al escenario, donde no llega nadie. Solo hace falta una vez desde que arranca el servidor. @return si ha colocado alguna */
+	/** Coloca otro poco de lo que rodea al escenario, donde no llega nadie. Solo hace falta una vez desde que arranca el servidor. @return si queda algo por colocar */
 	boolean rodear() {
 		int n = RODEADOS.getOrDefault(this.tipo.sitio(), 0);
 		if (!this.datos.has("entorno") || n >= this.datos.getAsJsonArray("entorno").size()) {
 			return false;
 		}
-		if (this.nivel.getServer().getTickCount() % 4 != 0) {
-			return true; // despacio: cada rebanada son unos doce mil bloques
-		}
-		var e = this.datos.getAsJsonArray("entorno").get(n).getAsJsonArray();
-		var esquina = new BlockPos(this.cx + e.get(0).getAsInt(), ALTURA + e.get(1).getAsInt(), e.get(2).getAsInt());
-		var plantillas = this.nivel.getServer().getStructureTemplateManager();
-		var cual = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "juegos/entorno/" + n);
-		plantillas.get(cual).orElseThrow().placeInWorld(this.nivel, esquina, esquina, new StructurePlaceSettings().setKnownShape(true), this.nivel.getRandom(), Block.UPDATE_CLIENTS);
-		plantillas.remove(cual);
 		int total = this.datos.getAsJsonArray("entorno").size(), ancho = 16;
-		this.rodeada(this.cx + (n - total / 2) * ancho, ancho);
-		RODEADOS.put(this.tipo.sitio(), n + 1);
+		if (this.rebanada == null) {
+			this.rebanada = this.despues != null ? this.despues : this.rebanadaDe(n);
+			this.despues = n + 1 < total ? this.rebanadaDe(n + 1) : null;
+		}
+		// Cada rebanada son unos doce mil bloques: se reparte entre varios tics.
+		if (this.rebanada.leida() && this.rebanada.pone(null)) {
+			this.nivel.getServer().getStructureTemplateManager().remove(this.rebanada.cual);
+			this.rebanada = null;
+			this.rodeada(this.cx + (n - total / 2) * ancho, ancho);
+			RODEADOS.put(this.tipo.sitio(), n + 1);
+		}
 		return true;
+	}
+
+	private PocoAPoco rebanadaDe(int n) {
+		var e = this.datos.getAsJsonArray("entorno").get(n).getAsJsonArray();
+		return new PocoAPoco(this.nivel, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "juegos/entorno/" + n), new BlockPos(this.cx + e.get(0).getAsInt(), ALTURA + e.get(1).getAsInt(), e.get(2).getAsInt()));
 	}
 
 	/** Ya está puesta esa rebanada del entorno. */
