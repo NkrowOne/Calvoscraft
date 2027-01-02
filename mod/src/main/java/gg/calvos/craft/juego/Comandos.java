@@ -275,6 +275,9 @@ public final class Comandos {
 				.then(literal("megaloot").executes(c -> desdeCasa(c, (j, x) -> Megaloot.jugar(j))))
 				.then(literal("veta").executes(c -> desdeCasa(c, (j, x) -> Veta.jugar(j))))
 				.then(literal("caida").executes(c -> desdeCasa(c, (j, x) -> Caida.jugar(j))))
+				.then(literal("cohete").executes(c -> desdeCasa(c, (j, x) -> Cohete.jugar(j))))
+				.then(literal("torre").executes(c -> desdeCasa(c, (j, x) -> Torre.jugar(j))))
+				.then(literal("garra").executes(c -> desdeCasa(c, (j, x) -> Garra.jugar(j))))
 		);
 		// El nombre de antes.
 		d.register(

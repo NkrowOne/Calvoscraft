@@ -84,7 +84,7 @@ def placa(ruta, t, w, h, alto, filo, fotos=None, H=None):
     e.pon(c(1.8, 0.6, 1.4), "granate")
     e.tallar(dict(oro=ORO, granate=GRANATE))
     vista(e)
-    l, im = e.elementos((0, H / 2, 0))
+    l, im = e.elementos((0, H / 2, 0), justo=True)
     l.append(lamina(-1.3, -21.6, 2, 21.6, H - 2, "r", (0, H / 2, 0)))
     guardar(ruta, l, {"t": im, "r": dorado(t, w, h, alto, filo)})
     if fotos:
@@ -223,7 +223,7 @@ def dado(c, lado, gira, caras):
     e.tallar(dict(hueso=HUESO, punto=dict(c=(40, 30, 34), brillo=0.3), rojo=dict(c=(190, 34, 40), brillo=0.5)))
     escultor.SOL = sol
     e.aligerar([c + giro(y=gira).T @ np.array((r * math.sin(a), h, -r * math.cos(a))) for r in (50, 90, 200) for h in (12, 30, 80) for a in np.radians(range(-105, 106, 30))])
-    l, im = e.elementos(EJE)
+    l, im = e.elementos(EJE, justo=True)
     centro = [round(v + 8 - q, 3) for v, q in zip(c, EJE)]
     return [{**q, "rotation": {"axis": "y", "angle": gira, "origin": centro}} for q in l], im
 
@@ -244,6 +244,57 @@ def dados(fotos=None):
     guardar("casino/dados", l, dibujos)
 
 
+def vagoneta(fotos=None):
+    """Una vagoneta de mina hecha maceta, entre las dos La Veta: una azalea en flor, helechos y mineral a la vista."""
+    e = Escultura(((-13, 0, -11), (13, 38, 11)), 0.5)
+    b, y = lambda x0, y0, z0, x1, y1, z1, r=0: e.bloque(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), r), e.p[..., 1]
+    azar = np.random.default_rng(8)
+    # La vía, sobre grava, y la caja, con sus cantos de hierro y sus ruedas.
+    e.pon(b(-12.6, 0, -10, 12.6, 1, 10, 0.4), "grava")
+    for u in (-9, -3, 3, 9):
+        e.pon(b(u - 1.2, 0.6, -9, u + 1.2, 1.8, 9), "madera")
+    for w in (-6, 6):
+        e.pon(b(-12.6, 1.6, w - 0.5, 12.6, 2.8, w + 0.5), "hierro")
+    e.pon(b(-10.6, 4.4, -7.4, 10.6, 14, 7.4), "chapa")
+    e.quita(b(-9.4, 6, -6.2, 9.4, 20, 6.2))
+    for h in (5, 13.4):
+        e.pon(np.maximum(b(-11.4, h - 0.9, -8.2, 11.4, h + 0.9, 8.2), -b(-9.4, 0, -6.2, 9.4, 20, 6.2)), "hierro")
+    for u in (-6.6, 6.6):
+        e.pon(b(u - 0.9, 5, -8.2, u + 0.9, 13, -7), "hierro")
+        for w in (-7, 7):
+            e.pon(e.disco((u, 4.2, w), 2.5, 0.9, 0.2, giro(x=90)), "rueda")
+            e.pon(e.disco((u, 4.2, w * 1.14), 0.9, 0.5, 0, giro(x=90)), "oro")
+    # La tierra con musgo y, en el borde, las menas.
+    e.pon(np.maximum(e.bola((0, 11, 0), (10, 4.4, 7)), b(-9.4, 6, -6.2, 9.4, 20, 6.2)), "musgo")
+    for n in range(20):
+        u, w = (-1) ** n * azar.uniform(3.4, 8.6), azar.uniform(-6, 1)
+        e.pon(e.bloque((u, 14 + azar.uniform(0, 1.3), w), azar.uniform(0.9, 1.8, 3), 0, giro(*azar.uniform(0, 90, 3))), ("diamante", "esmeralda", "pepita", "diamante", "piedra")[n % 5])
+    # La azalea: el tronco, que se abre en dos, y la copa, con sus flores.
+    e.pon(e.tubo([(0.5, 12, 1), (-0.6, 17, 1), (-2.6, 22, 0.6)], [1.5, 1.2, 0.9]), "tronco")
+    e.pon(e.tubo([(-0.4, 16.4, 1), (2, 19.6, 0.6), (4, 23, 0.4)], [1.1, 0.9, 0.7]), "tronco")
+    copa = ((0, 28, 0.6, 7.4, 6, 6.6), (-5.4, 25, -0.6, 5, 4.2, 5), (5.6, 25.8, 0, 5, 4.4, 5), (1, 32, 0.6, 5, 3.8, 4.8))
+    hojas = np.minimum.reduce([e.bola(q[:3], q[3:]) for q in copa])
+    e.pon(hojas + 0.9 * np.sin(e.p[..., 0] * 1.9) * np.sin(y * 2.1) * np.sin(e.p[..., 2] * 1.7), "hoja")
+    for n in range(26):
+        q = copa[n % 4]
+        g, h = math.radians(azar.uniform(-100, 100)), azar.uniform(-0.5, 0.9)
+        k = math.sqrt(1 - h * h)
+        e.pon(e.bola((q[0] + q[3] * k * math.sin(g), q[1] + q[4] * h, q[2] - q[5] * k * math.cos(g)), 1.15), "flor")
+    # Los helechos que cuelgan por delante y por los lados.
+    for u, w, g in ((-9.6, -6, -38), (-3.2, -7.4, -8), (2.6, -7.4, 10), (9.8, -5.4, 42)):
+        for v in (-16, 0, 16):
+            a = math.radians(g + v)
+            e.pon(e.tubo([(u, 13.6, w), (u + 1.6 * math.sin(a), 15, w - 1.6 * math.cos(a)), (u + 3 * math.sin(a), 11.8 - abs(v) * 0.05, w - 2.4 * math.cos(a))], [0.55, 0.7, 0.4]), "helecho")
+    from esculpir_tragaperras import _grano, bloque
+    e.tallar(dict(grava=bloque(_grano(41, (112, 108, 108), 0.24)), madera=bloque(_grano(42, (98, 68, 42), 0.18)), hierro=dict(c=(92, 96, 106), brillo=0.5, metal=0.6), chapa=bloque(_grano(43, (132, 136, 146), 0.14)), rueda=dict(c=(58, 60, 68), brillo=0.4, metal=0.5), oro=ORO,
+                  musgo=bloque(_grano(44, (92, 142, 62), 0.22)), diamante=dict(c=(74, 214, 226), brillo=0.9), esmeralda=dict(c=(44, 214, 110), brillo=0.9), pepita=dict(c=(250, 196, 66), brillo=0.8), piedra=bloque(_grano(45, (108, 110, 120), 0.18)),
+                  tronco=bloque(_grano(46, (108, 84, 58), 0.2)), hoja=bloque(_grano(47, (96, 138, 52), 0.34)), flor=bloque(_grano(48, (226, 122, 212), 0.2)), helecho=bloque(_grano(49, (74, 148, 70), 0.24))))
+    vista(e)
+    e.HUECOS = 200
+    l, im = e.elementos(EJE, justo=True)
+    guardar("casino/vagoneta", l, {"t": im})
+
+
 def cordon(fotos=None):
     """Tres postes dorados y el cordón de terciopelo que los une. Se ve por los dos lados."""
     e = Escultura(((-24, 0, -4), (24, 18, 4)), 0.5)
@@ -255,7 +306,7 @@ def cordon(fotos=None):
         e.pon(e.tubo([(x + 0.8, 13.6, 0), (x + 5.5, 9.4, 0), (x + 10.5, 8, 0), (x + 15.5, 9.4, 0), (x + 20.2, 13.6, 0)], [0.9, 1.1, 1.2, 1.1, 0.9]), "terciopelo")
     e.tallar(dict(oro=ORO, terciopelo=dict(c=(150, 22, 34), brillo=0.15, fino=26)))
     e.aligerar([(r * math.sin(a), h, -r * math.cos(a)) for r in (40, 120) for h in (14, 40) for a in np.radians(range(0, 360, 30))])
-    l, im = e.elementos((0, 24, 0))
+    l, im = e.elementos((0, 24, 0), justo=True)
     guardar("casino/cordon", l, {"t": im})
     if fotos:
         e.foto(20, 8, 12).save(f"{fotos}/cordon.png")
@@ -295,7 +346,7 @@ def gran_premio(fotos=None):
     e.pon(b(-20, 18.9, -3, 20, 19.8, -0.4, 0.3), "oro")
     e.tallar(dict(oro=ORO, granate=GRANATE, nogal=dict(c=(38, 18, 22), brillo=0.1), sombra=dict(c=(92, 16, 26), brillo=0.25), hoja=dict(c=(222, 172, 74), brillo=0.6, metal=1), rubi=dict(c=(222, 36, 52), brillo=0.9), zafiro=dict(c=(48, 104, 214), brillo=0.9)))
     vista(e)
-    l, im = e.elementos(EJE)
+    l, im = e.elementos(EJE, justo=True)
     l.append(lamina(-3.15, -19, 12, 19, 18.8, "r", EJE))
     guardar("casino/gran_premio", l, {"t": im, "r": dorado("GRAN PREMIO", 224, 40, 34, 2.4)})
     if fotos:
@@ -342,7 +393,7 @@ def botellas(fotos=None):
     e.d = np.maximum(e.d, 0 - e.p[..., 1])
     e.tallar({**{k: dict(c=c, brillo=0.8) for k, c in VIDRIO.items()}, "tapon": ORO, "etiqueta": dict(c=(240, 226, 192), brillo=0.1)})
     vista(e, lejos=(40, 90), alto=(4, 20, 40), angulos=(-60, -30, 0, 30, 60))
-    l, im = e.elementos(EJE)
+    l, im = e.elementos(EJE, justo=True)
     guardar("casino/botellas", l, {"t": im})
     if fotos:
         e.foto(20, 8, 12).save(f"{fotos}/botellas.png")
@@ -376,7 +427,7 @@ def expositor(fotos=None):
     e.tinta(np.maximum(dentro, e.p[..., 2] + 2), "granate")
     e.tallar(dict(oro=ORO, granate=GRANATE, nogal=NOGAL))
     vista(e, lejos=(34, 70, 160), alto=(14, 26, 50), angulos=(-80, -55, -28, 0, 28, 55, 80))
-    l, im = e.elementos(EJE)
+    l, im = e.elementos(EJE, justo=True)
     # El fondo de cada casilla: terciopelo con un foco desde arriba.
     n = 48
     y, x = np.mgrid[0:n, 0:n] / (n - 1)
@@ -394,7 +445,7 @@ if __name__ == "__main__":
     fotos = sys.argv[1] if len(sys.argv) > 1 else None
     rotulo("casino/letrero", "CASINO", 384, 96, 92, 5, fotos=fotos)
     with ProcessPoolExecutor(4) as turno:
-        for q in [turno.submit(pantalla, "mejores", "MEJORES PREMIOS", fotos), turno.submit(pantalla, "ultimos", "ÚLTIMOS PREMIOS", None), turno.submit(dados, fotos), turno.submit(cordon, fotos), turno.submit(gran_premio, fotos), turno.submit(expositor, fotos), turno.submit(botellas, fotos), turno.submit(destello),
+        for q in [turno.submit(pantalla, "mejores", "MEJORES PREMIOS", fotos), turno.submit(pantalla, "ultimos", "ÚLTIMOS PREMIOS", None), turno.submit(dados, fotos), turno.submit(cordon, fotos), turno.submit(vagoneta, fotos), turno.submit(gran_premio, fotos), turno.submit(expositor, fotos), turno.submit(botellas, fotos), turno.submit(destello),
                   turno.submit(placa, "casino/maquinas", "MÁQUINAS", 256, 64, 46, 3, fotos), turno.submit(placa, "casino/mesas", "MESAS", 256, 64, 46, 3), turno.submit(placa, "casino/terrazas", "MÁS MESAS", 128, 32, 22, 2),
                   turno.submit(placa, "casino/carreras", "CARRERA DE CERDOS", 448, 64, 46, 3, None, 10)]:
             q.result()
