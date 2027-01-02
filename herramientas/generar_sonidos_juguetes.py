@@ -241,7 +241,7 @@ def ajusta(n, x):
 def lista(ruta, abre, nuevas):
     d = json.loads(ruta.read_text())
     q = d[abre] if abre else d
-    for k in [k for k in q if k.removeprefix("calvoscraft:").startswith("juguete.")]:
+    for k in [k for k in q if k.removeprefix("calvoscraft:").startswith("juguete.") and ".pollo_" not in k]:  # Esos son de generar_sonidos_pollo.py.
         del q[k]
     q |= nuevas
     ruta.write_text(json.dumps(d, ensure_ascii=False, indent="\t") + "\n")
@@ -257,7 +257,8 @@ if __name__ == "__main__":
     for destino in (JAVA / "sounds/juguete", BEDROCK / "juguete"):
         destino.mkdir(parents=True, exist_ok=True)
         for f in destino.glob("*.ogg"):
-            f.unlink()
+            if not f.stem.startswith("pollo_"):
+                f.unlink()
     for n, x in hechos.items():
         ogg = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "s16le", "-ar", str(HZ), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "3" if n in VUELTAS else "2", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-f", "ogg", "-"], input=onda(x), capture_output=True, check=True).stdout
         for destino in (JAVA / "sounds/juguete", BEDROCK / "juguete"):

@@ -102,7 +102,7 @@ public final class Feria {
 
 	/** Los que se lanzan, se dejan en el suelo o se agitan: el brazo acompaña. Con los demás no se mueve, que en Bedrock parecía un golpe. */
 	private static final Set<String> CON_EL_BRAZO = Set.of("avion", "cojin", "balon", "tarta_nata", "dado", "bola_nieve", "tiovivo", "traca", "platillo", "cometa_tiburon");
-	private static final Set<String> SUELTOS = Set.of("avion", "cojin", "balon", "caja_sorpresa", "tarta_nata", "cometa_tiburon", "platillo", "bola_disco", "dragon_papel", "disfraz_dino", "tiovivo", "detonador");
+	private static final Set<String> SUELTOS = Set.of("avion", "cojin", "balon", "caja_sorpresa", "tarta_nata", "cometa_tiburon", "platillo", "bola_disco", "dragon_papel", "disfraz_dino", "tiovivo", "detonador", Pollo.CLAVE);
 
 	static final List<Objeto> TODOS = List.of(
 		new Objeto("trompeta", "Trompeta", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mantén el clic derecho y mueve el ratón arriba y abajo para cambiar de nota.", null),
@@ -131,7 +131,7 @@ public final class Feria {
 		new Objeto("buho", "Búho mensajero", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Te acompaña posado en el hombro.", null),
 		new Objeto("manto", "Manto real", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "El manto del Rey Creeper, a tu espalda. No protege.", Botin.COMO),
 		new Objeto("mechita", "Mechita", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Una creeper pequeña, con corona, sentada en tu hombro. No explota.", Botin.COMO),
-		new Objeto("pollo_goma", "Pollo de goma", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 8, "Grita cada vez que lo aprietas.", null),
+		new Objeto("pollo_goma", "Pollo de goma", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.CROSSBOW, 4, "Chilla al golpear con él y mientras lo aprietas. También se puede lanzar.", null),
 		new Objeto("dado", "Dado gigante", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 20, "Saca un número del 1 al 6 que ven los jugadores cercanos.", null),
 		new Objeto("bengala", "Bengala", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 10, "Echa chispas mientras la sostienes.", null),
 		new Objeto("traca", "Traca", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 60, "Lanza tres cohetes. No hacen daño.", null),
@@ -243,6 +243,7 @@ public final class Feria {
 	public static void registrar() {
 		UseItemCallback.EVENT.register((j, nivel, mano) -> usar(j, nivel, mano));
 		Concierto.registrar();
+		Pollo.registrar();
 		Concierto.alTocar(Feria::efecto);
 		// Apuntando a un bloque o a alguien, también suena: si no, en la ciudad casi nunca se podría tocar.
 		UseEntityCallback.EVENT.register((j, nivel, mano, e, golpe) -> e instanceof Player && !nivel.isClientSide() && de(j.getItemInHand(mano)) != null ? usar(j, nivel, mano) : InteractionResult.PASS);
@@ -312,10 +313,13 @@ public final class Feria {
 		i.set(DataComponents.MAX_STACK_SIZE, 1);
 		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + o.que), Texto.de(o.clase == Clase.ESPALDA ? "&7Complemento para la espalda" : "&fClic derecho &7para " + (o.clase == Clase.INSTRUMENTO ? "tocar" : "usar")), Texto.de(o.rareza.color + o.rareza.nivel))));
 		CustomData.update(DataComponents.CUSTOM_DATA, i, t -> t.putString(MARCA, o.clave));
+		if (o.clave.equals(Pollo.CLAVE)) {
+			i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + o.que), Texto.de("&fClic izquierdo &7para golpear"), Texto.de("&fClic derecho &7para apretarlo"), Texto.de("&fAgáchate y haz clic derecho &7para lanzarlo"), Texto.de(o.rareza.color + o.rareza.nivel))));
+		}
 		if (o.uso != ItemUseAnimation.NONE || Timbre.de(o.clave) != null && Timbre.de(o.clave).manera() != Timbre.Manera.TECLAS) {
 			// Para que el brazo se lo lleve a la boca, como el cuerno, y en los que se tocan sin soplar, para que se sepa que los está tocando. Dura una hora: nadie llega a consumirlo.
 			i.set(DataComponents.CONSUMABLE, new Consumable(3600, o.uso, Holder.direct(SoundEvents.EMPTY), false, List.of()));
-			if (Timbre.de(o.clave) != null) {
+			if (Timbre.de(o.clave) != null || o.clave.equals(Pollo.CLAVE)) {
 				Concierto.ligero(i);
 			}
 		}
@@ -381,6 +385,7 @@ public final class Feria {
 		Juguetes.salir(id);
 		Teclas.salir(id);
 		Concierto.salir(j);
+		Pollo.salir(id);
 		Suelto.salir(id);
 	}
 
@@ -525,7 +530,8 @@ public final class Feria {
 				Pompas.soplar(nivel, j, p, mira);
 			}
 			case "pistola" -> disparar(nivel, j, ojos, mira);
-			case "pollo_goma", "dado", "bengala", "traca", "bola_cristal", "bola_nieve", "paraguas", "lampara" -> Juguetes.usar(nivel, j, o.clave);
+			case Pollo.CLAVE -> Pollo.usar(j, o);
+			case "dado", "bengala", "traca", "bola_cristal", "bola_nieve", "paraguas", "lampara" -> Juguetes.usar(nivel, j, o.clave);
 			default -> {
 				if (o.suelto()) {
 					Suelto.usar(j, o);
@@ -634,6 +640,7 @@ public final class Feria {
 		Teclas.tick(s);
 		Concierto.tick(s);
 		Suelto.tick(s);
+		Pollo.tick(s);
 		int ahora = s.getTickCount();
 		TOCAN.entrySet().removeIf(x -> {
 			ServerPlayer j = s.getPlayerList().getPlayer(x.getKey());

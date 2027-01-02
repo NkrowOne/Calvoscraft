@@ -11,6 +11,7 @@ import gg.calvos.craft.juego.Muestrario;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Ordenes;
 import gg.calvos.craft.juego.Pirateo;
+import gg.calvos.craft.juego.Pollo;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
@@ -86,6 +87,7 @@ abstract class ServerGamePacketListenerImplMixin {
 	@Inject(method = "handlePunch", at = @At("TAIL"))
 	private void calvoscraft$clicIzquierdo(ServerboundPunchPacket paquete, CallbackInfo ci) {
 		Expositor.golpe(this.player);
+		Pollo.clic(this.player);
 	}
 
 	@ModifyVariable(method = "parseCommand", at = @At("HEAD"), argsOnly = true)

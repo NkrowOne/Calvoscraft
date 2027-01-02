@@ -15,7 +15,7 @@ import esculpir_juguetes as J
 import generar_iconos_objeto
 from encuadrar import revisar
 from escultor import RES
-from generar_armas import posturas, suelto
+from generar_armas import CRUZADA, angulos, ejes, en_la_figura, posturas, suelto
 
 
 def con_dado(dado, f):
@@ -32,6 +32,12 @@ def con_dado(dado, f):
 NADA = {"type": "minecraft:empty"}
 m = lambda n: {"type": "minecraft:model", "model": f"calvoscraft:item/arma/{n}"}
 
+#: El pollo, girado sobre sí mismo para que quien lo lleva le vea la cara.
+DE_CARA = {"gira": tuple(angulos(ejes(0, 0, -45) @ ejes(0, 212, 0) @ ejes(0, 0, 45))), "mueve": (-2, .9, -.5), "escala": 1.25}
+#: Mientras lo aprieta: derecho delante del pecho, entre las dos manos y mirando hacia fuera.
+ENTRE_LAS_MANOS = en_la_figura(ejes(0, 0, 180), (0, 5, -9), .5, ((0, 0, 0), (0, 0, 0), 1), mano=CRUZADA)["thirdperson_righthand"]
+APRETADOS = ("pollo_goma_2", "pollo_goma_3", "pollo_goma_6")
+
 #: nombre: (escultura, cómo se sujeta, lo que queda en la mano mientras está fuera: nada, otro modelo o, si es None, el mismo)
 EN_MANO = {
     "avion": (J.avion, suelto(.42, alto=30), NADA), "cojin": (J.cojin, suelto(.42, alto=33), NADA), "balon": (J.balon, suelto(.5, alto=22, primera={"escala": .8}), NADA),
@@ -42,6 +48,9 @@ EN_MANO = {
     "dragon_papel": (lambda: J.dragon(.75), suelto(.5, alto=42), NADA), "disfraz_dino": (lambda: J.dinosaurio(.75), suelto(.42, alto=46, primera={"escala": .8}), NADA),
     "tiovivo": (lambda: J.tiovivo(1.0), suelto(.42, alto=42, primera={"escala": .8}), NADA),
     "detonador": (J.detonador, suelto(.42, alto=34, primera={"escala": .8}), m("detonador_1")), "detonador_1": (lambda: J.detonador(abajo=True), "detonador", None),
+    # Medio apretado, apretado del todo, doblado a un lado y al otro, y sin aire.
+    "pollo_goma": (J.pollo, suelto(.42, alto=34, primera=DE_CARA), NADA), "pollo_goma_2": (lambda: J.pollo(aprieta=.5), "pollo_goma", None), "pollo_goma_3": (con_dado(.55, lambda: J.pollo(aprieta=1)), "pollo_goma", None),
+    "pollo_goma_4": (lambda: J.pollo(dobla=1), "pollo_goma", None), "pollo_goma_5": (lambda: J.pollo(dobla=-.7), "pollo_goma", None), "pollo_goma_6": (lambda: J.pollo(vacio=1), "pollo_goma", None),
     # No se vende: es lo que se queda en la cara. En Bedrock va como si fuera un casco.
     "nata": (J.nata, suelto(.42, alto=20), None),
 }
@@ -54,10 +63,22 @@ SUELTAS = {
 
 #: Lo que mide en el mundo cada uno, para Bedrock: las mismas cifras que en JuguetesDeMano.java y JuguetesGrandes.java.
 EN_BEDROCK = {
-    "arma/avion": .6, "arma/cojin": .5, "arma/balon": .7, "arma/tarta_nata": .6, "arma/cometa_tiburon": .9, "juguete/platillo": 1.2, "juguete/rayo_cristal": 1.5, "juguete/charco_cristal": 1.1,
+    "arma/avion": .6, "arma/cojin": .5, "arma/balon": .7, "arma/pollo_goma": .45, "arma/tarta_nata": .6, "arma/cometa_tiburon": .9, "juguete/platillo": 1.2, "juguete/rayo_cristal": 1.5, "juguete/charco_cristal": 1.1,
     "juguete/bola": .9, "juguete/focos_cristal": 1.9, "juguete/pista_a": 2, "juguete/pista_b": 2, "juguete/dragon_tramo": 2, "juguete/dragon_cola": 2,
     "juguete/tiovivo": 2.4,
 }
+
+
+#: Las figuras que pone el servidor en la mano (Pollo.java). También están en Bedrock, con el dibujo de siempre en el inventario.
+POSES = {"pollo_goma": (3, 4, 5)}
+
+
+def ficha_pollo(aire=4.5):
+    """Mientras se aprieta: a medias, del todo y temblando, y chafado cuando se queda sin aire. @param aire los segundos que aguanta: la misma cifra que AIRE en Pollo.java"""
+    tiembla = {**m("pollo_goma_3"), "transformation": {"translation": [.012, .01, 0], "left_rotation": [0, 0, .035, .99939], "scale": [1.03, .985, 1.03], "right_rotation": [0, 0, 0, 1]}}
+    grita = {"type": "minecraft:range_dispatch", "property": "minecraft:use_cycle", "period": 4, "fallback": m("pollo_goma_3"), "entries": [{"threshold": 2, "model": tiembla}]}
+    return {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": m("pollo_goma"), "on_true": {"type": "minecraft:range_dispatch", "property": "minecraft:use_duration", "scale": .05, "fallback": m("pollo_goma_2"),
+            "entries": [{"threshold": .1, "model": grita}, {"threshold": aire, "model": m("pollo_goma_2")}, {"threshold": aire + .15, "model": m("pollo_goma_6")}]}}
 
 
 def ficha_fuera(n, fuera):
@@ -164,14 +185,21 @@ def main():
         g = RES / f"models/item/arma/{n}.json"
         d = json.loads(g.read_text())
         d["display"] = posturas(**(EN_MANO[postura][1] if isinstance(postura, str) else postura))
+        if n in APRETADOS:
+            d["display"]["thirdperson_righthand"] = ENTRE_LAS_MANOS
         d["gui_light"] = "front"
         g.write_text(json.dumps(d, separators=(",", ":")) + "\n")
         print(f"arma/{n:17} {cuantos:5} rectángulos, dibujo de {lado}")
-    # Al final: esculpir «nombre_1» escribe también su ficha.
+    # Al final: esculpir «nombre_1» escribe también su ficha. Las figuras que solo nombra otra ficha no la necesitan.
+    for n in ("pollo_goma_2", "pollo_goma_6"):
+        (RES / f"items/arma/{n}.json").unlink(missing_ok=True)
     for n, (_, _, fuera) in EN_MANO.items():
         if not n[-1].isdigit():
-            for clave, d in ((n, m(n)), *([(f"{n}_1", ficha_fuera(n, fuera))] if fuera else [])):
-                (RES / f"items/arma/{clave}.json").write_text(json.dumps({"model": d}, separators=(",", ":")) + "\n")
+            poses = POSES.get(n, ())
+            # Con poses, que al apretarlo o al cambiar de una a otra la mano no baje y vuelva a subir.
+            suelta = {"hand_animation_on_swap": False, "swap_animation_scale": 0} if poses else {}
+            for clave, d in ((n, ficha_pollo() if n == "pollo_goma" else m(n)), *([(f"{n}_1", ficha_fuera(n, fuera))] if fuera else []), *((f"{n}_{k}", ficha_fuera(n, m(f"{n}_{k}"))) for k in poses)):
+                (RES / f"items/arma/{clave}.json").write_text(json.dumps({**suelta, "model": d}, separators=(",", ":")) + "\n")
     revisar(pedidos)
     generar_iconos_objeto.main()
 

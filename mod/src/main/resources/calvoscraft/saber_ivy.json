@@ -149,7 +149,8 @@
 	"vender": "vend*, vent*, sell, comerci*, trade, tradear, intercambi*, subasta*",
 	"sastreria": "sastre*, sastra, tienda de ropa",
 	"mi_juguete": "mi juguete, mis juguetes, mi tiovivo, mi cometa, mi platillo, mi balon, mi avion de papel, mi bola de discoteca",
-	"bazar": "bazar, matasuegras, pompero*, confeti, pollo de goma, dado, dado gigante, bengala*, traca, bola de cristal, bola de nieve de feria, paraguas, lampara maravillosa, lampara magica, genio, pistola de agua, juguete*, avion de papel, cojin pedorro, balon de playa, caja sorpresa, tarta de nata, cometa*, platillo*, bola de discoteca, discoteca, dragon de papel, disfraz*, tiovivo, detonador",
+	"pollo": "pollo de goma, pollo de juguete, mi pollo, pollazo*",
+	"bazar": "bazar, matasuegras, pompero*, confeti, dado, dado gigante, bengala*, traca, bola de cristal, bola de nieve de feria, paraguas, lampara maravillosa, lampara magica, genio, pistola de agua, juguete*, avion de papel, cojin pedorro, balon de playa, caja sorpresa, tarta de nata, cometa*, platillo*, bola de discoteca, discoteca, dragon de papel, disfraz*, tiovivo, detonador",
 	"instrumento": "instrumento*, guitarra*, trompeta*, tambor*, gaita*, castanuela*, cencerro*, silbato*, maraca*, pandereta*, triangulo, acordeon*, violin*, saxo*, saxofon*, teclado para tocar, keytar, musicalvos, radio calvos, lola",
 	"tienda_musica": "tienda de musica, tienda de instrumentos",
 	"pasaporte": "pasaporte*, sello, sellos, plan, planes, titulo de la casa",
@@ -635,8 +636,13 @@
  "respuesta": "La abuela Pura vende mochilas, alas y otros complementos para la espalda en su sastrería, en el centro. Escribe \"/sastreria\" y sigue la flecha."},
 
 {"id": "bazar", "tema": "el Bazar de Gus",
- "preguntas": ["dónde está el bazar", "qué vende Gus", "objetos divertidos", "comprar juguetes", "comprar un pollo de goma", "dónde compro la bola de cristal", "cómo consigo la lámpara maravillosa", "para qué sirve el paraguas", "cuál es el juguete más barato", "dónde compro el tiovivo", "cómo se escribe mi nombre en el cielo", "dónde compro el disfraz de dinosaurio"],
+ "preguntas": ["dónde está el bazar", "qué vende Gus", "objetos divertidos", "comprar juguetes", "comprar un pollo de goma", "cómo consigo el pollo de goma", "dónde compro la bola de cristal", "cómo consigo la lámpara maravillosa", "para qué sirve el paraguas", "cuál es el juguete más barato", "dónde compro el tiovivo", "cómo se escribe mi nombre en el cielo", "dónde compro el disfraz de dinosaurio"],
  "respuesta": "Gus Bemol vende juguetes y objetos raros en su Bazar: escribe \"/bazar\" y sigue la flecha. Los hay desde 100 monedas, como el avión de papel, y para presumir, como el tiovivo o el detonador, que escribe tu nombre en el cielo."},
+
+{"id": "pollo", "tema": "el pollo de goma",
+ "preguntas": ["cómo se usa el pollo de goma", "para qué sirve el pollo de goma", "qué hace el pollo de goma", "cómo hago que chille el pollo de goma", "cómo lanzo el pollo de goma", "cómo tiro el pollo de goma", "el pollo de goma quita vida", "el pollo de goma hace daño", "cómo cambio el tono del pollo de goma", "pegar con el pollo de goma", "cómo doy un pollazo"],
+ "respuesta": "Con clic izquierdo, el pollo de goma da un chillido corto; si mantienes el clic derecho, uno largo. Mira arriba o abajo para cambiar de tono. Para lanzarlo, agáchate y haz clic derecho. No hace daño. Lo vende Gus: \"/bazar\".",
+ "bedrock": "Golpea con el pollo de goma y dará un chillido corto; úsalo y dará uno largo. Mira arriba o abajo para cambiar de tono. Para lanzarlo, agáchate y úsalo. No hace daño. Lo vende Gus en su Bazar: \"/bazar\"."},
 
 {"id": "bazar_recoger", "tema": "recoger un juguete",
  "preguntas": ["cómo recojo un juguete", "dónde está mi juguete", "no encuentro mi juguete", "mi tiovivo ha desaparecido", "he perdido mi juguete", "se me ha olvidado el tiovivo", "qué pasa si me alejo del juguete"],
