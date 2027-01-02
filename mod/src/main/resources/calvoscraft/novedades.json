@@ -89,7 +89,7 @@
      "cambios": [
       {
        "solo": "java",
-       "texto": "La «Polca del puerro», el «Cancán», «Trompetazo» y «Mala leche» estrenan música, mucho más natural."
+       "texto": "La «Polca del puerro», el «Cancán» y «Mala leche» estrenan música, mucho más natural."
       },
       {
        "solo": "java",
@@ -97,17 +97,13 @@
       },
       {
        "solo": "java",
-       "texto": "Algunas notas se deslizan: sigue la cinta con el ratón, sin soltar el clic. Valen el doble."
-      },
-      {
-       "solo": "java",
-       "texto": "Al tocar por tu cuenta la trompeta o el saxofón, mantén pulsados los dos botones del ratón para deslizar la nota."
+       "texto": "Con la trompeta, mantén el clic y mueve el ratón para deslizarte de una nota a otra, o vuelve a pulsarlo para separarlas. Con el saxofón, al tocar por tu cuenta, mantén pulsados los dos botones del ratón."
       },
       {
        "solo": "java",
        "texto": "Anda y salta mientras tocas. Agáchate para dejar de tocar."
       },
-      "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
+      "El saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
       "En las tiendas, la muestra de cada instrumento suena desde quien atiende y dura diez segundos como mucho.",
       {
        "solo": "bedrock",

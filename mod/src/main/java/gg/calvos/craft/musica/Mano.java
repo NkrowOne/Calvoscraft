@@ -1,7 +1,8 @@
 package gg.calvos.craft.musica;
 
 /**
- * La mano que sube y baja al tocar, sin escalones. Lo que suena lo elige el dedo ({@link Dedo}), que va de nota en nota.
+ * La mano que sube y baja al tocar, sin escalones. En casi todos los instrumentos, lo que suena lo elige el dedo ({@link Dedo}), que va de nota en nota. En una trompeta va siempre con ella,
+ * como la vara de un trombón: mientras no se suelta, entre dos notas se oye el camino.
  * En cuanto se queda quieta, acaba de ponerse sola en la nota más cercana. Las alturas van como en MIDI, con decimales.
  */
 public final class Mano {
@@ -35,7 +36,8 @@ public final class Mano {
 	}
 
 	private final int[] escala;
-	private final Muelle donde = new Muelle();
+	/** Dónde está, y cuánto se aparta de ella lo que suena. */
+	private final Muelle donde = new Muelle(), aparta = new Muelle();
 	private float movida, quieta;
 
 	/** @param escala las notas con las que se afina, de grave a aguda */
@@ -68,6 +70,28 @@ public final class Mano {
 		this.donde.ve(nota, dt, tarda);
 	}
 
+	/** Empieza una nota: la mano se pone justo en ella, y lo que suena también. */
+	public void empieza(float nota) {
+		this.donde.x = this.cabe(nota);
+		this.donde.lleva = this.aparta.x = this.aparta.lleva = 0;
+	}
+
+	/** Empieza una nota sin mover la mano: lo que suena está ya en ella. */
+	public void clava(float nota) {
+		this.aparta.x = nota - this.donde.x;
+		this.aparta.lleva = 0;
+	}
+
+	/** Lleva lo que suena hasta una nota sin mover la mano: si ella va hacia otra, el sonido se va con ella. @param tarda lo que tarda en recorrer la mayor parte, en segundos */
+	public void corrige(float nota, float dt, float tarda) {
+		this.aparta.ve(nota - this.donde.x, dt, tarda);
+	}
+
+	/** Lo que suena vuelve donde la mano. */
+	public void suelta(float dt, float tarda) {
+		this.aparta.ve(0, dt, tarda);
+	}
+
 	/** No la deja salir de entre esas dos alturas. */
 	public void limita(float una, float otra) {
 		this.donde.x = Math.clamp(this.donde.x, Math.min(una, otra), Math.max(una, otra));
@@ -76,6 +100,16 @@ public final class Mano {
 	/** La altura a la que está. */
 	public float donde() {
 		return this.donde.x;
+	}
+
+	/** La altura de lo que suena si va con ella. */
+	public float suena() {
+		return this.cabe(this.donde.x + this.aparta.x);
+	}
+
+	/** La nota de la escala que tiene más cerca. */
+	public int nota() {
+		return this.nota(-1);
 	}
 
 	private int nota(int conviene) {
