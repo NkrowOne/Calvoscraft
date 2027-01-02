@@ -206,11 +206,9 @@ def animacion(g):
     largo = limpio(g.total / 20, 4)
     a = {"animation_length": largo, "override_previous_animation": True, "blend_weight": "variable.is_first_person ? 0 : 1", "bones": huesos}
     if g.vuelve is not None:
-        a["loop"] = True
-        if g.vuelve:
-            # Primero se coloca y después repite solo el baile. El largo de más es para que Bedrock no vuelva al principio por su cuenta.
-            a["animation_length"] = largo + 10
-            a["anim_time_update"] = f"query.anim_time + query.delta_time - (query.anim_time >= {largo} ? {limpio((g.total - g.vuelve) / 20, 4)} : 0)"
+        # Primero se coloca y después repite solo el baile. El largo de más es para que nunca llegue al final: a la primera vuelta completa, Bedrock lo daría por terminado.
+        a["loop"], a["animation_length"] = True, largo + 10
+        a["anim_time_update"] = f"query.anim_time + query.delta_time - (query.anim_time >= {largo} ? {limpio((g.total - g.vuelve) / 20, 4)} : 0)"
     return a
 
 
