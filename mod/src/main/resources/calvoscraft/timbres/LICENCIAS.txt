@@ -14,11 +14,11 @@ Cedidas con la licencia Creative Commons Zero: https://creativecommons.org/publi
 Trompeta y violín (trompeta/*.ogg y violin/*.ogg): VSCO 2 Community Edition, de Versilian Studios, grabada por Sam Gossner y Simon Dalzell. https://github.com/sgossner/VSCO-2-CE
 Saxofón (saxofon/*.ogg): Bear Sax, de Karoryfer Samples. https://github.com/sfzinstruments/karoryfer.bear-sax
 Acordeón (acordeon/*.ogg): Button accordion HN, grabado por Jeff Stauffer para FreePats. https://freepats.zenvoid.org/
+Gaita (gaita/*.ogg): Bagpipe, una gaita en sol diseñada por Rémy Dubois y construida por Olle Geris, grabada por Gilles Sadowski para FreePats. Va subida de sol a do. https://freepats.zenvoid.org/Ethnic/bagpipe.html
 
 FREESOUND
 Grabaciones cedidas al dominio público (Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/), recortadas e igualadas de volumen.
 Cada número es su página: https://freesound.org/s/NÚMERO/
-Gaita (gaita.timbre y roncon.timbre, medidos): IowaSpaceWizard.
 Tambor: sgossner, de Versilian Studios, 375364 a 375371, 375388 a 375392 y 375395 a 375398.
 Maracas: JarredGibb, 263884. Castañuelas: JarredGibb, 263883.
 Pandereta: el_boss, 625651.

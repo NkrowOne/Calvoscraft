@@ -402,7 +402,7 @@ public final class Orquesta {
 			case CUERDAS -> t.clave().equals("electrica") ? new Electrica() : new Guitarra(NotasGrabadas.de(t.clave()));
 			case SOPLO -> switch (t.clave()) {
 				case "bocina" -> new Bocina(NotasGrabadas.de(t.clave()));
-				case "gaita" -> new Gaita(System.nanoTime());
+				case "gaita" -> new Gaita(NotasGrabadas.de(t.clave()), System.nanoTime());
 				case "acordeon" -> new Acordeon(NotasGrabadas.de(t.clave()));
 				case "trompeta" -> new Vara(NotasGrabadas.de(t.clave()), System.nanoTime());
 				default -> new Voz(t.clave(), NotasGrabadas.de(t.clave()), System.nanoTime());
@@ -562,6 +562,8 @@ public final class Orquesta {
 			NotasGrabadas.de(t.clave()).preparar(List.of(), List.of(0, 1));
 		} else if (t.clave().equals("acordeon")) {
 			NotasGrabadas.de(t.clave()).preparar(Acordeon.tomas(), Acordeon.tomas());
+		} else if (t.clave().equals("gaita")) {
+			NotasGrabadas.de(t.clave()).preparar(Gaita.tomas(false), Gaita.tomas(true));
 		}
 	}
 
@@ -579,6 +581,8 @@ public final class Orquesta {
 				NotasGrabadas.de(t.clave()).espera(Vara.tomas().getFirst(), 3000);
 			} else if (Voz.es(t.clave())) {
 				NotasGrabadas.de(t.clave()).espera(Voz.tomas(t.clave(), false).getFirst(), 3000);
+			} else if (t.clave().equals("gaita")) {
+				NotasGrabadas.de(t.clave()).espera(Gaita.tomas(true).getLast(), 3000);
 			}
 			for (int i = 0; i < 400; i++) {
 				if (golpes) {

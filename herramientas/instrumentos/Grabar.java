@@ -49,7 +49,7 @@ public class Grabar {
 			case "triangulo" -> new Triangulo();
 			case "silbato" -> new Silbato();
 			case "tambor", "maracas", "pandereta", "castanuelas", "cencerro" -> new Percusion(clave, notas(clave, en));
-			case "gaita" -> new Gaita(semilla);
+			case "gaita" -> new Gaita(notas(clave, en), semilla);
 			case "acordeon" -> new Acordeon(notas(clave, en));
 			case "keytar" -> new Sintetizador();
 			default -> new Voz(clave, notas(clave, en), semilla);
@@ -156,7 +156,9 @@ public class Grabar {
 				guarda(en.resolve(n + "_m.f32"), toca(clave, en, 41 + n, new float[][] {{0, n + 2, .6F}, {.6F, n, .62F}}, 3.7F), .6F, 3, .012F, 1.1F);
 			}
 			// Al soltar: lo que queda de la nota y de la sala.
-			guarda(en.resolve(n + "_c.f32"), toca(clave, en, 53 + n, new float[][] {{0, n, .62F}, {.9F, 0, 0}}, 1.8F), .9F, .7F, .003F, .45F);
+			// En la gaita, los bordones aguantan un rato y el odre se vacía.
+			boolean odre = clave.equals("gaita");
+			guarda(en.resolve(n + "_c.f32"), toca(clave, en, 53 + n, new float[][] {{0, n, .62F}, {.9F, 0, 0}}, odre ? 3.2F : 1.8F), .9F, odre ? 2.1F : .7F, .003F, odre ? .3F : .45F);
 		}
 	}
 }

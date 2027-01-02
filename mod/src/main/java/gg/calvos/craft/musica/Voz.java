@@ -28,6 +28,10 @@ public final class Voz implements Instrumento {
 	private static final float SUAVES = 2.2387F;
 	/** De decibelios a logaritmo natural. */
 	private static final float DB = .1151293F;
+	/** Lo más que ruge, de 0 a 1, en el golpe de una nota y al sostenerla: más arriba, lo que hay entre los armónicos suena tanto como ellos y la nota se rompe. */
+	private static final float GOLPE = .34F, SOSTENIDO = .25F;
+	/** Con qué fuerza y con cuánta sacudida empieza a rugir una nota sostenida, y los segundos que tarda en crecer y en irse: sube poco a poco y se queda en su tope. */
+	private static final float RUGE_DESDE = .66F, SACUDE_DESDE = .3F, CRECE = .7F, AMAINA = .15F;
 	/** Lo deprisa que se descontrola la caña al rugir, y cuántas muestras se adelanta o se retrasa. */
 	private static final float LOCO = .03F, TIEMBLA = 11;
 	/** En segundos: lo que tarda en seguir a la mano al deslizarse, lo que dura el paso de una grabación a otra por el camino y lo que tarda en posarse en la nota. */
@@ -254,8 +258,8 @@ public final class Voz implements Instrumento {
 	private float vibrando, balanceo, compas = 1;
 	/** La fuerza, sin saltos; el empujón del principio, lo que se ha ido al soltar, lo que esta nota suena más o menos que las demás y lo que baja por quedarse sin aire, en decibelios. Y lo que baja al soltar, en semitonos. */
 	private float firme, empuje, ido, fantasma, ahogado, baja;
-	/** El rugido: cuánto hay, cuánto debería y lo que tarda en irse; por dónde va la voz que canta dentro del tubo y cómo es; y la lengua, que también tiembla. */
-	private float ruge, rugeA, rugeCae, voz, vozHz = 90, vozDesvia, vozFuerza = 1, vozFuerzaA = 1, lengua, lenguaHz = 27, loco1, loco2;
+	/** El rugido: cuánto hay, el del golpe, lo que tarda en irse y el de la nota sostenida; por dónde va la voz que canta dentro del tubo y cómo es; y la lengua, que también tiembla. */
+	private float ruge, rugeA, rugeCae, ronca, voz, vozHz = 90, vozDesvia, vozFuerza = 1, vozFuerzaA = 1, lengua, lenguaHz = 27, loco1, loco2;
 	/** El volumen, los agudos, lo que tapa al soltar y el aire, con lo que cambia cada uno en una muestra; y los filtros. */
 	private float nivel, dNivel, brillo = 1, dBrillo, tapa = 1, dTapa, soplido, dSoplido, ventolera, grave, cerrado, aire1, aire2, aire3;
 	private volatile boolean callada = true;
@@ -394,6 +398,7 @@ public final class Voz implements Instrumento {
 		this.fantasma = this.al(.8F);
 		this.tNota = this.tQuieta = this.ido = this.vibrando = this.baja = 0;
 		this.rugeA = 0;
+		this.ronca *= .4F;
 		if (this.caracter.ruge && this.fuerza > .78F) {
 			this.rugir((this.fuerza - .55F) * 2.1F, .11F + .2F * this.azar.nextFloat());
 		} else if (this.caracter.ruge && this.fuerza > .6F && this.azar.nextInt(4) == 0) {
@@ -583,10 +588,11 @@ public final class Voz implements Instrumento {
 		this.balanceo += (this.caracter.veces + .7F * suave((this.tNota - .5F) / 1.5F) + this.sacude) * this.compas * DT;
 		float ola = (float) Math.cos(2 * Math.PI * this.balanceo) * Math.min(1, this.vibrando / .3F);
 
-		// El rugido.
-		float largo = suave((this.firme - .82F) / .15F) * suave((this.tNota - .5F) / 1.2F) * .75F;
+		// El rugido: el del golpe se va solo, y el de la nota sostenida depende de lo fuerte que se sople y de lo que se sacuda. Manda el mayor: nunca se suman.
 		this.rugeA *= (float) Math.exp(-DT / Math.max(.02F, this.rugeCae));
-		float meta = this.suelta || !this.caracter.ruge ? 0 : Math.max(Math.max(this.rugeA > .05F ? Math.min(1, this.rugeA * 1.3F) : 0, largo), this.sacude > .5F ? (this.sacude - .5F) * 2 : 0);
+		float pide = this.suelta || !this.caracter.ruge ? 0 : SOSTENIDO * (1 - this.ahogo.cuanto()) * Math.clamp(Math.max((this.firme - RUGE_DESDE) / (1 - RUGE_DESDE), .9F * (this.sacude - SACUDE_DESDE) / (1 - SACUDE_DESDE)), 0, 1);
+		this.ronca += (pide - this.ronca) * (1 - (float) Math.exp(-DT / (pide > this.ronca ? CRECE : AMAINA)));
+		float meta = this.suelta || !this.caracter.ruge ? 0 : Math.max(GOLPE * Math.min(1, 1.2F * this.rugeA), this.ronca);
 		if (this.tNota < .03F) {
 			meta *= .3F;
 		}
@@ -607,7 +613,7 @@ public final class Voz implements Instrumento {
 		float ahoga = Math.min(1, this.corre / 10);
 		this.ventolera = Math.max(this.ventolera, .3F * ahoga);
 		float db = -10 * (1 - this.firme) * (1 - .25F * this.firme) + this.empuje + this.fantasma - this.caracter.bache * bache + .9F * ola - 1.8F * ahoga - this.ahogado;
-		float claro = (this.actual.fuerte ? -2 + 9 * (this.firme - .6F) : -5 + 11 * this.firme) + .7F * this.empuje - 5.5F * tapon - 4 * ahoga + 1.3F * ola + 2.5F * this.ruge - 6 * this.ahogo.cuanto();
+		float claro = (this.actual.fuerte ? -2 + 9 * (this.firme - .6F) : -5 + 11 * this.firme) + .7F * this.empuje - 5.5F * tapon - 4 * ahoga + 1.3F * ola - 6 * this.ahogo.cuanto();
 		float tapa = 1;
 		if (this.suelta) {
 			this.tSuelta += DT;
@@ -634,12 +640,12 @@ public final class Voz implements Instrumento {
 		this.dNivel = (nivel - this.nivel) / PASO;
 		this.dBrillo = ((float) Math.exp(claro * DB) - this.brillo) / PASO;
 		this.dTapa = (tapa - this.tapa) / PASO;
-		float aire = this.caracter.aire * (.006F + .012F * (1 - this.firme) + .05F * this.ventolera * (.4F + .6F * this.firme) + .05F * this.ruge + .03F * this.ahogo.cuanto()) * (float) Math.exp(-this.ido * DB);
+		float aire = this.caracter.aire * (.006F + .012F * (1 - this.firme) + .05F * this.ventolera * (.4F + .6F * this.firme) + .03F * this.ruge + .03F * this.ahogo.cuanto()) * (float) Math.exp(-this.ido * DB);
 		this.dSoplido = (aire - this.soplido) / PASO;
 		if (this.suelta && this.ido > 62) {
 			this.sonando = false;
 			this.tomas.clear();
-			this.ruge = this.rugeA = 0;
+			this.ruge = this.rugeA = this.ronca = 0;
 			this.llave = null;
 		}
 	}
@@ -683,8 +689,7 @@ public final class Voz implements Instrumento {
 			s = this.grave + (s - this.grave) * this.brillo;
 			s *= this.nivel;
 			if (this.ruge > .004F) {
-				float h = Math.min(1, this.ruge), g = 1 + 1.6F * h;
-				s = s * (1 - h) + h * (float) Math.tanh(s * g * 1.9F) / (1.9F * (1 + .9F * h));
+				s += Math.min(1, this.ruge) * ((float) Math.tanh(s * 1.9F) / 1.9F - s);
 			}
 			// El aire: turbulento, y solo mientras la caña está abierta.
 			float r = this.azar.nextFloat() * 2 - 1;
