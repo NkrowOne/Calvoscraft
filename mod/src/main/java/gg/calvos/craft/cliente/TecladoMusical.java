@@ -902,9 +902,7 @@ final class TecladoMusical extends Screen {
 		float x = this.medio(n), a = this.cielo(arriba, campo) * ve, b = this.cielo(abajo, campo) * ve;
 		int c = color(n);
 		p.luz(new float[] {x, x, x, x}, new float[] {arriba - 5, arriba + 3, abajo - 3, abajo + 5}, new float[] {ancho * 1.6F, ancho * 2.7F, ancho * 2.7F, ancho * 1.6F}, new int[] {Luces.opaco(c, 0), Luces.opaco(c, .45F * a), Luces.opaco(c, .45F * b), Luces.opaco(c, 0)}, 4);
-		p.perfil = Luces.PERFIL;
-		p.caja(x - ancho / 2, arriba, ancho, abajo - arriba, Math.min(7, ancho / 2), Luces.opaco(Luces.claro(c, .18F), .88F * a), Luces.opaco(c, .95F * b), false);
-		p.perfil = 0;
+		p.caja(x - ancho / 2, arriba, ancho, abajo - arriba, Math.min(7, ancho / 2), Luces.opaco(Luces.claro(c, .18F), .82F * a), Luces.opaco(c, .92F * b), false);
 		p.borde(x - ancho / 2, arriba, ancho, abajo - arriba, Math.min(7, ancho / 2), 1, Luces.opaco(Luces.claro(c, .6F), .8F * Math.min(a, b)));
 	}
 
