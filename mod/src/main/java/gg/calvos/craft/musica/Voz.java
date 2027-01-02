@@ -8,10 +8,10 @@ import java.util.Random;
 import java.util.stream.IntStream;
 
 /**
- * Un instrumento que canta: un saxofón barítono, una trompeta o un violín. Cambia de nota como uno de verdad, sin resbalar: con las llaves, los pistones o los dedos en la cuerda.
+ * Un instrumento que canta: un saxofón barítono o un violín. Cambia de nota como uno de verdad, sin resbalar: con las llaves o con los dedos en la cuerda.
  * Cada nota es otra grabación, con su timbre. Al pasar a la siguiente sin soltar, el tono salta en unas milésimas, el aire da un bache y la nueva entra con algo más de empuje (medido en solos de
- * saxofonistas); en la trompeta y el violín, si la anterior ha durado un poco, con su propio golpe de lengua o de arco. Deslizarse es solo un adorno: entrar desde abajo, doblar un poco la nota,
- * sacudirla y dejarla caer al soltar. Solo cuando la canción lo pide resbala de verdad hasta otra nota ({@link #DESLIZA}), con la boca y los pistones a medio pisar. El saxofón, además, ruge cuanto más fuerte se sopla, como cuando se canta dentro de él.
+ * saxofonistas); en el violín, si la anterior ha durado un poco, con su propio golpe de arco. Deslizarse es solo un adorno: entrar desde abajo, doblar un poco la nota,
+ * sacudirla y dejarla caer al soltar. Solo cuando la canción lo pide resbala de verdad hasta otra nota ({@link #DESLIZA}), con la boca y las llaves a medio pisar. El saxofón, además, ruge cuanto más fuerte se sopla, como cuando se canta dentro de él.
  * Las grabaciones están en calvoscraft/timbres: en cada una va la nota sostenida y, detrás, tres veces su ataque ({@link #SOSTENIDA}); en la 0 del saxofón, el ruido de ocho llaves.
  */
 public final class Voz implements Instrumento {
@@ -63,31 +63,6 @@ public final class Voz implements Instrumento {
 
 		static Caracter de(String clave) {
 			return switch (clave) {
-				case "trompeta" -> {
-					Caracter c = new Caracter(53, 57, 60, 63, 65, 67, 70, 74, 77, 81);
-					c.gana = 4.8F;
-					c.articula = .15F;
-					c.une = .07F;
-					c.corte = .012F;
-					c.entra = .05F;
-					c.varia = .12F;
-					c.dentro = .02F;
-					c.cede = .2F;
-					c.cambia = .008F;
-					c.salto = .0008F;
-					c.bache = 4;
-					c.llave = 0;
-					c.tarda = .45F;
-					c.vibra = .1F;
-					c.veces = 5.2F;
-					c.arriba = .5F;
-					// Como los trompetistas de una orquesta de baile: la sacude hacia la de arriba.
-					c.sacude = 1.3F;
-					c.sacudeArriba = 1;
-					c.aire = .5F;
-					c.ruge = false;
-					yield c;
-				}
 				case "violin" -> {
 					// Su vibrato ya está en las grabaciones.
 					Caracter c = new Caracter(55, 57, 60, 64, 67, 69, 72, 76, 79, 81, 84);
@@ -260,7 +235,7 @@ public final class Voz implements Instrumento {
 
 	/** Si ese instrumento es de estos. */
 	public static boolean es(String clave) {
-		return clave.equals("saxofon") || clave.equals("trompeta") || clave.equals("violin");
+		return clave.equals("saxofon") || clave.equals("violin");
 	}
 
 	/** Las que hay que tener abiertas, primero las que más se tocan. @param fuertes o las suaves, y con ellas el ruido de las llaves, que es la 0 */
@@ -586,7 +561,7 @@ public final class Voz implements Instrumento {
 		float bache = this.liso ? 0 : this.tCambio < .2F ? (float) Math.exp(-Math.pow((this.tCambio - this.dura * .6F) / (this.dura * .75F + .004F), 2)) : 0;
 		float tapon = this.liso ? 0 : this.tCambio < .3F ? (float) Math.exp(-Math.max(0, this.tCambio - this.dura * .5F) / .022F) * (this.tCambio < this.dura * .5F ? this.tCambio / (this.dura * .5F) : 1) : 0;
 		this.ventolera *= (float) Math.exp(-DT / .03F);
-		// Con los pistones a medio pisar, el sonido se ahoga un poco por el camino.
+		// Con las llaves a medio pisar, el sonido se ahoga un poco por el camino.
 		float ahoga = Math.min(1, this.corre / 10);
 		this.ventolera = Math.max(this.ventolera, .3F * ahoga);
 		float db = -10 * (1 - this.firme) * (1 - .25F * this.firme) + (this.firme > .5F ? 0 : 7) + this.empuje + this.fantasma - this.caracter.bache * bache + .9F * ola - 1.8F * ahoga;
