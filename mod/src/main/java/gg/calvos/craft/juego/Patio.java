@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.JsonArray;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Mandamas;
 import gg.calvos.craft.ciudad.Utileria;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -9,6 +10,7 @@ import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -57,6 +59,8 @@ import net.minecraft.world.phys.Vec3;
 abstract class Patio extends Partida {
 	/** Lo que se deja a cada uno para salir al patio. */
 	static final int TARDA = 6 * 20;
+	/** A cuántos bloques del centro da la orden de atacar un capitán, y los tics que tarda. */
+	private static final int ENTRA = 23, ORDENA = 2 * 20;
 	static final int PAUSA = 5 * 20;
 	/** Criaturas a la vez, como mucho. */
 	static final int A_LA_VEZ = 34;
@@ -117,6 +121,8 @@ abstract class Patio extends Partida {
 	}
 	final List<Reja> rejas = new ArrayList<>();
 	final List<Mob> tropa = new ArrayList<>();
+	/** Los capitanes que aún no han entrado en el patio: al entrar dan la orden de atacar. */
+	private final Map<Mob, Mandamas> mandan = new IdentityHashMap<>();
 	final Deque<Clase> cola = new ArrayDeque<>();
 	final Map<Jugador, Integer> bajas = new HashMap<>();
 	final Set<Jugador> caen = new HashSet<>();
@@ -227,6 +233,7 @@ abstract class Patio extends Partida {
 				poner(m, Attributes.KNOCKBACK_RESISTANCE, 0.8);
 				poner(m, Attributes.MOVEMENT_SPEED, 0.3);
 				m.setCustomName(Component.literal("Capitán de la guardia"));
+				this.mandan.put(m, new Mandamas(this.nivel, "capitan", m, false, "ataca", "ataca2"));
 			}
 			default -> {
 			}
@@ -263,6 +270,9 @@ abstract class Patio extends Partida {
 				// Un esqueleto que dispara desde el pasillo no sale nunca, y ahí no se le alcanza.
 				boolean lado = Math.abs(m.getX() - this.cx) > Math.abs(m.getZ());
 				m.teleportTo(lado ? this.cx + 0.5 + Math.signum(m.getX() - this.cx) * 22 : m.getX(), this.suelo + 1, lado ? m.getZ() : 0.5 + Math.signum(m.getZ()) * 22);
+			}
+			if (this.mandan.containsKey(m) && Math.hypot(m.getX() - this.cx, m.getZ()) < ENTRA) {
+				this.mandan.remove(m).haz("presenta", ORDENA);
 			}
 			LivingEntity va = m.getTarget();
 			if (va == null || this.t % 60 == 0 || l.stream().noneMatch(p -> p.j == va)) {

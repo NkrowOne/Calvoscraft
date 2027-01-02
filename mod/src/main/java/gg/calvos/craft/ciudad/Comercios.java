@@ -34,10 +34,6 @@ import org.joml.Vector3f;
 final class Comercios {
 	/** Cada cuántos tics cambia de postura lo que se mueve: entre una y otra, el movimiento lo dibuja el cliente. */
 	private static final int PASO = 40, COMPAS = 10;
-	/** La abeja de la casita: cada cuánto cambia de sitio, cada cuánto bate las alas y en cuántas posturas da la vuelta. */
-	private static final int VUELO = 10, ALETEO = 2, VUELTA = 32;
-	/** Del centro de su cuerpo al lomo, donde nacen las alas. */
-	private static final float LOMO = 1.375F;
 	/** Fuera del local no se ven ni se oyen. */
 	private static final double CERCA = 16;
 	/** Desde donde se ve moverse lo de una tienda. */
@@ -55,17 +51,10 @@ final class Comercios {
 	/** La hora del juego en la próxima postura, para las agujas de la Torre del Reloj. */
 	private static long hora;
 
-	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, vuela (da vueltas a un sitio, a `tramo` bloques), alas (las suyas), horas o minutos; @param medio a cuánto de sus pies está el centro */
+	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, horas o minutos; @param medio a cuánto de sus pies está el centro */
 	private record Movil(Vida.Pieza pieza, String modo, float giro, float escala, float tramo, float medio, double lejos) implements Mueve {
 		@Override
 		public Transformation forma(int vez) {
-			if (this.modo.equals("vuela")) {
-				return this.vuelo(vez, 1, 1);
-			}
-			if (this.modo.equals("alas")) { // Van por donde va el cuerpo en ese momento, entre una postura y la siguiente.
-				int fin = (vez + 1) * ALETEO, k = (fin - 1) / VUELO;
-				return this.vuelo(k, (fin - k * VUELO) / (float) VUELO, vez % 2 == 0 ? 1 : 0.2F);
-			}
 			Quaternionf q = frente(this.giro);
 			float z = 0;
 			switch (this.modo) {
@@ -80,31 +69,6 @@ final class Comercios {
 			}
 			var donde = frente(this.giro).transform(new Vector3f(0, 0, z));
 			return Adorno.forma(donde.x, donde.y + this.medio, donde.z, q, this.escala);
-		}
-
-		@Override
-		public int paso() {
-			return this.modo.equals("vuela") ? VUELO : this.modo.equals("alas") ? ALETEO : PASO;
-		}
-
-		/** @param cuanto qué parte lleva hecha de la postura anterior a esta; @param alto cuánto se levantan las alas */
-		private Transformation vuelo(int vez, float cuanto, float alto) {
-			Vector3f p = this.lugar(vez - 1).lerp(this.lugar(vez), cuanto);
-			Quaternionf q = rumbo(vez - 1).slerp(rumbo(vez), cuanto);
-			if (this.modo.equals("alas")) { // Al inclinarse el cuerpo, el lomo se va a un lado.
-				p.add(q.transform(new Vector3f(0, LOMO, 0))).sub(0, LOMO, 0);
-			}
-			return Adorno.forma(p.x, p.y + this.medio, p.z, q, this.escala, this.escala * alto, this.escala);
-		}
-
-		private Vector3f lugar(int vez) {
-			double a = Math.floorMod(vez, VUELTA) * Math.TAU / VUELTA;
-			return new Vector3f((float) (this.tramo * Math.sin(a)), (float) (0.7 * Math.sin(4 * a)), (float) (-this.tramo * Math.cos(a)));
-		}
-
-		/** Hacia delante y algo inclinada hacia dentro de la curva. */
-		private static Quaternionf rumbo(int vez) {
-			return frente(Math.floorMod(vez, VUELTA) * 360F / VUELTA + 90).rotateZ((float) Math.toRadians(-10));
 		}
 	}
 
@@ -137,6 +101,7 @@ final class Comercios {
 	}
 
 	private static final List<Mueve> MOVILES = new ArrayList<>();
+	private static final List<Abeja> ABEJAS = new ArrayList<>();
 
 	private Comercios() {
 	}
@@ -157,6 +122,7 @@ final class Comercios {
 	static void preparar(ServerLevel nivel) {
 		mirarHora(nivel);
 		MOVILES.clear();
+		ABEJAS.clear();
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("figuras")) {
 			figura(nivel, e.getAsJsonObject());
 		}
@@ -267,6 +233,12 @@ final class Comercios {
 			return List.of(haz(nivel, modelo, o, ve));
 		}
 		double x = de(o, "x"), y = de(o, "y"), z = de(o, "z");
+		if (modo.equals("vuela") || modo.equals("alas")) {
+			if (modo.equals("vuela")) { // Las alas van con ella.
+				ABEJAS.add(new Abeja(nivel, x, y, z, de(o, "tramo"), de(o, "lejos"), (float) de(o, "vista")));
+			}
+			return List.of();
+		}
 		float giro = (float) de(o, "giro"), escala = (float) de(o, "e"), vista = (float) de(o, "vista");
 		Vida.Pieza bedrock = enBedrock(nivel, modelo, x, y, z, giro, veBedrock), java;
 		if (modo.isEmpty()) {
@@ -323,6 +295,11 @@ final class Comercios {
 			}
 		}
 		return false;
+	}
+
+	/** Cada tic. */
+	static void volar(int t) {
+		ABEJAS.forEach(a -> a.tick(t));
 	}
 
 	// --- Cada dos tics -------------------------------------------------------------------------------

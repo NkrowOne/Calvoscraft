@@ -583,7 +583,7 @@ public final class Proteccion {
 				}
 				return InteractionResult.FAIL;
 			}
-			if (e instanceof Fiera.Cabeza c) {
+			if (e instanceof Fiera.Bulto c) {
 				j.attack(c.de);
 				return InteractionResult.FAIL;
 			}
