@@ -139,7 +139,7 @@ abstract class MenuPropio extends VitrinaPropia {
 	static float alto(String vecino) {
 		AABB m = new Figura(objeto("vecinos/" + vecino), ItemDisplayContext.HEAD, Transformation.IDENTITY).medidas;
 		// Del cuello para arriba, como lo coloca Minecraft.
-		return m == null ? 1.95F : 1.406F + .9375F * (.25F + .625F * (float) m.maxY);
+		return Math.max(1.92F, m == null ? 0 : 1.406F + .9375F * (.25F + .625F * (float) m.maxY));
 	}
 
 	private static final int PAPEL = 0xFFFFFBF0, PAPEL2 = 0xFFF1E6CD, LETRA = 0xFF33261A;
