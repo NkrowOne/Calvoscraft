@@ -1,10 +1,12 @@
 package gg.calvos.craft.red;
 
 import gg.calvos.craft.juego.Cuentas;
+import gg.calvos.craft.juego.PielesBedrock;
 import io.netty.channel.Channel;
 import io.netty.util.AttributeKey;
 import org.geysermc.floodgate.api.FloodgateApi;
 import org.geysermc.floodgate.api.InstanceHolder;
+import org.geysermc.floodgate.api.event.skin.SkinApplyEvent;
 import org.geysermc.floodgate.api.player.FloodgatePlayer;
 import org.geysermc.floodgate.util.LinkedPlayer;
 
@@ -26,6 +28,12 @@ public final class CuentasFloodgate {
 			Cuentas.Java java = Cuentas.de(bedrock);
 			if (java != null) {
 				d.setLinkedPlayer(LinkedPlayer.of(java.nombre(), java.id(), bedrock));
+			}
+		});
+		// La que se ha puesto con «/skin» vale más que la de su móvil, que llega después.
+		FloodgateApi.getInstance().getEventBus().subscribe(SkinApplyEvent.class, e -> {
+			if (PielesBedrock.elegida(e.player().getCorrectUniqueId())) {
+				e.setCancelled(true);
 			}
 		});
 	}

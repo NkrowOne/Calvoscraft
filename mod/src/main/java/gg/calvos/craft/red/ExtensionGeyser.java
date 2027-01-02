@@ -14,6 +14,7 @@ import gg.calvos.craft.ciudad.TumbaBedrock;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Localizador;
 import gg.calvos.craft.juego.Musica;
+import gg.calvos.craft.juego.PielesBedrock;
 import gg.calvos.craft.juego.Ropa;
 import gg.calvos.craft.juego.Tapete;
 import java.util.HashMap;
@@ -35,6 +36,7 @@ import org.geysermc.geyser.api.entity.property.type.GeyserFloatEntityProperty;
 import org.geysermc.geyser.api.entity.property.type.GeyserIntEntityProperty;
 import org.geysermc.geyser.api.entity.type.GeyserEntity;
 import org.geysermc.geyser.api.event.bedrock.SessionLoadResourcePacksEvent;
+import org.geysermc.geyser.api.event.bedrock.SessionLoginEvent;
 import org.geysermc.geyser.api.event.connection.SessionDefineCustomWaypointsEvent;
 import org.geysermc.geyser.api.event.java.ServerSpawnEntityEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomBlocksEvent;
@@ -281,6 +283,7 @@ public final class ExtensionGeyser implements Extension {
 		TeclasGeyser.preparar(this.geyserApi());
 		PosturaGeyser.preparar(this.geyserApi());
 		Bedrock.aparatos = quien -> this.geyserApi().connectionByUuid(quien) instanceof GeyserSession s && s.getClientData() != null ? aparato(s.getClientData().getDeviceOs()) : Bedrock.Aparato.OTRO;
+		PielesBedrock.original = quien -> this.geyserApi().connectionByUuid(quien) instanceof GeyserSession s ? PielGeyser.de(s) : null;
 		HoraGeyser.preparar();
 	}
 
@@ -299,6 +302,13 @@ public final class ExtensionGeyser implements Extension {
 	public void canciones(SessionLoadResourcePacksEvent e) {
 		if (this.musica != null) {
 			this.musica.entra(e);
+		}
+	}
+
+	@Subscribe
+	public void skin(SessionLoginEvent e) {
+		if (e.connection() instanceof GeyserSession s) {
+			PielGeyser.llega(s);
 		}
 	}
 

@@ -267,6 +267,7 @@ final class MenuAmigos {
 		Set<UUID> suyos = Amistades.amigos(yo), recibidas = Amistades.recibidas(yo), enviadas = Amistades.enviadas(yo);
 		List<MisAmigosPayload.Ficha> l = Stream.of(recibidas.stream(), suyos.stream(), enviadas.stream(), Stream.ofNullable(quien), posibles(j).limit(CERCA)).flatMap(s -> s).distinct()
 			.filter(id -> Parcelas.perfil(id).isPresent()).map(id -> persona(j, id, Amigos.trato(id, suyos, enviadas, recibidas))).toList();
+		PielesBedrock.enviar(j, l.stream().map(MisAmigosPayload.Ficha::id).toList());
 		return new MisAmigosPayload(0, false, null, "", Amigos.oculto(j), l);
 	}
 

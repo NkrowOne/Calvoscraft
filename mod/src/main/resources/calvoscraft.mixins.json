@@ -131,6 +131,7 @@
     "LibraryMixin",
     "MinecraftMixin",
     "MouseHandlerMixin",
+    "PlayerInfoMixin",
     "PlayerTabOverlayMixin",
     "ChatComponentMixin",
     "ChatScreenMixin",

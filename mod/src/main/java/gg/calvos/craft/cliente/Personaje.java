@@ -43,7 +43,8 @@ final class Personaje {
 		if (i != null) {
 			return i.getSkin();
 		}
-		return f.piel().isEmpty() ? DefaultPlayerSkin.get(f.id()) : PIELES.computeIfAbsent(f.id() + f.piel(), k -> buscada(f)).get();
+		PlayerSkin suya = f.piel().isEmpty() ? DefaultPlayerSkin.get(f.id()) : PIELES.computeIfAbsent(f.id() + f.piel(), k -> buscada(f)).get();
+		return PielesPropias.de(f.id(), suya);
 	}
 
 	private static Supplier<PlayerSkin> buscada(Ficha f) {

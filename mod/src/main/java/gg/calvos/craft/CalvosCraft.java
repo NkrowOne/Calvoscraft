@@ -113,6 +113,7 @@ import gg.calvos.craft.juego.Suelto;
 import gg.calvos.craft.juego.Suerte;
 import gg.calvos.craft.juego.Tesoros;
 import gg.calvos.craft.juego.JefeMazmorra;
+import gg.calvos.craft.juego.PielesBedrock;
 import gg.calvos.craft.juego.PlanoMazmorras;
 import gg.calvos.craft.juego.Rumores;
 import gg.calvos.craft.juego.TituloVisible;
@@ -142,6 +143,7 @@ import gg.calvos.craft.red.LugaresPayload;
 import gg.calvos.craft.red.LuzPropia;
 import gg.calvos.craft.red.MareoPayload;
 import gg.calvos.craft.red.MuestrarioPayload;
+import gg.calvos.craft.red.PielPayload;
 import gg.calvos.craft.red.TecladoPayload;
 import gg.calvos.craft.red.TumbasPayload;
 import net.fabricmc.api.DedicatedServerModInitializer;
@@ -196,6 +198,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(AmigosPayload.TYPE, AmigosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(PielPayload.TYPE, PielPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(GestoPuestoPayload.TYPE, GestoPuestoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
@@ -398,6 +401,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Altavoz.tickTodos(); // Después de los que ponen música.
 			Baul.tick(s); // Después de los que dan premios.
 			Luz.tick(s);
+			PielesBedrock.tick(s);
 		});
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.
 		ServerPlayerEvents.JOIN.register(Prueba::limpiar);
@@ -406,6 +410,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.JOIN.register(Administradores::entrar);
 		ServerPlayerEvents.JOIN.register(Bases::visto);
 		ServerPlayerEvents.JOIN.register(TituloVisible::entrar);
+		ServerPlayerEvents.JOIN.register(PielesBedrock::entrar);
 		ServerPlayerEvents.JOIN.register(Ropa::preparar);
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> Obra.reaparecer(ahora));
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> ObjetoBase.renacer(ahora));
@@ -423,6 +428,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Ambientes.salir(j.getUUID());
 			Luz.salir(j.getUUID());
 			Espalda.salir(j.getUUID());
+			PielesBedrock.salir(j.getUUID());
 			Mochila.salir(j.getUUID());
 			Vestidor.salir(j.getUUID());
 			Auras.olvidar(j.getUUID());

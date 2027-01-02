@@ -258,6 +258,10 @@ final class Fotomaton {
 
 	/** La suya o, si no tiene, la que Minecraft le pone según su identificador: es la que ven los demás. */
 	static CompletableFuture<Skin> skin(ServerPlayer j) {
+		Skin deBedrock = PielesBedrock.puesta(j);
+		if (deBedrock != null) {
+			return CompletableFuture.completedFuture(deBedrock);
+		}
 		int n = Math.floorMod(j.getUUID().hashCode(), DE_MINECRAFT.size());
 		String sitio = MOJANG + DE_MINECRAFT.get(n);
 		boolean fina = n < DE_MINECRAFT.size() / 2;
@@ -306,6 +310,11 @@ final class Fotomaton {
 		try {
 			ImageIO.setUseCache(false);
 			BufferedImage i = ImageIO.read(new ByteArrayInputStream(png));
+			if (i != null && i.getWidth() == 128 && i.getHeight() == 128) { // Las de más calidad, solo de Bedrock.
+				BufferedImage mitad = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+				mitad.createGraphics().drawImage(i, 0, 0, 64, 64, null);
+				i = mitad;
+			}
 			if (i == null || i.getWidth() != 64 || i.getHeight() != 64 && i.getHeight() != 32) {
 				return null;
 			}

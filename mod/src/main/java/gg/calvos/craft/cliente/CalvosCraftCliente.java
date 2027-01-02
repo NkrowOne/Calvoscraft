@@ -111,6 +111,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(GestoPuestoPayload.TYPE, GestoPuestoPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(GestoPuestoPayload.TYPE, (g, contexto) -> CapaEspalda.gesto(g.quien(), g.modelo(), g.gesto()));
 		CapaEspalda.registrar();
+		PielesPropias.registrar();
 		PanelMochila.registrar();
 		PanelVestidor.registrar();
 		RuletaPropia.registrar();
