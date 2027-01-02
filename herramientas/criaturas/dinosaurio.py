@@ -1,8 +1,12 @@
 """El disfraz hinchable de tiranosaurio, para llevarlo puesto: la misma escultura de esculpir_juguetes.py, partida por donde se mueve. Es un globo: todo rebota, y la cabeza, los bracitos y la cola llegan siempre tarde."""
 import math
 
-from criaturas.bloques import Bloques, con_los_colores
+import numpy as np
+
 from criaturas.criatura import junta, montar
+from criaturas.pelaje import celdas, ruido, suave, tono, tonos
+from criaturas.redondas import Redonda, Redondas, estampa, redondo
+from escultor import giro
 
 LADOS = ((0, 1), (1, -1))
 #: El origen es el de la escultura: los pies quedan 22 píxeles por debajo.
@@ -18,16 +22,154 @@ HUESOS = {
 }
 
 
-def esculpir():
-    import esculpir_juguetes as juguetes
+# --- Pintar ------------------------------------------------------------------------------------------------------------------------
+TRIPA, COSTURA = (246, 222, 142), (196, 154, 76)
 
-    m = Bloques()
-    entera, paleta = juguetes.dinosaurio(0.6, True)
-    entera = entera.tallar(paleta)
-    for h in HUESOS:
-        if h != "raiz":
-            trozo = f"{h[:-1]}{dict(LADOS)[int(h[-1])]}" if h[:-1] in ("brazo", "pata") else h
-            m.pon(h, con_los_colores(juguetes.dinosaurio(0.6, True, (trozo,))[0].tallar(paleta), entera, 0.84, pareja=h[:4] in ("pata", "cola")), (0, 0, 0), HUESOS[h][1])
+
+def lona(P, N):
+    """Lona verde con escamas, y rayas oscuras por el lomo."""
+    x, y, z = P.T
+    a, b, suya = celdas(P, 1.9, 31)
+    c = tonos(0.55 * ruido(P, 5.0, 2, 32) + 0.25 * suya + 0.10 * N[..., 1], (0.15, (48, 142, 76)), (0.40, (62, 164, 88)), (0.70, (84, 188, 102)))
+    c = tono(c, c * 0.90, suave(0.14, 0.04, b - a))
+    lomo = (z > 0.35 * np.abs(x) - 1.0) & (y > -12)
+    return tono(c, (26, 100, 70), lomo * suave(0.12, -0.12, np.abs((y - 0.55 * z) % 6.2 - 3.1) - 1.05 + 0.10 * np.abs(x)))
+
+
+def barriga(P, N):
+    """La misma lona y, por delante, la tripa clara, a gajos y con el borde cosido."""
+    x, y, z = P.T
+    t, delante = np.hypot(x / 6.5, (y + 5.0) / 11.0) - 1, z < -2.0
+    claro = tonos(ruido(P, 4.0, 2, 33), (0.2, (238, 208, 124)), (0.7, TRIPA), (1.0, (252, 236, 172)))
+    c = tono(lona(P, N), tono(claro, COSTURA, suave(0.34, 0.16, np.abs((y + 0.06 * x * x + 3.0) % 3.4 - 1.7))), delante * suave(0.02, -0.02, t))
+    return tono(c, COSTURA, delante * suave(0.035, 0.015, np.abs(t)))
+
+
+def hocico(P, N):
+    """La misma lona, con los agujeros de la nariz y el cielo de la boca."""
+    x, y, z = P.T
+    c = tono(lona(P, N), (20, 62, 46), (np.hypot((np.abs(x) - 1.9) / 0.78, (y - 18.35 + 0.25 * (z + 14)) / 0.52) < 1) & (z < -12))
+    return tono(c, np.array((146, 30, 48)) * (0.82 + 0.3 * ruido(P, 2.4, 2, 43))[..., None], (y < 14.5) & (N[..., 1] < 0) & (np.hypot(x / 3.7, (z + 9.7) / 4.5) < 1))
+
+
+def quijada(P, N):
+    x, _, z = P.T
+    return tono(lona(P, N), np.array((146, 30, 48)) * (0.82 + 0.3 * ruido(P, 2.4, 2, 43))[..., None], (N[..., 1] > 0.5) & (np.hypot(x / 3.3, (z + 8.6) / 4.7) < 1))
+
+
+def ventanilla(a, b):
+    """Por donde ve quien lo lleva: plástico oscuro, con un reflejo, y los ojos detrás."""
+    c = tono(np.ones((*a.shape, 3)) * (26, 25, 34), (62, 64, 84), (np.abs(a - 0.8 * b - 2.0) < 0.42) | (np.abs(a - 0.8 * b - 3.0) < 0.16))
+    for q in (-1, 1):
+        ojos = np.abs(b - 0.1) < 0.72
+        c[ojos & (np.abs(a - q * 1.75) < 0.96)] = (248, 248, 252)
+        c[ojos & (np.abs(a - q * 1.27) < 0.48)] = (52, 120, 214)
+    return c, np.hypot(np.maximum(np.abs(a) - 2.7, 0), np.maximum(np.abs(b) - 1.4, 0)) < 0.9
+
+
+def escamas(P):
+    a, b, _ = celdas(P, 1.9, 31)
+    return 0.13 * suave(0.0, 0.3, b - a)
+
+
+def gajos(P):
+    """Lo que se hincha cada gajo de la tripa."""
+    x, y, z = P.T
+    return np.where((np.hypot(x / 6.5, (y + 5.0) / 11.0) < 1) & (z < -2.0), 0.75 * suave(0.0, 1.1, np.abs((y + 0.06 * x * x + 3.0) % 3.4 - 1.7)), escamas(P))
+
+
+def ojo(q):
+    """Blanco, con la pupila hacia delante y un brillo; la sombra de la ceja cae por arriba."""
+    def pinta(a, b):
+        c = tono(np.ones((*a.shape, 3)) * (252, 252, 248), (176, 190, 196), suave(0.5, 1.5, b) * 0.9)
+        c[np.hypot(a / 1.9, b / 1.75) > 0.87] = (30, 74, 56)
+        c[np.hypot(a - q * 0.30, b + 0.15) < 1.02] = (22, 22, 28)
+        c[np.hypot(a - q * 0.30 + 0.42, b - 0.34) < 0.36] = (255, 255, 255)
+        return c, np.hypot(a / 1.9, b / 1.75) < 1
+    return pinta
+
+
+liso = lambda c, r=0.10: lambda P, N: np.array(c, float) * (1 - r + 2 * r * ruido(P, 2.4, 2, 41))[..., None]
+PLASTICO = dict(brillo=0.34, fino=14, parejo=0.35)
+PALETA = {
+    **{n: dict(c=(1, 1, 1), pinta=p, bulto=b, **PLASTICO) for n, p, b in (("lona", lona, escamas), ("barriga", barriga, gajos), ("hocico", hocico, escamas), ("quijada", quijada, escamas))},
+    
+    "ceja": dict(c=(1, 1, 1), pinta=liso((28, 104, 72)), **PLASTICO), "pua": dict(c=(1, 1, 1), pinta=lambda P, N: tonos(ruido(P, 2.2, 2, 42), (0.2, (236, 108, 34)), (0.8, (255, 158, 62))), filo=0.3, **PLASTICO),
+    "lengua": dict(c=(1, 1, 1), pinta=liso((232, 104, 120)), **PLASTICO), "diente": dict(c=(252, 246, 226), parejo=0.5), 
+    "bota": dict(c=(1, 1, 1), pinta=liso((112, 76, 52)), filo=0.3, parejo=0.3), "suela": dict(c=(58, 42, 34), parejo=0.3), "goma": dict(c=(1, 1, 1), pinta=liso((226, 176, 84)), parejo=0.3), "negro": dict(c=(40, 40, 50), parejo=0.4),
+}
+
+
+def esculpir():
+    m, px = Redondas(), 1.8
+    pon = lambda h, e, encima=None: m.pon(h, e, PALETA, HUESOS[h][1], encima)
+    # Tripa y cuello, como una pera hinchada; a un lado, el ventilador que lo infla.
+    e = Redonda(((-12, -19, -12), (12, 18, 14)), 0.5, px)
+    e.forma(e.unir(e.bola((0, -5.4, 0), (9.6, 10.6, 8.8)), e.hueso((0, 2, -0.6), (0, 13, -2.0), 6.6, 5.2), 3), "barriga", 190)
+    e.losa((0, 6.4, -6.2), (4.5, 3.1, 1.3), 0.8, "goma", sin="s")
+    for y, z, r in ((11.4, 3.2, 2.1), (5.4, 5.4, 2.4), (-0.6, 7.6, 2.4)):
+        e.pua((0, y, z), (0, 0.66, 0.75), redondo(r * 0.82, 6), r * 1.5, "pua", (0, 0.5))
+
+    def ventilador(l):
+        l.tronco((-8.4, -6.6, 1.0), (-10.1, -6.6, 1.0), 2.5, 2.3, PALETA["negro"], 10, "")
+
+        def aspas(a, b):
+            r, w = np.hypot(a, b), np.arctan2(b, a)
+            c = tono(np.ones((*a.shape, 3)) * (40, 40, 50), (122, 126, 140), np.abs(((w + 0.5 * r) * 5 / (2 * np.pi)) % 1 - 0.5) < 0.24)
+            c = tono(c, (188, 192, 204), (np.abs(r - 2.05) < 0.22) | (r < 0.5))
+            return c, r < 2.34
+        estampa(l, (-10.1, -6.6, 1.0), (-1, 0, 0), (4.7, 4.7), aspas, 4.5)
+        estampa(l, (0, 6.4, -7.56), (0, 0, -1), (7.3, 4.7), ventanilla, 5)
+
+    pon("cuerpo", e, ventilador)
+    # La cabeza: cráneo y hocico en una pieza, el ceño fruncido y los dientes de arriba.
+    e = Redonda(((-9, 8, -18), (9, 27, 8)), 0.45, px)
+    e.forma(e.unir(e.bola((0, 16.6, -4.2), (6.3, 5.6, 7.2)), e.bola((0, 16.5, -10.2), (5.0, 3.2, 5.1)), 1.6), "hocico", 160)
+    for q in (-1, 1):
+        e.forma(e.bola((q * 4.7, 18.4, -6.5), (1.4, 2.0, 2.0)), "lona", 20)
+        e.forma(e.cojin((q * 5.2, 20.3, -7.0), (1.3, 0.85, 2.9), 2.4, giro(x=-16, y=q * 24, z=q * 10)), "ceja", 26)
+        for w, r, h in ((20, 0.60, 1.7), (43, 0.52, 1.2), (68, 0.55, 1.4), (92, 0.48, 1.1)):
+            w = np.radians(w)
+            e.pua((q * 3.6 * np.sin(w), 14.3, -10.1 - 3.75 * np.cos(w)), (q * 0.1 * np.sin(w), -1, 0), redondo(r, 5), h, "diente", arriba=(0, 0, 1), pisos=((0.0, 1.0), (1.0, 0.16)), hondo=0.7)
+    for y, z, r in ((21.3, 0.0, 1.7), (16.6, 2.4, 2.0)):
+        e.pua((0, y, z), (0, 0.66, 0.75), redondo(r * 0.82, 6), r * 1.5, "pua", (0, 0.5))
+
+    def cara(l):
+        for q in (-1, 1):
+            estampa(l, (q * 6.25, 18.4, -7.85), (q * 0.80, 0.04, -0.60), (3.8, 3.5), ojo(q), 6)
+
+    pon("cabeza", e, cara)
+    e = Redonda(((-7, 7, -17), (7, 16, 0)), 0.4, px)
+    g = giro(x=16)
+    e.forma(np.maximum(e.bola((0, 11.5, -9.0), (4.5, 2.2, 5.6), g), e.p[..., 1] - 12.1 - 0.29 * (e.p[..., 2] + 9.0)), "quijada", 70)
+    e.forma(e.cojin((0, 12.0, -8.9), (1.9, 0.75, 3.7), 2.4, g), "lengua", 22)
+    for q in (-1, 1):
+        for w, r, h in ((14, 0.52, 1.2), (48, 0.50, 1.1), (80, 0.46, 0.9)):
+            w = np.radians(w)
+            z = -9.0 - 4.05 * np.cos(w)
+            e.pua((q * 3.45 * np.sin(w), 12.1 + 0.29 * (z + 9.0), z), (0, 1, 0), redondo(r, 5), h, "diente", arriba=(0, 0, 1), pisos=((0.0, 1.0), (1.0, 0.16)), hondo=0.3)
+    pon("mandibula", e)
+    # Los bracitos, ridículos, con dos uñas.
+    e = Redonda(((3, -2, -15), (11, 8, -1)), 0.35, px)
+    e.forma(e.unir(e.tubo([(6.6, 3.6, -4.0), (7.4, 1.6, -7.4), (6.3, 2.3, -9.8)], (1.8, 1.5, 1.2)), e.bola((6.2, 2.3, -10.0), (1.45, 1.35, 1.5)), 0.6), "lona", 56)
+    for w in (-1, 1):
+        e.pua((6.2 + w * 0.75, 2.2, -11.0), (w * 0.10, -0.35, -1), redondo(0.55, 5), 1.9, "diente", (0, -0.5), pisos=((0.0, 1.0), (1.0, 0.2)))
+    pon("brazo0", e)
+    # Las patas acaban en una goma, y por debajo asoman las botas de quien lo lleva.
+    e = Redonda(((-1, -24, -6), (11, -5, 6)), 0.4, px)
+    e.forma(np.maximum(e.hueso((5.0, -11, -0.6), (4.5, -18.6, -0.4), 4.5, 3.0), -18.7 - e.p[..., 1]), "lona", 64)
+    e.forma(e.cojin((4.5, -18.7, -0.4), (3.25, 0.75, 3.25), 2.6), "goma", 34)
+    e.forma(e.cojin((4.3, -20.3, -0.9), (2.2, 1.5, 2.9), 4), "bota", 34)
+    e.losa((4.3, -21.5, -1.0), (2.35, 0.5, 3.1), 0.35, "suela", sin="a", bisel=True)
+    pon("pata0", e)
+    for k, l, r, n, puas in ((0, [(0, -7.5, 5), (0, -9.4, 11)], (6.4, 4.4), 70, ((-4.0, 9.6, 2.0),)), (1, [(0, -9.4, 11), (0, -7.4, 16), (0, -3.6, 18.9)], (4.4, 2.6, 0.7), 64, ((-5.4, 13.0, 1.6), (-4.4, 16.0, 1.2)))):
+        e = Redonda(((-8, -18, -3), (8, 3, 22)), 0.45, px)
+        e.forma(e.tubo(l, r), "lona", n)
+        for y, z, a in puas:
+            e.pua((0, y - 0.5, z), (0, 0.92, 0.40), redondo(a * 0.82, 6), a * 1.5, "pua", (0, 0.4))
+        pon(f"cola{k}", e)
+    for h in ("brazo", "pata"):
+        m.espeja(h + "1", h + "0", HUESOS[h + "1"][1])
     return m
 
 

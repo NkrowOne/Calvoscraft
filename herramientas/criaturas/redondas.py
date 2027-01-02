@@ -38,6 +38,14 @@ def mete_lados(planta, cuanto):
     return np.array(sale)
 
 
+def redondo(r, n, desde=0.0, tosco=0):
+    """Un polígono regular o, con `tosco`, algo torcido, como una piedra: cada número da uno distinto. @param desde los grados que se gira"""
+    azar = np.random.default_rng(tosco)
+    a = np.radians(desde) + 2 * np.pi * (np.arange(n) + (azar.uniform(-0.20, 0.20, n) if tosco else 0)) / n
+    r = r * (azar.uniform(0.90, 1.12, n) if tosco else np.ones(n))
+    return np.stack((np.cos(a) * r, np.sin(a) * r), 1)
+
+
 class Redonda(Piel):
     """Lo que lleva un hueso. Las medidas, en la figura: con los pies en y = 0 y la cara hacia z negativa."""
 
@@ -100,6 +108,13 @@ class Redonda(Piel):
         lleno = np.full(self.n, 6, np.float32)
         lleno[corte] = np.minimum(d, 6)
         return self.forma(lleno, material, tuple(caras), pinta)
+
+    def pua(self, p, hacia, planta, largo, material, dobla=(0, 0), arriba=(0, 1, 0), pisos=((0.0, 1.0), (0.42, 0.80), (0.78, 0.46), (1.0, 0.14)), hondo=1.2):
+        """Un cuerno, una uña, un diente o una púa: se afila y se va doblando. @param dobla lo que se corre la punta, a lo ancho y a lo largo de su base @param hondo lo que se mete en lo que tiene debajo"""
+        n = unitario(hacia)
+        w = unitario(np.array(arriba, float) - n * (n @ np.array(arriba, float)))
+        dobla = np.array(dobla, float)
+        return self.pisos(p, np.stack((np.cross(n, w), n, w), 1), np.array(planta, float), [(-hondo, 0, 1, 0), *((t * largo, 0, k, dobla * t * t) for t, k in pisos)], material)
 
     def relleno(self, c, medio):
         """Una caja escondida bajo la superficie de lo orgánico: por la rendija que quede entre dos caras se ve ella, del mismo color, y no lo que haya detrás."""
@@ -245,7 +260,11 @@ class Redonda(Piel):
             gira = np.sign((t[:, 0] * np.roll(t, -1, 0)[:, 1] - np.roll(t, -1, 0)[:, 0] * t[:, 1]).sum())
             for p, e in zip(t, np.roll(t, -1, 0) - t):
                 if np.linalg.norm(e) > 1e-3:
-                    hay &= (e[0] * (b - p[1]) - e[1] * (a - p[0])) * gira / np.linalg.norm(e) > -borde
+                    e = e * gira / np.linalg.norm(e)
+                    sobra = np.minimum(e[0] * (b - p[1]) - e[1] * (a - p[0]), 0)
+                    hay &= sobra > -borde
+                    # Lo que asoma por debajo de la vecina lleva el color del canto: si siguiera su degradado, se vería una raya.
+                    a, b = a + sobra * e[1], b - sobra * e[0]
         P = (c + a[..., None] * u + b[..., None] * v)
         if not hay.any() or self._tapado(np.vstack((P[hay][:: max(1, int(hay.sum()) // 60)], q * 0.96 + q.mean(0) * 0.04))).max() < -HUNDIDO:
             return
@@ -376,7 +395,14 @@ class Redondas(Bloques):
     """Lo mismo que Bloques, con piezas lisas: se escriben y se miden igual."""
 
     def _guarda(self, hueso, l, c, articula):
-        self.piezas[hueso], self.ejes[hueso], self.articula[hueso] = descontar(l), np.array(c, float), np.array(articula, float)
+        for q in descontar(l).caras:  # lo que da luz mira hacia arriba, para que nada lo oscurezca, pero nunca hacia el lado de atrás de su cara: el juego daría por mala la luz de toda la pieza (cliente/Suaves.java)
+            n = np.cross(q["v"], q["u"])
+            if q["luz"] and n[1] < 0.05:
+                q["hacia"] = np.tile(unitario((0, 1, 0) - n * (n[1] - 0.05)), (2, 2, 1))
+        mal = sum(np.cross(q["v"], q["u"]) @ q["hacia"].reshape(-1, 3).sum(0) < 0 for q in l.caras)
+        if mal > len(l.caras) // 20:
+            raise ValueError(f"{hueso}: {mal} de sus {len(l.caras)} caras miran hacia atrás, y el juego no le pondría la luz suave")
+        self.piezas[hueso], self.ejes[hueso], self.articula[hueso] = l, np.array(c, float), np.array(articula, float)
         return self
 
     def pon(self, hueso, forma, paleta, articula, encima=None):
@@ -410,4 +436,4 @@ class Redondas(Bloques):
         return self
 
 
-__all__ = ["Redonda", "Redondas", "cristal", "estampa", "flecos", "mete_lados"]
+__all__ = ["Redonda", "Redondas", "cristal", "estampa", "flecos", "mete_lados", "redondo"]

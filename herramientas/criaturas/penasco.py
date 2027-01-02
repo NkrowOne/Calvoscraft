@@ -5,7 +5,7 @@ import numpy as np
 
 from criaturas.criatura import junta, montar, quieta
 from criaturas.pelaje import celdas, ruido, suave, tono, tonos
-from criaturas.redondas import Redonda, Redondas, cristal, estampa, flecos
+from criaturas.redondas import Redonda, Redondas, cristal, estampa, flecos, redondo
 from escultor import giro, marco
 from generar_fieras import peana
 from liso import unitario
@@ -60,7 +60,7 @@ def roca(t, s, verdor=0.64):
     def bulto(P):
         return 0.16 * ruido(P, 1.5, 2, 77 + s) + 0.50 * suave(0.05, 0.75, _grietas(P, s)) + 0.22 * ruido(P, (8, 2.4, 8), 2, 40 + s)
 
-    return dict(c=(1, 1, 1), pinta=pinta, bulto=bulto, filo=0.36, brillo=0.03, parejo=0.38)
+    return dict(c=(1, 1, 1), pinta=pinta, bulto=bulto, filo=0.36, brillo=0.03, parejo=0.48)
 
 
 def _escama(P):
@@ -89,10 +89,6 @@ def cuerno(P, N):
     return c
 
 
-def seta(P, N):
-    return np.array((214, 58, 46)) * (0.88 + 0.24 * ruido(P, 1.5, 2, 89))[..., None]
-
-
 TONOS = {"piedra": (0.54, 1), "clara": (0.68, 2), "oscura": (0.40, 3), "pico": (0.62, 4)}
 PALETA = {
     **{n: roca(t, s, 0.68 if n != "pico" else 0.86) for n, (t, s) in TONOS.items()}, "desnuda": roca(0.50, 5, 0.78),
@@ -100,12 +96,11 @@ PALETA = {
     "musgo": dict(c=(1, 1, 1), pinta=lambda P, N: verde(P), bulto=lambda P: 0.5 * ruido(P, 1.2, 2, 78), filo=0.25, parejo=0.3),
     "cuero": dict(c=(1, 1, 1), pinta=cuero, bulto=lambda P: 0.34 * _escama(P), brillo=0.06, filo=0.15, parejo=0.35),
     "cuenca": dict(c=(1, 1, 1), pinta=lambda P, N: cuero(P, N) * 0.60, parejo=0.3),
-    "panza": dict(c=(1, 1, 1), pinta=panza, brillo=0.06, filo=0.2),
-    "cuerno": dict(c=(1, 1, 1), pinta=cuerno, bulto=lambda P: 0.35 * ruido(P, (0.9, 4, 1.2), 2, 97), brillo=0.28, filo=0.35),
+    "panza": dict(c=(1, 1, 1), pinta=panza, brillo=0.06, filo=0.2, parejo=0.35),
+    "cuerno": dict(c=(1, 1, 1), pinta=cuerno, bulto=lambda P: 0.35 * ruido(P, (0.9, 4, 1.2), 2, 97), brillo=0.28, filo=0.35, parejo=0.35),
     "poro": dict(c=(74, 56, 44)),
-    "una": dict(c=(1, 1, 1), pinta=lambda P, N: tonos(ruido(P, (0.8, 2.4, 2.4), 2, 98), (0.2, (186, 162, 120)), (0.6, (226, 208, 166)), (0.9, (248, 238, 208))), brillo=0.22, filo=0.25),
+    "una": dict(c=(1, 1, 1), pinta=lambda P, N: tonos(ruido(P, (0.8, 2.4, 2.4), 2, 98), (0.2, (186, 162, 120)), (0.6, (226, 208, 166)), (0.9, (248, 238, 208))), brillo=0.22, filo=0.25, parejo=0.5),
     "boca": dict(c=(1, 1, 1), pinta=lambda P, N: np.array((158, 72, 66)) * (0.85 + 0.3 * ruido(P, 1.2, 2, 95))[..., None], brillo=0.2),
-    "seta": dict(c=(1, 1, 1), pinta=seta, brillo=0.25, filo=0.2), "lunar": dict(c=(250, 242, 228)), "tallo": dict(c=(1, 1, 1), pinta=lambda P, N: np.array((236, 224, 198)) * (0.86 + 0.2 * ruido(P, (0.6, 3, 0.6), 2, 99))[..., None]),
 }
 
 
@@ -194,14 +189,6 @@ PICOS = {0: (2.6, 1.2, 0), 1: (4.6, 1.8, 0.4), 2: (8.6, 2.2, -0.6), 3: (6.0, 1.8
 ROCAS = {2: ((5.4, -1.6, 2.4, 4.4), (-4.6, 2.6, 2.0, 3.0)), 3: ((4.4, 1.0, 1.9, 2.8),), 1: ((-4.6, -1.0, 1.9, 2.4),)}
 
 
-def _redondo(r, n, desde=0.0, tosco=0):
-    """Un polígono regular o, con `tosco`, algo torcido, como una piedra: cada número da uno distinto. @param desde los grados que se gira"""
-    azar = np.random.default_rng(tosco)
-    a = np.radians(desde) + 2 * np.pi * (np.arange(n) + (azar.uniform(-0.20, 0.20, n) if tosco else 0)) / n
-    r = r * (azar.uniform(0.90, 1.12, n) if tosco else np.ones(n))
-    return np.stack((np.cos(a) * r, np.sin(a) * r), 1)
-
-
 def caparazon(m, px, basta):
     e = Redonda(((-25, 4, -26), (25, 46, 28)), 0.5, px, basta, True)
     p = (e.p - C.astype(np.float32)) / (R - 1.4).astype(np.float32)
@@ -222,7 +209,7 @@ def caparazon(m, px, basta):
             d = np.array((lado, (g.T @ np.array((0, 0, 1.0)))[2])) * (1, atras)
             e.pisos(p, g, q, [(alto - 0.5, 2.0, 1, 0), (alto + h * 0.30, 2.0, 0.84, d * 0.25), (alto + h * 0.72, 2.0, 0.52, d * 0.7), (alto + h, 2.0, 0.24, d)], "pico")
         for u, w, r, h in ROCAS.get(i, ()):
-            e.pisos(p + g[:, 0] * u + g[:, 2] * w, g, _redondo(r, 5, 20 * i, 3 + i), [(alto - 1, 0, 1, 0), (alto + h * 0.55, 0, 0.84, (0, -0.3)), (alto + h, 0, 0.42, (0, -0.9))], "pico")
+            e.pisos(p + g[:, 0] * u + g[:, 2] * w, g, redondo(r, 5, 20 * i, 3 + i), [(alto - 1, 0, 1, 0), (alto + h * 0.55, 0, 0.84, (0, -0.3)), (alto + h, 0, 0.42, (0, -0.9))], "pico")
         sitios.append((p + g[:, 1] * alto, g))
     return e, sitios
 
@@ -326,14 +313,6 @@ def _plantas(sitios, basta):
     return encima
 
 
-def _pua(e, p, hacia, planta, largo, material, dobla=(0, 0), arriba=(0, 1, 0), pisos=((0.0, 1.0), (0.42, 0.80), (0.78, 0.46), (1.0, 0.14))):
-    """Un cuerno, una uña o una púa: se afila y se va doblando. @param dobla lo que se corre la punta, a lo ancho y a lo largo de su base"""
-    n = unitario(hacia)
-    w = unitario(np.array(arriba, float) - n * (n @ np.array(arriba, float)))
-    dobla = np.array(dobla, float)
-    return e.pisos(p, np.stack((np.cross(n, w), n, w), 1), np.array(planta, float), [(-1.2, 0, 1, 0), *((t * largo, 0, k, dobla * t * t) for t, k in pisos)], material)
-
-
 def cabeza(m, pon, px, basta):
     e = Redonda(((-19, 4, -47), (19, 36, -16)), 0.5, px, basta, True)
     y, z = e.p[..., 1], e.p[..., 2]
@@ -352,14 +331,14 @@ def cabeza(m, pon, px, basta):
     g = giro(x=-11) * (1, 1, -1)
     e.pisos((0, 21.3, -29.2), g, yelmo, [(-2.4, 0, 1, 0), (0.6, 0, 1, 0), (1.6, 1.0, 1, 0)], "piedra")
     for z, y, r, h in ((-32.6, 21.6, 1.7, 2.6), (-29.4, 22.4, 2.3, 4.2), (-25.8, 23.0, 2.5, 5.4)):  # la cresta
-        _pua(e, (0, y, z), (0, 1, 0.34), _redondo(r, 6, 30, round(-z)), h, "pico", (0, -0.8), arriba=(0, 0, -1), pisos=((0.0, 1.0), (0.45, 0.82), (1.0, 0.34)))
+        e.pua((0, y, z), (0, 1, 0.34), redondo(r, 6, 30, round(-z)), h, "pico", (0, -0.8), arriba=(0, 0, -1), pisos=((0.0, 1.0), (0.45, 0.82), (1.0, 0.34)))
     for s in (-1, 1):
         q = np.array(((-3.4, 3.6), (2.6, 3.8), (4.2, 0.6), (3.0, -3.8), (-3.0, -3.4))) * (s, 1)
-        e.pisos((s * 4.9, 20.0, -34.2), giro(x=-17, y=s * -20, z=s * 25) * (1, 1, -1), q, [(-1.3, 0, 1, 0), (0.7, 0, 1, 0), (1.5, 0.8, 1, 0)], "oscura")
+        e.pisos((s * 4.9, 20.0, -34.2), giro(x=-17, y=s * -20, z=s * 25) * (1, 1, -1), q, [(-1.3, 0, 1, 0), (0.7, 0, 1, 0), (1.5, 0.8, 1, 0)], "clara")
         # Los cuernos; el izquierdo se lo partió en otra pelea.
         roto = s < 0
-        _pua(e, (s * 6.6, 19.0, -25.4), (s * 0.95, 0.20, 0.06), _redondo(2.6, 6), 11.0, "una", (0, 4.6), pisos=((0.0, 1.0), (0.34, 0.84), (0.50, 0.74)) if roto else ((0.0, 1.0), (0.34, 0.84), (0.70, 0.52), (1.0, 0.10)))
-        _pua(e, (s * 7.4, 14.0, -24.8), (s * 0.92, -0.05, 0.30), _redondo(1.7, 5), 4.6, "una", (0, 0.8), pisos=((0.0, 1.0), (0.5, 0.72), (1.0, 0.12)))
+        e.pua((s * 6.6, 19.0, -25.4), (s * 0.95, 0.20, 0.06), redondo(2.6, 6), 11.0, "una", (0, 4.6), pisos=((0.0, 1.0), (0.34, 0.84), (0.50, 0.74)) if roto else ((0.0, 1.0), (0.34, 0.84), (0.70, 0.52), (1.0, 0.10)))
+        e.pua((s * 7.4, 14.0, -24.8), (s * 0.92, -0.05, 0.30), redondo(1.7, 5), 4.6, "una", (0, 0.8), pisos=((0.0, 1.0), (0.5, 0.72), (1.0, 0.12)))
 
     def cara(l):
         for s in (-1, 1):
@@ -396,19 +375,19 @@ def patas(m, pon, px, basta):
         d = unitario(fuera * k + lado * u * 0.8 + np.array((0, sube, 0)))
         w = unitario(np.array((0, 1, 0)) - d * d[1])
         g = np.stack((np.cross(d, w), d, w), 1)
-        e.pisos(np.array((x, h, z)) + fuera * k + lado * u, g, _redondo(r, n, 90, 6 + round(u)), [(-2.0, 0, 1, 0), (alto - 0.8, 0, 1, 0), (alto, 0.8, 1, 0), *([(alto + 1.3, 0.8, 0.5, (0, 0.5))] if n == 6 else [])], "piedra" if n == 6 else "oscura")
+        e.pisos(np.array((x, h, z)) + fuera * k + lado * u, g, redondo(r, n, 90, 6 + round(u)), [(-2.0, 0, 1, 0), (alto - 0.8, 0, 1, 0), (alto, 0.8, 1, 0), *([(alto + 1.3, 0.8, 0.5, (0, 0.5))] if n == 6 else [])], "piedra" if n == 6 else "oscura")
     pon("muslo00", e)
     e = Redonda(((x - 10, -1, z - 11), (x + 10, 16, z + 10)), 0.5, px, basta, True)
     e.forma(np.maximum(e.hueso((x, 9.4, z), (x, 2.0, z), 5.6, 5.1), 1.0 - e.p[..., 1]), "cuero", 44, abierta=True)
     g = np.stack((np.cross(fuera, (0, 1, 0)), fuera, (0, 1, 0)), 1)
-    e.pisos(np.array((x, 6.4, z)) + fuera * 4.8, g, _redondo(3.0, 5, 90, 12), [(-1.6, 0, 1, 0), (0.4, 0, 1, 0), (1.1, 0.7, 1, 0)], "oscura")
+    e.pisos(np.array((x, 6.4, z)) + fuera * 4.8, g, redondo(3.0, 5, 90, 12), [(-1.6, 0, 1, 0), (0.4, 0, 1, 0), (1.1, 0.7, 1, 0)], "oscura")
     pon("pierna00", e)
     e = Redonda(((x - 11, -2, z - 13), (x + 11, 9, z + 10)), 0.5, px, basta, True)
     e.forma(np.maximum(e.cojin((x, 1.9, z - 0.3), (6.3, 3.0, 6.5), 2.5), 0.05 - e.p[..., 1]), "cuero", 46, abierta=True)
     for a in (-42, 0, 42):
         a = np.radians(a)
         d = np.array((np.sin(a), 0, -np.cos(a)))
-        _pua(e, np.array((x, 1.75, z - 0.3)) + d * (5.3, 0, 5.6), d + (0, -0.06, 0), [(-1.7, -1.5), (1.7, -1.5), (1.25, 1.35), (-1.25, 1.35)], 4.4, "una", (0, -0.75), pisos=((1.0, 0.22),) if basta else ((0.0, 1.0), (0.45, 0.80), (1.0, 0.22)))
+        e.pua(np.array((x, 1.75, z - 0.3)) + d * (5.3, 0, 5.6), d + (0, -0.06, 0), [(-1.7, -1.5), (1.7, -1.5), (1.25, 1.35), (-1.25, 1.35)], 4.4, "una", (0, -0.75), pisos=((1.0, 0.22),) if basta else ((0.0, 1.0), (0.45, 0.80), (1.0, 0.22)))
     pon("pie00", e)
     for h in ("muslo", "pierna", "pie"):
         m.espeja(h + "01", h + "00", HUESOS[h + "01"][1])
@@ -426,11 +405,11 @@ def esculpir(basta=False):
     e = Redonda(((-9, 0, 14), (9, 20, 39)), 0.5, px, basta, True)
     e.forma(e.tubo([(0, 11.5, 17), (0, 9.8, 23), (0, 8.0, 28)], (4.2, 3.0, 2.2)), "cuero", 50)
     for y, z, r in ((13.6, 21.0, 2.0), (11.9, 24.6, 1.6)):
-        _pua(e, (0, y, z), (0, 0.9, 0.45), _redondo(r, 5), 2.6, "una", pisos=((0.0, 1.0), (0.5, 0.7), (1.0, 0.14)))
+        e.pua((0, y, z), (0, 0.9, 0.45), redondo(r, 5), 2.6, "una", pisos=((0.0, 1.0), (0.5, 0.7), (1.0, 0.14)))
     e.forma(e.cojin((0, 7.6, 31.2), (4.3, 3.8, 4.4), 2.6), "piedra", 44)
     for d in ((0.95, 0.25, 0.1), (-0.95, 0.25, 0.1), (0.1, 0.9, 0.25), (0, 0.1, 1.0), (0.55, -0.35, 0.75), (-0.6, -0.3, 0.7)):
         d = unitario(d)
-        _pua(e, np.array((0, 7.6, 31.2)) + d * (3.7, 3.2, 3.8), d, _redondo(1.7, 5), 3.6, "pico", arriba=(0.1, 0.3, 1) if abs(d[1]) > 0.8 else (0, 1, 0), pisos=((0.0, 1.0), (1.0, 0.16)))
+        e.pua(np.array((0, 7.6, 31.2)) + d * (3.7, 3.2, 3.8), d, redondo(1.7, 5), 3.6, "pico", arriba=(0.1, 0.3, 1) if abs(d[1]) > 0.8 else (0, 1, 0), pisos=((0.0, 1.0), (1.0, 0.16)))
     pon("cola", e)
     e = Redonda(((-10, 2, -33), (10, 23, -7)), 0.5, px, basta, True)
     cuello = e.tubo([(0, 12.0, -12), (0, 12.6, -20), (0, 14.4, -27)], (5.8, 5.0, 4.7))
