@@ -80,6 +80,7 @@
       "Báñate en la piscina de la azotea del Spa: te devuelve la vida y te quita los efectos malos.",
       "Nueve edificios tienen un libro abierto junto a la entrada. Haz clic en él para consultar, por ejemplo, los recados en el Café, tus casas en el Hotel o las recetas en la Librería.",
       "Las letras gigantes de Calvos.gg tienen ahora un fondo oscuro y se leen bien de día y de noche.",
+      "En &e/descubrir&f, cada lugar cuenta cuando llegas a él: acércate hasta verlo bien y, si es una tienda, entra.",
       "Los dos portales de la plaza son ahora más pequeños y están esculpidos con detalle: el de piedra y hiedra lleva al mundo salvaje; el blanco con rosas, a tu parcela."
      ]
     },
@@ -91,6 +92,7 @@
       "Los Juegos del Calvo: ganar una partida da ahora &e¤100&f; quedar en segundo puesto, &e¤75&f, y participar, &e¤50&f. Quien gana la semana recibe &e¤400&f.",
       "Los esbirros: la primera victoria de cada día da &e¤300&f a cada uno, y las siguientes, de &e¤150&f a &e¤220&f.",
       "Mapas del tesoro: el cofre guarda &e¤300&f con tres guardianes, &e¤375&f con cuatro y &e¤450&f con cinco. Los cabecillas más peligrosos llevan los mapas más difíciles.",
+      "Asaltos a bases: el aparato pirata cuesta ahora &e¤850&f en la Armería.",
       "Jefes de mazmorra: &e¤450&f para cada persona que ayude a vencerlos.",
       "Globo de carga: el primero de cada día da &e¤300&f a quienes ayuden a vencer a los guardias.",
       "¿Un torneo, un asalto o una noche de caza? El chat te lo recuerda &e30 minutos&f antes, con la hora y el premio.",
@@ -115,7 +117,7 @@
      "cambios": [
       {
        "solo": "java",
-       "texto": "La «Polca del puerro», el «Cancán», «Trompetazo» y «Mala leche» estrenan música, mucho más natural."
+       "texto": "La «Polca del puerro», el «Cancán» y «Mala leche» estrenan música, mucho más natural."
       },
       {
        "solo": "java",
@@ -123,17 +125,13 @@
       },
       {
        "solo": "java",
-       "texto": "Algunas notas se deslizan: sigue la cinta con el ratón, sin soltar el clic. Valen el doble."
-      },
-      {
-       "solo": "java",
-       "texto": "Al tocar por tu cuenta la trompeta o el saxofón, mantén pulsados los dos botones del ratón para deslizar la nota."
+       "texto": "Con la trompeta, mantén el clic y mueve el ratón para deslizarte de una nota a otra, o vuelve a pulsarlo para separarlas. Con el saxofón, al tocar por tu cuenta, mantén pulsados los dos botones del ratón."
       },
       {
        "solo": "java",
        "texto": "Anda y salta mientras tocas. Agáchate para dejar de tocar."
       },
-      "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
+      "El saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
       "En las tiendas, la muestra de cada instrumento suena desde quien atiende y dura diez segundos como mucho.",
       {
        "solo": "bedrock",
@@ -221,6 +219,9 @@
       "Cambia tu título y tu aura en el inventario, con la tecla &eE&f. Los ves puestos en tu personaje, junto a los efectos activos y lo que les queda.",
       "El menú principal y el de &eEscape&f tienen diseño nuevo, con acceso directo a tu perfil, el mapa, tus amigos y las novedades.",
       "Las &eOpciones&f están en una sola ventana. Escribe en el buscador lo que necesites: el brillo, una tecla o el volumen de la música.",
+      "En los gráficos, la calidad que eliges queda siempre marcada, aunque después cambies alguna opción por tu cuenta.",
+      "Al pasar de un menú a otro, la pantalla ya no parpadea.",
+      "Al entrar, los gráficos del servidor se descargan enteros, sin cortarse a medias.",
       "Al morir, la pantalla te dice en qué coordenadas ha sido y si tus objetos están en la tumba.",
       "El aviso de asuntos pendientes ocupa mucho menos y te los enseña de uno en uno."
      ]
@@ -232,7 +233,7 @@
      "cambios": [
       "Las misiones de los vecinos tienen ahora pruebas de acción: atrapa a un zorro ladrón, torea a la cabra de Iker, vuela entre aros o defiende una planta de las cabras.",
       "Recoge lo que cae del cielo en los círculos dorados, golpea a los bichos que asoman del suelo y entrega cartas mientras te persiguen los perros.",
-      "Si fallas una prueba, puedes repetirla en el mismo sitio a los cinco segundos."
+      "Antes de cada prueba, una tarjeta te explica qué hay que hacer. Solo empieza si la aceptas y, si fallas, puedes repetirla."
      ]
     },
     {
@@ -253,6 +254,7 @@
      "titulo": "Inventario",
      "cambios": [
       "Las armas, los juguetes, los instrumentos y los gorros se ven más nítidos en el inventario y en los cofres.",
+      {"solo": "java", "texto": "Tu rango de vecino está en la cabecera del inventario. Haz clic en él para ver cómo subir."},
       {
        "solo": "bedrock",
        "texto": "Las ventanas del telar, la mesa de encantar, el cortapiedras y los aldeanos indican para qué sirve cada casilla."
@@ -279,10 +281,9 @@
      "dibujo": "juego_esbirros",
      "titulo": "Criaturas renovadas",
      "cambios": [
-      "Los esbirros (el Alcaide, la Saetera y el Verdugo), el Cerril de la noche de caza y los seis cerdos de la carrera estrenan figura: más detalle, formas redondeadas y la misma cara de pocos amigos.",
+      "Los esbirros (el Alcaide, la Saetera y el Verdugo) y el Cerril de la noche de caza estrenan figura: más detalle, formas redondeadas y la misma cara de pocos amigos.",
       "El Rey Creeper conserva su aspecto y estrena movimientos: ruge al entrar y se prepara de una manera distinta para cada ataque.",
       "Fíjate en cómo se prepara cada criatura y sabrás qué ataque viene. El daño llega en el instante del golpe: aprovecha el aviso para apartarte.",
-      "Los cerdos esperan mirando a la taquilla, saltan las vallas, chapotean en el barro y celebran en el podio. A veces, alguno tropieza.",
       "El Cerril embiste con el hocico por delante: haz que choque contra un árbol o un muro y atácalo mientras está aturdido.",
       "En la noche de caza, los golpes de espada y de hacha también hieren a las criaturas."
      ]

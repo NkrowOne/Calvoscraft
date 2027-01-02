@@ -7,6 +7,7 @@ import com.mojang.math.Transformation;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Servicios;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -22,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -43,6 +45,8 @@ final class Comercios {
 	private static final int ATRIL_SE_VE = 9;
 	private static final double ALTO_ATRIL = 1.75;
 	private static final float LETRA_ATRIL = 0.8F;
+	/** Lo que puede apartarse como mucho, para que se siga viendo de qué atril es. */
+	private static final double SE_APARTA = 1;
 	private static final Brightness CALLE = new Brightness(14, 15), DENTRO = new Brightness(13, 15), PLENA = new Brightness(15, 15);
 	/** La cara de delante de los rótulos con toda la luz, como texto (`con_luz`, en generar_rotulos.py): qué se escribe, lo que mide un punto de su dibujo y dónde cae. */
 	private static final JsonObject LUCES = Boceto.json("rotulos_luz.json");
@@ -162,7 +166,8 @@ final class Comercios {
 
 	/** Lo que pone sobre un atril. Cada letrero es una pieza aparte: así vuelve a salir si se descarga. */
 	private static void atril(ServerLevel nivel, BlockPos p, String texto) {
-		double x = p.getX() + 0.5, y = p.getY() + ALTO_ATRIL, z = p.getZ() + 0.5;
+		Vec3 libre = despegado(nivel, p, Arrays.stream(texto.split("\n")).mapToInt(Globo::medir).max().orElse(0) * 0.0125 * LETRA_ATRIL + 0.2);
+		double x = libre.x, y = p.getY() + ALTO_ATRIL, z = libre.z;
 		Supplier<Globo> crear = () -> Globo.aviso(nivel, texto, LETRA_ATRIL).hasta(ATRIL_SE_VE);
 		Globo g = crear.get();
 		for (int i = 0; i < g.piezas().size(); i++) {
@@ -172,6 +177,25 @@ final class Comercios {
 		if (g.dibujado() != null) {
 			Vida.poner(x, y, z, () -> crear.get().dibujado());
 		}
+	}
+
+	/** Casi todos los atriles están pegados a una pared o a un pilar, y el letrero, al girarse hacia quien mira, se metía en ellos: se aparta lo justo. @param medio la mitad de lo que mide de ancho */
+	private static Vec3 despegado(ServerLevel nivel, BlockPos atril, double medio) {
+		Vec3 centro = new Vec3(atril.getX() + 0.5, 0, atril.getZ() + 0.5), c = centro;
+		for (int vuelta = 0; vuelta < 12; vuelta++) {
+			for (BlockPos q : BlockPos.betweenClosed(atril.offset(-2, 1, -2), atril.offset(2, 2, 2))) {
+				if (!nivel.getBlockState(q).isCollisionShapeFullBlock(nivel, q)) {
+					continue;
+				}
+				Vec3 v = c.subtract(Math.clamp(c.x, q.getX(), q.getX() + 1), 0, Math.clamp(c.z, q.getZ(), q.getZ() + 1));
+				double lejos = v.length();
+				if (lejos > 0 && lejos < medio) {
+					c = c.add(v.scale((medio - lejos) / lejos / 2));
+				}
+			}
+		}
+		Vec3 va = c.subtract(centro);
+		return va.length() > SE_APARTA ? centro.add(va.normalize().scale(SE_APARTA)) : c;
 	}
 
 	/** El rótulo dibujado. El texto que lleva debajo solo lo ve quien juega sin los gráficos del servidor (Vida). */

@@ -179,6 +179,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private static ItemStack catalejo;
 	/** Cuándo se vio una por última vez: de una a otra se pasa sin fundido, que parpadearía. */
 	private static long ultima;
+	/** Lo que se espera a la ventana siguiente, en milisegundos. */
+	private static final int ESPERA = 250;
 
 	private final MultiActionDialog datos;
 	private final Map<String, String> marcas;
@@ -193,6 +195,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private List<Boton> botones;
 	private Boton salida;
 	private final long abierta = Util.getMillis();
+	/** Sale en el sitio de otra pantalla: sin fundido. */
+	private final boolean seguida = Minecraft.getInstance().gui.screen() != null;
+	/** Cuándo se ha pedido algo al servidor, o 0. */
+	private long pedido;
 	private long antes = abierta;
 	private float paso;
 	private float baja, quiere, tope;
@@ -280,9 +286,41 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.setFocused(foco != null ? foco : this.casillas.isEmpty() ? null : this.casillas.getFirst().caja);
 	}
 
+	/** Lo que se pide al servidor suele abrir otra ventana, que tarda un instante en llegar. Mientras tanto se sigue viendo esta: si se cerrara ya, asomaría la pantalla de detrás. */
+	@Override
+	public void runAction(Optional<ClickEvent> que, DialogAction despues) {
+		if (this.pedido != 0) {
+			if (que.isEmpty()) {
+				this.dejarVer();
+			}
+			return;
+		}
+		boolean espera = despues == DialogAction.CLOSE && que.isPresent() && (que.get() instanceof ClickEvent.RunCommand || que.get() instanceof ClickEvent.Custom);
+		this.pedido = espera ? Util.getMillis() : 0;
+		super.runAction(que, espera ? DialogAction.NONE : despues);
+	}
+
+	@Override
+	public void onClose() {
+		if (this.pedido != 0) {
+			this.dejarVer();
+		} else {
+			super.onClose();
+		}
+	}
+
+	/** Quita la ventana y deja lo que hubiera detrás. */
+	private void dejarVer() {
+		this.minecraft.gui.setScreen(this.previousScreen());
+	}
+
 	@Override
 	public void tick() {
 		super.tick();
+		if (this.pedido != 0 && Util.getMillis() - this.pedido > ESPERA) {
+			this.dejarVer();
+			return;
+		}
 		if (this.busqueda != null) {
 			this.busqueda.tic(this.casillas.getFirst().caja);
 		}
@@ -441,7 +479,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 		Pintor p = new Pintor(g);
 		this.unidad = p.unidad();
-		if (this.abierta - ultima > 600) {
+		if (!this.seguida && this.abierta - ultima > 600) {
 			float t = Math.min(1, (ahora - this.abierta) / 160F);
 			p.alfa = 1 - (1 - t) * (1 - t);
 		}
