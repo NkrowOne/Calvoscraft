@@ -113,7 +113,7 @@ final class Nube {
 			double tramo = Math.sqrt(dx * dx + dz * dz);
 			float torcida = girar((float) Math.toDegrees(Math.atan2(-dx, dz)), EN_MARCHA);
 			va += (Math.min(PRISA, 0.09 * falta) * Math.max(0, Mth.cos(torcida * Mth.DEG_TO_RAD)) - va) * 0.2;
-			double avance = Math.min(1, va / tramo);
+			double avance = va < tramo ? va / tramo : 1;
 			x += dx * avance;
 			z += dz * avance;
 		}
