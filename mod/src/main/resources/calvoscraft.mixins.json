@@ -231,6 +231,7 @@
     "FloodgateApiHelperMixin",
     "EntrarMixin",
     "ContrasenaMixin",
+    "FloodgateDescargasMixin",
     "FloodgateEsperaMixin",
     "BedrockBloquesMixin",
     "BedrockBloquesPropiosMixin",

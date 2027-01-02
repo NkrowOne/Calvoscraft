@@ -1,6 +1,6 @@
 package gg.calvos.craft.musica;
 
-/** Una canción para tocar con ella: la base suena sola y, encima, la parte grabada del jugador ({@link Grabada}), solo mientras la toca. Ver {@link ConCancion}. */
+/** Una canción para tocar con ella: la base suena sola y, encima, la parte grabada del jugador ({@link Cantada}, {@link Grabada}), solo mientras la toca. Ver {@link ConCancion}. */
 public final class Cancion implements Instrumento {
 	/** Lo que tarda en irse la base al dejarla, por muestra, y lo que puede ir descolocada antes de llevarla a su sitio. */
 	private static final float SE_VA = .00006F;
@@ -19,7 +19,10 @@ public final class Cancion implements Instrumento {
 
 	private final Fuente fuente;
 	private final boolean grabada;
+	/** Si canta nota a nota, las suyas, y entre cuándo y cuándo se sostiene cada una; si lleva el ritmo, ninguna. */
+	private final int[] notas, firmes;
 	private Grabada suya;
+	private Cantada canta;
 	private volatile boolean anda;
 	private volatile int pos;
 	/** Adónde hay que llevarla, o -1. */
@@ -28,12 +31,18 @@ public final class Cancion implements Instrumento {
 	private float base;
 	/** Lo último que se ha pedido. */
 	private volatile boolean suena;
-	private volatile float dobla, fuerza;
+	private volatile float altura, dobla, fuerza;
 
-	/** @param grabada si la parte del jugador sale de una grabación */
-	public Cancion(Fuente fuente, boolean grabada) {
+	/**
+	 * @param grabada si la parte del jugador sale de una grabación
+	 * @param notas en una grabada nota a nota, de tres en tres, en milésimas: cuándo empieza cada una, cuánto dura y cuál es
+	 * @param firmes de dos en dos: entre cuándo y cuándo se sostiene, desde su principio. Si lleva el ritmo, como una guitarra que rasguea, ninguna
+	 */
+	public Cancion(Fuente fuente, boolean grabada, int[] notas, int[] firmes) {
 		this.fuente = fuente;
 		this.grabada = grabada;
+		this.notas = notas;
+		this.firmes = firmes;
 	}
 
 	/** Si la parte del jugador sale de una grabación. */
@@ -70,13 +79,23 @@ public final class Cancion implements Instrumento {
 
 	@Override
 	public void gesto(byte que, int n, float fuerza, float dobla) {
-		if (que == NOTA) {
+		if (que == NOTA || que == DESLIZA) {
+			this.altura = n + dobla;
 			this.dobla = dobla;
 			this.fuerza = fuerza;
 			this.suena = true;
 		} else if (que == CALLA) {
 			this.suena = false;
 		}
+	}
+
+	private Cantada abrir(short[] suya) {
+		Cantada.Nota[] l = new Cantada.Nota[this.firmes.length / 2];
+		for (int i = 0; i < l.length; i++) {
+			int ini = muestras(this.notas[3 * i]);
+			l[i] = new Cantada.Nota(ini, ini + muestras(this.notas[3 * i + 1]), this.notas[3 * i + 2], ini + muestras(this.firmes[2 * i]), ini + muestras(this.firmes[2 * i + 1]));
+		}
+		return new Cantada(suya, l);
 	}
 
 	private static float de(short[] x, int i, int oido) {
@@ -99,7 +118,17 @@ public final class Cancion implements Instrumento {
 		}
 		boolean anda = this.anda;
 		if (a != null) {
-			if (a.suya != null && this.grabada) {
+			if (a.suya != null && this.firmes.length > 0) {
+				if (this.canta == null) {
+					this.canta = this.abrir(a.suya);
+				}
+				if (this.suena) {
+					this.canta.toca(this.altura, this.fuerza, p);
+				} else {
+					this.canta.calla();
+				}
+				this.canta.genera(izq, der, cuantas, p, SUYA);
+			} else if (a.suya != null && this.grabada) {
 				if (this.suya == null) {
 					this.suya = new Grabada(a.suya);
 				}
@@ -131,6 +160,6 @@ public final class Cancion implements Instrumento {
 
 	@Override
 	public boolean callada() {
-		return !this.anda && !this.suena && this.base < 1e-4F && (this.suya == null || this.suya.callada());
+		return !this.anda && !this.suena && this.base < 1e-4F && (this.suya == null || this.suya.callada()) && (this.canta == null || this.canta.callada());
 	}
 }
