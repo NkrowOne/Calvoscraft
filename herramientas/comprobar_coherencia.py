@@ -576,6 +576,11 @@ def sonidos():
                 if nombre.startswith("calvoscraft:") and not (isinstance(s, dict) and s.get("type") == "event") and not any(q.exists() for q in (carpeta / f"{resto}.ogg", RAIZ / "mod/sonidos" / f"{resto}.ogg.cifrado")):
                     fallo("Archivos", f"sounds.json, «{evento}»: falta {resto}.ogg, abierto o cifrado.")
     d = BEDROCK / "sounds/sound_definitions.json"
+    if d.exists():
+        # Al unir ramas, las dos listas se mezclan por separado: una vez se perdieron los del Centinela.
+        faltan = sorted({f"calvoscraft:{k}" for k in json.loads(lee(NUESTROS / "sounds.json"))} - set(json.loads(lee(d))["sound_definitions"]))
+        if faltan:
+            fallo("Archivos", f"sound_definitions.json: en Bedrock no suenan {', '.join(faltan[:6])}{'…' if len(faltan) > 6 else ''}. Repite el generador de esos sonidos.")
     for evento, q in json.loads(lee(d)).get("sound_definitions", {}).items() if d.exists() else ():
         for s in q.get("sounds", []):
             nombre = s if isinstance(s, str) else s["name"]

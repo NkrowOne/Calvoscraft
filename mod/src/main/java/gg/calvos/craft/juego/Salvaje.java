@@ -28,9 +28,14 @@ public final class Salvaje {
 	/** Sitios generados por adelantado, para que el viaje sea inmediato y no dé tirones a los demás. */
 	private static final int PREPARADOS = 12;
 	private static final int ALREDEDORES = 5;
+	/** Con menos, se generan aunque alguien esté viajando: si se acabaran, habría que buscar sitio con el jugador esperando. */
+	private static final int RESERVA = 4;
 	private static final int CADA = 15 * 20;
 	private static final long OCIOSO = 15_000_000;
 	private static boolean preparando;
+	/** El que se está generando y hasta qué distancia va. */
+	private static ChunkPos aMedias;
+	private static int hecho;
 	private static final Map<UUID, Integer> SIGUIENTE = new HashMap<>();
 
 	private Salvaje() {
@@ -38,11 +43,18 @@ public final class Salvaje {
 
 	/** Va generando sitios de uno en uno mientras el servidor tiene poco que hacer. */
 	public static void tick(MinecraftServer servidor) {
-		if (preparando || servidor.getTickCount() % CADA != 0 || servidor.getPlayerCount() == 0 || servidor.getAverageTickTimeNanos() > OCIOSO || Parcelas.salidas().size() >= PREPARADOS) {
+		if (preparando || servidor.getTickCount() % 20 != 0 || servidor.getPlayerCount() == 0 || servidor.getAverageTickTimeNanos() > OCIOSO || Viajes.enCurso() && Parcelas.salidas().size() >= RESERVA) {
+			return;
+		}
+		ServerLevel nivel = servidor.overworld();
+		if (aMedias != null) {
+			ampliar(nivel);
+			return;
+		}
+		if (servidor.getTickCount() % CADA != 0 || Parcelas.salidas().size() >= PREPARADOS) {
 			return;
 		}
 		preparando = true;
-		ServerLevel nivel = servidor.overworld();
 		ChunkPos chunk = azar(nivel);
 		// Primero se mira si hay tierra firme; solo entonces merece la pena generar lo de alrededor.
 		Trozos.cargar(nivel, chunk, 1, vale -> {
@@ -50,13 +62,25 @@ public final class Salvaje {
 				preparando = false;
 				return;
 			}
-			Trozos.cargar(nivel, chunk, ALREDEDORES, todo -> {
-				preparando = false;
-				if (todo) {
-					Parcelas.salidas().add(chunk.pack());
-					Parcelas.guardar();
-				}
-			});
+			preparando = false;
+			aMedias = chunk;
+			hecho = 1;
+		});
+	}
+
+	/** Una vuelta más alrededor. De golpe, quien llegara mientras tanto a la ciudad esperaría a que se generase todo. */
+	private static void ampliar(ServerLevel nivel) {
+		preparando = true;
+		Trozos.cargar(nivel, aMedias, hecho + 1, vale -> {
+			preparando = false;
+			if (vale && ++hecho < ALREDEDORES) {
+				return;
+			}
+			if (vale) {
+				Parcelas.salidas().add(aMedias.pack());
+				Parcelas.guardar();
+			}
+			aMedias = null;
 		});
 	}
 

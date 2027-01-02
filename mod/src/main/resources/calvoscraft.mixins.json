@@ -250,6 +250,7 @@
     "FloodgateDescargasMixin",
     "FloodgateEsperaMixin",
     "BedrockBloquesMixin",
+    "BedrockBrujulaMixin",
     "BedrockBloquesPropiosMixin",
     "BedrockObjetosMixin",
     "FlowingFluidMixin",
