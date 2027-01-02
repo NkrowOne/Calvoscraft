@@ -99,6 +99,8 @@ public final class Feria {
 		}
 	}
 
+	/** Los que se lanzan, se dejan en el suelo o se agitan: el brazo acompaña. Con los demás no se mueve, que en Bedrock parecía un golpe. */
+	private static final Set<String> CON_EL_BRAZO = Set.of("avion", "cojin", "balon", "tarta_nata", "dado", "bola_nieve", "tiovivo", "traca", "platillo", "cometa_tiburon");
 	private static final Set<String> SUELTOS = Set.of("avion", "cojin", "balon", "caja_sorpresa", "tarta_nata", "cometa_tiburon", "platillo", "bola_disco", "dragon_papel", "disfraz_dino", "tiovivo", "detonador");
 
 	static final List<Objeto> TODOS = List.of(
@@ -454,7 +456,7 @@ public final class Feria {
 		} else {
 			hacer(nivel, j, o);
 		}
-		return sujeta ? InteractionResult.PASS : InteractionResult.SUCCESS_SERVER;
+		return sujeta ? InteractionResult.PASS : CON_EL_BRAZO.contains(o.clave) ? InteractionResult.SUCCESS_SERVER : InteractionResult.CONSUME;
 	}
 
 	/** De tantas notas o acordes, cuál toca según la altura a la que mira. */

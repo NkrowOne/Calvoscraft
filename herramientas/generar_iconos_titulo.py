@@ -357,16 +357,6 @@ class Dibujada(Mini):
         return Mini.revelar(self, lado) if lado else Image.open(Path(__file__).parent / f"iconos/{self.nombre}.png").convert("RGBA")
 
 
-class Criatura(Mini):
-    """Una de las de herramientas/criaturas/: ya viene dibujada y solo hay que ponerla a su tamaño."""
-
-    def __init__(self, im):
-        self.f, self.im = self, im
-
-    def revelar(self, lado=None):
-        return Mini.revelar(self, lado) if lado else self.im
-
-
 @icono
 def monedas():
     """Pilas de la misma moneda que acompaña al número (generar_monedas.py)."""
@@ -1401,9 +1391,9 @@ def ruleta():
 
 @icono
 def carrera():
-    from cerdos import foto
+    from cerdos import Retrato
 
-    return Criatura(foto(1))
+    return Retrato(30, 38, 14).cerdo(1)
 
 
 @icono
