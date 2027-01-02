@@ -29,8 +29,8 @@ final class Partitura {
 	private static final float CORRE = 84, CORRE_TEMA = 112;
 	private static final int RECUERDA = 3600, SE_VE = 5000, SE_VA = 700, CALLADO = 800;
 	private static final int PUNTOS = 480, TRAMOS = 24;
-	/** En milésimas: lo que se ve el título de una canción al empezar, lo que tarda en decir cómo se repite y lo que se queda el resultado. */
-	private static final int PRESENTA = 3400, REPITE = 3600, SE_QUEDA = 9000;
+	/** En milésimas: lo que tarda en decir cómo se repite una canción y lo que se queda el resultado. */
+	private static final int REPITE = 3600, SE_QUEDA = 9000;
 
 	private static final long[] CUANDO = new long[PUNTOS];
 	private static final float[] DONDE = new float[PUNTOS], FUERZA = new float[PUNTOS], SACUDE = new float[PUNTOS];
@@ -118,11 +118,12 @@ final class Partitura {
 		if (tocado < 11 && !v.timbre().fuelle()) {
 			return "Gira la rueda del ratón para tocar más fuerte o más suave.";
 		}
+		boolean vara = v.timbre().vara();
 		if (tocado < 20 && v.melodia() == null && v.timbre().desliza()) {
-			return "Mantén también el clic izquierdo para deslizar la nota con el ratón.";
+			return vara ? "Mantén el clic para deslizarte entre las notas o vuelve a pulsarlo para separarlas." : "Mantén también el clic izquierdo para deslizar la nota con el ratón.";
 		}
 		if (v.melodia() != null && tocado < 40) {
-			return "Sigue las notas a tu ritmo: te esperan.";
+			return vara ? "Toca a tu ritmo. Mantén el clic para unir las notas o vuelve a pulsarlo para separarlas." : "Sigue las notas a tu ritmo: te esperan.";
 		}
 		return !callado ? "" : v.melodia() == null ? "Agáchate y haz clic derecho para seguir una melodía." : "Agáchate y haz clic derecho para cambiar de melodía.";
 	}
@@ -167,7 +168,7 @@ final class Partitura {
 			melodia(p, v, cima, izq, der, cy, dt, ahora);
 		} else if (cancion) {
 			Puntuacion.arder(anda, dt);
-			tema(p, v.tema(), cima, izq, der, cy, ahora);
+			tema(p, v, cima, izq, der, cy, ahora);
 		}
 		estela(p, ahora, cima, izq, cancion ? Puntuacion.llama() : 0);
 		chispas(p, v, cy, suyo, dt);
@@ -188,12 +189,13 @@ final class Partitura {
 		p.fin();
 	}
 
-	/** El nombre, las indicaciones y cómo ha ido. Solo están cuando no se toca; en una canción, el nombre se ve también al empezar. */
+	/** El nombre, las indicaciones y cómo ha ido. El nombre se ve cuando no se toca y, durante unos segundos, al elegirlo y al empezar. */
 	private static void rotulos(Pintor p, Solista.Vista v, boolean cancion, boolean anda, float cima, long ahora, float dt) {
 		long hace = ahora - terminada;
 		boolean callado = cancion ? !anda : !v.suena() && v.quieta() > CALLADO, fiesta = v.completa() && hace < Luces.FIESTA * 1000;
 		String dice = !cancion ? indicacion(v, callado) : v.completa() && hace < REPITE ? "" : Actuacion.indicacion();
-		titulo = acerca(titulo, cancion ? anda ? Actuacion.pos() < PRESENTA ? 1 : 0 : v.completa() ? 0 : 1 : callado && !fiesta ? 1 : 0, dt, 7);
+		boolean presenta = Solista.presenta();
+		titulo = acerca(titulo, cancion ? presenta || !anda && !v.completa() ? 1 : 0 : (callado || presenta) && !fiesta ? 1 : 0, dt, 7);
 		boolean cambia = !dice.equals(dicho);
 		pista = acerca(pista, dice.isEmpty() || cambia || fiesta && !cancion ? 0 : 1, dt, 7);
 		if (cambia && (pista < .06F || dicho.isEmpty())) {
@@ -394,7 +396,7 @@ final class Partitura {
 		}
 		notas(p, l, toca, 60, izq, der, cy, ahora);
 		if (v.empezada() || v.completa()) {
-			Pildoras.tocado(p, l, grosor(), izq - 20, linea, izq, der);
+			tocado(p, l, izq - 20, linea, izq, der);
 		}
 	}
 
@@ -430,7 +432,8 @@ final class Partitura {
 	}
 
 	/** Las notas de la canción, que no esperan: se llena lo que se ha tocado de cada una. */
-	private static void tema(Pintor p, Tema t, float arriba, float izq, float der, float cy, long ahora) {
+	private static void tema(Pintor p, Solista.Vista v, float arriba, float izq, float der, float cy, long ahora) {
+		Tema t = v.tema();
 		float pos = Actuacion.pos();
 		List<Pildora> l = new ArrayList<>();
 		int toca = -1, desde = -1, fin = Math.round((pos + 200) / Actuacion.MARCA);
@@ -452,7 +455,7 @@ final class Partitura {
 			if (bien && desde < 0) {
 				desde = k;
 			} else if (!bien && desde >= 0) {
-				Pildoras.tocado(p, l, grosor(), linea + (desde * Actuacion.MARCA - pos) / 1000 * corre, linea + (k * Actuacion.MARCA - pos) / 1000 * corre, izq, der);
+				tocado(p, l, linea + (desde * Actuacion.MARCA - pos) / 1000 * corre, linea + (k * Actuacion.MARCA - pos) / 1000 * corre, izq, der);
 				desde = -1;
 			}
 		}
@@ -475,6 +478,11 @@ final class Partitura {
 		}
 		Pildoras.dibuja(p, l, h, izq, der);
 		Pildoras.hilos(p, l, h, linea, izq, der, ahora);
+	}
+
+	/** Se llena lo que ya se ha tocado de ellas, entre esos dos puntos. */
+	private static void tocado(Pintor p, List<Pildora> l, float desde, float hasta, float izq, float der) {
+		Pildoras.tocado(p, l, grosor(), desde, hasta, izq, der);
 	}
 
 	/** Las chispas de empezar bien una nota, a esa altura. */

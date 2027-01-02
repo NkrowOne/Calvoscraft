@@ -281,32 +281,40 @@ class Sitio:
     def __call__(self, *p): return tuple(self.c + self.g @ np.array(p, float) * self.k)
     def r(self, *r): return tuple(v * self.k for v in r)
 
-def cabeza_dragon(e, s):
-    """Cabeza de dragón de fiesta: mira hacia -z de su sitio."""
-    k, g = s.k, s.g
+TROZOS_DRAGON = ("melena", "cabeza", "mandibula", *(f"{p}{q}" for p in ("oreja", "bigote") for q in (1, -1)))
+
+def cabeza_dragon(e, s, que=TROZOS_DRAGON):
+    """Cabeza de dragón de fiesta: mira hacia -z de su sitio. @param que los trozos que se esculpen"""
+    k, g, va = s.k, s.g, lambda t: t in que
     # Melena de pelo blanco, detrás.
-    for t in np.arange(-150, 151, 30):
+    for t in np.arange(-150, 151, 30) if va("melena") else ():
         u = np.radians(t); p = np.array((np.sin(u) * 4.6, np.cos(u) * 4.4 + .4, 2.6)); e.pon(e.hueso(s(*(p * (.7, .7, 1))), s(p[0] * 1.5, p[1] * 1.45, 5.6), 1.7 * k, .5 * k), "pelo", .3 * k)
-    e.pon(e.bola(s(0, .8, 0), s.r(4.5, 4.2, 4.6), g), "rojo"); e.pon(e.bola(s(0, .4, -5.0), s.r(3.5, 2.2, 3.8), g), "rojo", 1.2 * k)
-    e.pon(e.bola(s(0, 1.6, -8.0), s.r(2.7, 1.5, 1.5), g), "rojo", .5 * k)
+    if va("cabeza"):
+        e.pon(e.bola(s(0, .8, 0), s.r(4.5, 4.2, 4.6), g), "rojo"); e.pon(e.bola(s(0, .4, -5.0), s.r(3.5, 2.2, 3.8), g), "rojo", 1.2 * k)
+        e.pon(e.bola(s(0, 1.6, -8.0), s.r(2.7, 1.5, 1.5), g), "rojo", .5 * k)
     for q in (-1, 1):
-        e.pon(e.bola(s(q * 1.5, 2.2, -8.9), s.r(1.0, .85, .7), g), "oro"); e.pon(e.bola(s(q * 1.5, 2.2, -9.5), s.r(.45, .4, .35), g), "negro")
-        # Ojos saltones, con ceja dorada.
-        e.pon(e.bola(s(q * 2.6, 4.0, -2.8), s.r(1.9, 1.9, 1.6), g), "blanco"); e.pon(e.bola(s(q * 2.8, 3.9, -4.3), s.r(.95, 1.0, .5), g), "negro")
-        e.pon(e.tubo([s(q * .9, 5.0, -4.2), s(q * 2.8, 6.4, -3.6), s(q * 5.0, 5.8, -1.8)], [.6 * k, .85 * k, .3 * k]), "oro")
-        # Cuernos y orejas.
-        e.pon(e.tubo([s(q * 1.8, 4.6, 1.2), s(q * 3.0, 8.0, 3.0), s(q * 3.0, 10.6, 6.0), s(q * 4.6, 12.0, 8.2)], [1.15 * k, .95 * k, .65 * k, .2 * k]), "oro")
-        e.pon(e.bola(s(q * 5.4, 1.8, 1.6), s.r(2.4, 1.1, .8), g @ giro(z=q * 32)), "verde")
+        if va("cabeza"):
+            e.pon(e.bola(s(q * 1.5, 2.2, -8.9), s.r(1.0, .85, .7), g), "oro"); e.pon(e.bola(s(q * 1.5, 2.2, -9.5), s.r(.45, .4, .35), g), "negro")
+            # Ojos saltones, con ceja dorada.
+            e.pon(e.bola(s(q * 2.6, 4.0, -2.8), s.r(1.9, 1.9, 1.6), g), "blanco"); e.pon(e.bola(s(q * 2.8, 3.9, -4.3), s.r(.95, 1.0, .5), g), "negro")
+            e.pon(e.tubo([s(q * .9, 5.0, -4.2), s(q * 2.8, 6.4, -3.6), s(q * 5.0, 5.8, -1.8)], [.6 * k, .85 * k, .3 * k]), "oro")
+            # Cuernos y orejas.
+            e.pon(e.tubo([s(q * 1.8, 4.6, 1.2), s(q * 3.0, 8.0, 3.0), s(q * 3.0, 10.6, 6.0), s(q * 4.6, 12.0, 8.2)], [1.15 * k, .95 * k, .65 * k, .2 * k]), "oro")
+        if va(f"oreja{q}"): e.pon(e.bola(s(q * 5.4, 1.8, 1.6), s.r(2.4, 1.1, .8), g @ giro(z=q * 32)), "verde")
         # Bigotes y mejillas.
-        e.pon(e.tubo([s(q * 2.6, .8, -7.6), s(q * 5.4, 0, -8.6), s(q * 7.0, 2.2, -8.0), s(q * 8.6, 2.0, -6.8)], [.42 * k, .4 * k, .32 * k, .15 * k]), "oro")
-        e.pon(e.bola(s(q * 3.5, -.4, -1.6), s.r(1.4, 1.5, 1.8), g), "verde")
-        for n, zz in enumerate((-8.4, -6.6, -4.8, -3.0)): e.pon(e.hueso(s(q * (2.3 + .22 * n), -.6, zz), s(q * (2.3 + .22 * n), -2.4 - (n == 0) * .9, zz), .55 * k, .12 * k), "blanco")
+        if va(f"bigote{q}"): e.pon(e.tubo([s(q * 2.6, .8, -7.6), s(q * 5.4, 0, -8.6), s(q * 7.0, 2.2, -8.0), s(q * 8.6, 2.0, -6.8)], [.42 * k, .4 * k, .32 * k, .15 * k]), "oro")
+        if va("cabeza"):
+            e.pon(e.bola(s(q * 3.5, -.4, -1.6), s.r(1.4, 1.5, 1.8), g), "verde")
+            for n, zz in enumerate((-8.4, -6.6, -4.8, -3.0)): e.pon(e.hueso(s(q * (2.3 + .22 * n), -.6, zz), s(q * (2.3 + .22 * n), -2.4 - (n == 0) * .9, zz), .55 * k, .12 * k), "blanco")
     # Mandíbula abierta, lengua y barba.
-    m = g @ giro(x=22); e.pon(e.bola(s(0, -4.0, -3.6), s.r(2.9, 1.2, 4.4), m), "rojo"); e.pon(e.bola(s(0, -3.2, -4.0), s.r(2.2, .9, 3.7), m), "boca"); e.pon(e.bola(s(0, -1.4, -3.4), s.r(2.6, 1.0, 3.8), g), "boca")
-    e.pon(e.tubo([s(0, -2.8, -3.6), s(0, -3.6, -6.8), s(0, -3.2, -9.2)], [.95 * k, .9 * k, .4 * k]), "lengua")
-    for t in (-1, 0, 1): e.pon(e.hueso(s(t * 1.3, -5.6, -6.0 + abs(t)), s(t * 2.0, -8.6 + abs(t), -6.6), .9 * k, .15 * k), "pelo")
-    for q in (-1, 1): e.pon(e.hueso(s(q * 1.9, -4.6, -7.0), s(q * 2.0, -2.8, -7.3), .5 * k, .12 * k), "blanco")
-    e.pon(e.bola(s(0, 5.0, -2.6), s.r(1.0, 1.0, .9), g), "gema")
+    m = g @ giro(x=22)
+    if va("mandibula"): e.pon(e.bola(s(0, -4.0, -3.6), s.r(2.9, 1.2, 4.4), m), "rojo"); e.pon(e.bola(s(0, -3.2, -4.0), s.r(2.2, .9, 3.7), m), "boca")
+    if va("cabeza"): e.pon(e.bola(s(0, -1.4, -3.4), s.r(2.6, 1.0, 3.8), g), "boca")
+    if va("mandibula"):
+        e.pon(e.tubo([s(0, -2.8, -3.6), s(0, -3.6, -6.8), s(0, -3.2, -9.2)], [.95 * k, .9 * k, .4 * k]), "lengua")
+        for t in (-1, 0, 1): e.pon(e.hueso(s(t * 1.3, -5.6, -6.0 + abs(t)), s(t * 2.0, -8.6 + abs(t), -6.6), .9 * k, .15 * k), "pelo")
+        for q in (-1, 1): e.pon(e.hueso(s(q * 1.9, -4.6, -7.0), s(q * 2.0, -2.8, -7.3), .5 * k, .12 * k), "blanco")
+    if va("cabeza"): e.pon(e.bola(s(0, 5.0, -2.6), s.r(1.0, 1.0, .9), g), "gema")
 
 PAPEL_DRAGON = dict(rojo=M((214, 34, 38), .4), oro=M((250, 190, 54), .55, metal=.3), verde=M((20, 160, 142), .4), blanco=M((250, 248, 238), .4), negro=M((22, 16, 22), .5), pelo=M((236, 230, 220), .1), boca=M((112, 10, 26), .1), lengua=M((244, 92, 112), .4), gema=M((120, 240, 255), 0, luz=True), panza=M((255, 222, 150), .3), palo=ORO2)
 
@@ -329,25 +337,35 @@ def dragon(dado=DADO):
     for x0, y0 in ((8.4, 0), (-10.4, 0)): e.pon(e.hueso((x0, y0, .8), (x0, -19, .8), .62), "palo"); e.pon(e.bola((x0, -19.2, .8), .95), "oro"); e.pon(e.aro((x0, y0 - 3.0, .8), .8, .4), "oro")
     return e, PAPEL_DRAGON
 
-def dinosaurio(dado=DADO, puesto=False):
-    """Disfraz hinchable de tiranosaurio. puesto: con las botas de quien lo lleva."""
-    e = Escultura(((-14, -22, -17), (14, 25, 20)), dado); x, y, z = xyz(e)
+#: Por dónde se mueve el disfraz. Las púas van con lo que tienen debajo.
+TROZOS_DINO = ("cuerpo", "cabeza", "mandibula", "brazo1", "brazo-1", "pata1", "pata-1", "cola0", "cola1")
+
+def dinosaurio(dado=DADO, puesto=False, que=TROZOS_DINO):
+    """Disfraz hinchable de tiranosaurio. puesto: con las botas de quien lo lleva. @param que los trozos que se esculpen"""
+    e = Escultura(((-14, -22, -17), (14, 25, 20)), dado); x, y, z = xyz(e); va = lambda t: t in que
     # Tripa, cuello, cabeza y cola: todo a gajos hinchados.
-    e.pon(e.bola((0, -5.4, 0), (9.4, 10.6, 8.6)), "piel"); e.pon(e.hueso((0, 2, -.6), (0, 13, -2.0), 6.6, 5.2), "piel", 3)
-    e.pon(e.tubo([(0, -7.5, 5), (0, -9.4, 11), (0, -7.4, 16), (0, -3.6, 18.6)], [6.4, 4.4, 2.6, .7]), "piel", 2)
-    e.pon(e.bola((0, 16.6, -4.2), (6.2, 5.6, 7.2)), "piel", 2); e.pon(e.bola((0, 16.4, -10.2), (4.9, 3.1, 5.0)), "piel", 1.5)
+    if va("cuerpo"): e.pon(e.bola((0, -5.4, 0), (9.4, 10.6, 8.6)), "piel"); e.pon(e.hueso((0, 2, -.6), (0, 13, -2.0), 6.6, 5.2), "piel", 3)
+    for t, l, r in (("cola0", [(0, -7.5, 5), (0, -9.4, 11)], [6.4, 4.4]), ("cola1", [(0, -9.4, 11), (0, -7.4, 16), (0, -3.6, 18.6)], [4.4, 2.6, .7])):
+        if va(t) and not ("cola0" in que and "cola1" in que): e.pon(e.tubo(l, r), "piel", 2)
+    if va("cola0") and va("cola1"): e.pon(e.tubo([(0, -7.5, 5), (0, -9.4, 11), (0, -7.4, 16), (0, -3.6, 18.6)], [6.4, 4.4, 2.6, .7]), "piel", 2)
+    if va("cabeza"): e.pon(e.bola((0, 16.6, -4.2), (6.2, 5.6, 7.2)), "piel", 2); e.pon(e.bola((0, 16.4, -10.2), (4.9, 3.1, 5.0)), "piel", 1.5)
     # Quijada caída, boca y dientes.
-    m = giro(x=16); e.pon(e.bola((0, 11.4, -9.2), (4.2, 1.6, 5.4), m), "piel", .3); e.pon(e.bola((0, 12.6, -9.0), (3.6, 1.3, 5.0), m), "boca"); e.pon(e.bola((0, 13.9, -9.0), (4.1, 1.0, 5.2)), "boca")
+    m = giro(x=16)
+    if va("mandibula"): e.pon(e.bola((0, 11.4, -9.2), (4.2, 1.6, 5.4), m), "piel", .3); e.pon(e.bola((0, 12.6, -9.0), (3.6, 1.3, 5.0), m), "boca")
+    if va("cabeza"): e.pon(e.bola((0, 13.9, -9.0), (4.1, 1.0, 5.2)), "boca")
     for q in (-1, 1):
-        for k in range(5): t = k / 4; e.pon(e.hueso((q * (2.0 + 2.3 * t), 14.3, -14.2 + 6.6 * t), (q * (2.0 + 2.3 * t), 12.5, -14.0 + 6.6 * t), .75, .12), "diente")
-        for k in range(3): t = k / 2; e.pon(e.hueso((q * (1.4 + 2.0 * t), 11.2 + .9 * t, -13.4 + 5.2 * t), (q * (1.4 + 2.0 * t), 13.0 + .6 * t, -13.4 + 5.2 * t), .65, .12), "diente")
+        for k in range(5 * va("cabeza")): t = k / 4; e.pon(e.hueso((q * (2.0 + 2.3 * t), 14.3, -14.2 + 6.6 * t), (q * (2.0 + 2.3 * t), 12.5, -14.0 + 6.6 * t), .75, .12), "diente")
+        for k in range(3 * va("mandibula")): t = k / 2; e.pon(e.hueso((q * (1.4 + 2.0 * t), 11.2 + .9 * t, -13.4 + 5.2 * t), (q * (1.4 + 2.0 * t), 13.0 + .6 * t, -13.4 + 5.2 * t), .65, .12), "diente")
         # Ojos pequeños, con el ceño, y narices.
-        e.pon(e.bola((q * 5.0, 18.6, -6.2), (1.4, 1.7, 1.7)), "blanco"); e.pon(e.bola((q * 5.9, 18.5, -7.0), (.7, 1.0, .95)), "negro"); e.pon(e.hueso((q * 4.6, 20.4, -8.4), (q * 5.4, 20.9, -4.4), .95), "raya")
-        e.pon(e.bola((q * 1.9, 18.3, -14.0), (.65, .6, .6)), "negro")
+        if va("cabeza"):
+            e.pon(e.bola((q * 5.0, 18.6, -6.2), (1.4, 1.7, 1.7)), "blanco"); e.pon(e.bola((q * 5.9, 18.5, -7.0), (.7, 1.0, .95)), "negro"); e.pon(e.hueso((q * 4.6, 20.4, -8.4), (q * 5.4, 20.9, -4.4), .95), "raya")
+            e.pon(e.bola((q * 1.9, 18.3, -14.0), (.65, .6, .6)), "negro")
         # Bracitos ridículos.
-        e.pon(e.tubo([(q * 6.6, 3.6, -4.0), (q * 7.4, 1.6, -7.4), (q * 6.2, 2.4, -10.0)], [1.7, 1.45, 1.1]), "piel", .6)
-        for w in (-1, 1): e.pon(e.hueso((q * 6.2 + w * .7, 2.4, -10.2), (q * 6.2 + w * 1.0, 1.2, -12.0), .55, .2), "diente")
+        if va(f"brazo{q}"):
+            e.pon(e.tubo([(q * 6.6, 3.6, -4.0), (q * 7.4, 1.6, -7.4), (q * 6.2, 2.4, -10.0)], [1.7, 1.45, 1.1]), "piel", .6)
+            for w in (-1, 1): e.pon(e.hueso((q * 6.2 + w * .7, 2.4, -10.2), (q * 6.2 + w * 1.0, 1.2, -12.0), .55, .2), "diente")
         # Patas.
+        if not va(f"pata{q}"): continue
         e.pon(e.hueso((q * 5.0, -11, -.6), (q * 4.6, -18.2, -.4), 4.4, 2.9), "piel", 1.5)
         if puesto:
             e.pon(e.bloque((q * 4.0, -20.4, -.8), (1.9, 1.6, 2.4), .3), "bota")
@@ -358,22 +376,33 @@ def dinosaurio(dado=DADO, puesto=False):
     # Barriga clara a gajos, rayas en el lomo, costuras y púas.
     e.tinta(np.maximum(np.maximum(np.hypot(x / 6.4, (y + 5.0) / 11.0) - 1, z + 2.5), d), "tripa"); e.tinta(np.maximum(np.maximum(np.maximum(np.hypot(x / 6.4, (y + 5.0) / 11.0) - 1, z + 2.5), np.abs((y + .06 * x * x) % 3.4 - 1.7) - .28), d), "costura")
     lomo = np.maximum(d, np.maximum(-1.0 - z + .35 * np.abs(x), -12 - y)); e.tinta(np.maximum(lomo, np.abs(((y - .55 * z) % 6.2) - 3.1) - 1.0 + .10 * np.abs(x)), "raya")
-    for k, (yy, zz, r) in enumerate(((21.6, .6, 1.6), (17.0, 3.0, 1.9), (11.6, 3.8, 2.1), (5.6, 6.0, 2.3), (0.0, 8.4, 2.3), (-4.4, 11.4, 1.9), (-4.6, 15.2, 1.4))): e.pon(e.hueso((0, yy, zz), (0, yy + 1.7 * (r / 2), zz + 1.9 * (r / 2) + .6), r * .8, .2), "pua")
+    for t, yy, zz, r in (("cabeza", 21.6, .6, 1.6), ("cabeza", 17.0, 3.0, 1.9), ("cuerpo", 11.6, 3.8, 2.1), ("cuerpo", 5.6, 6.0, 2.3), ("cuerpo", 0.0, 8.4, 2.3), ("cola0", -4.4, 11.4, 1.9), ("cola1", -4.6, 15.2, 1.4)):
+        if va(t): e.pon(e.hueso((0, yy, zz), (0, yy + 1.7 * (r / 2), zz + 1.9 * (r / 2) + .6), r * .8, .2), "pua")
     # Ventanilla del cuello: por ahí ve quien lo lleva. Y el ventilador que lo infla.
     v = np.maximum(np.maximum(np.abs(x) - 3.5, np.abs(y - 6.4) - 2.2), z); e.tinta(np.maximum(np.maximum(np.abs(x) - 4.2, np.abs(y - 6.4) - 2.9), np.maximum(z, d)), "costura"); e.tinta(np.maximum(v, d), "negro")
     for q in (-1, 1): e.tinta(np.maximum(np.maximum(np.abs(x - q * 1.7) - .85, np.abs(y - 6.8) - .55), np.maximum(z, d)), "blanco"); e.tinta(np.maximum(np.maximum(np.abs(x - q * 1.35) - .4, np.abs(y - 6.8) - .55), np.maximum(z, d)), "ojo")
-    e.pon(e.disco((-8.9, -6.6, 1.0), 2.2, .9, .3, giro(z=90)), "negro"); e.pon(e.aro((-9.7, -6.6, 1.0), 1.7, .4, giro(z=90)), "gris")
+    if va("cuerpo"): e.pon(e.disco((-8.9, -6.6, 1.0), 2.2, .9, .3, giro(z=90)), "negro"); e.pon(e.aro((-9.7, -6.6, 1.0), 1.7, .4, giro(z=90)), "gris")
     return e, dict(piel=M((58, 158, 84), .5, fino=12), tripa=M((240, 214, 128), .4), costura=M((186, 146, 70), .1), raya=M((24, 96, 68), .4), pua=M((246, 128, 42), .4), boca=M((132, 20, 40), .2), diente=M((252, 248, 232), .4), blanco=M((250, 250, 246), .4), negro=M((24, 26, 34), .3), ojo=M((52, 108, 190), .1), gris=M((130, 138, 152), .4, metal=.4), bota=M((84, 58, 44), .2))
 
-def caballito(e, c, ang, sube, m, silla, barra=True):
-    """Un caballo de tiovivo, que mira en el sentido de la vuelta."""
-    s = Sitio((c[0], c[1] + sube, c[2]), giro(y=ang)); 
-    e.pon(e.bola(s(0, 0, 0), (1.35, 1.5, 2.9), s.g), m); e.pon(e.hueso(s(0, .8, -2.0), s(0, 3.6, -3.2), 1.15, .85), m, .4); e.pon(e.hueso(s(0, 3.7, -3.1), s(0, 2.8, -5.2), .95, .6), m, .2)
+#: Por dónde se dobla un caballo: las patas, de la cadera (a) a la rodilla y de ahí (b) al casco.
+TROZOS_CABALLO = ("cuerpo", "cuello", "cabeza", "cola0", "cola1", *(f"{p}{q}{t}" for p in ("mano", "pie") for q in (1, -1) for t in "ab"))
+
+def caballito(e, c, ang, sube, m, silla, barra=True, que=TROZOS_CABALLO):
+    """Un caballo de tiovivo, que mira en el sentido de la vuelta. @param que los trozos que se esculpen"""
+    s = Sitio((c[0], c[1] + sube, c[2]), giro(y=ang))
+    if "cuerpo" in que: e.pon(e.bola(s(0, 0, 0), (1.35, 1.5, 2.9), s.g), m)
+    if "cuello" in que: e.pon(e.hueso(s(0, .8, -2.0), s(0, 3.6, -3.2), 1.15, .85), m, .4)
+    if "cabeza" in que: e.pon(e.hueso(s(0, 3.7, -3.1), s(0, 2.8, -5.2), .95, .6), m, .2)
     for q in (-1, 1):
-        e.pon(e.tubo([s(q * .8, -.8, -1.9), s(q * .8, -1.6, -3.6), s(q * .8, -3.0, -3.2)], [.6, .5, .42]), m); e.pon(e.tubo([s(q * .8, -.8, 1.9), s(q * .8, -2.4, 2.6), s(q * .8, -3.2, 4.0)], [.65, .5, .42]), m)
-        e.pon(e.hueso(s(q * .5, 4.3, -2.8), s(q * .6, 5.2, -2.6), .35, .12), m)
-    for k in range(4): e.pon(e.bola(s(0, 4.2 - k * .95, -2.3 + k * .42), (.5, .8, .8), s.g), silla)
-    e.pon(e.tubo([s(0, .6, 2.6), s(0, .8, 4.2), s(0, -1.2, 5.0)], [.6, .75, .25]), silla); e.pon(e.bola(s(0, 1.1, .2), (1.45, .7, 1.4), s.g), silla); e.pon(e.aro(s(0, 0, .2), 1.45, .3, s.g @ giro(x=90)), "oro")
+        for n, l, r in (("mano", [(-.8, -1.9), (-1.6, -3.6), (-3.0, -3.2)], [.6, .5, .42]), ("pie", [(-.8, 1.9), (-2.4, 2.6), (-3.2, 4.0)], [.65, .5, .42])):
+            for t, k in (("a", 0), ("b", 1)):
+                if f"{n}{q}{t}" in que: e.pon(e.hueso(s(q * .8, *l[k]), s(q * .8, *l[k + 1]), r[k], r[k + 1]), m)
+        if "cabeza" in que: e.pon(e.hueso(s(q * .5, 4.3, -2.8), s(q * .6, 5.2, -2.6), .35, .12), m)
+    if "cuello" in que:
+        for k in range(4): e.pon(e.bola(s(0, 4.2 - k * .95, -2.3 + k * .42), (.5, .8, .8), s.g), silla)
+    if "cola0" in que: e.pon(e.hueso(s(0, .6, 2.6), s(0, .8, 4.2), .6, .75), silla)
+    if "cola1" in que: e.pon(e.hueso(s(0, .8, 4.2), s(0, -1.2, 5.0), .75, .25), silla)
+    if "cuerpo" in que: e.pon(e.bola(s(0, 1.1, .2), (1.45, .7, 1.4), s.g), silla); e.pon(e.aro(s(0, 0, .2), 1.45, .3, s.g @ giro(x=90)), "oro")
     if barra: e.pon(e.hilo((c[0], -11, c[2]), (c[0], 6.4, c[2]), .55), "oro")
 
 CABALLOS = (("blanco", "azul"), ("negro", "fuego"), ("castano", "verde"), ("blanco", "rosa"))
@@ -432,12 +461,14 @@ def detonador(dado=DADO, abajo=False):
 
 # --- Lo que solo se ve fuera de la mano ------------------------------------------------------------------------------
 
-def caballo(k):
+def caballo(k, que=TROZOS_CABALLO):
     """Uno de los cuatro del tiovivo, con ojos y riendas: aquí se ve de cerca."""
-    e = Escultura(((-3, -5, -7), (3, 7, 7)), .25); caballito(e, (0, 0, 0), 0, 0, *CABALLOS[k], barra=False)
+    e = Escultura(((-3, -5, -7), (3, 7, 7)), .25); caballito(e, (0, 0, 0), 0, 0, *CABALLOS[k], barra=False, que=que)
     for q in (-1, 1):
-        e.pon(e.bola((q * .78, 3.75, -3.9), (.22, .3, .3)), "ojo"); e.pon(e.tubo([(q * .8, 3.0, -4.6), (q * 1.1, 2.6, -3.2), (q * 1.2, 2.2, -1.4)], [.17] * 3), "oro")
-        for (y, z) in ((-3.1, -3.2), (-3.3, 4.1)): e.pon(e.bola((q * .8, y, z), (.55, .4, .6)), "oro")
+        if "cabeza" in que: e.pon(e.bola((q * .78, 3.75, -3.9), (.22, .3, .3)), "ojo")
+        if "cuello" in que: e.pon(e.tubo([(q * .8, 3.0, -4.6), (q * 1.1, 2.6, -3.2), (q * 1.2, 2.2, -1.4)], [.17] * 3), "oro")
+        for n, y, z in (("mano", -3.1, -3.2), ("pie", -3.3, 4.1)):
+            if f"{n}{q}b" in que: e.pon(e.bola((q * .8, y, z), (.55, .4, .6)), "oro")
     return e, dict(TIOVIVO, ojo=M((20, 18, 26), .8))
 
 def carrete():
@@ -462,8 +493,8 @@ def nata():
     return e, dict(nata=M((226, 220, 212), .16, hueco=1.1), guinda=M((206, 16, 38), .8), rabo=M((96, 122, 44), .1), f1=M((244, 72, 132), .2), f2=M((52, 178, 232), .2), f3=M((250, 190, 40), .2))
 
 #: El dragón que vuela va por piezas, cada una con el morro hacia -z: el servidor las lleva una detrás de otra (JuguetesGrandes.java).
-def dragon_cabeza():
-    e = Escultura(((-13, -12, -14), (13, 17, 12)), DADO); cabeza_dragon(e, Sitio((0, 0, 0), giro(), 1.15))
+def dragon_cabeza(que=TROZOS_DRAGON):
+    e = Escultura(((-13, -12, -14), (13, 17, 12)), DADO); cabeza_dragon(e, Sitio((0, 0, 0), giro(), 1.15), que)
     return e, PAPEL_DRAGON
 
 def piel_dragon(u, v, P):

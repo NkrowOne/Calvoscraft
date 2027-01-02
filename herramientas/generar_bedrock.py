@@ -28,6 +28,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import cartel_carrera
 import cerdos
+import esculpir_centinela
 import esculpir_contrarreloj
 import esculpir_juegos
 import esculpir_salas
@@ -41,7 +42,9 @@ import generar_mochilas
 import generar_postes
 import generar_tarjetas
 import iconos_bedrock
+import tapete
 import ver_bedrock
+from criaturas import puesta
 from generar_ivy import cara as cara_ivy
 from plano_ciudad import BARRIOS
 from plano_ciudad import datos as datos_ciudad
@@ -426,7 +429,7 @@ def monedas_suerte():
     rueda = {(v, 2) for v in lista("GAJOS") if v > 0}
     pagos = [(f"&c&l-{a}¤", 0.8, True) for a in apuestas] + [(f"&c&l-{re.search(r'PRECIO_RUEDA = (.+?);', java)[1]}¤", 1.6, True)]
     fichas = re.search(r"TIRADAS_FICHA = (\d+);", java)[1]
-    avisos = [(t, 2, True) for t in (f"&d&l{fichas} TIRADAS GRATIS\n&fpara la Calvomática", "&f&lSUERTE\n&fla próxima vez", "&a&l¡OTRA VEZ!")]
+    avisos = [(t, 2, True) for t in (f"&d&l{fichas} TIRADAS GRATIS\n&fpara la Calvomática", "&f&lSUERTE\n&fla próxima vez", "&a&l¡OTRA VEZ!")] + [("&d&l+1 TIRADA GRATIS\n&fpara la Calvomática", 0.8, True)]
     return pagos + [(f"&a&l+{v}¤", e, True) for v, e in sorted(premios | rueda, key=lambda q: q[::-1])] + avisos
 
 
@@ -755,7 +758,7 @@ SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "cr
 #: En qué objetos se pone cada aspecto (Armas.java). El tridente no está: con otro objeto, Bedrock no sabría lanzarlo, así que allí se ve el de siempre.
 BASES_ARMA = {
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon", "escarcha", "calambre", "motosierra", "llave")},
-    "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "ancla": ["mace"], "enredadera": ["bow"], "costillar": ["bow"], "ballesta": ["crossbow"],
+    "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "ancla": ["mace"], "petardazo": ["mace"], "enredadera": ["bow"], "costillar": ["bow"], "ballesta": ["crossbow"],
     # Los de generar_aspectos.py. Sin escudos ni lanza: con otro objeto, Bedrock no sabría usarlos.
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("larga", "sable", "ancha", "katana", "ropera", "mandoble")}, "maza_bridas": ["mace"], "lucero": ["mace"], "arco_largo": ["bow"], "arco_curvo": ["bow"], "arco_plata": ["bow"], "ballesta_caza": ["crossbow"], "ballesta_repeticion": ["crossbow"],
     # Los de generar_aspectos_material.py: cada uno, solo en los de su material.
@@ -767,7 +770,7 @@ BASES_ARMA = {
 
 
 #: Dónde va cada complemento en la espalda: los mismos números que COLGADOS, en juego/Espalda.java.
-COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4), "disfraz_dino": (0, 2.44, 0, 180, 0, 0.98)}
+COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "electrica": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4), "manto": (0, 8, 2.4, 0, 0, 0.62), "mechita": (5.9, -4.7, 0.4, 180, 0, 0.38), "disfraz_dino": (0, 2.44, 0, 180, 0, 0.98)}
 
 
 # El dibujo de objetos de Minecraft pide siempre las dos caras, la normal y la encantada; sin la segunda, Bedrock apunta un error por cada objeto.
@@ -920,7 +923,9 @@ def gorros():
         posturas[f"animation.calvoscraft.{n}.primera"] = {"loop": True, "bones": en_primera(todos, ver["firstperson_righthand"], m.split("/")[-1], not arma and "pizza" not in m, m.split("/")[-1] in BASES_ARMA)}
         guardar(BEDROCK / f"animations/gorro/{n}.animation.json", {"format_version": "1.8.0", "animations": posturas})
         cuelga = COLGADOS.get(m.split("/")[-1]) if arma else None
-        if cuelga:
+        if cuelga and m.split("/")[-1] in puesta.PUESTAS:
+            puesta.colgar(n, m.split("/")[-1])
+        elif cuelga:
             x, y, z, vuelta, ladea, escala = cuelga
             guardar(BEDROCK / f"animations/gorro/{n}_puesta.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.{n}.espalda": {"loop": True, "bones": {
                 "gorro": {"position": [x, r(16 - y), z]}, "x": {"scale": escala}, "y": {"rotation": [0, 180 + vuelta, 0]}, "z": {"rotation": [0, 0, ladea]}}}}})
@@ -928,6 +933,7 @@ def gorros():
                 "identifier": f"calvoscraft:{n}_puesta", "materials": MATERIALES, "textures": {"default": f"textures/entity/gorro/{n}", **BRILLO},
                 "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {"espalda": f"animation.calvoscraft.{n}.espalda"},
                 "scripts": {"animate": ["espalda"]}, "render_controllers": ["controller.render.item_default"]}}})
+        if cuelga:
             definiciones.append({"type": "definition", "model": f"calvoscraft:arma/puesta/{m.split('/')[-1]}", "bedrock_identifier": f"calvoscraft:{n}_puesta", "bedrock_options": {"icon": f"calvoscraft_{n}"},
                                  "components": {"minecraft:max_stack_size": 1, "minecraft:equippable": {"slot": "chest"}}})
         # Un aspecto se ve en objetos distintos (una espada de hierro, otra de diamante…), y cada uno es otro objeto de Bedrock con el mismo dibujo.
@@ -1018,7 +1024,7 @@ def ruleta():
             guardar(carpeta / "vale_tragaperras.png", Image.open(RES / "textures/item/premio_tragaperras.png").convert("RGBA"))
             texturas[f"p{n}"] = "textures/entity/ruleta/vale_tragaperras"
             continue
-        if nombre == "Tirada gratis":
+        if nombre in ("Tirada gratis", "2 tiradas gratis"):
             # No es un objeto de Bedrock: lleva el mismo vale que el regalo de Ivy.
             guardar(carpeta / "vale.png", Image.open(RES / "textures/item/premio_tirada.png").convert("RGBA"))
             texturas[f"p{n}"] = "textures/entity/ruleta/vale"
@@ -1182,7 +1188,7 @@ def obras():
     modelos += [("descartada/base", 4), ("descartada/tapa", 4), ("descartada/cristal", 4)]
     # Los postes para ir de un barrio a otro (ver Postes.java); lo que gira encima, en postes().
     modelos += [(f"poste/{q['id']}", 1) for q in datos_ciudad()["postes"]]
-    modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/atril_roto", 1), ("base/torreta", 1), ("base/ballesta", 1), ("base/aparato", esculpir_pirata.ESCALA), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga"))]
+    modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), *((f"base/{n}", 1) for n in esculpir_centinela.PIEZAS), ("base/torreta", 1), ("base/ballesta", 1), ("base/aparato", esculpir_pirata.ESCALA), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga")), ("asalto/trono", 0.75)]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     modelos += [(f"juego/{n}", q[1]) for n, q in esculpir_contrarreloj.PIEZAS.items()]
     # Lo que está quieto en el Casino (ver SalaSuerte.java); lo que se mueve, en suerte().
@@ -1194,7 +1200,7 @@ def obras():
     modelos += [*{f"casino/{q['modelo']}": q["escala"] for q in datos_ciudad()["casino"]["adornos"]}.items(), ("casino/gran_premio", 0.7)]
     # Los rótulos de los comercios y lo que hay dentro (ver Comercios.java).
     ciudad = datos_ciudad()
-    comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"] if q["modo"] != "haz"}
+    comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"] if q["modo"] not in SIN_OBRA}
     # Las luces que barren la pista solo se ven en Java: aquí una figura gira, pero no se inclina. Lo que en Java es un dibujo animado cambia de fotograma desde el servidor (ver SalaFiestas.java).
     comercios |= {f"{m}@{k}": e for m, e in comercios.items() if m in ("fiesta/pista", "fiesta/ecualizador") for k in (2, 4, 6)}
     # Las que solo salen durante una partida en las máquinas de baile, y la botella de la sala VIP.
@@ -1210,7 +1216,7 @@ def obras():
     SUBE = {"casita/frutos": 5.5}
     sitios = {"arma/piano": (18.6 * 16 / 22, 20 * 16 / 22, 0), **{m: (0, -16 * a, 0) for m, a in SUBE.items()}}
     vivas = {q["m"]: "echada" if "tumbada" in q else q["modo"] for q in ciudad["figuras"]}
-    vuelos = {q["m"]: q["tramo"] for q in ciudad["figuras"] if q["modo"] in ("vuela", "alas")}
+    vivas |= {"base/atril_cabeza": "giro", "base/atril_haz_cristal": "giro"}  # Al ritmo de PiezaBase.VUELTA_CABEZA.
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
     guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
@@ -1222,8 +1228,7 @@ def obras():
             cuerpo, tapa = (sum(cubos(f"baul/{q}", atlas, 1, lugar).values(), []) for q, lugar in (("cuerpo", (0, 0, 0)), ("tapa", (0, 9, 7))))
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": cuerpo}, {"name": "tapa", "parent": "todo", "pivot": [0, 9, 7], "cubes": tapa}]
         else:
-            # Lo que vuela da vueltas a su sitio: aquí está al oeste, mirando al norte, y lo que gira es el hueso entero.
-            piezas = sum(cubos(m, atlas, escala, sitios.get(m, (16 * vuelos.get(m, 0), 0, 0))).values(), [])
+            piezas = sum(cubos(m, atlas, escala, sitios.get(m, (0, 0, 0))).values(), [])
             if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/", "casino/")) and m != "glorieta/suelo" or m in ("portal/salvaje", "portal/parcela") or m in generar_juguetes.EN_BEDROCK and not m.endswith(("_cristal", "pista_a", "pista_b")):
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
@@ -1248,7 +1253,7 @@ def obras():
         lista.append((n, f, d))
         # Para los botones de «Mi perfil»: la clave es la de cada pieza en Coleccion.java.
         clave = m.split("/")[1] if m.startswith("entrada/") else {
-            "monumento/calva5": "calva/miniatura", "obra/pedestal": "calva/figura", **{f"monumento/{o}5": f"{o}/miniatura" for o in OTRAS}, **{f"obra/{o}_pedestal": f"{o}/figura" for o in OTRAS}, **{f"trofeo/{t}": f"trofeo/{t}" for t in ("arana", "jabali", "tortuga")}, "fiesta/cubitera": "fiesta/cubitera"}.get(m)
+            "monumento/calva5": "calva/miniatura", "obra/pedestal": "calva/figura", **{f"monumento/{o}5": f"{o}/miniatura" for o in OTRAS}, **{f"obra/{o}_pedestal": f"{o}/figura" for o in OTRAS}, **{f"trofeo/{t}": f"trofeo/{t}" for t in ("arana", "jabali", "tortuga")}, "asalto/trono": "asalto/trono", "fiesta/cubitera": "fiesta/cubitera"}.get(m)
         if clave:
             menor, mayor = ([g(c["origin"][i] + (c["size"][i] if g is max else 0) for c in todos) for i in range(3)] for g in (min, max))
             guardar(BEDROCK / f"textures/calvoscraft/{n}.png", miniatura(forma, imagen, [(p + q) / 2 for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor)), 96))
@@ -1279,9 +1284,10 @@ def obras():
     return {"obras": ["nada", *(m for m, _ in modelos)], "obras_talla": tallas}
 
 
+#: Las figuras de la ciudad que no son una obra: la luz, que solo se ve en Java, y la abeja, que es una criatura (ver ciudad/Abeja.java).
+SIN_OBRA = "haz", "vuela", "alas"
 #: Lo que se mueve en los comercios, al ritmo de Comercios.java.
 VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]},
-         "vuela": {"position": [0, "math.sin(q.life_time * 90) * 11.2", 0], "rotation": [0, "q.life_time * 22.5", 0]}, "alas": {"position": [0, "math.sin(q.life_time * 90) * 11.2", 0], "rotation": [0, "q.life_time * 22.5", 0], "scale": [1, "0.6 + math.sin(q.life_time * 1800) * 0.4", 1]},
          "horas": {"rotation": [0, 0, "q.time_of_day * 720"]}, "minutos": {"rotation": [0, 0, "q.time_of_day * 8640"]}}
 
 
@@ -1409,7 +1415,7 @@ def suerte():
          empieza(f"v.g = {P('para')}; v.de = v.g; v.a = v.g;", f"v.de = math.mod(v.g, 360); v.a = v.de + {vueltas * 360:g} + math.mod({P('para')} - v.de + 360, 360);")
          + [f"v.g = v.de + (v.a - v.de) * {curva(giro, frena_rueda)};", "t.f = v.g * 16 / 360 + 0.5; t.f = t.f - math.floor(t.f);", f"v.golpe = {tarda} < {giro / 20:g} ? math.max(0, 1 - t.f * 3) : 0;"])
 
-    # El bote: hasta cinco cifras, centradas.
+    # El bote: la moneda y hasta cinco cifras, centradas.
     ancho, alto, dibujos = 9.4, 15, {}
     for i in range(10):
         im = Image.new("RGBA", (94, 150))
@@ -1423,10 +1429,21 @@ def suerte():
     for i in range(5):
         for c in range(i, 5):
             formas.append(geometria(f"bote.f{i}{c}", 16, 16, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [
-                {"origin": [r((c / 2 - i) * ancho - ancho / 2), r(-alto / 2), 0], "size": [ancho, alto, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [16, 16]}}}]}], (6, 3, 0)))
+                {"origin": [r((c / 2 - i) * ancho - ancho / 2 + 7.5), r(-alto / 2), 0], "size": [ancho, alto, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [16, 16]}}}]}], (6, 3, 0)))
         pintores[f"c{i}"] = {"arrays": {"textures": {"Array.cifras": [f"Texture.c{k}" for k in range(10)]}, "geometries": {"Array.formas": [f"Geometry.f{i}{max(i, c)}" for c in range(5)]}},
                              "geometry": f"Array.formas[{cuantas}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.cifras[math.mod(math.floor({n} / {10 ** i}), 10)]"],
                              "part_visibility": [{"*": f"{cuantas} >= {i}"}], **brillo(1, 1)}
+    moneda = Image.open(RES / "textures/gui/monedas/moneda.png").convert("RGBA")
+    lienzo = Image.new("RGBA", (64, 64))
+    moneda = moneda.resize((round(moneda.width * 60 / moneda.height), 60), Image.Resampling.LANCZOS)
+    lienzo.alpha_composite(moneda, ((64 - moneda.width) // 2, 2))
+    guardar(BEDROCK / "textures/entity/bote/moneda.png", lienzo)
+    luce(BEDROCK / "textures/entity/bote/moneda.png", SALA)
+    dibujos["moneda"] = "textures/entity/bote/moneda"
+    for c in range(5):
+        formas.append(geometria(f"bote.m{c}", 16, 16, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [
+            {"origin": [r(-(c + 1) / 2 * ancho - 6.5), -6.5, 0], "size": [13, 13, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [16, 16]}}}]}], (6, 3, 0)))
+    pintores["moneda"] = {"arrays": {"geometries": {"Array.formas": [f"Geometry.m{c}" for c in range(5)]}}, "geometry": f"Array.formas[{cuantas}]", "materials": [{"*": "Material.default"}], "textures": ["Texture.moneda"], **brillo(1, 1)}
     guardar(BEDROCK / "models/entity/bote.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
     entidad("bote", [q["description"]["identifier"].split(".")[-1] for q in formas], dibujos, pintores, animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["postura"]})
 
@@ -1474,10 +1491,10 @@ def lluvia():
 # --- Las mesas del Casino ------------------------------------------------------------------------------------------------
 
 def monedas_mesas():
-    """Lo que se paga y lo que sale en las mesas y en la carrera: ver Veintiuna, MesaRuleta y CarreraCerdos."""
+    """Lo que se paga y lo que sale en las mesas y en la carrera: ver Veintiuna, Tapete y CarreraCerdos."""
     juego = lambda n: (RAIZ / f"mod/src/main/java/gg/calvos/craft/juego/{n}.java").read_text()
     lista = lambda n, t: [int(q) for q in re.search(rf"\b{n} = (?:\{{|Set\.of\()([\d, ]+)", t)[1].split(",")]
-    fichas, pagan, rojos = lista("FICHAS", juego("MenuMesa")), lista("PAGAN", juego("CarreraCerdos")), lista("ROJOS", juego("MesaRuleta"))
+    fichas, pagan, rojos = lista("FICHAS", juego("MenuMesa")), lista("PAGAN", juego("CarreraCerdos")), tapete.ROJOS
     pone = sorted({a * k for a in fichas for k in (1, 2)})
     ganan = {2 * a for a in pone} | {a * 11 // 5 for a in fichas} | {a * p for a in fichas for p in pagan}
     salen = [(f"&{'a' if n == 0 else 'c' if n in rojos else 'f'}&l{n}{'' if n == 0 else ' rojo' if n in rojos else ' negro'}", 1.5, True) for n in range(37)]
@@ -1541,13 +1558,11 @@ def mesas():
     im = colores.lista().resize((256, 64), Image.Resampling.LANCZOS)
     guardar(BEDROCK / "textures/entity/fichas/todo.png", im)
     huesos, ve = [{"name": "todo", "pivot": [0, 0, 0]}], [{"*": True}]
-    for c in range(44):
-        fila = 1 if c == 0 else 2 - (c - 1) % 3 if c < 37 else 3 if c < 40 else 4
-        columna = 0 if c == 0 else 1 + (c - 1) // 3 if c < 37 else 2 + 4 * (c - 37) if c < 40 else 2 + 3 * (c - 40)
-        x, z, m = (columna - 6.5) * 2 * escala, (9.3 - 2 * fila) * escala, 1.76 * escala
+    for c, (_, medias, fila) in enumerate(tapete.casillas()):
+        x, z, m = (medias + 1 - 13) * escala, (10.3 - fila) * escala, 1.76 * escala
         lados = {q: {"uv": [c % 4 * 64 + 28, 58], "uv_size": [8, 2]} for q in ("north", "south", "east", "west")}
-        huesos.append({"name": f"f{c}", "parent": "todo", "pivot": [0, 0, 0], "cubes": [{"origin": [r(x - m / 2), 0, r(z - m / 2)], "size": [r(m), 0.05, r(m)], "uv": {"up": {"uv": [c % 4 * 64 + 64, 64], "uv_size": [-64, -64]}}}]})
-        ve.append({f"f{c}": f"math.mod(math.floor({P('abc'[c // 15])} / {2 ** (c % 15)}), 2) >= 1"})
+        huesos.append({"name": f"f{c}", "parent": "todo", "pivot": [0, 0, 0], "cubes": [{"origin": [r(x - m / 2), r(0.02 * (medias % 2 == 0) + 0.04 * (fila % 2 == 0)), r(z - m / 2)], "size": [r(m), 0.05, r(m)], "uv": {"up": {"uv": [c % 4 * 64 + 64, 64], "uv_size": [-64, -64]}}}]})
+        ve.append({f"f{c}": f"math.mod(math.floor({P(chr(ord('a') + c // 15))} / {2 ** (c % 15)}), 2) >= 1"})
     guardar(BEDROCK / "models/entity/fichas.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco([geometria("fichas.todo", *im.size, huesos)])})
     lucen("fichas")
     entidad("fichas", ["todo"], ["todo"], {"todo": {"geometry": "Geometry.todo", "textures": ["Texture.todo"], "part_visibility": ve, **quieto}},
@@ -1719,12 +1734,75 @@ def cordel():
                      "animate": ["tendido"]})
 
 
-FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "pizarra", "marcador", "cordel")
+#: De qué zona es cada uno de los ocho cubos de un trozo, según su altura: la letra es el puesto de su color en Ropa.principales.
+ZONAS_CUBOS = ("aabaabab", "ccdccdcd", *["egfeheeg"] * 4, *["iijiijij"] * 3, "kklkklkl")
+
+
+def cubos_viaje():
+    """
+    Los cubos de los teletransportes: los mismos trozos que ven los de Java sin el modpack (generar_cubos_viaje.py), movidos por el paquete. El servidor dice la fase y los doce colores.
+    Los tiempos y las medidas son los de CubosSencillos.java, y los colores, los de Ropa.java. Bedrock no tiñe las entidades: hay un dibujo por color, con las caras ya sombreadas.
+    """
+    from generar_cubos_viaje import MODELOS
+
+    java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/CubosSencillos.java").read_text()
+    n = lambda q: float(re.search(rf"\b{q} = (-?[\d.]+)F?[,;]", java)[1])
+    frente, vuela, cae, cabeza, baja, eleva, gira, enrosca, ronda, asoma, segundo, se_va, vuelve = (n(q) for q in ("FRENTE", "VUELA", "CAE", "CABEZA", "BAJA", "ELEVA", "GIRA", "ENROSCA", "RONDA", "ASOMA", "SEGUNDO", "SE_VA", "VUELVE"))
+    paleta = re.search(r"PALETA =(.*?);", (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Ropa.java").read_text(), re.S)[1].replace('"', "").replace("+", "").split()
+    for viejo in (BEDROCK / "textures/entity/cubos").glob("*.png"):
+        viejo.unlink()
+    # Arriba, frente, lado y abajo, cada uno con sus cuatro cuadros.
+    luces, tela = np.array((1, 0.86, 0.74, 0.6)), np.array(((1, 0.93), (0.91, 0.97)))
+    for i, c in enumerate(paleta):
+        rgb = np.array([int(c[j:j + 2], 16) for j in (0, 2, 4)])
+        guardar(BEDROCK / f"textures/entity/cubos/{i}.png", Image.fromarray((np.kron(luces[None], tela)[..., None] * rgb).round().astype(np.uint8)).convert("RGBA"))
+    caras = {"up": 0, "north": 2, "south": 2, "east": 4, "west": 4, "down": 6}
+
+    def cubo(x, y, z, lado, giros):
+        x, y, z, lado = -x * 16, y * 16, z * 16, lado * 16
+        return {"origin": [r(x - lado / 2), r(y - lado / 2), r(z - lado / 2)], "size": [r(lado)] * 3, "pivot": [r(x), r(y), r(z)], "rotation": [r(-giros[0]), r(-giros[1]), r(giros[2])],
+                "uv": {q: {"uv": [u, 0], "uv_size": [2, 2]} for q, u in caras.items()}}
+
+    huesos, mueve, cuentas = {}, {}, []
+    suave = lambda de, a, x: f"math.hermite_blend(math.clamp(({x} - {de:g}) / {a - de:g}, 0, 1))"
+    alturas = len(ZONAS_CUBOS)
+    for i, zonas in enumerate(ZONAS_CUBOS):
+        for letra, q in zip(zonas, MODELOS[f"tramo_{i % 2}"]):
+            huesos.setdefault(f"t{i}_{letra}", []).append(cubo(*q))
+        sale, llega = round(i * frente / (alturas - 1)), round((alturas - 1 - i) * frente / (alturas - 1))
+        # De 0, en el cuerpo, a 1, arriba del todo.
+        cuentas += [f"v.u = v.fase == 1 ? math.clamp((v.t - {sale}) / {vuela:g}, 0, 1) : (v.fase == 2 ? 1 - math.clamp((v.t - {llega}) / {cae:g}, 0, 1) : 0);",
+                    f"v.y{i} = {16 * (cabeza - baja * i):g} + {16 * eleva:g} * math.pow(v.u, 1.6);",
+                    f"v.g{i} = v.fase == 1 ? {gira:g} * v.u - {enrosca * sale:g} : -{gira:g} * v.u - {enrosca * llega:g};",
+                    f"v.s{i} = v.u > 0 ? {suave(-0.15, 0.3, 'v.u')} * (1 - {suave(0.5, 1, 'v.u')}) : 0;"]
+        for letra in sorted(set(zonas)):
+            mueve[f"t{i}_{letra}"] = {"position": [0, f"v.y{i}", 0], "rotation": [0, f"v.g{i}", 0], "scale": f"v.s{i}"}
+    # Los sueltos de la espera, en dos grupos: asoman poco a poco y, al final, se elevan con los demás o vuelven con quien se queda.
+    cuentas.append(f"v.ronda = v.ronda + q.delta_time * {20 * ronda:g};")
+    cuentas.append(f"v.alza = v.fase == 1 ? v.alza + q.delta_time * {20 * 16 * 1.5 / se_va:g} : v.alza;")
+    for g, letras in enumerate(("acegikcb", "eiakhgdj")):
+        for letra, q in zip(letras, MODELOS["sueltos"]):
+            huesos.setdefault(f"s{g}_{letra}", []).append(cubo(*q))
+        cuentas.append(f"v.f{g} = math.clamp(v.f{g} + q.delta_time * (v.fase == 0 ? (v.t > {2 + g * segundo:g} ? {20 / asoma:g} : 0) : (v.fase == 3 ? {-20 / vuelve:g} : {-20 / se_va:g})), 0, 1);")
+        for letra in sorted(set(letras)):
+            mueve[f"s{g}_{letra}"] = {"position": [0, f"v.alza + 5 * (1 - v.f{g})", 0], "rotation": [0, f"v.ronda + {g * 23}", 0], "scale": f"math.hermite_blend(v.f{g})"}
+    guardar(BEDROCK / "models/entity/cubos.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("cubos.todo", 8, 2, [{"name": h, "pivot": [0, 0, 0], "cubes": q} for h, q in huesos.items()], (3, 5, 1.6))]})
+    lista = {"Array.colores": [f"Texture.{i}" for i in range(len(paleta))]}
+    letras = "abcdefghijkl"
+    entidad("cubos", ["todo"], {str(i): f"textures/entity/cubos/{i}" for i in range(len(paleta))}, {
+        q: {"arrays": {"textures": lista}, "geometry": "Geometry.todo", "materials": [{"*": "Material.default"}], "textures": [f"Array.colores[{P(f'c{i}')}]"], "part_visibility": solo(f"*_{q}"), **brillo(1, 1)} for i, q in enumerate(letras)},
+        animaciones={"vuela": {"loop": True, "bones": mueve}},
+        scripts={"initialize": ["v.fase = -1;", "v.t = 0;", "v.ronda = 0;", "v.alza = 0;", "v.f0 = 0;", "v.f1 = 0;"],
+                 "pre_animation": [f"v.t = v.fase == {P('fase')} ? v.t + q.delta_time * 20 : 0;", f"v.fase = {P('fase')};", *cuentas], "animate": ["vuela"]})
+
+
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "pizarra", "marcador", "cordel", "cubos")
 
 if __name__ == "__main__":
+    import bedrock_avance
     import bedrock_maquinas
 
-    FIGURAS += bedrock_maquinas.FIGURAS
+    FIGURAS += bedrock_maquinas.FIGURAS + bedrock_avance.FIGURAS
     retratos()
     gorros()
     chispa()
@@ -1738,7 +1816,9 @@ if __name__ == "__main__":
     lluvia()
     mesas()
     cordel()
+    cubos_viaje()
     bedrock_maquinas.todas()
+    bedrock_avance.avance()
     guardar(DATOS / "bedrock.json", datos)
     iconos_bedrock.principal()
     for n in FIGURAS:

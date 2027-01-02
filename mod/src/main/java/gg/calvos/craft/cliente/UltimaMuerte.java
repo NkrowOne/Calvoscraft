@@ -207,9 +207,9 @@ public final class UltimaMuerte {
 		return new Aspecto(SITIO_TAMANO + (1 - SITIO_TAMANO) * cerca, mirada ? 1 : SITIO_TENUE + (1 - SITIO_TENUE) * cerca, false);
 	}
 
-	/** Un amigo sobre el mundo, a esa distancia, o null si está demasiado lejos para verlo. */
+	/** Un amigo sobre el mundo, a esa distancia. Hasta dónde se le ve lo decide AmigosEnElMapa. */
 	public static Aspecto amigo(double distancia, boolean mirado) {
-		return !enElServidor() ? Aspecto.ENTERA : distancia > A_LA_VISTA ? null : deLejos(distancia, mirado);
+		return enElServidor() ? deLejos(distancia, mirado) : Aspecto.ENTERA;
 	}
 
 	private static double distancia(Waypoint marca, double escalaDelMapa) {

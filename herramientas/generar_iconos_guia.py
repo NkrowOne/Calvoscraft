@@ -364,7 +364,7 @@ def foto(cual):
 def main():
     destino = RES / "textures/gui/guia"
     destino.mkdir(parents=True, exist_ok=True)
-    figuras = [*DE_MENU, *PROPIOS, *(p.stem for p in sorted((RES / "textures/entity").glob("vecino_*.png")))]
+    figuras = [*DE_MENU, *PROPIOS, *(f"vecino_{p.stem}" for p in sorted((RES / "models/item/vecinos").glob("*.json")))]
     with Pool() as varios:
         fotos = varios.map(foto, figuras)
     for viejo in destino.glob("*.png*"):

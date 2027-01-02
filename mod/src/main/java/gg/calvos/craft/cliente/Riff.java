@@ -89,6 +89,7 @@ final class Riff {
 		clic = -9999;
 		curso = new Curso(timbre, tema, Solista.APUNTES);
 		Mastil.cambiar();
+		Solista.presentar();
 	}
 
 	/** La deja: la base se va apagando. */

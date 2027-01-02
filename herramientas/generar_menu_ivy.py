@@ -23,7 +23,6 @@ NOCHE, CARTA, CARTA2, LINEA = (17, 26, 48), (28, 41, 71), (36, 52, 88), (52, 72,
 #: La cabecera de todos los menús.
 AZUL, AZUL2 = (43, 92, 158), (28, 63, 117)
 #: El de Ivy: un malva rosado, para que destaquen su pelo verde y su vestido.
-MALVA, MALVA2 = (164, 76, 136), (104, 48, 96)
 BLANCO, SUAVE = (244, 247, 255), (165, 180, 212)
 #: La moneda y los marcos dorados: su brillo, su sombra y el fondo oscuro de dentro.
 CLARO, BRONCE, HONDO = (255, 236, 160), (150, 88, 20), (9, 15, 32)
@@ -158,33 +157,6 @@ def regalo(l, x, y, t, caja_, lazo, abierto=False):
     l.trazo([(x, y - 5 * s), (x + 3.6 * s, y - 8 * s), (x + 4.4 * s, y - 5.8 * s), (x, y - 5 * s)], 1.5 * s, lazo)
 
 
-def boton(l, x, y, w, h, nombre, color):
-    l.caja(x, y, w, h, 6, LINEA)
-    l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 5.3, CARTA2)
-    l.disco(x + 6.6, y + h / 2, 2, color)
-    l.texto(nombre, x + 11, y + h / 2 + 2.3, 6.4, BLANCO)
-
-
-def fondo():
-    l = Lienzo(X0, Y0, ANCHO, ALTO)
-    l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
-    l.caja(-3, -3, 182, 228, 8, tono((236, 158, 196), (112, 56, 88), -3, 150))
-    l.caja(-1.8, -1.8, 179.6, 225.6, 7, NOCHE)
-    l.caja(-1.8, 20, 179.6, 108, 0, tono(MALVA2, NOCHE, 20, 110))
-    # Cabecera
-    l.caja(-1.8, -1.8, 179.6, 33.6, 7, tono(MALVA, MALVA2, -2, 32))
-    l.caja(-1.8, 24, 179.6, 7.8, 0, tono((114, 53, 102), MALVA2, 24, 32))
-    for x, y, r in ((150, 2, 26), (168, 26, 14), (96, -2, 12)):
-        halo = Lienzo(X0, Y0, ANCHO, ALTO)
-        halo.disco(x, y, r, (255, 255, 255, 14))
-        halo.im.putalpha(ImageChops.multiply(halo.im.getchannel("A"), l.im.getchannel("A")))
-        l.im.alpha_composite(halo.im.crop((0, 0, halo.im.width, round((32 - Y0) * E * SS))))
-    # Asoma un poco por arriba, sin salirse de una ventana pequeña.
-    l.pegar(busto(42), 0, -10)
-    l.texto("Ivy", 45, 12, 13, BLANCO)
-    return l.lista()
-
-
 def opcion(l, x, nombre):
     """Una de las dos tarjetas de abajo; lo demás lo escribe el servidor y el icono es un objeto."""
     l.caja(x, 140.7, 81.5, 53.5, 6, (10, 16, 32))
@@ -207,18 +179,15 @@ def principal():
     moneda(l, 134, 106.6, 5.2)
     opcion(l, 5, "Parcelas")
     opcion(l, 89.5, "Curación")
-    boton(l, 5, 198, 53, 14.6, "Salvaje", CIELO)
-    boton(l, 61.5, 198, 53, 14.6, "Combates", ORO)
-    boton(l, 118, 198, 53, 14.6, "Ayuda", LILA)
     return l.lista()
 
 
 def barra(texto, color, sombra, tinta):
-    """El botón grande de la semana de regalos: 126 de ancho, en la fila tres."""
-    l = Lienzo(26, 54, 126, 18)
-    l.caja(26, 56.4, 126, 14.6, 6, sombra)
-    l.caja(26, 55, 126, 14, 6, color)
-    l.texto(texto, 89, 65, 8, tinta, "ms")
+    """El botón grande de la semana de regalos, tan ancho como los siete días."""
+    l = Lienzo(25, 54, 127, 20)
+    l.caja(25, 56.6, 126, 16, 6, sombra)
+    l.caja(25, 55, 126, 16, 6, color)
+    l.texto(texto, 88, 66, 8.4, tinta, "ms")
     return l.lista()
 
 
@@ -291,7 +260,8 @@ def casillas():
         d.mkdir(parents=True, exist_ok=True)
     una("dia_hecho", lambda l: l.trazo([(4.6, 8.4), (7, 10.8), (11.6, 5.6)], 1.9, BLANCO), VERDE)
     una("dia_hoy", lambda l: regalo(l, 8, 8.4, 12.5, (214, 66, 84), BLANCO), ORO)
-    una("dia_luego", lambda l: regalo(l, 8, 8.4, 11, (96, 116, 162), (134, 153, 198)), LINEA)
+    # Los que aún no tocan, del rosa apagado de la ventana de Ivy.
+    una("dia_luego", lambda l: regalo(l, 8, 8.4, 11, (150, 102, 138), (194, 150, 184)), (106, 62, 92))
     una("dia_gordo", lambda l: regalo(l, 8, 8.4, 12.5, LILA, ORO), (76, 58, 128))
     una("premio_monedas", lambda l: moneda(l, 8, 8, 6.6), (0, 0, 0, 0))
     una("premio_tirada", vale, (0, 0, 0, 0))
@@ -336,20 +306,23 @@ def main():
         viejo.unlink()
     letras = iter(range(0xE200, 0xE300))
     prov = [{"type": "space", "advances": ESPACIOS}]
-    trozos = {"fondo": piezas(fondo(), X0, Y0, letras, prov, "menu_ivy")}
-    trozos["principal"] = piezas(principal(), 4, 34, letras, prov, "menu_principal")
-    trozos["recoger"] = piezas(barra("Recoger el regalo de hoy", ORO, ORO2, TINTA), 26, 54, letras, prov, "menu_recoger")
-    trozos["vuelve"] = piezas(barra("Vuelve mañana", CARTA2, (20, 30, 54), SUAVE), 26, 54, letras, prov, "menu_vuelve")
+    # El fondo y la cabecera son los de los demás menús (MenuMisiones.cabecera), en su rosa: aquí, el retrato, que asoma un poco por arriba sin salirse de una ventana pequeña.
+    retrato = Lienzo(0, -10, 42, 42)
+    retrato.pegar(busto(42), 0, -10)
+    trozos = {"busto": piezas(retrato.lista(), 0, -10, letras, prov, "menu_ivy")}
+    trozos["principal"] = piezas(velo(principal()), 4, 34, letras, prov, "menu_principal")
+    trozos["recoger"] = piezas(barra("Recoger el regalo de hoy", ORO, ORO2, TINTA), 25, 54, letras, prov, "menu_recoger")
+    trozos["vuelve"] = piezas(velo(barra("Vuelve mañana", CARTA2, (20, 30, 54), SUAVE)), 25, 54, letras, prov, "menu_vuelve")
     trozos["progreso"] = [piezas(progreso(n), 29, 107, letras, prov, f"menu_progreso{n}") for n in range(11)]
-    trozos["recibo"] = piezas(recibo(), 4, 34, letras, prov, "menu_recibo")
-    trozos["premios"] = [[piezas(premio(i, n), 88 + (2 * i - n + 1) * 18 - 18, 62, letras, prov, f"menu_premio{n}{i}") for i in range(n)] for n in range(1, 5)]
+    trozos["recibo"] = piezas(velo(recibo()), 4, 34, letras, prov, "menu_recibo")
+    trozos["premios"] = [[piezas(velo(premio(i, n)), 88 + (2 * i - n + 1) * 18 - 18, 62, letras, prov, f"menu_premio{n}{i}") for i in range(n)] for n in range(1, 5)]
     fuentes = RES / "font"
     fuentes.mkdir(parents=True, exist_ok=True)
     (fuentes / "menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     # Las mismas letras a distintas alturas, para escribir en cualquier sitio del menú.
     medidas = {}
     for nombre, tam, y in (
-        ("frase", 8, 25.5), ("cuenta", 6.4, 120.2), ("encargo", 6.4, 103), ("paga", 10, 110),
+        ("cuenta", 6.4, 120.2), ("encargo", 6.4, 103), ("paga", 10, 110),
         ("detalle0", 6.4, 170), ("detalle1", 6.4, 179.4), ("detalle2", 8, 180),
         ("recibo_titulo", 9.6, 53), ("recibo_cuanto", 8.6, 97), ("recibo_que0", 5.6, 102.8), ("recibo_que1", 5.6, 107.8), ("recibo_saldo", 14, 169), ("recibo_pie", 6.8, 182.5),
     ):
@@ -370,20 +343,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    # Para verlo sin abrir el juego: python3 generar_menu_ivy.py ver.png
-    import sys
-    if len(sys.argv) > 1:
-        im = fondo()
-        im.alpha_composite(principal(), ((4 - X0) * E, (34 - Y0) * E))
-        im.alpha_composite(barra("Recoger el regalo de hoy", ORO, ORO2, TINTA), ((26 - X0) * E, (54 - Y0) * E))
-        im.alpha_composite(progreso(6), ((29 - X0) * E, (107 - Y0) * E))
-        for i, n in enumerate(("hecho", "hecho", "hoy", "luego", "luego", "luego", "gordo")):
-            im.alpha_composite(Image.open(RES / f"textures/item/dia_{n}.png"), ((26 + i * 18 - X0) * E, (36 - Y0) * E))
-        otro = fondo()
-        otro.alpha_composite(recibo(), ((4 - X0) * E, (34 - Y0) * E))
-        for i in range(3):
-            otro.alpha_composite(premio(i, 3), ((88 + (2 * i - 2) * 18 - 18 - X0) * E, (62 - Y0) * E))
-        todo = Image.new("RGBA", (im.width * 2, im.height), (70, 90, 110, 255))
-        todo.alpha_composite(im)
-        todo.alpha_composite(otro, (im.width, 0))
-        todo.save(sys.argv[1])

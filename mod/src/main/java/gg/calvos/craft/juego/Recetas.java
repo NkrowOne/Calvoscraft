@@ -459,14 +459,14 @@ final class Recetas {
 		}
 		CatalogoRecetas.Apartado a = Arrays.stream(CatalogoRecetas.Apartado.values()).filter(x -> x.name().equalsIgnoreCase(cual)).findFirst().orElse(null);
 		if (a != null) {
-			MenuRecetas.lista(j, a.nombre, CatalogoRecetas.suyos(a, objetos(j)), a.foto(), x -> apartados(x, a.tema));
+			MenuRecetas.lista(j, a.nombre, CatalogoRecetas.suyos(a, objetos(j)), a.foto());
 			return;
 		}
 		Tema t = Arrays.stream(Tema.values()).filter(x -> x.name().equalsIgnoreCase(cual)).findFirst().orElse(null);
 		if (t == null) {
 			abrir(j);
 		} else if (CatalogoRecetas.de(t).isEmpty()) {
-			MenuRecetas.lista(j, t.nombre, objetos(j).stream().filter(o -> tema(o.icono) == t).toList(), null, Recetas::abrir);
+			MenuRecetas.lista(j, t.nombre, objetos(j).stream().filter(o -> tema(o.icono) == t).toList());
 		} else {
 			apartados(j, t);
 		}

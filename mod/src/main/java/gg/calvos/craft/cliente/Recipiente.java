@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.mixin.AbstractContainerScreenAccessor;
 import gg.calvos.craft.mixin.SlotAccessor;
+import gg.calvos.craft.red.VestidorPayload.Pieza;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,8 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
@@ -116,6 +119,9 @@ public final class Recipiente {
 	public static Integer colocar(AbstractContainerScreen<?> s) {
 		Estacion e = Estacion.de(s);
 		puesto = e == null || !Contenedores.deSerie(e.dibujo) ? null : puesto != null && puesto.pantalla == s ? puesto : new Recipiente(s, e);
+		if (s instanceof CreativeModeInventoryScreen) {
+			PestanasPropias.alFrente(puesto != null);
+		}
 		return puesto == null ? null : puesto.medir();
 	}
 
@@ -169,7 +175,7 @@ public final class Recipiente {
 		}
 		this.estacion.ordenar(this);
 		int contenido = this.estacion.contenido, baja = this.estacion.baja;
-		int cabecera = CABECERA + AIRE, pie = FONDO;
+		int cabecera = CABECERA + AIRE, pie = FONDO + this.estacion.faldon();
 		this.justa = ultima + baja + 17 + pie + cabecera - contenido > alto - 6;
 		this.compacta = false;
 		if (this.justa) {
@@ -320,7 +326,26 @@ public final class Recipiente {
 		Tinte t = this.tinte;
 		float corte = this.corte(), cabecera = this.cabecera();
 		// El marco, con su sombra. Debajo queda la parte de «Tu inventario» y, encima, la de la ventana.
-		marco(this.p, t, t.pie, t.pie2, this.u(x, true), this.u(y, false), 2 * w, 2 * h);
+		marco(this.p, t.filo, filo2(t), t.pie, t.pie2, this.u(x, true), this.u(y, false), 2 * w, 2 * h, this.estacion.fina() ? this.p.hilo() : 2);
+		if (!this.estacion.fondo(this, x, y, w, h)) {
+			this.fondo(x, y, w, h, corte, cabecera);
+		}
+		this.estacion.pintar(this);
+		for (Slot s : this.suyos) {
+			if (s.isActive() && !this.estacion.propia(this, s)) {
+				this.casilla(s.x - 1, s.y - 1);
+			}
+		}
+		for (Slot s : this.propios) {
+			this.casilla(s.x - 1, s.y - 1, t.casilla, ARGB.color(FILO_BAJO, t.contorno));
+		}
+		this.p.fin();
+		this.p = null;
+	}
+
+	/** La cabecera, la parte de la ventana y la de «Tu inventario». */
+	private void fondo(float x, float y, float w, float h, float corte, float cabecera) {
+		Tinte t = this.tinte;
 		float bajo = y + cabecera, desde = Math.max(x, this.estacion.corteDesde());
 		if (corte > bajo) {
 			int medio = t.cuerpo2;
@@ -341,27 +366,24 @@ public final class Recipiente {
 		if (corte > bajo && this.estacion.rotulada() && this.cabeRotulo()) {
 			this.texto("gruesa_13", "Tu inventario", this.propios.getFirst().x, this.mio - 4.5F, t.rotulo);
 		}
-		this.estacion.pintar(this);
-		for (Slot s : this.suyos) {
-			if (s.isActive() && !this.estacion.propia(this, s)) {
-				this.casilla(s.x - 1, s.y - 1);
-			}
-		}
-		for (Slot s : this.propios) {
-			this.casilla(s.x - 1, s.y - 1, t.casilla, ARGB.color(FILO_BAJO, t.contorno));
-		}
-		this.p.fin();
-		this.p = null;
 	}
 
 	/** El marco con su sombra, y el fondo de lo de dentro. Las medidas, en unidades del pintor: medios puntos. */
 	static void marco(Pintor p, Tinte t, int fondo, int fondo2, float x, float y, float w, float h) {
-		marco(p, t.filo, ARGB.srgbLerp(.45F, t.filo, t.pie2), fondo, fondo2, x, y, w, h);
+		marco(p, t.filo, filo2(t), fondo, fondo2, x, y, w, h);
+	}
+
+	private static int filo2(Tinte t) {
+		return ARGB.srgbLerp(.45F, t.filo, t.pie2);
 	}
 
 	static void marco(Pintor p, int filo, int filo2, int fondo, int fondo2, float x, float y, float w, float h) {
+		marco(p, filo, filo2, fondo, fondo2, x, y, w, h, 2);
+	}
+
+	private static void marco(Pintor p, int filo, int filo2, int fondo, int fondo2, float x, float y, float w, float h, float grosor) {
 		p.caja(x - 3, y + 4, w + 6, h + 4, 18, 0x66000000);
-		p.caja(x - 2, y - 2, w + 4, h + 4, 16, filo, filo2, false);
+		p.caja(x - grosor, y - grosor, w + 2 * grosor, h + 2 * grosor, 14 + grosor, filo, filo2, false);
 		p.caja(x, y, w, h, 14, fondo, fondo2, false);
 	}
 
@@ -433,8 +455,9 @@ public final class Recipiente {
 		float a = this.u(x, true), b = this.u(y, false), c = 2 * w, d = 2 * h;
 		int lado = this.compacta ? 32 : 44;
 		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.avisa() ? aviso : this.estacion.frase(this);
-		float letras = a + 29 + lado, hasta = a + c - 24 - (this.recetas() == null && this.estacion.boton() < 0 ? 0 : 2 * ANCHO_RECETAS + 8) - 2 * this.estacion.reserva(this);
-		cabecera(this.p, t, a, b, c, d, fin(this.p, nombre, frase, letras, hasta));
+		Pieza rango = Estacion.RANGO.equals(frase) || Estacion.SIN_RANGO.equals(frase) ? PanelVestidor.rango() : null;
+		float letras = a + 29 + lado, hasta = a + c - 24 - (this.recetas() == null && this.estacion.boton() < 0 ? 0 : 2 * ANCHO_RECETAS + 8) - (this.coleccion() ? 2 * (ANCHO_RECETAS + 4) : 0) - 2 * this.estacion.reserva(this);
+		cabecera(this.p, t, a, b, c, d, fin(this.p, nombre, rango == null || !rango.suya() ? frase : frase + rango.nombre(), letras, hasta));
 		this.p.imagenDe("escena/brillo", a + 20 + lado / 2F - lado, b + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
 		String figura = this.estacion.figura(this);
 		ItemStack muestra = this.estacion.muestra(this);
@@ -451,6 +474,35 @@ public final class Recipiente {
 			boton(this.p, this.estacion.signo(), this.u(s.x + 8 - ANCHO_RECETAS / 2, true), this.u(s.y + 8 - ALTO_RECETAS / 2, false), 2 * ANCHO_RECETAS, 2 * ALTO_RECETAS, t, this.senalado() == s);
 		}
 		rotulos(this.p, t, nombre, frase, letras, b, d, hasta);
+		this.rango(rango, frase, letras, b + 41, hasta);
+	}
+
+	/** Dónde se lee el rango, en unidades; sin ancho, si no se lee. */
+	private float rangoX, rangoY, rangoAncho;
+
+	/** El del jugador, después de la frase y de su color; si aún no tiene, basta con la frase. Subrayado con el ratón encima: se puede pulsar. */
+	private void rango(Pieza rango, String frase, float x, float y, float hasta) {
+		this.rangoAncho = 0;
+		if (rango == null) {
+			return;
+		}
+		float sigue = x + this.p.mide("gruesa_13", frase), desde = rango.suya() ? sigue : x;
+		float acaba = Math.min(hasta, rango.suya() ? sigue + this.p.mide("gruesa_13", rango.nombre()) : sigue);
+		int color = rango.suya() ? 0xFF000000 | rango.color() : this.tinte.acompana;
+		if (rango.suya()) {
+			this.p.desde("gruesa_13", rango.nombre(), desde, y, hasta - desde, color);
+		}
+		if (PanelVestidor.enElRango()) {
+			this.p.caja(desde, y + 3, acaba - desde, 1.5F, 0, color);
+		}
+		this.rangoX = x;
+		this.rangoY = y;
+		this.rangoAncho = acaba - x;
+	}
+
+	/** Si el ratón, en puntos de la interfaz, está sobre el rango. */
+	static boolean enElRango(double raton, double altura) {
+		return puesto != null && puesto.rangoAncho > 0 && raton >= puesto.rangoX / 2 - 2 && raton < (puesto.rangoX + puesto.rangoAncho) / 2 + 2 && altura >= puesto.rangoY / 2 - 7 && altura < puesto.rangoY / 2 + 4;
 	}
 
 	// ---- El botón de las recetas, arriba a la derecha ----
@@ -468,6 +520,18 @@ public final class Recipiente {
 		return null;
 	}
 
+	/** El acceso a «Mi colección», en el inventario y al lado de las recetas. @return si se ve */
+	private boolean coleccion() {
+		for (GuiEventListener l : this.pantalla.children()) {
+			if (l instanceof Coleccion b) {
+				b.visible = PanelVestidor.hay((InventoryScreen) this.pantalla);
+				b.setRectangle(ANCHO_RECETAS, ALTO_RECETAS, izquierda(this.pantalla) + this.ancho() - 7 - 2 * ANCHO_RECETAS - 4, arriba(this.pantalla) + Math.round(this.arriba + (this.cabecera() - ALTO_RECETAS) / 2F));
+				return b.visible;
+			}
+		}
+		return false;
+	}
+
 	private void botonRecetas(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean encima) {
 		Pintor q = Pintor.enPuntos(g);
 		boton(q, "libro", 2 * x, 2 * y, 2 * w, 2 * h, this.tinte, encima);
@@ -479,6 +543,9 @@ public final class Recipiente {
 
 	/** Las que no traen de serie el botón de las recetas lo llevan en el mismo sitio, y abre las suyas. */
 	static void botones(Screen s, boolean jei) {
+		if (s instanceof InventoryScreen && lleva(s)) {
+			Screens.getWidgets(s).add(new Coleccion(puesto));
+		}
 		if (jei && conBoton(s)) {
 			Screens.getWidgets(s).add(new Recetas(puesto));
 		} else if (lleva(s) && puesto.recetas() instanceof ImageButton b) {
@@ -524,24 +591,63 @@ public final class Recipiente {
 		}
 	}
 
+	private static final class Coleccion extends AbstractButton {
+		private final Recipiente de;
+
+		Coleccion(Recipiente de) {
+			super(0, 0, ANCHO_RECETAS, ALTO_RECETAS, Component.literal("Mi colección"));
+			this.de = de;
+			this.visible = false;
+			this.setTooltip(Tooltip.create(this.getMessage()));
+		}
+
+		@Override
+		protected void extractContents(GuiGraphicsExtractor g, int raton, int altura, float a) {
+			Pintor q = Pintor.enPuntos(g);
+			boton(q, "coleccion", 2 * this.getX(), 2 * this.getY(), 2 * this.getWidth(), 2 * this.getHeight(), this.de.tinte, this.isHovered());
+			q.fin();
+		}
+
+		@Override
+		public void onPress(InputWithModifiers i) {
+			this.de.pantalla.setFocused(null);
+			Pantallas.orden(Pantallas.Cual.INVENTARIO, "perfil coleccion");
+		}
+
+		@Override
+		protected void updateWidgetNarration(NarrationElementOutput o) {
+			this.defaultButtonNarrationText(o);
+		}
+	}
+
 	/** Lo que mide el botón de cerrar y lo que se separa del borde, como en «Mi perfil». */
 	private static final int CERRAR = 14, AIRE_CERRAR = 6;
 	/** Lo que le quita a la frase de la cabecera, en unidades. */
 	static final int SIN_CERRAR = 2 * (CERRAR + AIRE_CERRAR) + 8;
 
-	/** Cierra los progresos y las interacciones sociales: el «Hecho» de Minecraft quedaba suelto, debajo de la ventana. */
+	/** Cierra los progresos y las interacciones sociales: el «Hecho» de Minecraft quedaba suelto, debajo de la ventana. Si se abrieron desde otra pantalla, regresa a ella: es una flecha, a la izquierda. */
 	static final class Cerrar extends AbstractButton {
 		private final Screen de;
+		private final boolean vuelve;
 
-		Cerrar(Screen de) {
-			super(0, 0, CERRAR, CERRAR, Component.literal("Cerrar"));
+		Cerrar(Screen de, boolean vuelve) {
+			super(0, 0, CERRAR, CERRAR, Component.literal(vuelve ? "Volver" : "Cerrar"));
 			this.de = de;
-			this.setTooltip(Tooltip.create(Component.literal("Cerrar")));
+			this.vuelve = vuelve;
+			this.setTooltip(Tooltip.create(this.getMessage()));
 		}
 
-		/** @param derecha el borde derecho de la ventana, y el de arriba */
-		void colocar(int derecha, int arriba) {
-			this.setPosition(derecha - AIRE_CERRAR - CERRAR, arriba + AIRE_CERRAR);
+		void colocar(int izquierda, int ancho, int arriba) {
+			this.setPosition(this.vuelve ? izquierda + AIRE_CERRAR : izquierda + ancho - AIRE_CERRAR - CERRAR, arriba + AIRE_CERRAR);
+		}
+
+		/** Lo que queda libre a cada lado de la cabecera, en unidades. @param margen el de la ventana */
+		float izquierda(float margen) {
+			return this.vuelve ? SIN_CERRAR : margen;
+		}
+
+		float derecha(float margen) {
+			return this.vuelve ? margen : SIN_CERRAR;
 		}
 
 		@Override
@@ -551,7 +657,7 @@ public final class Recipiente {
 			boolean sobre = this.isHoveredOrFocused();
 			p.caja(x, y, lado, lado, 8, sobre ? 0xB0081024 : 0x70081024);
 			p.borde(x, y, lado, lado, 8, 1, sobre ? 0x90FFFFFF : 0x40FFFFFF);
-			p.icono("cerrar", x + lado / 2, y + lado / 2, 14, BLANCO);
+			p.icono(this.vuelve ? "flecha" : "cerrar", x + lado / 2, y + lado / 2, 14, BLANCO);
 			p.fin();
 		}
 
@@ -622,7 +728,7 @@ public final class Recipiente {
 	}
 
 	void casilla(float x, float y, int fondo, int filo) {
-		casilla(this.p, this.u(x, true), this.u(y, false), fondo, filo);
+		casilla(this.p, this.u(x, true), this.u(y, false), fondo, filo, this.estacion.fina() ? "hilo_" : "filo_");
 	}
 
 	/** El rojo de la casilla de algo que falta. */
@@ -642,9 +748,13 @@ public final class Recipiente {
 
 	/** Con las medidas en unidades del pintor. */
 	static void casilla(Pintor p, float x, float y, int fondo, int filo) {
+		casilla(p, x, y, fondo, filo, "filo_");
+	}
+
+	private static void casilla(Pintor p, float x, float y, int fondo, int filo, String canto) {
 		int s = Math.clamp(Math.round(2 * p.escala()), 2, 8);
 		p.imagenDe("recipiente/casilla_" + s, x, y, 36, fondo);
-		p.imagenDe("recipiente/filo_" + s, x, y, 36, filo);
+		p.imagenDe("recipiente/" + canto + s, x, y, 36, filo);
 	}
 
 	/** Lo que hay que recoger: más grande y con el borde de oro. @param lado lo que mide, con (x, y) en el centro */
@@ -759,8 +869,12 @@ public final class Recipiente {
 
 	/** El sitio en el que se escribe lo que se busca, con su lupa. @param nada si no hay nada con ese nombre */
 	static void buscador(Pintor p, Tinte t, float x, float y, float w, float h, boolean escribiendo, boolean nada) {
+		buscador(p, t, x, y, w, h, escribiendo, nada, escribiendo || nada ? 1.5F : 1);
+	}
+
+	static void buscador(Pintor p, Tinte t, float x, float y, float w, float h, boolean escribiendo, boolean nada, float grosor) {
 		p.caja(x, y, w, h, 9, ARGB.color(235, ARGB.srgbLerp(.35F, t.pie2, 0xFF000000)), ARGB.color(235, t.pie2), false);
-		p.borde(x, y, w, h, 9, escribiendo || nada ? 1.5F : 1, nada ? 0xFFFF8A7A : escribiendo ? ORO : ARGB.color(190, t.filo));
+		p.borde(x, y, w, h, 9, grosor, nada ? 0xFFFF8A7A : escribiendo ? ORO : ARGB.color(190, t.filo));
 		p.imagenDe("recipiente/lupa", x + 9, y + h / 2 - 9, 18, escribiendo ? BLANCO : t.rotulo);
 	}
 
@@ -875,7 +989,7 @@ public final class Recipiente {
 		}
 		Pintor q = Pintor.enPuntos(g);
 		if (delante) {
-			q.borde(2 * a, 2 * b, 2 * lado, 2 * lado, lado > 18 ? 8 : 6.4F, 2, 0xFFFFFFFF);
+			q.borde(2 * a, 2 * b, 2 * lado, 2 * lado, lado > 18 ? 8 : 6.4F, this.estacion.fina() ? 2 * q.hilo() : 2, 0xFFFFFFFF);
 		} else {
 			q.caja(2 * a, 2 * b, 2 * lado, 2 * lado, lado > 18 ? 8 : 6.4F, 0x59FFFFFF);
 		}

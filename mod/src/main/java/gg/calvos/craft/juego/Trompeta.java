@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * El encargo de Lola, uno de los sellos del {@link Recorrido}: presta su trompeta unos minutos ({@link Prueba#prestar}), se toca delante de Vito y de Gus, y se le devuelve.
  * A cambio hace un descuento, una sola vez, en un instrumento ({@link Bazar#precioPara}). Quien ya tiene una trompeta usa la suya, sin reloj.
+ * Desde que se acepta hasta que se termina o se deja, Lola no vende instrumentos ({@link #cierra}).
  */
 public final class Trompeta {
 	static final int DESCUENTO = 300;
@@ -49,14 +50,15 @@ public final class Trompeta {
 
 	/** A quién hay que tocársela, por el bit que ocupa en {@link Parcelas.Cuenta#trompeta}. */
 	private enum Oyente {
-		VITO("vito", "Vito", "¡Mamma mia! Se me ha cortado la mozzarella. Otra nota así y cierro. Bueno, venga, otra.", "¿La traes de paseo o la vas a tocar? Venga, sopla."),
-		GUS("gus", "Gus", "Eso no es un si bemol. Eso es un pato con ansiedad. Me lo quedo para el estribillo.", "Mucho mirarla y poco soplarla. Dale.");
+		VITO("vito", "Vito", "Pizza Calva", "¡Mamma mia! Se me ha cortado la mozzarella. Otra nota así y cierro. Bueno, venga, otra.", "¿La traes de paseo o la vas a tocar? Venga, sopla."),
+		GUS("gus", "Gus", "el Bazar", "Eso no es un si bemol. Eso es un pato con ansiedad. Me lo quedo para el estribillo.", "Mucho mirarla y poco soplarla. Dale.");
 
-		final String id, nombre, dice, espera;
+		final String id, nombre, donde, dice, espera;
 
-		Oyente(String id, String nombre, String dice, String espera) {
+		Oyente(String id, String nombre, String donde, String dice, String espera) {
 			this.id = id;
 			this.nombre = nombre;
+			this.donde = donde;
 			this.dice = dice;
 			this.espera = espera;
 		}
@@ -123,11 +125,8 @@ public final class Trompeta {
 				vuelta(j);
 				return true;
 			}
-			if (e != null) {
-				if (e.hasta == 0) {
-					return false;
-				}
-				Vecinos.decir(j, vecino, "Todavía hay oídos sin castigar en esta calle. Anda, vuelve cuando termines.");
+			if (Parcelas.cuenta(j.getUUID()).conLola) {
+				pendiente(j);
 				return true;
 			}
 			if (!Recorrido.sigue(j, Recorrido.Sello.TROMPETA) && Fiestas.primero(j, vecino)) {
@@ -172,6 +171,55 @@ public final class Trompeta {
 		};
 	}
 
+	/** Con su encargo a medias no abre la tienda: le dice qué falta. Por ahí pasan el clic, las órdenes y los menús. @return si está cerrada para él */
+	static boolean cierra(ServerPlayer j) {
+		if (!aMedias(j)) {
+			return false;
+		}
+		if (Parcelas.cuenta(j.getUUID()).trompeta == LOS_DOS) {
+			j.sendSystemMessage(Texto.aviso("&fHabla con Lola y termina su encargo antes de comprar."));
+			Recorrido.senalar(j, Recorrido.Sello.TROMPETA);
+		} else {
+			pendiente(j);
+		}
+		return true;
+	}
+
+	static boolean aMedias(ServerPlayer j) {
+		return Parcelas.cuenta(j.getUUID()).conLola && !hecho(j);
+	}
+
+	/** Lo que falta del encargo aceptado, con la forma de seguir y la de dejarlo. */
+	private static void pendiente(ServerPlayer j) {
+		boolean suya = suya(j), lleva = ENCARGOS.containsKey(j.getUUID());
+		List<String> falta = new ArrayList<>();
+		for (Oyente o : Oyente.values()) {
+			falta.add(faltaDe(j, o) ? "Tócala delante de &e" + o.nombre + "&f, en " + o.donde + "." : "&a✔ &7" + o.nombre + " ya te ha oído.");
+		}
+		falta.add(suya ? "Vuelve aquí a contármelo." : "Devuélvemela aquí.");
+		List<ActionButton> botones = new ArrayList<>();
+		if (!lleva) {
+			botones.add(Ventanas.principal(Ventanas.boton("calvoscraft:arma/trompeta", suya ? "&a&lSeguir con el encargo" : "&a&lPedir la trompeta", suya ? null : "&7Te la presta cuatro minutos", 220, Ventanas.orden("/pasaporte trompeta"))));
+		}
+		botones.add(Ventanas.discreto(Ventanas.boton("Dejar el encargo", "&7Podrás comprar y retomarlo cuando quieras", 220, Ventanas.orden("/pasaporte dejar"))));
+		Ventanas.abrir(j, "&l" + Vecinos.nombre(Instrumentos.QUIEN), true, DialogAction.CLOSE, List.of(
+			Ventanas.texto("&f«Tú y yo teníamos un trato. Hasta que no lo cumplas, aquí no se vende ni una pandereta.»"),
+			Novedades.apartado("calvoscraft:arma/trompeta;fondo=lola", "Lo que te falta", falta)
+		), List.of(), botones, Ventanas.boton(lleva ? "Seguir tocando" : "Cerrar", null, 100, null), 1);
+	}
+
+	/** Ha pulsado «Dejar el encargo»: conserva a quién se la ha tocado, por si lo retoma. */
+	static void dejar(ServerPlayer j) {
+		if (!aMedias(j)) {
+			return;
+		}
+		Prueba.recoger(j);
+		ENCARGOS.remove(j.getUUID());
+		Parcelas.cambiar(j.getUUID(), c -> c.conLola = false);
+		Seguimiento.avisar(j);
+		j.sendSystemMessage(Texto.aviso("&fHas dejado el encargo de Lola. Ya puedes comprar en Musicalvos. Si quieres retomarlo, habla con ella."));
+	}
+
 	private static void propone(ServerPlayer j) {
 		boolean suya = suya(j);
 		List<DialogBody> cuerpo = List.of(
@@ -203,6 +251,7 @@ public final class Trompeta {
 		} else {
 			ENCARGOS.put(id, new Encargo(0));
 		}
+		Parcelas.cambiar(id, c -> c.conLola = true);
 		Recorrido.senalar(j, Recorrido.Sello.TROMPETA);
 		Misiones.sonar(j, SoundEvents.VILLAGER_YES, 0.5F, 1.2F);
 	}
@@ -303,6 +352,7 @@ public final class Trompeta {
 		ENCARGOS.remove(j.getUUID());
 		long hasta = System.currentTimeMillis() + TimeUnit.DAYS.toMillis(DIAS);
 		Recorrido.hecho(j, Recorrido.Sello.TROMPETA, c -> {
+			c.conLola = false;
 			c.rebajaHasta = c.rebajaDada ? c.rebajaHasta : hasta;
 			c.rebajaDada = true;
 		});

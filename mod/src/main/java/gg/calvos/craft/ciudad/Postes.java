@@ -7,11 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -113,13 +110,7 @@ public final class Postes {
 
 	/** Lo lleva delante de ese poste, de espaldas a él. */
 	public static void llevar(ServerPlayer j, Poste a) {
-		brillo(j);
 		j.teleportTo(j.level().getServer().overworld(), a.aX, a.y, a.aZ, Set.of(), a.giro, 0, true);
-		brillo(j);
 	}
 
-	private static void brillo(ServerPlayer j) {
-		j.level().sendParticles(ParticleTypes.END_ROD, j.getX(), j.getY() + 1, j.getZ(), 24, 0.35, 0.7, 0.35, 0.06);
-		j.level().playSound(null, j.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 1);
-	}
 }

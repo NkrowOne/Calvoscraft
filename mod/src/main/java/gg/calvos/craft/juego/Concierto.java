@@ -64,6 +64,8 @@ final class Concierto {
 	private static final int LENGUA = 45, ENTRE = 11;
 	/** Cuántos gestos por segundo se aceptan. */
 	private static final int CUOTA = 150;
+	/** En tics: lo que hay que quedarse en una nota al deslizarse para que la oiga quien no lleva el modpack. Si no, oiría una escala con todas las del camino. */
+	private static final int SE_QUEDA = 2;
 	/** La fuerza de quien toca sin el modpack, que no la elige, y lo que suena la mano izquierda de un acordeón al lado de la derecha. */
 	private static final byte FUERZA = 80;
 	private static final float IZQUIERDA = .55F;
@@ -82,6 +84,8 @@ final class Concierto {
 		final String clave;
 		/** La nota que suena, o -1; y, sin el modpack, lo que ha elegido con la vista o, en la percusión, los tics que lleva pulsado. */
 		int n = -1, elige = -1;
+		/** La nota a la que se está deslizando, o -1, y cuándo se dará por buena. */
+		int va = -1, llega;
 		/** Cuándo se suelta sola o baja el instrumento. */
 		int hasta;
 		/** Si la toca su propio juego y si la elige con la vista mientras mantiene pulsado. */
@@ -519,7 +523,7 @@ final class Concierto {
 			}
 			if (n != Timbre.SILENCIO && t == tic) {
 				// Al soplar, las notas vecinas en parte débil van ligadas; con un fuelle, todas.
-				boolean ligada = v.n != suyo + n && (Timbre.de(clave).fuelle() || m.baile() != null || i % 4 == 2 && Math.abs(p[i - 2] - n) <= 2);
+				boolean ligada = v.n != suyo + n && !Timbre.de(clave).vara() && (Timbre.de(clave).fuelle() || m.baile() != null || i % 4 == 2 && Math.abs(p[i - 2] - n) <= 2);
 				if (!teclas && v.n >= 0 && !ligada) {
 					gestos.add(calla(LENGUA));
 				}
@@ -563,6 +567,7 @@ final class Concierto {
 		Timbre t = Timbre.de(v.clave);
 		grabada(j, v, sin, t.sonido(n, letra), t.tono(n) * v.tono, volumen, n);
 		v.n = v.ultima = n;
+		v.va = -1;
 		v.visto = ahora();
 		if (v.muestra != j) {
 			seVe(j, v);
@@ -621,6 +626,11 @@ final class Concierto {
 				// Una nota repetida: el fuelle no se para.
 				sigue = v.n >= 0;
 				v.n = -1;
+			} else if (g.que() == Instrumento.DESLIZA && v.n >= 0) {
+				if (g.n() != v.va) {
+					v.va = g.n() == v.n ? -1 : g.n();
+					v.llega = ahora() + SE_QUEDA;
+				}
 			} else if (cuerda || g.que() == Instrumento.NOTA && (g.n() != v.n || t.manera() == Timbre.Manera.TECLAS)) {
 				float suya = cuerda ? volumen * (v.clave.equals("electrica") ? .45F : .27F) * brio(g, 20) : volumen;
 				if (cuerda && v.visto == ahora()) {
@@ -635,7 +645,7 @@ final class Concierto {
 				if (t.manera() == Timbre.Manera.SOPLO) {
 					grabada(j, v, sin, t.sonido(v.n, 'c'), t.tono(v.n), volumen, -1);
 				}
-				v.n = -1;
+				v.n = v.va = -1;
 				v.suena = null;
 				if (v.propia) {
 					v.hasta = ahora() + BAJA;
@@ -841,6 +851,8 @@ final class Concierto {
 						j.stopUsingItem();
 					}
 					j.startUsingItem(Feria.manoCon(j, v.clave));
+				} else if (v.va >= 0 && v.n >= 0 && ahora >= v.llega) {
+					empieza(j, v, cerca(j, v, false), v.va, liga(v.n, v.va), volumen(j));
 				}
 			} else if (v.vista && j.isAlive() && (Bedrock.es(j) ? ahora < v.hasta : j.isUsingItem()) && Feria.enMano(j, v.clave)) {
 				v.hasta = Math.max(v.hasta, ahora + 1);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Las tarjetas de aviso de Bedrock, con el aspecto de las de Java (cliente/Tarjetas.java): azul para lo que se contesta o está en marcha, verde y roja para lo que ha salido bien o se ha cancelado, y dorada para lo que solo informa.
+"""Las tarjetas de aviso de Bedrock, con el aspecto de las de Java (cliente/Tarjetas.java): azul para lo que se contesta o está en marcha, verde y roja para lo que ha salido bien o se ha cancelado, y dorada para lo que solo informa, que tiene también una forma fina, de una línea.
 
 Son piezas de hud_screen.json, que escribe generar_mapa_bedrock.py: ejecutar ese. Lo que dicen lo manda juego/AvisosBedrock.java en un solo texto, por el canal de los
 consejos (TIP), que el paquete de Geyser usa también para el indicador de ataque: se distingue por cómo empieza. Cada campo ocupa siempre los mismos bytes.
@@ -20,6 +20,8 @@ FIGURAS = re.findall(r'"(\w+)"', re.search(r"FIGURAS = Set\.of\((.*?)\);", MANDA
 ANCHO, MARGEN, DIBUJO, ARRIBA, EFECTOS = 212, 7, 32, 27, 26
 #: Lo que bajan las tarjetas con la segunda barra de jefe y con la tercera: en una pantalla estrecha llegan hasta esta esquina.
 BARRAS = 25, 25
+#: Lo que mide el dibujo, y con él la línea, en la tarjeta de un amigo que se ha conectado.
+FINA = 14
 #: Los colores de cliente/Tarjetas.java que no están en los menús.
 ORO, ORO2, BRILLO = (0xF8, 0xD0, 0x6A), (0xE5, 0xA6, 0x30), (0xFF, 0xF3, 0xC4)
 MARINO = {"titulo": BLANCO, "texto": (0xB4, 0xC1, 0xDC), "pie": (0xFF, 0xE0, 0x8A), "linea": (0x2B, 0x3C, 0x66)}
@@ -122,6 +124,16 @@ def piezas():
                 {"titulo": letra("TITULO", DORADO["titulo"], size=["fill", "default"], max_size=["100%", 21])}, {"premio": letra("PREMIO", DORADO["titulo"])}]}}])},
         {"pie": pie(DORADO)},
         {"final": hueco("100%", 5)}]
+    # Una sola línea: quién y qué, en el mismo campo.
+    fina = [
+        {"aire": hueco("100%", 3)},
+        {"linea": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", FINA], "controls": [
+            {"margen": hueco(MARGEN)},
+            {"figura": {"type": "image", "size": [FINA, FINA], "keep_ratio": True, "layer": 3, "bindings": [vista(trozo("IMAGEN"), "#texture")]}},
+            {"aire": hueco(5)},
+            {"texto": {"type": "panel", "size": ["fill", FINA], "controls": [{"titulo": letra("TITULO", DORADO["titulo"], **esquina("left_middle"), offset=[0, 1], size=["100%", 10], max_size=["100%", 10])}]}},
+            {"final": hueco(MARGEN)}]}},
+        {"final": hueco("100%", 3)}]
     baja = [f"({es('BARRAS', 'c')} or {es('BARRAS', 'd')})", es("BARRAS", "d")]
     return {
         # El juego olvida el texto al poco de llegar o al llegar otro: se guarda el último de los nuestros, como hace el indicador de ataque de Geyser con los suyos.
@@ -134,6 +146,6 @@ def piezas():
             {"jefe_3": {**hueco(1, BARRAS[1]), "bindings": [vista(baja[1])]}},
             {"sitio": {"type": "panel", "size": ["100%", "100%c"], "controls": [
                 {"fila": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"], **esquina("top_right"), "controls": [
-                    *({nombre: tarjeta(f"aviso{final}", tipo, con_banda(final, barra, tintas))} for nombre, (tipo, final, _, _, barra, tintas) in BANDAS.items()), {"dorada": tarjeta("aviso_oro", "o", dorada)},
+                    *({nombre: tarjeta(f"aviso{final}", tipo, con_banda(final, barra, tintas))} for nombre, (tipo, final, _, _, barra, tintas) in BANDAS.items()), {"dorada": tarjeta("aviso_oro", "o", dorada)}, {"fina": tarjeta("aviso_oro", "f", fina)},
                     {"efectos": {**hueco(EFECTOS), "bindings": [vista(es("EFECTOS", "s"))]}}]}}]}}]},
     }

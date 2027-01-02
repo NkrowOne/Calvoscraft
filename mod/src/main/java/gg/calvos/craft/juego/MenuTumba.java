@@ -280,18 +280,24 @@ public final class MenuTumba extends Botonera {
 		}
 		if (!suya) {
 			if (this.entero()) {
-				this.boton(pie, 3, 1, this.callado(icono(Items.ARROW, "&fCerrar")), x -> this.cerrar());
+				this.boton(pie, 3, 1, this.callado(this.iconoSalir()), x -> this.salir());
 			}
 			return;
 		}
 		ItemStack viajar = icono(Items.ENDER_PEARL, "&fViajar por ¤" + ViajeTumba.PRECIO, "&7Apareces junto a tu tumba");
 		ItemStack eliminar = icono(Items.TNT, "&cEliminar la tumba", "&7Tus objetos caen al suelo junto a ella");
+		// La flecha de volver, si se viene de otra ventana, le quita su hueco al botón de viajar.
+		int d = this.vuelve() ? 1 : 0;
+		double izquierda = d == 0 ? 5 : 25.6;
+		if (d == 1) {
+			this.boton(pie, 1, 1, this.iconoSalir(), x -> this.salir(), 5, y, 18, 14.6);
+		}
 		if (this.ofrece(Pregunta.ABRIR)) {
-			this.boton(pie, 4, 1, viajar, x -> this.viajar(), 5, y, 73.4, 14.6);
+			this.boton(pie + d, 4 - d, 1, viajar, x -> this.viajar(), izquierda, y, 78.4 - izquierda, 14.6);
 			this.boton(pie + 4, 3, 1, icono(Items.IRON_DOOR, "&6Dejar que otros la abran", "&7Cualquiera podrá recoger sus objetos"), x -> this.cambiar(Pregunta.ABRIR), 81.4, y, 51.2, 14.6);
 			this.boton(pie + 7, 2, 1, eliminar, x -> this.cambiar(Pregunta.ELIMINAR), 135.4, y, 35.6, 14.6);
 		} else {
-			this.boton(pie, 5, 1, viajar, x -> this.viajar(), 5, y, 91, 14.6);
+			this.boton(pie + d, 5 - d, 1, viajar, x -> this.viajar(), izquierda, y, 96 - izquierda, 14.6);
 			this.boton(pie + 5, 4, 1, eliminar, x -> this.cambiar(Pregunta.ELIMINAR), 98.6, y, 72.4, 14.6);
 		}
 	}
@@ -550,7 +556,22 @@ public final class MenuTumba extends Botonera {
 		boolean cabe = LAMINA.ancho(donde, 15) <= CABE;
 		t.append(LAMINA.pieza(arte("lugar"))).append(LAMINA.escribir(cabe ? "tumba_lejos" : "tumba_mundo", cabe ? 15 : 11, JUNTO, donde, CLARO))
 			.append(LAMINA.escribir("tumba_coordenadas", 9, JUNTO, coordenadas(this.tumba), SUAVE));
-		return t.append(this.ofrece(Pregunta.ELIMINAR) ? LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "lejos_viajar_abrir" : "lejos_viajar_eliminar")) : Pie.cerrar(true));
+		return t.append(this.ofrece(Pregunta.ELIMINAR) ? LAMINA.pieza(arte((this.ofrece(Pregunta.ABRIR) ? "lejos_viajar_abrir" : "lejos_viajar_eliminar") + (this.vuelve() ? "_volver" : ""))) : this.pieSalir());
+	}
+
+	@Override
+	protected int tono() {
+		return Titulos.color("tumba");
+	}
+
+	@Override
+	protected void soltar() {
+		this.pregunta = null;
+	}
+
+	@Override
+	protected String alVolver() {
+		return estado(this.jugador, this.tumba);
 	}
 
 	private static String arte(String clave) {

@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.Mth;
 
 /**
  * Lo que comparten todos los menús dibujados para que midan lo mismo: los botones del pie, el rótulo que separa la lista de la ficha y la tarjeta de la ficha.
@@ -13,48 +14,89 @@ final class Pie {
 	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, TINTA = 0x3E2608;
 	/** Dónde empieza cada botón y cuánto mide: a la izquierda, a la derecha, solo o en tercios. */
 	static final double IZQUIERDA = 5, DERECHA = 61.5, ULTIMO = 118, CORTO = 53, LARGO = 109.5, SOLO = 166, ALTO = 14.6;
-	/** Lo que dice cada color: el principal, el que entrega o confirma, el que no hace nada, el que quita algo y el que hace otra cosa. */
+	/** Lo que dice cada color: el principal, el que entrega o confirma, el que no hace nada, el que quita algo y, del color del menú, el que hace otra cosa. */
 	static final String ACEPTAR = "aceptar", ENTREGAR = "entregar", DEJAR = "dejar", SEGURO = "seguro", OTRO = "otro";
+	/** Lo que se pasa como tono a un botón que no se tiñe. */
+	private static final int NINGUNO = MenuMisiones.AZUL;
+	/** Lo más vivo que llega a ser el color de un botón que no es el principal, y su luz. */
+	private static final float VIVO = .55F, LUZ = .84F;
 
 	private Pie() {
 	}
 
-	/** @param entero si el pie va abajo del todo (Botonera.entero) */
-	static MutableComponent volver(boolean entero) {
-		return volver(entero, "Volver");
+	/**
+	 * El de los botones que no son el principal: el mismo del menú, con la luz que llevan en las ventanas (cliente/Tinte.java). Lo más claro es el filo; lo demás lo oscurece el dibujo.
+	 * @param color el de la cabecera
+	 */
+	static int claro(int color) {
+		float r = (color >> 16 & 0xFF) / 255F, g = (color >> 8 & 0xFF) / 255F, b = (color & 0xFF) / 255F;
+		float alto = Math.max(r, Math.max(g, b)), viveza = alto == 0 ? 0 : 1 - Math.min(r, Math.min(g, b)) / alto;
+		if (viveza == 0) {
+			return 0xD6D6D6;
+		}
+		float tono = (alto == r ? (g - b) / (alto * viveza) + 6 : alto == g ? (b - r) / (alto * viveza) + 2 : (r - g) / (alto * viveza) + 4) / 6 % 1;
+		return Mth.hsvToRgb(tono, Math.min(viveza, VIVO), LUZ) & 0xFFFFFF;
 	}
 
-	static MutableComponent volver(boolean entero, String texto) {
+	/** @param entero si el pie va abajo del todo (Botonera.entero) @param tono el de la cabecera del menú */
+	static MutableComponent volver(boolean entero, int tono) {
+		return volver(entero, "Volver", tono);
+	}
+
+	static MutableComponent volver(boolean entero, String texto, int tono) {
 		int n = entero ? 1 : 0;
-		return Component.empty().append(LAMINA.en(LAMINA.datos.getAsJsonArray("volver").get(n).getAsString(), 5, 54, CLARO)).append(LAMINA.centrar("pie_boton" + n, 8, 34.5, texto, CLARO));
+		return Component.empty().append(dibujo(n, OTRO, 5, 53, tono)).append(LAMINA.en(LAMINA.datos.getAsJsonArray("flecha").get(n).getAsString(), 5, 12, CLARO)).append(LAMINA.centrar("pie_boton" + n, 8, 34.5, texto, CLARO));
 	}
 
 	/** En el sitio de «Volver», cuando no se vuelve a ningún menú. */
+	static MutableComponent cerrar(boolean entero, int tono) {
+		return boton(entero, OTRO, IZQUIERDA, 53, "Cerrar", tono);
+	}
+
+	/** @param vuelve si se ha llegado desde otra ventana (Botonera.salir) */
+	static MutableComponent salir(boolean entero, boolean vuelve, int tono) {
+		return vuelve ? volver(entero, tono) : cerrar(entero, tono);
+	}
+
+	/** En el azul de la casa. */
 	static MutableComponent cerrar(boolean entero) {
-		int n = entero ? 1 : 0;
-		return Component.empty().append(LAMINA.en(LAMINA.datos.getAsJsonArray("botones").get(n).getAsJsonObject().getAsJsonObject(DEJAR).get("53").getAsString(), 5, 54, CLARO)).append(LAMINA.centrar("pie_boton" + n, 8, 31.5, "Cerrar", CLARO));
+		return cerrar(entero, MenuMisiones.AZUL);
 	}
 
 	/** El principal, a la derecha de «Volver». */
 	static MutableComponent principal(boolean entero, String color, String texto) {
-		return boton(entero, color, 61.5, 110, texto);
+		return principal(entero, color, texto, NINGUNO);
+	}
+
+	/** @param tono el de la cabecera del menú, por si es un {@link #OTRO} */
+	static MutableComponent principal(boolean entero, String color, String texto, int tono) {
+		return boton(entero, color, 61.5, 110, texto, tono);
 	}
 
 	/** Uno solo, de lado a lado. */
 	static MutableComponent solo(boolean entero, String color, String texto) {
-		return boton(entero, color, IZQUIERDA, 166, texto);
+		return boton(entero, color, IZQUIERDA, 166, texto, NINGUNO);
 	}
 
 	/** Uno de los tres. @param cual de 0 a 2 */
 	static MutableComponent tercio(boolean entero, int cual, String color, String texto) {
-		return boton(entero, color, 5 + 56.5 * cual, 53, texto);
+		return tercio(entero, cual, color, texto, NINGUNO);
 	}
 
-	/** @param x el principal empieza en 61,5: se coloca en 61 y el medio píxel ya va en su dibujo */
-	private static MutableComponent boton(boolean entero, String color, double x, int ancho, String texto) {
+	/** @param tono el de la cabecera del menú, por si es un {@link #OTRO} */
+	static MutableComponent tercio(boolean entero, int cual, String color, String texto, int tono) {
+		return boton(entero, color, 5 + 56.5 * cual, cual == 1 ? 54 : 53, texto, tono);
+	}
+
+	private static MutableComponent dibujo(int n, String color, int x, int ancho, int tono) {
+		return LAMINA.en(LAMINA.datos.getAsJsonArray("botones").get(n).getAsJsonObject().getAsJsonObject(color).get(String.valueOf(ancho)).getAsString(), x, ancho + 1, color.equals(OTRO) ? claro(tono) : CLARO);
+	}
+
+	/** @param x los que empiezan en 61,5 se colocan en 61: el medio píxel ya va en su dibujo @param ancho el de su imagen */
+	private static MutableComponent boton(boolean entero, String color, double x, int ancho, String texto, int tono) {
 		int n = entero ? 1 : 0;
+		double alto = 5.6, medio = (ancho == 110 ? LARGO : ancho == 54 ? CORTO : ancho) / 2;
 		String letra = "pie_menudo";
-		double alto = 5.6;
 		for (Object[] q : List.of(new Object[] {"pie_boton", 8.0}, new Object[] {"pie_chico", 6.4})) {
 			if (LAMINA.ancho(texto, (double) q[1]) <= ancho - 8) {
 				letra = (String) q[0];
@@ -62,13 +104,18 @@ final class Pie {
 				break;
 			}
 		}
-		return Component.empty().append(LAMINA.en(LAMINA.datos.getAsJsonArray("botones").get(n).getAsJsonObject().getAsJsonObject(color.equals(OTRO) ? DEJAR : color).get(String.valueOf(ancho)).getAsString(), (int) x, ancho + 1, CLARO))
-			.append(LAMINA.centrar(letra + n, alto, x + ancho / 2.0, texto, color.equals(DEJAR) ? SUAVE : color.equals(SEGURO) || color.equals(OTRO) ? CLARO : TINTA));
+		return Component.empty().append(dibujo(n, color, (int) x, ancho, tono))
+			.append(LAMINA.centrar(letra + n, alto, x + medio, texto, color.equals(DEJAR) ? SUAVE : color.equals(SEGURO) || color.equals(OTRO) ? CLARO : TINTA));
 	}
 
 	/** La tarjeta de lo elegido, en las tres filas de abajo. */
 	static MutableComponent ficha() {
 		return LAMINA.pieza(LAMINA.datos.get("ficha").getAsString());
+	}
+
+	/** Encima de la ficha, donde va en grande el objeto de lo elegido ({@link Vitrina}), en la casilla Toldo.PEANA. */
+	static MutableComponent tarima() {
+		return LAMINA.pieza(LAMINA.datos.get("tarima").getAsString());
 	}
 
 	/** Lo que se lee entre la lista y la ficha. @param detalle a la derecha, o vacío */

@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.SalaSuerte.Sitio;
+import gg.calvos.craft.juego.Tapete;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -256,6 +257,8 @@ public final class MesasCasino {
 		private static final double CENTRO = 14.6, ALTO = 8.62, FUERA = 5.6, DENTRO = 4.05;
 		private static final float MEDIO = 0.9F;
 		private static final int COLUMNAS = 14, FILAS = 5, PASO = 2, LLEGA = 3;
+		/** Cada propiedad de Bedrock lleva las fichas de quince casillas. */
+		private static final int JUNTAS = 15;
 		/** La primera de las cuatro fichas de la fuente «fichas» y el hueco sin ninguna. */
 		private static final char FICHA = '\uE000', HUECO = '\uE0F0';
 
@@ -263,10 +266,10 @@ public final class MesasCasino {
 		private final Sitio sitio;
 		private final int numeros;
 		private final Vida.Pieza disco, enBedrock;
-		private final Vec3 eje, tapete;
+		private final Vec3 eje;
 		/** Solo existen mientras se juega: la bola, desde que sale hasta que se recoge, y las fichas, mientras haya alguna. */
 		private Adorno.Figura bola;
-		private Adorno.Letrero fichas;
+		private final Adorno.Letrero[] fichas = new Adorno.Letrero[4];
 		private FigurasBedrock.Ancla fichasBedrock;
 		/** El hueco en el que está la bola, contado en el sentido de las agujas del reloj. */
 		private int hueco, tiradas;
@@ -282,7 +285,6 @@ public final class MesasCasino {
 			this.disco = SalaSuerte.pieza(nivel, "plato", p, MEDIO, SalaSuerte.LUZ, LEJOS, medio -> this.disco(1));
 			this.eje = p;
 			this.enBedrock = Vida.poner(p.x, p.y, p.z, () -> new FigurasBedrock.Ancla(nivel, "plato").con("giro", s.giro()).con("para", this.hueco).con("tirada", this.tiradas));
-			this.tapete = s.en(puntos(7), puntos(7.7), puntos(5.0));
 		}
 
 		private static double puntos(double n) {
@@ -339,37 +341,66 @@ public final class MesasCasino {
 		/** Vacía la mesa para la tirada siguiente. */
 		public void recoger() {
 			this.sinBola();
-			if (this.fichas != null) {
-				this.fichas.discard();
+			for (int i = 0; i < this.fichas.length; i++) {
+				this.fichas(i, "");
+			}
+			if (this.fichasBedrock != null) {
 				this.fichasBedrock.discard();
-				this.fichas = null;
+				this.fichasBedrock = null;
 			}
 		}
 
-		/** Las fichas de la mesa. @param que la de cada casilla del tapete, de 1 a 4, o 0 si está vacía: cinco filas de catorce @param casillas las mismas, por su apuesta */
-		public void fichas(int[] que, boolean[] casillas) {
-			StringBuilder s = new StringBuilder();
-			for (int f = 0; f < FILAS; f++) {
-				s.append(f == 0 ? "" : "\n");
-				for (int c = 0; c < COLUMNAS; c++) {
-					int n = que[f * COLUMNAS + c];
-					s.append(n == 0 ? HUECO : (char) (FICHA + n - 1));
+		/** Las fichas de la mesa. @param que la de cada casilla del {@link Tapete}, de 1 a 4, o 0 si está vacía */
+		public void fichas(int[] que) {
+			// Las que van en el centro de una casilla y las que van en las líneas: cuatro láminas de cinco filas de catorce, cada una a media casilla de la anterior.
+			char[][] laminas = new char[this.fichas.length][FILAS * (COLUMNAS + 1)];
+			for (char[] l : laminas) {
+				Arrays.fill(l, HUECO);
+				for (int f = 1; f < FILAS; f++) {
+					l[f * (COLUMNAS + 1) - 1] = '\n';
 				}
 			}
-			if (this.fichas == null || this.fichas.isRemoved()) {
-				this.fichas = tumbado(this.nivel, Component.empty(), this.sitio.giro(), 0, RULETA * 2 * PUNTO / 0.25F, true);
-				this.fichas.setPos(this.tapete);
-				Vida.pasajera(this.nivel, this.fichas);
-				this.fichasBedrock = new FigurasBedrock.Ancla(this.nivel, "fichas").con("giro", this.sitio.giro()).poner(this.tapete.x, this.tapete.y, this.tapete.z);
-			}
-			this.fichas.setText(letra(s.toString(), "fichas"));
-			for (int i = 0; i < 3; i++) {
-				int bits = 0;
-				for (int k = 0; k < 15 && 15 * i + k < casillas.length; k++) {
-					bits |= casillas[15 * i + k] ? 1 << k : 0;
+			int[] bits = new int[(que.length + JUNTAS - 1) / JUNTAS];
+			for (int c = 0; c < que.length; c++) {
+				if (que[c] > 0) {
+					int x = Tapete.x(c) + 1, y = Tapete.y(c) - 1;
+					laminas[2 * (y % 2) + x % 2][y / 2 * (COLUMNAS + 1) + x / 2] = (char) (FICHA + que[c] - 1);
+					bits[c / JUNTAS] |= 1 << c % JUNTAS;
 				}
-				this.fichasBedrock.con("abc".substring(i, i + 1), bits);
 			}
+			for (int i = 0; i < laminas.length; i++) {
+				String s = new String(laminas[i], 0, laminas[i].length - 1);
+				this.fichas(i, s.chars().allMatch(c -> c == HUECO || c == '\n') ? "" : s);
+			}
+			if (this.fichasBedrock == null || this.fichasBedrock.isRemoved()) {
+				Vec3 p = this.tapete(0);
+				this.fichasBedrock = new FigurasBedrock.Ancla(this.nivel, "fichas").con("giro", this.sitio.giro()).poner(p.x, p.y, p.z);
+			}
+			for (int i = 0; i < bits.length; i++) {
+				this.fichasBedrock.con(String.valueOf((char) ('a' + i)), bits[i]);
+			}
+		}
+
+		/** Dónde empieza cada lámina: la segunda, media casilla a la derecha; la tercera, media hacia los jugadores, y la cuarta, las dos cosas. Cada una, un poco por encima de la anterior. */
+		private Vec3 tapete(int lamina) {
+			return this.sitio.en(puntos(7 + lamina % 2), puntos(7.7 + 0.08 * lamina), puntos(5 + lamina / 2));
+		}
+
+		private void fichas(int lamina, String texto) {
+			Adorno.Letrero l = this.fichas[lamina];
+			if (texto.isEmpty()) {
+				if (l != null) {
+					l.discard();
+					this.fichas[lamina] = null;
+				}
+				return;
+			}
+			if (l == null || l.isRemoved()) {
+				l = this.fichas[lamina] = tumbado(this.nivel, Component.empty(), this.sitio.giro(), 0, RULETA * 2 * PUNTO / 0.25F, true);
+				l.setPos(this.tapete(lamina));
+				Vida.pasajera(this.nivel, l);
+			}
+			l.setText(letra(texto, "fichas"));
 		}
 
 		/** Encima del plato. */
@@ -394,7 +425,7 @@ public final class MesasCasino {
 	 */
 	public static final class Pista {
 		/** Lo que sobresale el morro del cerdo por delante de su centro, y lo que se aparta del centro de su calle. */
-		private static final double MORRO = 0.83, RADIO = 0.5;
+		private static final double MORRO = 0.9, RADIO = 0.5;
 		/** Lo que mide media vuelta. */
 		public static final double MEDIA = Math.PI * RADIO;
 		/** Al saltar una valla: lo que vuela a cada lado de ella y lo que sube, contando con que pasa por encima con las cuatro patas. */

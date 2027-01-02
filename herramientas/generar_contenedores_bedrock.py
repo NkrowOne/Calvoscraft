@@ -27,6 +27,8 @@ LETRA = [0.90, 0.94, 1.0]
 PESTANAS = (
     "TabLeftBackTopMost TabLeftBack TabLeftBackBottomMost TabLeftFront TabLeftFrontTopMost TabLeftFrontBottomMost TabRightBackTopMost TabRightBack TabRightBackBottomMost TabRightFront "
     "TabRightFrontTopMost TabRightFrontBottomMost TabTopFrontRightMost TabTopBackRightMost TabTopFrontLeftMost TabTopBackLeftMost TabTopFront TabTopBack dialog_background_opaque_overlap_bottom").split()
+#: Las mismas con el ratón encima, que en el juego son verdes.
+PESTANAS_ENCIMA = [f"{p}Hover" for p in PESTANAS if p.startswith("Tab")]
 SUPERFICIES = (
     "background_with_border middle_strip craft_toggle_off craft_toggle_off_hover craft_toggle_on craft_toggle_on_hover furnace_toggle_off furnace_toggle_off_hover furnace_toggle_on furnace_toggle_on_hover effect_background "
     "cell_image_darkgrey recipe_book_item_bg recipe_book_dark_button recipe_book_dark_button_pressed recipe_book_light_button player_preview_border").split()
@@ -52,8 +54,8 @@ HUNDIDO = ((0, (*N, 150)), (0x8B, (*N, 130)), (0xC6, (*N, 60)), (0xFF, (*B, 90))
 SOMBRA = ((0, (*N, 140)), (0x60, (*N, 115)), (0xFF, (*N, 80)))
 SILUETA = ((0, (*N, 150)), (0x37, (*N, 110)), (0x8B, (*B, 46)), (0xC6, (*B, 70)), (0xFF, (*B, 90)))
 PULSADOR = ((0, (*N, 210)), (0x37, (*N, 120)), (0x55, (*B, 20)), (0x8B, (*B, 60)), (0xC6, (*B, 95)), (0xFF, (*B, 170)))
-#: Las pestañas van por fuera de la ventana: las de detrás, oscuras, y la de delante, algo más clara.
-FUNDA = ((0, HONDO), (0x37, (18, 28, 56)), (0x55, (20, 31, 62)), (0x8B, (30, 44, 82)), (0xC6, (52, 70, 116)), (0xFF, (150, 172, 216)))
+#: Las pestañas: las de detrás, oscuras, y la de delante, del mismo color que la ventana y con su mismo filo, para que no se vea dónde se juntan.
+FUNDA = ((0, HONDO), (0x37, (18, 28, 56)), (0x55, (20, 31, 62)), (0x8B, (30, 44, 82)), (0xC4, (41, 64, 110)), (0xC6, PANEL), (0xFF, LINEA))
 BOTONES = (
     "button_borderless_light button_borderless_lighthover button_borderless_lightpressed button_borderless_lightpressednohover").split()
 #: Los que solo salen dentro de una ventana con objetos.
@@ -119,6 +121,17 @@ def recolorear(nombres, rampa, todo=False, pasa=al_azul):
         pasa(o[0], rampa, todo).save(UI / f"{n}.png", optimize=True)
         if o[1]:
             (UI / f"{n}.json").write_bytes(o[1])
+
+
+def pestanas(tema):
+    """Las de las ventanas que no son del azul de serie. Ver mesas_bedrock.de_pestanas."""
+    t = cofres.tinte(tema)
+    mezcla = lambda x: tuple(round(a + (b - a) * x) for a, b in zip(t["hundida"], t["cuerpo"]))
+    rampa = ((0, t["hundida"]), (0x55, mezcla(0.1)), (0x8B, mezcla(0.4)), (0xC4, mezcla(0.7)), (0xC6, t["cuerpo"]), (0xFF, t["filo"]))
+    for n in mesas.LADOS_PESTANA:
+        im, j = original(n)
+        al_azul(im, rampa, True).save(UI / f"calvos/v/{n}_{tema}.png", optimize=True)
+        (UI / f"calvos/v/{n}_{tema}.json").write_bytes(j)
 
 
 def al_cristal(im, rampa, todo=False):
@@ -245,6 +258,9 @@ def sumar(fichero, nuevas, espacio=None):
 
 if __name__ == "__main__":
     recolorear(PESTANAS, FUNDA)
+    recolorear(PESTANAS_ENCIMA, FUNDA, True)
+    for tema in mesas.CON_PESTANAS:
+        pestanas(tema)
     recolorear(SUPERFICIES, CRISTAL, pasa=al_cristal)
     recolorear(ADORNOS, TRAZO, pasa=al_cristal)
     recolorear(HUNDIDAS, HUNDIDO, True, al_cristal)

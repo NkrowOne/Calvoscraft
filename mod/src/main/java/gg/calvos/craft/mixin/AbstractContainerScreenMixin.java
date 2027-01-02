@@ -78,8 +78,11 @@ abstract class AbstractContainerScreenMixin {
 
 	@Inject(method = "getHoveredSlot", at = @At("RETURN"), cancellable = true)
 	private void calvoscraft$entreHuecos(double x, double y, CallbackInfoReturnable<Slot> ci) {
-		if (ci.getReturnValue() == null) {
-			ci.setReturnValue(BotonesDibujados.entreHuecos((AbstractContainerScreen<?>) (Object) this, x - this.leftPos, y - this.topPos));
+		if (ci.getReturnValue() == null || !ci.getReturnValue().hasItem()) {
+			Slot boton = BotonesDibujados.entreHuecos((AbstractContainerScreen<?>) (Object) this, x - this.leftPos, y - this.topPos);
+			if (boton != null) {
+				ci.setReturnValue(boton);
+			}
 		}
 	}
 

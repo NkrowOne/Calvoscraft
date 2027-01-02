@@ -40,8 +40,8 @@ final class CarreraCerdos {
 	/** Lo que se recibe por cada moneda, contando la apuesta, y cuántas carreras de cada mil gana quien paga eso. */
 	static final int[] PAGAN = {3, 4, 5, 7, 9, 14}, GANAN = {300, 225, 180, 130, 100, 65};
 	private static final String JUEGO = "Carrera de cerdos";
-	/** En tics: lo que hay entre una carrera y otra, sin contar el podio, y lo que se espera si alguien ha apostado y ya no queda nadie eligiendo: menos si todos están ya en la pista. */
-	private static final int ESPERA = 25 * 20, LISTOS = 12 * 20, EN_PISTA = 4 * 20;
+	/** En tics: lo que hay entre una carrera y otra, sin contar el podio, y lo que se espera si alguien ha apostado y ya no queda nadie eligiendo: menos si todos están ya en la pista. Lo último, sin apuestas: así quien elige no se encuentra de pronto con la salida. */
+	private static final int ESPERA = 25 * 20, LISTOS = 12 * 20, EN_PISTA = 8 * 20, CIERRE = 5 * 20;
 	private static final int SALE = 40, CORRE = 260, ENSENA = 17 * 20;
 	/** Hasta dónde se cuenta a quien está junto a la taquilla y a qué distancia se fijan en alguien los cerdos que esperan. */
 	private static final double LEJOS = 8, MIRAN = 7;
@@ -126,6 +126,16 @@ final class CarreraCerdos {
 		return fase == Fase.APUESTAS ? (t + 19) / 20 : fase == Fase.RESULTADO ? (ENSENA - t + ESPERA + 19) / 20 : 0;
 	}
 
+	/** Los que faltan para que se cierren las apuestas, o 0 si ya no se admiten. */
+	static int paraApostar() {
+		return Math.max(0, segundos() - CIERRE / 20);
+	}
+
+	/** Los últimos segundos antes de la salida: ya no se puede apostar, pero todavía no corren. */
+	static boolean cerradas() {
+		return fase == Fase.APUESTAS && t <= CIERRE;
+	}
+
 	static boolean corren() {
 		return fase == Fase.SALIDA || fase == Fase.CARRERA;
 	}
@@ -172,6 +182,9 @@ final class CarreraCerdos {
 		if (corren()) {
 			return "Ya están corriendo. Espera a la próxima carrera.";
 		}
+		if (cerradas()) {
+			return "Apuestas cerradas: están a punto de salir. Espera a la próxima carrera.";
+		}
 		if (de(j.getUUID()) != null) {
 			return "Ya tienes un cerdo en esta carrera.";
 		}
@@ -206,10 +219,10 @@ final class CarreraCerdos {
 	private static void anunciar() {
 		String faltan = "&fSalen en &e" + segundos() + " s";
 		boolean ganado = fase == Fase.RESULTADO;
-		MesasCasino.pista().anunciar(pagan(), corren() ? "&eEn carrera" : fase == Fase.LIBRE ? "&fApuesta por tu cerdo" : faltan, corren() ? 1 : 0);
+		MesasCasino.pista().anunciar(pagan(), corren() ? "&eEn carrera" : fase == Fase.LIBRE ? "&fApuesta por tu cerdo" : cerradas() ? "&eApuestas cerradas" : faltan, corren() ? 1 : 0);
 		marcar(corren() || ganado ? marcado : CERDOS_EN_ORDEN, switch (fase) {
 			case LIBRE -> "&fPróxima carrera";
-			case APUESTAS -> faltan;
+			case APUESTAS -> cerradas() ? "&eApuestas cerradas: &f" + segundos() + " s" : faltan;
 			case SALIDA -> "&e¡Preparados!";
 			case CARRERA -> "&fVa primero &e" + CERDOS.get(marcado.getFirst());
 			case RESULTADO -> t < bajan ? "&f¡Gana &e" + CERDOS.get(ganador) + "&f!" : faltan;
@@ -228,7 +241,7 @@ final class CarreraCerdos {
 	private static void mostrar() {
 		double meta = MesasCasino.pista().hastaMeta();
 		MarcadorCarrera.avanzar(Arrays.stream(VA).map(s -> s / meta).toArray(), fase == Fase.CARRERA);
-		TiraCarrera.poner(fase, marcado, Arrays.stream(VA).map(s -> Math.clamp(s / meta, 0, 1)).toArray(), segundos());
+		TiraCarrera.poner(fase, marcado, Arrays.stream(VA).map(s -> Math.clamp(s / meta, 0, 1)).toArray(), segundos(), cerradas());
 	}
 
 	/** Reparte las cuotas entre los cerdos. */
@@ -461,8 +474,13 @@ final class CarreraCerdos {
 				if (t % 20 == 0) {
 					anunciar();
 					mostrar();
+					if (t == CIERRE) {
+						menus().forEach(m -> m.seguir("Apuestas cerradas. Sal al jardín: salen en " + segundos() + " segundos.", false));
+						decir("&e&lApuestas cerradas");
+						Suerte.sonar(pista.enTaquilla(), SoundEvents.NOTE_BLOCK_BELL.value(), 0.8F, 0.9F);
+					}
 					menus().forEach(MenuCarrera::reloj);
-					if (!APUESTAS.isEmpty() && menus().stream().allMatch(m -> de(m.jugador.getUUID()) != null || !m.atento())) {
+					if (t > CIERRE && !APUESTAS.isEmpty() && menus().stream().allMatch(m -> de(m.jugador.getUUID()) != null || !m.atento())) {
 						t = Math.min(t, APUESTAS.stream().map(a -> CalvosCraft.servidor().getPlayerList().getPlayer(a.quien)).allMatch(j -> j == null || pista.mira(j)) ? EN_PISTA : LISTOS);
 					}
 				}
@@ -473,7 +491,7 @@ final class CarreraCerdos {
 					t = 0;
 					anunciar();
 					mostrar();
-					menus().forEach(m -> m.seguir("Se acabaron las apuestas. Sal al jardín a verlos.", false));
+					menus().forEach(m -> m.seguir("¡Ya salen! Sal al jardín a verlos.", false));
 					decir("&e&l¡Preparados!");
 					sonar(pista.enSalida(), "trompeta", 1, SoundEvents.NOTE_BLOCK_BIT.value());
 				}

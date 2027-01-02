@@ -8,6 +8,7 @@ import gg.calvos.craft.juego.Coleccion.Apartado;
 import gg.calvos.craft.juego.Coleccion.Estado;
 import gg.calvos.craft.juego.Coleccion.Grupo;
 import gg.calvos.craft.juego.Coleccion.Pieza;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -32,8 +33,8 @@ final class MenuColeccion extends Compras {
 	private static final int HUECO = 98;
 	private static final int PESTANAS = 3;
 
+	/** Por dónde se abrió, o null si fue por el principio. */
 	private final Apartado desde;
-	private final boolean deMonedas;
 	/** El apartado que se ve, o null si es el principio. */
 	private Apartado apartado;
 	private int grupo;
@@ -42,41 +43,61 @@ final class MenuColeccion extends Compras {
 	private List<Grupo> grupos = List.of();
 	private Pieza pieza;
 
-	private MenuColeccion(int id, Inventory inventario, ServerPlayer j, Apartado desde, int grupo, String elegida, boolean deMonedas) {
+	private MenuColeccion(int id, Inventory inventario, ServerPlayer j, Apartado desde, int grupo, String elegida) {
 		super(id, inventario, j);
 		this.desde = this.apartado = desde;
-		this.deMonedas = deMonedas;
 		this.grupo = grupo;
 		this.elegida = elegida;
 		if (desde != null && elegida == null) {
 			this.entrar(desde);
-			this.grupo = Math.max(this.grupo, grupo);
+			this.grupo = grupo > 0 ? grupo : this.grupo;
 		}
 		this.colocar();
 	}
 
 	static void abrir(ServerPlayer j) {
-		abrir(j, null, 0, null, false);
+		abrir(j, null, 0, null);
 	}
 
 	static void abrir(ServerPlayer j, Apartado a) {
-		abrir(j, a, 0, null, false);
+		if (a == Apartado.AURAS && VentanaAuras.usa(j)) {
+			VentanaAuras.abrir(j, null, null);
+		} else {
+			abrir(j, a, 0, null);
+		}
+	}
+
+	/** Las auras, con esa a la vista. */
+	static void aura(ServerPlayer j, String clave) {
+		if (VentanaAuras.usa(j)) {
+			VentanaAuras.abrir(j, clave, null);
+			return;
+		}
+		List<Grupo> l = Apartado.AURAS.grupos(j);
+		for (int g = 0; g < l.size(); g++) {
+			if (l.get(g).piezas().stream().anyMatch(p -> p.clave().equals(clave))) {
+				abrir(j, Apartado.AURAS, g, clave);
+				return;
+			}
+		}
 	}
 
 	/** Los premios de una obra, con uno elegido o null. */
-	static void obra(ServerPlayer j, Monumento m, String elegida, boolean deMonedas) {
-		abrir(j, Apartado.ESTATUAS, Math.max(0, Monumento.anunciadas().indexOf(m)), elegida, deMonedas);
+	static void obra(ServerPlayer j, Monumento m, String elegida) {
+		abrir(j, Apartado.ESTATUAS, Math.max(0, Monumento.anunciadas().indexOf(m)), elegida);
 	}
 
-	/** Los trofeos de la noche de caza, con uno elegido o null. */
+	/** Los trofeos de la noche de caza, con uno elegido o null. Si el elegido es del Rey Creeper, su pestaña. */
 	static void trofeos(ServerPlayer j, String elegido) {
-		abrir(j, Apartado.ESTATUAS, Monumento.anunciadas().size(), elegido, false);
+		int g = Monumento.anunciadas().size();
+		boolean delRey = elegido != null && Apartado.ESTATUAS.grupos(j).get(g).piezas().stream().noneMatch(p -> p.clave().equals(elegido));
+		abrir(j, Apartado.ESTATUAS, delRey ? g + 1 : g, elegido);
 	}
 
-	private static void abrir(ServerPlayer j, Apartado a, int grupo, String elegida, boolean deMonedas) {
+	private static void abrir(ServerPlayer j, Apartado a, int grupo, String elegida) {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
-		MenuColeccion m = new MenuColeccion(0, j.getInventory(), j, a, grupo, elegida, deMonedas);
-		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuColeccion(id, inventario, j, a, grupo, elegida, deMonedas), m.titulo(m.saludo())), m.saludo());
+		MenuColeccion m = new MenuColeccion(0, j.getInventory(), j, a, grupo, elegida);
+		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuColeccion(id, inventario, j, a, grupo, elegida), m.titulo(m.saludo())), m.saludo());
 	}
 
 	// --- Qué se ve --------------------------------------------------------------------------------------------
@@ -123,6 +144,11 @@ final class MenuColeccion extends Compras {
 		}
 		Map<String, Boolean> m = Coleccion.todas(this.jugador);
 		return (this.tactil ? "Has reunido " + m.values().stream().filter(x -> x).count() + " de " + m.size() + ". " : "") + "Elige un apartado.";
+	}
+
+	@Override
+	protected String retrato() {
+		return this.apartado == Apartado.AURAS ? "ui/calvos/aura/foto_" + this.pieza.clave() : null;
 	}
 
 	private Orden orden() {
@@ -179,18 +205,13 @@ final class MenuColeccion extends Compras {
 		this.contestar(this.saludo());
 	}
 
-	private void volver() {
-		if (this.deMonedas && this.apartado == this.desde) {
-			if (this.apartado == Apartado.ESTATUAS) {
-				MenuMonedas.obra(this.jugador, Monumento.anunciadas().get(Math.min(this.grupo, Monumento.anunciadas().size() - 1)));
-			} else {
-				MenuMonedas.abrir(this.jugador);
-			}
-			return;
-		}
-		this.apartado = null;
-		this.seguro = false;
-		this.contestar(this.saludo());
+	@Override
+	protected Runnable atras() {
+		return this.apartado == this.desde ? null : () -> {
+			this.apartado = null;
+			this.seguro = false;
+			this.contestar(this.saludo());
+		};
 	}
 
 	/** Lo que lleva puesto de ese apartado, o en cuántas obras ha conseguido algo. */
@@ -237,9 +258,24 @@ final class MenuColeccion extends Compras {
 		return this.entero() && this.apartado == Apartado.TITULOS && this.visibles().size() <= 8;
 	}
 
+	/** Sin pestañas encima, las grandes empiezan en su sitio, una fila más arriba. */
+	private boolean subidas() {
+		return this.entero() && this.grandes() && this.grupos.size() == 1;
+	}
+
+	/** Cuatro justas: dos por fila, con la foto al lado del nombre. */
+	private boolean cuatro() {
+		return this.entero() && this.grandes() && this.visibles().size() == 4;
+	}
+
+	/** De dos en dos, de lado a lado del menú. */
+	private boolean dobles() {
+		return this.anchas() || this.cuatro();
+	}
+
 	/** Cuántas columnas ocupa cada pieza. */
 	private int celdas() {
-		return this.anchas() ? 4 : this.entero() ? this.chicas() ? 2 : 3 : this.grandes() ? 2 : this.chicas() ? 1 : 3;
+		return this.dobles() ? 4 : this.entero() ? this.chicas() ? 2 : 3 : this.grandes() ? 2 : this.chicas() ? 1 : 3;
 	}
 
 	// --- El dibujo --------------------------------------------------------------------------------------------
@@ -255,6 +291,11 @@ final class MenuColeccion extends Compras {
 			r |= (int) ((color >> i & 255) * 0.38 + (TARJETA >> i & 255) * 0.62) << i;
 		}
 		return r;
+	}
+
+	@Override
+	protected int tono() {
+		return Titulos.color(this.apartado == null ? "coleccion" : this.apartado.name().toLowerCase(Locale.ROOT));
 	}
 
 	@Override
@@ -278,7 +319,7 @@ final class MenuColeccion extends Compras {
 			int van = (int) m.values().stream().filter(x -> x).count();
 			resumen(t, "Tu colección", van + " de " + m.size(), van == m.size() ? "Colección completa" : "Te faltan " + (m.size() - van) + " premios", "Se consiguen con misiones, eventos y monedas", van, m.size(),
 				LAMINA.recortar("Título: " + this.ahora(Apartado.TITULOS, this.piezas(Apartado.TITULOS)), 6.6, 148), "");
-			return t.append(Pie.volver(this.entero()));
+			return t.append(this.pieSalir());
 		}
 		this.dibujarPiezas(t);
 		if (this.grupos.size() > 1) {
@@ -287,7 +328,7 @@ final class MenuColeccion extends Compras {
 				int g = this.primera() + i;
 				String nombre = this.grupos.get(g).nombre();
 				boolean cabe = LAMINA.ancho(nombre, 5.8) <= ancho - 7;
-				t.append(LAMINA.en(objeto("pestanas").getAsJsonArray(String.valueOf(n)).get(g == this.grupo ? 1 : 0).getAsString(), IZQUIERDA + i * ancho, ancho, CLARO))
+				t.append(LAMINA.en(objeto("pestanas").getAsJsonArray(String.valueOf(n)).get(g == this.grupo ? 1 : 0).getAsString(), IZQUIERDA + i * ancho, ancho, g == this.grupo ? CLARO : Pie.claro(this.tono())))
 					.append(LAMINA.centrar(cabe ? "coleccion_pestana" : "coleccion_pestana_chica", cabe ? 5.8 : 5, IZQUIERDA + (i + 0.5) * ancho, LAMINA.recortar(nombre, cabe ? 5.8 : 5, ancho - 6), g == this.grupo ? MenuMisiones.TINTA : CLARO));
 			}
 		}
@@ -296,24 +337,33 @@ final class MenuColeccion extends Compras {
 	}
 
 	private void dibujarPiezas(MutableComponent t) {
-		boolean grandes = this.grandes(), chicas = this.chicas(), anchas = this.anchas();
-		int ancho = anchas ? 83 : chicas ? 36 : 54, columnas = anchas ? 2 : chicas ? 4 : 3;
+		boolean grandes = this.grandes(), chicas = this.chicas(), anchas = this.anchas(), cuatro = this.cuatro(), dobles = anchas || cuatro;
+		int ancho = dobles ? 83 : chicas ? 36 : 54, columnas = dobles ? 2 : chicas ? 4 : 3;
 		// Las chicas no llegan de lado a lado: centradas.
-		int desde = IZQUIERDA + (anchas ? 0 : chicas ? 11 : 2);
-		JsonArray marcos = LAMINA.datos.getAsJsonArray(grandes ? "marco_grande" : anchas ? "marco_doble" : chicas ? "marco_chico" : "marco_ficha");
+		int desde = IZQUIERDA + (dobles ? 0 : chicas ? 11 : 2);
+		JsonArray marcos = LAMINA.datos.getAsJsonArray(cuatro ? "marco_cuatro" : grandes ? "marco_grande" : anchas ? "marco_doble" : chicas ? "marco_chico" : "marco_ficha");
 		List<Pieza> l = this.visibles();
 		for (int i = 0; i < l.size(); i++) {
 			Pieza p = l.get(i);
-			int f = i / columnas, x = desde + i % columnas * ancho, tono = p.suya() ? CLARO : OSCURO;
+			int f = i / columnas + (this.subidas() ? 2 : 0), x = desde + i % columnas * ancho, tono = p.suya() ? CLARO : OSCURO;
 			t.append(LAMINA.en(marcos.get(f).getAsJsonArray().get(p.estado().ordinal() * 2 + (p == this.pieza ? 1 : 0)).getAsString(), x, ancho, CLARO));
 			boolean titulo = p.clave().startsWith("titulo/"), solo = titulo && (this.apartado == Apartado.TITULOS || LAMINA.ancho(p.nombre(), 6.2) > 32);
+			if (cuatro) {
+				t.append(LAMINA.en(objeto("centrados").getAsJsonArray(p.clave()).get(f).getAsString(), x + 5, 32, tono));
+				List<String> dos = LAMINA.ancho(p.nombre(), 6.8) <= 41 ? List.of(p.nombre()) : enDos(p.nombre());
+				for (int k = 0; k < dos.size(); k++) {
+					t.append(LAMINA.escribir("coleccion_cuatro" + f + "_" + (dos.size() == 1 ? 0 : k + 1), 6.8, x + 39, LAMINA.recortar(dos.get(k), 6.8, 41), p.color()));
+				}
+				continue;
+			}
 			if (grandes) {
 				if (!titulo) {
 					t.append(LAMINA.en(objeto("medianos").getAsJsonArray(p.clave()).get(f).getAsString(), x + 11, 32, tono));
 				} else {
 					t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("titulos").get(f).getAsString(), x + 11, 32, tono));
 				}
-				t.append(LAMINA.centrar("coleccion_nombre_grande" + f, 5.8, x + 27, LAMINA.recortar(p.nombre(), 5.8, 48), p.color()));
+				boolean menor = LAMINA.ancho(p.nombre(), 5.8) > 48 && LAMINA.ancho(p.nombre(), 5) <= 48;
+				t.append(LAMINA.centrar("coleccion_nombre_" + (menor ? "chico" : "grande") + f, menor ? 5 : 5.8, x + 27, menor ? p.nombre() : corto(p.nombre(), 5.8, 48, 1), p.color()));
 				continue;
 			}
 			if (anchas) {
@@ -333,16 +383,36 @@ final class MenuColeccion extends Compras {
 				} else if (solo) {
 					t.append(LAMINA.centrar(letra, 6.2, x + 27, LAMINA.recortar(p.nombre(), 6.2, 48), p.color()));
 				} else {
-					List<String> partes = LAMINA.ancho(p.nombre(), 6.2) <= 33 ? List.of() : LAMINA.partir(p.nombre(), 5.4, 34);
+					List<String> partes = LAMINA.ancho(p.nombre(), 6.2) <= 33 ? List.of() : LAMINA.partir(corto(p.nombre(), 5.4, 34, 2), 5.4, 34);
 					if (partes.isEmpty()) {
 						t.append(LAMINA.escribir(letra, 6.2, x + 19, p.nombre(), p.color()));
 					}
 					for (int k = 0; k < Math.min(2, partes.size()); k++) {
-						t.append(LAMINA.escribir(letra.replace("ficha", "doble") + "_" + k, 5.4, x + 19, LAMINA.recortar(k == 1 && partes.size() > 2 ? partes.get(1) + "……" : partes.get(k), 5.4, 34), p.color()));
+						t.append(LAMINA.escribir(letra.replace("ficha", "doble") + "_" + k, 5.4, x + 19, LAMINA.recortar(partes.get(k), 5.4, 34), p.color()));
 					}
 				}
 			}
 		}
+	}
+
+	/** El nombre, sin sus últimas palabras si no cabe en esas líneas: entero se lee en la ficha. */
+	private static String corto(String nombre, double alto, double ancho, int lineas) {
+		String n = nombre;
+		while (LAMINA.partir(n, alto, ancho).size() > lineas && n.indexOf(' ') > 0) {
+			n = n.substring(0, n.lastIndexOf(' ')).replaceAll("( (de|del|la|las|el|los|con|y|a|en))+$", "");
+		}
+		return n;
+	}
+
+	/** El nombre en dos renglones lo más parecidos posible. */
+	private static List<String> enDos(String nombre) {
+		int corte = -1;
+		for (int i = nombre.indexOf(' '); i >= 0; i = nombre.indexOf(' ', i + 1)) {
+			if (corte < 0 || Math.abs(nombre.length() - 2 * i) < Math.abs(nombre.length() - 2 * corte)) {
+				corte = i;
+			}
+		}
+		return corte < 0 ? List.of(nombre) : List.of(nombre.substring(0, corte), nombre.substring(corte + 1));
 	}
 
 	private void dibujarFicha(MutableComponent t) {
@@ -356,15 +426,24 @@ final class MenuColeccion extends Compras {
 				.append(cabe ? LAMINA.centrar("coleccion_bocadillo0", 6, CENTRO, p.nombre(), p.color()) : LAMINA.centrar("coleccion_bocadillo0_chico", 5.4, CENTRO, p.nombre(), p.color()))
 				.append(LAMINA.centrar("coleccion_bocadillo1", 5.4, CENTRO, LAMINA.ancho(quien + ": ¡Hola!", 5.4) <= 46 ? quien + ": ¡Hola!" : LAMINA.recortar(quien, 5.4, 46), CLARO));
 		} else {
-			t.append(LAMINA.en(LAMINA.datos.get("disco").getAsString(), FOTO, ANCHO_FOTO, apagar(p.color())))
-				.append(LAMINA.en(objeto("vistas").get(p.clave()).getAsString(), FOTO + 1, ANCHO_FOTO - 3, CLARO));
+			if (this.apartado != Apartado.AURAS) { // Las fotos de las auras ya llevan su fondo.
+				t.append(LAMINA.en(LAMINA.datos.get("disco").getAsString(), FOTO, ANCHO_FOTO, apagar(p.color())));
+			}
+			t.append(LAMINA.en(objeto("vistas").get(p.clave()).getAsString(), FOTO + 1, ANCHO_FOTO - 3, CLARO));
 		}
-		t.append(LAMINA.escribir("coleccion_nombre", 8.6, TEXTO, LAMINA.recortar(p.nombre(), 8.6, HUECO), p.color()));
-		List<String> l = LAMINA.partir(p.que(), 6.2, HUECO);
+		explicar(t, p.nombre(), p.color(), p.que(), p.pie(), p.suya());
+	}
+
+	/** Lo que se lee a la derecha del dibujo, en la ficha de lo elegido: cómo se llama, qué es y, abajo, si ya es suyo o cómo se consigue. */
+	static void explicar(MutableComponent t, String nombre, int color, String que, String pie, boolean suyo) {
+		double alto = LAMINA.ancho(nombre, 8.6) <= HUECO ? 8.6 : LAMINA.ancho(nombre, 7.4) <= HUECO ? 7.4 : 6.4;
+		List<String> n = LAMINA.partir(nombre, alto, HUECO), l = new ArrayList<>(n.subList(1, n.size()));
+		t.append(LAMINA.escribir("coleccion_nombre" + (alto > 8 ? "" : alto > 7 ? "_mediano" : "_menudo"), alto, TEXTO, LAMINA.recortar(n.getFirst(), alto, HUECO), color));
+		l.addAll(LAMINA.partir(que.replace('\n', ' '), 6.2, HUECO));
 		for (int i = 0; i < Math.min(3, l.size()); i++) {
-			t.append(LAMINA.escribir("coleccion_que" + i, 6.2, TEXTO, i == 2 && l.size() > 3 ? LAMINA.recortar(l.get(i) + "……", 6.2, HUECO) : l.get(i), SUAVE));
+			t.append(LAMINA.escribir("coleccion_que" + i, 6.2, TEXTO, i == 2 && l.size() > 3 ? LAMINA.recortar(l.get(i) + "……", 6.2, HUECO) : l.get(i), i < n.size() - 1 ? color : SUAVE));
 		}
-		t.append(LAMINA.escribir("coleccion_pie", 6.6, TEXTO, LAMINA.recortar(p.pie(), 6.6, HUECO), p.suya() ? VERDE : ORO));
+		t.append(LAMINA.escribir("coleccion_pie", 6.6, TEXTO, LAMINA.recortar(pie, 6.6, HUECO), suyo ? VERDE : ORO));
 	}
 
 	/** La ficha de una lista: cuánto se lleva de todo, con su barra. */
@@ -383,7 +462,7 @@ final class MenuColeccion extends Compras {
 	protected void rellenar() {
 		this.leer();
 		if (this.apartado == null) {
-			this.boton(this.pie(), this.entero() ? 3 : 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver));
+			this.boton(this.pie(), this.entero() ? 3 : 1, 1, this.iconoSalir(), x -> this.salir());
 			for (Apartado a : Apartado.values()) {
 				List<Pieza> l = this.piezas(a);
 				var icono = icono(a.icono, "&e" + a.nombre, a == Apartado.ESTATUAS ? "&fPremios por aportar y trofeos" : "&fAhora: &e" + this.ahora(a, l), "&7Tienes " + cuenta(l));
@@ -396,6 +475,10 @@ final class MenuColeccion extends Compras {
 					});
 				}
 				this.boton(this.dibujado ? 9 + 9 * a.ordinal() : 20 + a.ordinal(), this.dibujado ? 9 : 1, 1, icono, x -> {
+					if (a == Apartado.AURAS && VentanaAuras.usa(this.jugador)) {
+						this.irse(j -> VentanaAuras.abrir(j, null, null));
+						return;
+					}
 					this.entrar(a);
 					this.leer();
 					this.contestar(this.saludo());
@@ -404,7 +487,7 @@ final class MenuColeccion extends Compras {
 			return;
 		}
 		boolean ancho = this.entero();
-		int celdas = this.celdas(), columnas = this.anchas() ? 2 : ancho ? this.chicas() ? 4 : 3 : 6 / celdas, alto = this.grandes() ? 2 : 1, primero = ancho ? 18 : 9;
+		int celdas = this.celdas(), columnas = this.dobles() ? 2 : ancho ? this.chicas() ? 4 : 3 : 6 / celdas, alto = this.grandes() ? 2 : 1, primero = ancho && !this.subidas() ? 18 : 9;
 		List<Pieza> l = this.visibles();
 		for (int i = 0; i < l.size(); i++) {
 			Pieza p = l.get(i);
@@ -412,9 +495,9 @@ final class MenuColeccion extends Compras {
 			if (this.tactil) {
 				Formularios.dibujo(icono, p.clave());
 			}
-			int paso = this.anchas() ? 83 : this.chicas() ? 36 : 54;
-			this.boton(primero + i % columnas * (this.anchas() ? 5 : celdas) + i / columnas * 9 * alto, celdas, alto, icono, x -> this.pulsar(p),
-				IZQUIERDA + (this.anchas() ? 0 : this.chicas() ? 11 : 2) + i % columnas * paso + 0.6, 53.9 + i / columnas * alto * 18, paso - 1.2, alto * 18 - 1.2);
+			int paso = this.dobles() ? 83 : this.chicas() ? 36 : 54;
+			this.boton(primero + i % columnas * (this.dobles() ? 5 : celdas) + i / columnas * 9 * alto, celdas, alto, icono, x -> this.pulsar(p),
+				IZQUIERDA + (this.dobles() ? 0 : this.chicas() ? 11 : 2) + i % columnas * paso + 0.6, (this.subidas() ? 35.9 : 53.9) + i / columnas * alto * 18, paso - 1.2, alto * 18 - 1.2);
 		}
 		if (this.grupos.size() > 1) {
 			int n = this.cuantas(), casillas = (ancho ? 9 : 6) / n, mide = 166 / n;
@@ -426,6 +509,6 @@ final class MenuColeccion extends Compras {
 		if (!this.dibujado) {
 			this.getContainer().setItem(16, icono(this.pieza.icono(), this.pieza.letra() + "&l" + this.pieza.nombre(), (this.pieza.suya() ? "&a" : "&e") + this.pieza.pie(), this.tactil ? "" : "&7" + this.pieza.que()));
 		}
-		this.abajo(x -> this.volver(), this::orden);
+		this.abajo(this::orden);
 	}
 }

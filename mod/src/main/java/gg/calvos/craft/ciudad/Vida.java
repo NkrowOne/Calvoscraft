@@ -142,6 +142,9 @@ public final class Vida {
 		MaquinaMegaloot.preparar(nivel);
 		MaquinaVeta.preparar(nivel);
 		MaquinaCaida.preparar(nivel);
+		MaquinaCohete.preparar(nivel);
+		MaquinaTorre.preparar(nivel);
+		MaquinaGarra.preparar(nivel);
 		SalaCasino.preparar(nivel);
 		MesasCasino.preparar(nivel);
 		MarcadorCarrera.preparar(nivel);
@@ -346,7 +349,12 @@ public final class Vida {
 
 	public static void tick(ServerLevel nivel) {
 		int t = nivel.getServer().getTickCount();
-		if (t % 2 != 0 || !hayPublico(nivel)) {
+		if (!hayPublico(nivel)) {
+			return;
+		}
+		Nube.tick(nivel, t);
+		Comercios.volar(t);
+		if (t % 2 != 0) {
 			return;
 		}
 		if (t % 20 == 0) {

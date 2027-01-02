@@ -212,6 +212,12 @@ def trajes():
     t.pinta("cuerpo", lambda c, x, y: (34, 104, 90) if c == "frente" and y < 7 and abs(2 * x - 7) in (6 - y, 7 - y) else ORO if c == "frente" and (x, y) in ((3, 7), (3, 9)) else (230, 184, 76) if c == "frente" and (x, y) == (6, 3) else None, True)
     t.pinta("brazo_d brazo_i", lambda c, x, y: BLANCO if c not in ("arriba", "abajo") and y == 9 else None, True).guardar()
 
+    # La de la barra del Casino: camisa remangada de lunares, mandil negro y el paño al hombro.
+    t = Traje("manoli", (230, 180, 146)).ropa((196, 40, 74), 7, (38, 36, 48), (28, 26, 32)).cara((74, 50, 34), (54, 32, 28), "labios", (240, 124, 110)).delantal((40, 40, 52), (232, 184, 80))
+    t.pinta("cuerpo brazo_d brazo_i", lambda c, x, y: (250, 240, 232) if c not in ("arriba", "abajo") and y < 7 and (x + 2 * (y // 2 % 2)) % 4 == 1 and y % 2 == 0 else None)
+    t.pinta("cuerpo", lambda c, x, y: (244, 244, 240) if c == "frente" and x == 6 and y < 6 or c == "espalda" and x == 1 and y < 5 or c == "arriba" and x == 6 else (120, 170, 220) if c == "frente" and x == 6 and y == 6 else None, True)
+    t.pinta("cuerpo", lambda c, x, y: (222, 226, 232) if c == "frente" and (x, y) in ((2, 8), (2, 9)) else None, True).guardar()  # el abridor
+
     # Inventor de armas: mandil de cuero con quemaduras, guantes gruesos y hollín en la cara.
     t = Traje("fausto", (238, 192, 160)).ropa((214, 158, 62), 8, (62, 66, 92), (44, 34, 30)).cara((70, 160, 150), (226, 226, 230), "sonrisa", (240, 130, 104)).delantal((92, 62, 46), (66, 44, 34)).barba((226, 226, 230), "perilla")
     t.pinta("brazo_d brazo_i", lambda c, x, y: (58, 48, 52) if c == "abajo" or c != "arriba" and y >= 8 else (222, 120, 48) if c != "arriba" and y == 7 else None, True)
@@ -422,6 +428,16 @@ def cabezas():
     for s in (1, -1):
         m.caja(s * 3.3 - 2.7, 2.5, -8.6, s * 3.3 + 2.7, 7.3, -6.9, liso((176, 116, 56))).caja(s * 3.3 - 1.9, 3.3, -9.2, s * 3.3 + 1.9, 6.5, -8.5, (96, 226, 220), luz=8).caja(s * 3.3 - 1.5, 5.3, -9.4, s * 3.3 - 0.5, 6.1, -9.1, (240, 255, 255), luz=12)
     m.caja(-0.7, 4.2, -8.2, 0.7, 5.4, -7, METAL)
+
+    m = nuevo("manoli")  # rizos negros recogidos en alto con un pañuelo de lunares, y pendientes de aro
+    ri = lambda p: por((58, 36, 34), 0.74 + 0.46 * azar(p.i // 2, p.j // 2, p.cara))
+    pa = lambda p: liso((250, 240, 232))(p) if (p.i // 2 + p.j // 2) % 3 == 0 and p.i % 2 == p.j % 2 == 0 else liso((206, 44, 60))(p)
+    m.caja(-6.9, -1.6, 2.4, 6.9, 5.2, 7.5, ri).par(6.1, -1.0, -3.4, 7.3, 5.0, 2.8, ri).caja(-6.8, 7.6, -6.4, 6.8, 9.2, 6.6, ri)
+    for x, y, z, g in ((-4.4, 9.6, -3.6, 18), (0, 10.4, -4.4, -12), (4.4, 9.6, -3.6, 24), (-4.8, 10, 1, -20), (0, 12, 0, 14), (4.8, 10, 1, -16), (-3, 9.8, 4.6, 26), (3, 9.8, 4.6, -24)):
+        m.caja(x - 2.5, y - 2.4, z - 2.5, x + 2.5, y + 2.4, z + 2.5, ri, (0, 0, g))
+    m.caja(-5.6, 3.4, -8, -2, 6.6, -6.4, ri, (0, 0, 22)).caja(2.8, 3.8, -8, 6, 6.8, -6.4, ri, (0, 0, -18))
+    m.caja(-7.3, 5.2, -7.5, 7.3, 8.0, 7.5, pa).caja(-1.3, 6.4, -9, 1.3, 8.8, -7.3, pa).caja(0.6, 7.2, -8.8, 4.6, 9.8, -7.5, pa, (0, 0, 24), (0.6, 8, -8)).caja(-4.6, 7.2, -8.8, -0.6, 9.8, -7.5, pa, (0, 0, -24), (-0.6, 8, -8))
+    m.par(6.8, -3.4, -1.6, 7.4, -2.8, 1.2, ORO).par(6.8, -6.2, -1.6, 7.4, -5.6, 1.2, ORO).par(6.8, -5.8, -2.1, 7.4, -3.2, -1.5, ORO).par(6.8, -5.8, 1.1, 7.4, -3.2, 1.7, ORO)
 
     # Las gemelas del Casino: raya a un lado, moño bajo y una flor en la sien.
     for nombre, tono, flor in (("rita", (52, 30, 28), (222, 34, 48)), ("carmela", (138, 66, 34), (250, 206, 92))):

@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntPredicate;
@@ -99,6 +100,8 @@ public final class Feria {
 		}
 	}
 
+	/** Los que se lanzan, se dejan en el suelo o se agitan: el brazo acompaña. Con los demás no se mueve, que en Bedrock parecía un golpe. */
+	private static final Set<String> CON_EL_BRAZO = Set.of("avion", "cojin", "balon", "tarta_nata", "dado", "bola_nieve", "tiovivo", "traca", "platillo", "cometa_tiburon");
 	private static final Set<String> SUELTOS = Set.of("avion", "cojin", "balon", "caja_sorpresa", "tarta_nata", "cometa_tiburon", "platillo", "bola_disco", "dragon_papel", "disfraz_dino", "tiovivo", "detonador");
 
 	static final List<Objeto> TODOS = List.of(
@@ -126,6 +129,8 @@ public final class Feria {
 		new Objeto("farol", "Farolillo de verbena", Rareza.MELENA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Un farolillo encendido que flota junto a tu hombro.", null),
 		new Objeto("alas", "Alas de plumas", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Dos alas de colores a tu espalda. No sirven para volar.", null),
 		new Objeto("buho", "Búho mensajero", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Te acompaña posado en el hombro.", null),
+		new Objeto("manto", "Manto real", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "El manto del Rey Creeper, a tu espalda. No protege.", Botin.COMO),
+		new Objeto("mechita", "Mechita", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Una creeper pequeña, con corona, sentada en tu hombro. No explota.", Botin.COMO),
 		new Objeto("pollo_goma", "Pollo de goma", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 8, "Grita cada vez que lo aprietas.", null),
 		new Objeto("dado", "Dado gigante", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 20, "Saca un número del 1 al 6 que ven los jugadores cercanos.", null),
 		new Objeto("bengala", "Bengala", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 10, "Echa chispas mientras la sostienes.", null),
@@ -247,6 +252,21 @@ public final class Feria {
 
 	static Objeto de(String clave) {
 		return TODOS.stream().filter(o -> o.clave.equals(clave)).findFirst().orElse(null);
+	}
+
+	/** Las que van a la espalda de quien las lleva consigo sin tocarlas: ver {@link Espalda}. */
+	static final Set<String> GUITARRAS = Set.of("guitarra", "electrica");
+
+	/** La clave, si es una guitarra, o null. Se mira cada poco en todo el inventario: por eso no lee su ficha. */
+	static String guitarra(ItemStack i) {
+		Identifier m = i.is(Items.PAPER) ? i.get(DataComponents.ITEM_MODEL) : null;
+		String k = m == null || !m.getPath().startsWith("arma/") ? "" : m.getPath().substring("arma/".length());
+		return GUITARRAS.contains(k) ? k : null;
+	}
+
+	/** La primera que lleva en el inventario, o null. */
+	static String guitarra(ServerPlayer j) {
+		return j.getInventory().getNonEquipmentItems().stream().map(Feria::guitarra).filter(Objects::nonNull).findFirst().orElse(null);
 	}
 
 	static Objeto de(ItemStack i) {
@@ -454,7 +474,7 @@ public final class Feria {
 		} else {
 			hacer(nivel, j, o);
 		}
-		return sujeta ? InteractionResult.PASS : InteractionResult.SUCCESS_SERVER;
+		return sujeta ? InteractionResult.PASS : CON_EL_BRAZO.contains(o.clave) ? InteractionResult.SUCCESS_SERVER : InteractionResult.CONSUME;
 	}
 
 	/** De tantas notas o acordes, cuál toca según la altura a la que mira. */

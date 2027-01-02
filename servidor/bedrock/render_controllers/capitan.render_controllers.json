@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","render_controllers":{"controller.render.calvoscraft.capitan_vindicator":{"geometry":"Geometry.vindicator","materials":[{"*":"Material.default"}],"textures":["Texture.vindicator"]},"controller.render.calvoscraft.capitan_gold_axe":{"geometry":"Geometry.gold_axe","materials":[{"*":"Material.default"}],"textures":["Texture.gold_axe"]}}}
