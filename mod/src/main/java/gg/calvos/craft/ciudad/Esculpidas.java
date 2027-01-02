@@ -33,8 +33,8 @@ final class Esculpidas {
 		double x = de(ivy, "x"), suelo = de(ivy, "y"), z = de(ivy, "z");
 		pieza(nivel, "glorieta/arcos", x, suelo + 6, z, 0, ESCALA, LUZ);
 		pieza(nivel, "glorieta/cristal", x, suelo + 6, z, 0, ESCALA, LUZ);
-		// Sin luz propia: así de noche no destaca del resto del suelo.
-		pieza(nivel, "glorieta/suelo", x, suelo + SOBRE_LOSA, z, 0, MOSAICO, null);
+		// Sin luz propia: así de noche no destaca del resto del suelo. El juego mide la que hay en sus pies: con ellos bajo tierra salía negro.
+		pieza(nivel, "glorieta/suelo", x, suelo + SOBRE_LOSA, z, 0, MOSAICO, 0, null);
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("vitrinas")) {
 			escaparate(nivel, e.getAsJsonObject());
 		}
@@ -70,17 +70,24 @@ final class Esculpidas {
 		return o.get(clave).getAsDouble();
 	}
 
-	/** @param giro hacia dónde mira, como la vista de un jugador: 0, al sur; -90, al este */
+	/** Una escultura entera. Un modelo mide 3 bloques por cada punto de escala. */
 	private static void pieza(ServerLevel nivel, String modelo, double x, double y, double z, float giro, float escala, Brightness luz) {
-		// Un modelo mide 3 bloques por cada punto de escala. Con su tamaño, el cliente no la dibuja cuando queda a la espalda; lo mide desde los pies: por eso va abajo del todo y el dibujo se sube.
-		float medio = 1.5F * escala;
+		pieza(nivel, modelo, x, y, z, giro, escala, 1.5F * escala, luz);
+	}
+
+	/**
+	 * @param giro hacia dónde mira, como la vista de un jugador: 0, al sur; -90, al este
+	 * @param medio lo que ocupa por encima y por debajo de su centro; 0, una lámina tumbada
+	 */
+	private static void pieza(ServerLevel nivel, String modelo, double x, double y, double z, float giro, float escala, float medio, Brightness luz) {
+		// Con su tamaño, el cliente no la dibuja cuando queda a la espalda; lo mide desde los pies: por eso va abajo del todo y el dibujo se sube.
 		Vida.poner(x, y - medio, z, () -> {
 			Adorno.Figura f = new Adorno.Figura(nivel, modelo, Adorno::conGraficos);
 			f.setTransformation(Adorno.forma(0, medio, 0, new Quaternionf().rotateY((float) Math.toRadians(-giro)), escala));
 			f.setBrightnessOverride(luz);
 			f.setViewRange(3);
-			f.setWidth(2 * medio * 1.42F);
-			f.setHeight(2 * medio);
+			f.setWidth(3 * escala * 1.42F);
+			f.setHeight(Math.max(2 * medio, 0.1F)); // Sin alto, la dibujaría siempre.
 			return f;
 		});
 		Vida.poner(x, y, z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra(modelo)).con("giro", giro));
