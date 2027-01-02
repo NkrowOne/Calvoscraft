@@ -807,6 +807,42 @@
    "chars": [
     "\ue158"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_87.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue159"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_88.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue15a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_89.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue15b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_90.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue15c"
+   ]
   }
  ]
 }

@@ -426,7 +426,7 @@ def monedas_suerte():
     rueda = {(v, 2) for v in lista("GAJOS") if v > 0}
     pagos = [(f"&c&l-{a}¤", 0.8, True) for a in apuestas] + [(f"&c&l-{re.search(r'PRECIO_RUEDA = (.+?);', java)[1]}¤", 1.6, True)]
     fichas = re.search(r"TIRADAS_FICHA = (\d+);", java)[1]
-    avisos = [(t, 2, True) for t in (f"&d&l{fichas} TIRADAS GRATIS\n&fpara la Calvomática", "&f&lSUERTE\n&fla próxima vez", "&a&l¡OTRA VEZ!")]
+    avisos = [(t, 2, True) for t in (f"&d&l{fichas} TIRADAS GRATIS\n&fpara la Calvomática", "&f&lSUERTE\n&fla próxima vez", "&a&l¡OTRA VEZ!")] + [("&d&l+1 TIRADA GRATIS\n&fpara la Calvomática", 0.8, True)]
     return pagos + [(f"&a&l+{v}¤", e, True) for v, e in sorted(premios | rueda, key=lambda q: q[::-1])] + avisos
 
 
@@ -1018,7 +1018,7 @@ def ruleta():
             guardar(carpeta / "vale_tragaperras.png", Image.open(RES / "textures/item/premio_tragaperras.png").convert("RGBA"))
             texturas[f"p{n}"] = "textures/entity/ruleta/vale_tragaperras"
             continue
-        if nombre == "Tirada gratis":
+        if nombre in ("Tirada gratis", "2 tiradas gratis"):
             # No es un objeto de Bedrock: lleva el mismo vale que el regalo de Ivy.
             guardar(carpeta / "vale.png", Image.open(RES / "textures/item/premio_tirada.png").convert("RGBA"))
             texturas[f"p{n}"] = "textures/entity/ruleta/vale"

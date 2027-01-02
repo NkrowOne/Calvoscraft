@@ -223,7 +223,7 @@ DIBUJOS = {
     "Bocadillo de calamares": "item/cooked_cod", "Champú caducado": "item/experience_bottle", "Ovillo de pelusas": pelusa, "Farolillos de feria": "item/lantern",
     "Cohetes de feria": "item/firework_rocket", "Cristal de escaparate": "block/glass", "Calderilla: ¤60": calderilla,
     "Zanahorias de gimnasio": "item/golden_carrot", "Etiqueta para mascotas": "item/name_tag", "Silla de montar heredada": "item/saddle",
-    "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: ¤1000": bote, "Tirada gratis": vale, "Tragaperras: 2 tiradas gratis": tragaperras,
+    "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: ¤1000": bote, "Tirada gratis": vale, "2 tiradas gratis": vale, **{f"Tragaperras: {n} tiradas gratis": tragaperras for n in (2, 4, 5, 6)},
     "Traca de fin de fiesta": "item/firework_rocket", "Barquillos": "item/cookie", "Tarta de cumpleaños": "item/cake", "Guirnalda de faroles": "item/lantern", "Bolsa de feria: ¤90": calderilla,
     "Carcaj de reserva": "item/arrow", "Flechas de luz": "item/spectral_arrow", "Frascos de experiencia": "item/experience_bottle", "Manzanas del campeón": "item/golden_apple", "Soldada: ¤150": calderilla,
     "Reparación gratis": martillo, "Cargas de viento": "item/wind_charge", "Tótem de repuesto": "item/totem_of_undying",
@@ -238,8 +238,8 @@ def capsulas():
 
     def objetos(t):
         l = []
-        for m in re.finditer(r'(objeto|gorro|new Premio)\((?:Capsula\.\w+, )?Rareza\.(\w+), "([^"]+)"(?:, "([^"]+)")?', t):
-            l.append((m[2], m[4], m[3]) if m[1] == "gorro" else (m[2], m[3], None))
+        for m in re.finditer(r'(objeto|gorro|new Premio|tragaperras)\((?:Capsula\.\w+, )?Rareza\.(\w+), (?:"([^"]+)"(?:, "([^"]+)")?|(\d+)\))', t):
+            l.append((m[2], f"Tragaperras: {m[5]} tiradas gratis", None) if m[5] else (m[2], m[4], m[3]) if m[1] == "gorro" else (m[2], m[3], None))
         return l
 
     def modelos(fichero, clase):

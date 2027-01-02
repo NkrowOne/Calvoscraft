@@ -943,7 +943,7 @@
 
 {"id": "tragaperras_gratis", "tema": "las tiradas gratis de las tragaperras",
  "preguntas": ["cómo consigo tiradas gratis para las tragaperras", "dónde uso las tiradas gratis de las tragaperras", "se puede jugar gratis a las tragaperras"],
- "respuesta": "La Calvomática puede darte dos tiradas gratis para las tragaperras. Valen en cualquiera de ellas y se usan antes que tus monedas. Escribe \"/casino\" para llegar."},
+ "respuesta": "Salen en las tres cápsulas de la Calvomática, y completar las misiones de la semana te da tres. Valen en cualquier tragaperras y se usan antes que tus monedas. Escribe \"/casino\" para llegar."},
 {"id": "suerte", "tema": "el Casino",
  "preguntas": ["dónde está el casino", "dónde está la sala de la suerte", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta girar la rueda", "dónde puedo apostar monedas", "girar la rueda de la suerte", "qué tragaperras da diamantes", "en qué tragaperras ganas objetos", "qué máquinas hay en el casino"],
  "respuesta": "Está al sur, en el Barrio de las Artes. La rueda es gratis una vez al día; después, 50 monedas. Las tragaperras cuestan 10, 25 o 50; la de la mina da materiales. Para ver los premios de cada una, haz clic en su placa. Escribe \"/casino\"."},
@@ -983,7 +983,7 @@
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
- "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También las dan la rueda del Casino, los eventos, la semana completa de misiones, cada diez tipos de lugar que descubres y algunos rangos (\"/rango\")."},
+ "respuesta": "Recoge mi regalo cada día en la plaza: muchos traen una tirada gratis. También las dan la rueda, las tragaperras, La Veta y La Caída del Casino, los eventos, las misiones de la semana y algunos rangos (\"/rango\")."},
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
