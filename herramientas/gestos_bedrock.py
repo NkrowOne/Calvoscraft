@@ -4,14 +4,19 @@ Uso: python3 herramientas/gestos_bedrock.py [emotecraft.jar]   (sin decirlo, el 
 
 La extensión de Emotecraft para Geyser manda cinco mensajes por tic y persona, y pierde los giros en los que el brazo queda de lado (al saludar, la mano no se mueve). Aquí el movimiento va entero en el
 paquete y Bedrock lo hace solo. Los gestos son de Emotecraft y de sus autores (GPL 3): KosmX, APA3EH y los demás que figuran en cada uno.
+
+También los que el servidor le manda hacer a un jugador con «Gestos.hacer(j, "…")», que son nuestros: los de generar_ademanes.py.
 """
 import json
 import math
 import pathlib
+import re
 import sys
 import zipfile
 
 import numpy as np
+
+import generar_ademanes
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DESTINO = RAIZ / "servidor/bedrock/animations/gestos.animation.json"
@@ -219,8 +224,16 @@ def emotecraft():
     return next((pathlib.Path.home() / ".gradle/caches/modules-2/files-2.1/maven.modrinth/emotecraft" / version).glob("*/*.jar"))
 
 
+def de_cuerpo():
+    """Los de generar_ademanes.py que hace un jugador. Se suman a lo que esté haciendo, como en Java: quien va andando sigue moviendo las piernas."""
+    fuentes = (f.read_text() for f in (RAIZ / "mod/src/main/java").rglob("*.java"))
+    suyos, huesos = {n for f in fuentes for n in re.findall(r'Gestos\.hacer\(\w+, "(\w+)"\)', f)}, {"cintura": "waist", "raiz": "root"}
+    todos = generar_ademanes.bedrock(0, 0)[0] if suyos else {}
+    return {f"animation.calvoscraft.cuerpo.{n}": {**todos[f"a_{n}"], "blend_weight": "variable.is_first_person ? 0 : 1", "bones": {huesos.get(h, h): v for h, v in todos[f"a_{n}"]["bones"].items()}} for n in sorted(suyos)}
+
+
 def animaciones():
-    todas = {}
+    todas = de_cuerpo()
     with zipfile.ZipFile(emotecraft()) as z:
         for clave, archivo in GESTOS.items():
             datos = json.loads(z.read(f"assets/emotecraft/emotes/{archivo}.json"))
@@ -232,4 +245,4 @@ def animaciones():
 if __name__ == "__main__":
     a = animaciones()
     DESTINO.write_text(json.dumps({"format_version": "1.8.0", "animations": a}, ensure_ascii=False, separators=(",", ":")) + "\n")
-    print(f"{len(a) - 1} gestos, {DESTINO.stat().st_size // 1024} KB")
+    print(f"{len(GESTOS)} gestos del menú y {len(a) - 1 - len(GESTOS)} del servidor, {DESTINO.stat().st_size // 1024} KB")

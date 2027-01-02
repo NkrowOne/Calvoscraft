@@ -74,6 +74,18 @@ public final class GestosBedrock {
 		ensena(j, h, h.empieza);
 	}
 
+	/** Uno de los nuestros (herramientas/generar_ademanes.py), que el servidor le manda hacer: en Java lo enseña el modpack. */
+	public static void cuerpo(ServerPlayer j, String cual) {
+		if (PosturaBedrock.avisador == null) {
+			return;
+		}
+		for (ServerPlayer q : j.level().players()) {
+			if (Bedrock.es(q) && q.distanceToSqr(j) <= CERCA * CERCA) {
+				PosturaBedrock.avisador.anima(q.getUUID(), j.getId(), "animation.calvoscraft.cuerpo." + cual, .25F);
+			}
+		}
+	}
+
 	/** @param suelta si hay que decírselo a quienes lo ven, y no viene otro gesto detrás */
 	private static void acaba(UUID quien, boolean suelta) {
 		Hecho h = HECHOS.remove(quien);

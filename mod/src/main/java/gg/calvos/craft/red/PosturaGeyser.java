@@ -54,8 +54,8 @@ record PosturaGeyser(GeyserApi geyser) implements PosturaBedrock.Avisador {
 				p.setNextState("default");
 				p.setBlendOutTime(suelta);
 				p.setStopExpression("query.any_animation_finished");
-				// Siempre el mismo para tocar y otro para los gestos: cada una quita a la anterior.
-				p.setController(animacion.startsWith("animation.calvoscraft.gesto.") ? "calvoscraft_gesto" : "calvoscraft_tocar");
+				// Uno para tocar, otro para los gestos y otro para el cuerpo: cada animación quita a la anterior del suyo.
+				p.setController("calvoscraft_" + animacion.split("\\.")[2]);
 				p.getRuntimeEntityIds().add(e.geyserId());
 				s.sendUpstreamPacket(p);
 			});
