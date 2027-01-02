@@ -1082,6 +1082,79 @@ def posturas(base, gira, escala, corre=(0, 0, 0), alto=40, inclina=(0, 0, 0), pr
 
 Z = lambda a: ejes(0, 0, a)
 VUELTA = ejes(0, 180, 0)
+# --- Botín del asalto del Rey Creeper. El trono, que es un mueble, está en generar_trono.py.
+PARCHE=lambda x,y,z,g: np.array([.80,1.,1.14,.92,1.06])[((np.floor(x/1.9)*7+np.floor(y/1.9)*3+np.floor(z/1.9)*5).astype(int))%5]
+BOTIN = dict(
+    oro=M((222,164,50), .5, metal=.6), rubi=M((226,40,62), .9), gema=M((40,214,104), .9), negro=M((24,30,26), .1), ojo=M((255,84,58), 0, luz=True), chispa=M((255,214,90), 0, luz=True),
+    v1=M((92,184,78), .1, dibujo=PARCHE), v2=M((62,142,62), .1, dibujo=PARCHE), morado=M((126,34,112), .18), hierro=M((78,84,96), .45, metal=.5), cuero=M((70,38,34), .2), rosa=M((240,140,140), .05),
+    armino=M((244,240,230), .05, dibujo=lambda x,y,z,g: np.where((np.floor(x/1.2+z/1.2)%4==0)&(np.floor(y/1.2)%3==0), .16, 1.)),
+    madera=M((124,76,42), .12, dibujo=lambda x,y,z,g: np.where((x+.3*np.sin(y*.7))%2.1<.4, .74, 1.)),
+    tnt=M((206,52,44), .25, dibujo=lambda x,y,z,g: np.where((np.arctan2(x,z)*12/np.pi)%2<.3, .72, 1.)), banda=M((236,226,204), .1))
+
+def corona_real(e,c,r,alto,n=6,gr=.7):
+    cx,cy,cz=c
+    e.pon(e.aro(c,r,gr),"oro"); e.pon(e.aro((cx,cy+gr,cz),r,gr*.9),"oro")
+    for k in range(n):
+        a=-np.pi/2+k*2*np.pi/n; x,z=np.cos(a),np.sin(a)
+        e.pon(e.hueso((cx+x*r,cy+.4,cz+z*r),(cx+x*r*1.12,cy+alto,cz+z*r*1.12),gr*1.2,gr*.5),"oro",.2)
+        e.pon(e.bola((cx+x*r*1.13,cy+alto+.3,cz+z*r*1.13),gr*.95),"oro")
+        e.pon(e.bola((cx+x*(r+gr*.7),cy+.5,cz+z*(r+gr*.7)),gr*.75),("rubi","gema")[k%2])
+def manto():
+    """Se ve la espalda: z negativa."""
+    e=Escultura(((-15,-20,-8),(15,17,8)),DADO); x,y,z=xyz(e)
+    t=np.clip((13-y)/30,0,1); w=7.4+5.2*t**.9
+    pl=.95*t*np.sin(x*1.25+.4*np.sin(y*.15)); zc=-2.2*t**1.4-pl+.045*x*x*(1-t)
+    bajo=-16.5+.9*np.sin(x*1.1)
+    d=np.maximum(np.maximum(np.abs(x)-w,np.maximum(y-13,bajo-y)),np.abs(z-zc)-.75)*.75
+    e.pon(d,"morado")
+    h=y-bajo
+    e.tinta(np.maximum(d,h-1.3),"oro"); e.tinta(np.maximum(d,np.abs(np.abs(x)-w+.5)-.55),"oro")
+    e.tinta(np.maximum(d,np.abs(h-5.2-1.0*np.abs(((x*.5)%2)-1))-.5),"oro")
+    # emblema: cara de creeper bordada
+    for q in(-1,1):
+        e.tinta(np.maximum(d,np.maximum(np.abs(x-q*3)-1.5,np.abs(y-3)-1.5)),"oro"); e.tinta(np.maximum(d,np.maximum(np.abs(x-q*1.9)-1.0,np.abs(y+3.6)-2.1)),"oro")
+    e.tinta(np.maximum(d,np.maximum(np.abs(x)-1.5,np.abs(y+1.2)-2.0)),"oro")
+    e.pon(e.tubo([(-9,11.3,2.5),(-5.5,13.6,-.4),(0,14.3,-1.3),(5.5,13.6,-.4),(9,11.3,2.5)],[2.0,2.4,2.5,2.4,2.0]),"armino",.3)
+    for q in(-1,1): e.pon(e.bola((q*9.6,11,3),(1.9,1.9,1.5)),"oro"); e.pon(e.bola((q*9.9,11,1.6),(.9,.9,.8)),"rubi")
+    return e,{k:BOTIN[k] for k in "oro morado armino rubi".split()}
+
+def petardazo():
+    e=Escultura(((-10,-22,-10),(10,23,10)),DADO); x,y,z=xyz(e); r=np.hypot(x,z)
+    e.pon(e.hueso((0,-18,0),(0,2,0),1.25),"madera")
+    for h in(-16,-13.6,-11.2,-8.8): e.pon(e.disco((0,h,0),1.75,.85,.3),"cuero")
+    e.pon(e.bola((0,-19.4,0),(2.2,2,2.2)),"oro"); e.pon(e.bola((0,-21,0),1.0),"rubi")
+    e.pon(e.disco((0,.2,0),3.4,.9,.4),"oro",.4)
+    b=e.disco((0,7.2,0),6.1+.0*y,6,.5); b=np.maximum(b,r-(6.3-.018*(y-7.2)**2)); e.pon(b,"tnt")
+    e.tinta(np.maximum(b,np.abs(y-7.2)-2.3),"banda")
+    for h in(2.4,12): e.pon(e.disco((0,h,0),6.35,.85,.3),"oro")
+    for h in(2.4,12):
+        for k in range(8):
+            a=k*np.pi/4; e.pon(e.bola((6.4*np.cos(a),h,6.4*np.sin(a)),.6),"hierro")
+    # cara en la banda
+    f=-5.9
+    for q in(-1,1): e.pon(e.bloque((q*1.9,8.6,f),(1,.85,.8),.1),"negro"); e.pon(e.bola((q*1.9,8.5,f-.7),(.45,.45,.3)),"ojo"); e.pon(e.bloque((q*1.2,5.7,f),(.55,1.1,.8),.1),"negro")
+    e.pon(e.bloque((0,6.5,f),(.8,1.2,.85),.1),"negro")
+    corona_real(e,(0,13.6,0),4.3,3.6,6,.75)
+    e.pon(e.tubo([(0,13,0),(.5,16,0),(-.4,18,0),(.9,19.6,0)],[.6,.5,.5,.45]),"cuero")
+    for p in((.9,20.4,0),(2,21.2,0),(-.1,21.6,.3),(1.3,22.2,-.2)): e.pon(e.bola(p,.85 if p[1]<21 else .45),"chispa")
+    return e,{k:BOTIN[k] for k in "oro rubi gema madera cuero tnt banda hierro negro ojo chispa".split()}
+
+def mechita():
+    e=Escultura(((-10,-12,-10),(10,16,10)),.4); x,y,z=xyz(e)
+    for q in(-1,1):
+        for w in(-1,1): e.pon(e.bloque((q*2.1,-9.6,w*2.7),(1.9,2.2,2.3),.5),"v2"); e.pon(e.bloque((q*2.1,-11,w*2.7+(-.5)),(1.95,.8,2.5),.3),"v2")
+    e.pon(e.bloque((0,-5,0),(2.9,4,2.1),.7),"v1"); e.pon(e.bloque((0,3.6,-.4),(5.7,5.2,5.3),.9),"v1")
+    f=-5.6
+    for q in(-1,1):
+        e.pon(e.bloque((q*2.7,4.2,f),(1.6,1.9,.5),.3),"negro"); e.pon(e.bola((q*2.3,5.1,f-.45),(.65,.7,.3)),"banda"); e.pon(e.bola((q*3.2,3.2,f-.45),(.35,.35,.25)),"banda")
+        e.pon(e.bloque((q*1.1,.2,f),(.55,.95,.5)),"negro"); e.pon(e.bola((q*4.5,1.5,f+.1),(.9,.6,.35)),"rosa")
+    e.pon(e.bloque((0,1.2,f),(.8,.85,.5)),"negro")
+    e.pon(e.aro((0,-1.5,0),2.7,1.1),"armino")
+    c=np.maximum(np.maximum(np.abs(x)-(3+.25*(-1.5-y)),np.maximum(y+1.5,-8.6+.5*np.sin(x*1.6)-y)),np.abs(z-(2.7+.14*(-1.5-y)+.3*np.sin(x*1.6)))-.55)
+    e.pon(c,"morado"); e.tinta(np.maximum(c,y+7.5),"oro"); e.pon(e.bola((0,-2,-3.5),(.95,1.05,.6)),"oro")
+    corona_real(e,(1.2,9.5,-.3),3.2,2.6,6,.7); e.pon(e.bola((1.2,9.6,-.3),(2.7,1.9,2.7)),"rubi")
+    return e,{k:BOTIN[k] for k in "oro rubi gema v1 v2 negro banda rosa armino morado".split()}
+
 #: La guitarra, cruzada delante del cuerpo y con el mástil hacia arriba. En la mano del jugador, x va hacia su derecha, y hacia delante y z hacia arriba.
 TOCADA = np.array(((0.42, -0.907, 0), (0, 0, -1), (0.907, 0.42, 0)))
 ESPADA = dict(base="mano", gira=Z(-45), escala=0.56, corre=(0.9, 0.9, 0), inclina=(12, 160, 45))
@@ -1118,6 +1191,7 @@ MODELOS = {
     "bola_cristal": (bola_cristal, suelto(0.4, alto=26, primera={"escala": 0.75})), "bola_nieve": (bola_nieve, suelto(0.4, alto=26, primera={"escala": 0.75})), "paraguas": (paraguas, suelto(0.7, alto=40, corre=(2, 2, 0), primera={"escala": 0.6})), "lampara": (lampara, suelto(0.42, alto=28)),
     "pizza": (pizza, dict(suelto(0.34, alto=22), gira=Z(-45) @ VUELTA, inclina=(14, 162, 0))), "pizza_picante": (lambda: pizza(True), dict(suelto(0.34, alto=22), gira=Z(-45) @ VUELTA, inclina=(14, 162, 0))),
     "buho": (buho, suelto(0.4, alto=27)), "alas": (alas, suelto(0.4, alto=42)), "farol": (farol, suelto(0.4, alto=28)),
+    "petardazo": (petardazo, espada(escala=0.6)), "manto": (manto, suelto(0.42, alto=38)), "mechita": (mechita, suelto(0.42, alto=30)),
 }
 
 #: Cómo sujeta Minecraft el tridente al apuntar, y dónde le queda el centro.

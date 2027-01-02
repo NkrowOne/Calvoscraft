@@ -42,6 +42,26 @@
       "Si bebes varias seguidas, &ete mareas&f: los pasos se te van hacia un lado y la vista se te mueve. Se pasa en un minuto y medio como mucho y, al salir del Casino, al momento.",
       "Las tapas, a &e¤5&f y &e¤10&f, quitan el hambre y bajan el mareo. El vaso de agua lo quita por completo y es &agratis&f."
      ]
+    },
+    {
+     "icono": "creeper_head",
+     "dibujo": "juego_creeper",
+     "titulo": "Botín del Rey Creeper",
+     "cambios": [
+      "El asalto de los sábados da ahora objetos, además de las monedas: 2 diamantes y 8 botellas de experiencia por participar.",
+      "Si vencéis al rey, recibes 4 diamantes, 16 botellas de experiencia, 2 manzanas doradas y un objeto al azar: un tótem, un lingote de netherita, un libro de Reparación o una manzana dorada encantada.",
+      "A veces toca además una &epieza exclusiva&f: &eEl Petardazo&f, una maza que estalla cada cuatro golpes; el &eManto real&f; el &eTrono del rey&f, para sentarte en tu parcela, o &eMechita&f, una creeper pequeña que va en tu hombro.",
+      "La pieza sale, como muy tarde, a la tercera victoria sin conseguir ninguna. No se repiten y son solo tuyas."
+     ]
+    },
+    {
+     "icono": "tnt",
+     "dibujo": "juego_creeper",
+     "titulo": "Contra el Rey Creeper",
+     "cambios": [
+      "Golpea su dinamita en el aire: vuelve contra él, le hace daño y lo marea.",
+      "En la última fase hay tormenta. El rey se carga de electricidad y recibe la mitad de daño: llévalo a un círculo azul para que el rayo lo descargue."
+     ]
     }
    ]
   },

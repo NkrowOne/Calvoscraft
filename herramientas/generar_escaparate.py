@@ -43,7 +43,7 @@ PLATOS = {
     **{q: f"calvoscraft:item/barra/{q}" for q in generar_barra.CARTA},
 }
 #: Lo que va en el maniquí: los mismos números que COLGADOS, en juego/Espalda.java.
-COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4)}
+COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "manto": (0, 8, 2.4, 0, 0, 0.62), "mechita": (5.9, -4.7, 0.4, 180, 0, 0.38), "farol": (-9, -6, 4, 180, 0, 0.4)}
 
 
 # --- Lo que gira ----------------------------------------------------------------------------------------------------
