@@ -42,7 +42,7 @@ public final class Repertorio {
 			"Luces de Estadio: Rock", "Patio de Verano: Rumba pop", "Noche en la Habana: House latino", "Aurora: Techno melódico",
 			"Niebla del Norte: Marcha celta", "Callejón del Sol: Rumba flamenca", "Motel de Carretera: Blues rock", "Cinta de Casete: Synth-pop de los ochenta", "Chiringuito: Rock de playa", "Salero: Danza española",
 			"Garaje 77: Funk rock", "Vendimia: Baile de pueblo", "Comparsa: Samba", "Payasos a la Fuga: Polca de circo", "Puertas de Hierro: Épica de batalla");
-		apunta(Grupo.CLASICAS, "Cancán: Jacques Offenbach", "Polca del puerro: Tradicional de Finlandia", "Himno de la alegría: Ludwig van Beethoven", "Para Elisa: Ludwig van Beethoven",
+		apunta(Grupo.CLASICAS, "Cancán: Jacques Offenbach", "Polca del puerro: Tradicional de Finlandia", "Himno de la alegría: Ludwig van Beethoven", "Himno de España: Marcha Real", "Para Elisa: Ludwig van Beethoven",
 			"Canon: Johann Pachelbel", "Gymnopédie n.º 1: Erik Satie", "Tocata y fuga en re menor: Johann Sebastian Bach", "En la gruta del rey de la montaña: Edvard Grieg",
 			"La primavera: Antonio Vivaldi", "El verano: Antonio Vivaldi", "El invierno: Antonio Vivaldi", "Habanera de «Carmen»: Georges Bizet", "Guillermo Tell: Gioachino Rossini",
 			"Marcha Radetzky: Johann Strauss, padre", "El Danubio azul: Johann Strauss, hijo", "Bolero: Maurice Ravel", "Lágrima: Francisco Tárrega", "Adelita: Francisco Tárrega",
