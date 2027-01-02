@@ -221,7 +221,9 @@ def piezas():
             {"titulo": {"type": "label", "text": "#text", "color": [1.0, 1.0, 1.0], "font_scale_factor": 1.5, "shadow": True, "localize": False, "text_alignment": "center", "size": ["70%", "default"], "max_size": ["70%", 48],
                         "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 44], "layer": 2, "bindings": [vista(trozo("TITULO"), "#text")]}}]}
 
-    letras = "".join(REPARTOS)
+    sin = dato
+    for letra in REPARTOS:
+        sin = f"({sin} - '{PREFIJO}{letra}')"
     return {
         "calvos_teclas_dato": {"type": "panel", "size": [0, 0], "bindings": [
             {"binding_name": "#tip_text", "binding_condition": "always"},
@@ -234,6 +236,7 @@ def piezas():
                                     "controls": [{"quieta": {"type": "image", "texture": "textures/ui/calvos/tecla_cancion", "size": ["100%", "100%"]}},
                                                  {"pulsada": {"type": "image", "texture": "textures/ui/calvos/tecla_cancion_pulsa", "size": ["100%", "100%"]}}]},
         **{f"calvos_tecla_{n}": boton(n) for n in REPARTOS.values()},
-        # Los tres puntos del inventario, que salían encima de una tecla. En una sola igualdad: quitarle la letra del reparto a todas las letras las deja igual si no se toca.
-        **{f"hotbar_elipses_panel_{lado}_art": {"bindings": [vista(f"(('{letras}' - {trozo('REPARTO')}) = '{letras}')")]} for lado in ("left", "right")},
+        # Los tres puntos del inventario, que salían encima de una tecla. En una sola igualdad: sin tocar, quitarle al dato cada reparto lo deja igual. Ni un «not» delante ni restar a un
+        # texto fijo sirven: Bedrock hace como si no estuvieran.
+        **{f"hotbar_elipses_panel_{lado}_art": {"bindings": [vista(f"({sin} = {dato})")]} for lado in ("left", "right")},
     }
