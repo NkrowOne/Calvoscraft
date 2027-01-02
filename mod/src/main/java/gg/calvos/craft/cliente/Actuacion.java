@@ -10,6 +10,7 @@ import java.util.Arrays;
 /**
  * Tocar una canción con su base ({@link Tema}). Sigue su curso sin esperar a nadie: cada nota llega a la luz cuando le toca, y suena si se mantiene el clic con la mano
  * cerca de su altura. Está pensado para quien no ha tocado nunca: la nota que toca atrae a la mano, y entrar un poco antes o un poco después también vale.
+ * En las notas rápidas basta con llevar la mano por donde va la frase: suenan todas, cada una a su altura.
  * Sin soltar, se pasa de una nota a la siguiente justo a su hora, y las del camino no suenan ({@link Dedo}). Solo resbalan las que se dibujan como una cinta de una altura a otra:
  * ahí el sonido va detrás de la mano, que no se sale de la cinta, y valen el doble.
  * Con la trompeta, lo que suena va siempre donde la mano: sin soltar, de una nota a otra se pasa deslizándose, y con cada clic empieza una limpia. Las dos maneras valen lo mismo.
@@ -20,6 +21,8 @@ final class Actuacion {
 	private static final float CERCA = 1.35F;
 	/** En milésimas: cuánto antes se puede entrar en una nota, cuánto antes sale la mano hacia ella si viene de otra, y cuánto tarda en darse por terminada. */
 	private static final int ANTES = 200, SALE = 55, DESPUES = 60;
+	/** En milésimas: si una nota empieza tan poco después de la anterior, las dos son rápidas. */
+	private static final int RAPIDA = 300;
 	/** En milésimas: cuánto antes puede empezar la mano a deslizarse y cuánto después puede acabar, y lo que se puede adelantar o retrasar por el camino. */
 	private static final int SUELTA = 130, LLEGA_TARDE = 110, HOLGURA = 110;
 	/** Lo que tarda la cinta en llevar a la mano por el camino, en segundos. */
@@ -43,8 +46,8 @@ final class Actuacion {
 	private static final int AVISA = 2600, APRENDE = 2;
 	/** Con la trompeta, hasta cuántas notas acertadas se recuerda que puede unirlas o separarlas. */
 	private static final int RECUERDA = 9;
-	/** Tras tantas notas seguidas sin tocar nada, la canción se deja. */
-	private static final int SE_DEJA = 9;
+	/** Tras tantas notas seguidas sin tocar nada, que ocupen al menos estas milésimas, la canción se deja. */
+	private static final int SE_DEJA = 9, SE_CANSA = 4500;
 	/** Cada cuánto se apunta lo que se acierta, en milésimas. */
 	static final int MARCA = 20;
 
@@ -62,7 +65,7 @@ final class Actuacion {
 	private static float cerca, pos;
 	private static boolean anda, acabada, pedida, pulsaba, gastado, sonaba, suena, tocado, repite;
 	private static boolean[] marcas = {};
-	private static int van, falladas, tocada, baja, deslizadas;
+	private static int van, falladas, desde, tocada, baja, deslizadas;
 	private static boolean resbala;
 	private static Curso curso;
 
@@ -124,11 +127,21 @@ final class Actuacion {
 		while (i < notas.length && pos > tema.acaba(i) + DESPUES) {
 			i++;
 		}
-		if (i >= notas.length || pos < tema.empieza(i) - ANTES) {
+		if (i >= notas.length || pos < tema.empieza(i) - antes(i)) {
 			return -1;
 		}
-		boolean otra = i + 1 < notas.length && pos >= tema.empieza(i + 1) - ANTES && (pos > Math.min(tema.acaba(i), tema.empieza(i + 1) - SALE) || lejos(i + 1) < lejos(i));
+		boolean otra = i + 1 < notas.length && pos >= tema.empieza(i + 1) - antes(i + 1) && (pos > Math.min(tema.acaba(i), tema.empieza(i + 1) - SALE) || lejos(i + 1) < lejos(i));
 		return otra ? i + 1 : i;
+	}
+
+	/** Lo que pasa desde que empieza una nota hasta que empieza la siguiente, en milésimas. */
+	private static int hueco(int i) {
+		return i < 0 || i + 1 >= notas.length ? Integer.MAX_VALUE : tema.empieza(i + 1) - tema.empieza(i);
+	}
+
+	/** Cuánto antes se puede entrar en esa: detrás de una rápida, menos, para que no se la coma. */
+	private static int antes(int i) {
+		return Math.min(ANTES, hueco(i - 1) / 5 * 2);
 	}
 
 	/** A qué altura va esa nota en ese momento. */
@@ -136,10 +149,16 @@ final class Actuacion {
 		return tema.altura(cual, ms) - baja;
 	}
 
-	/** A cuántos semitonos está la mano de esa nota: si se desliza, de la parte de la cinta que pasa ahora por la luz. */
+	/** A cuántos semitonos está la mano de esa nota: si se desliza, de la parte de la cinta que pasa ahora por la luz; si es rápida, de las que tiene al lado también. */
 	private static float lejos(int cual) {
-		float una = altura(cual, pos - HOLGURA), otra = altura(cual, pos + HOLGURA);
-		return Math.max(0, Math.max(Math.min(una, otra) - mano.donde(), mano.donde() - Math.max(una, otra)));
+		float una = altura(cual, pos - HOLGURA), otra = altura(cual, pos + HOLGURA), abajo = Math.min(una, otra), arriba = Math.max(una, otra);
+		for (int i = cual - 1; i <= cual + 1; i += 2) {
+			if (hueco(Math.min(i, cual)) < RAPIDA) {
+				abajo = Math.min(abajo, notas[i]);
+				arriba = Math.max(arriba, notas[i]);
+			}
+		}
+		return Math.max(0, Math.max(abajo - mano.donde(), mano.donde() - arriba));
 	}
 
 	/** Lo que suena al deslizarse: si la mano sigue de cerca la cinta, lo mismo que ella; si no, lo que se aparta de más. */
@@ -257,17 +276,16 @@ final class Actuacion {
 			Puntuacion.Juicio como = parte >= CLAVADA ? Puntuacion.Juicio.CLAVADA : parte >= BIEN ? Puntuacion.Juicio.BIEN : parte >= PELOS || suenan >= BASTA ? Puntuacion.Juicio.JUSTA : Puntuacion.Juicio.FALLADA;
 			Puntuacion.juzgar(como, 1);
 			deslizadas += como.vale >= Puntuacion.Juicio.BIEN.vale && tema.curva(van, 0, tema.dura()) >= 0 ? 1 : 0;
-			if (como == Puntuacion.Juicio.FALLADA) {
-				falladas = suenan > 0 || tocado ? 0 : falladas + 1;
-			} else {
-				falladas = 0;
+			falladas = suenan > 0 || tocado ? 0 : falladas + 1;
+			desde = falladas <= 1 ? tema.empieza(van) : desde;
+			if (como != Puntuacion.Juicio.FALLADA) {
 				Puntuacion.sumar(hueco / 1000F * GANA);
 				Plano.golpe(como == Puntuacion.Juicio.CLAVADA ? .5F : .25F);
 			}
 			tocado = false;
 			van++;
 		}
-		if (falladas >= SE_DEJA) {
+		if (falladas >= SE_DEJA && pos - desde > SE_CANSA) {
 			callar();
 		} else if (pos >= tema.dura()) {
 			silencio();

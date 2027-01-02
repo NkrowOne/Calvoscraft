@@ -314,6 +314,11 @@ public final class Solista {
 		return conCuerdas() && Rasgueo.conAcordes() && ahora() - ultima < ELIGE;
 	}
 
+	/** Si en sus canciones la cámara se pone delante. Con la trompeta, no: se toca desde la vista que se tenga. */
+	static boolean seVeDelante() {
+		return timbre != null && !timbre.vara();
+	}
+
 	/** Si suena una canción con su base, de cualquiera de las dos maneras. */
 	static boolean enCancion() {
 		return conRiff() ? Riff.anda() : conTema() && Actuacion.anda();
