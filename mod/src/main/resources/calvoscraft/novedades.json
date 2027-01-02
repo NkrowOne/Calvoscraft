@@ -62,6 +62,36 @@
       "Golpea su dinamita en el aire: vuelve contra él, le hace daño y lo marea.",
       "En la última fase hay tormenta. El rey se carga de electricidad y recibe la mitad de daño: llévalo a un círculo azul para que el rayo lo descargue."
      ]
+    },
+    {
+     "icono": "golden_apple",
+     "dibujo": "mercado",
+     "titulo": "Tiendas renovadas",
+     "cambios": [
+      "En &ePizza Calva&f, el Bazar, la Sastrería, Musicalvos y el Arsenal, lo que eliges se luce en un escenario. Debajo, un mostrador enseña los demás artículos con su precio.",
+      "En el &eMercado&f y en la &eArmería&f, el artículo elegido se ve en grande, y cada kit cuenta qué incluye.",
+      "&ePizza Calva&f indica cuánta hambre recupera cada plato."
+     ]
+    },
+    {
+     "icono": "knowledge_book",
+     "dibujo": "perfil",
+     "titulo": "Menús más claros",
+     "cambios": [
+      "En «Mi perfil», haz clic en un progreso para ver qué hay que hacer y cuántas monedas da.",
+      "Los progresos de las mazmorras, del Nether y del End están en español.",
+      "El botón principal es dorado, y el de eliminar, rojo. Los demás llevan el color de cada menú."
+     ]
+    },
+    {
+     "icono": "nether_star",
+     "dibujo": "auras",
+     "titulo": "Doce auras nuevas",
+     "cambios": [
+      "Alas de luz, un arcoíris a tu espalda, una nube con lluvia, fuegos artificiales… Se compran en «Mi colección», desde &e¤1000&f.",
+      "Las seis de siempre también cambian: las llamas arden a tus pies, los corazones laten y las estrellas giran en órbita. Conservas las que ya tenías.",
+      "Cada aura tiene su icono, y una imagen enseña cómo queda antes de elegirla."
+     ]
     }
    ]
   },
@@ -487,7 +517,7 @@
      "cambios": [
       "Ahora tienes un rango de vecino, de «De paso» a «Patrimonio local». Escribe &e/rango&f para ver el tuyo y qué te falta para el siguiente.",
       "Sube con las misiones, los lugares que descubres, las semanas completas, los recados, las obras y los trofeos. Cuenta también lo que ya habías hecho.",
-      "Cada rango te da su título, que se ve sobre tu cabeza. Algunos dan además tiradas gratis en la Calvomática, y el último, el Aura de estrellas.",
+      "Cada rango te da su título, que se ve sobre tu cabeza. Algunos dan además tiradas gratis en la Calvomática, y el último, el aura «Estrellas».",
       "En «Mi perfil», tu rango sustituye al porcentaje completado. En la pestaña «Amigos» ves el de los tuyos."
      ]
     },

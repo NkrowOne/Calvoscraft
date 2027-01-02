@@ -9,7 +9,7 @@ import java.util.TreeMap;
 final class Cesta {
 	enum Parte {
 		BASICOS("Básicos", 20, List.of("Comida", "Compras en la armería", "Reparaciones del taller", "Viajes a la tumba", "Recuperaciones de", "Registro de armas")),
-		OCIO("Ocio", 25, List.of("Calvomática", "Tragaperras", "Rueda de la suerte", "Casino", "Barra del Casino", "Premios de", "Bazar", "Instrumentos", "Títulos", "Coctelería")),
+		OCIO("Ocio", 25, List.of("Calvomática", "Tragaperras", "Rueda de la suerte", "Casino", "Barra del Casino", "Premios de", "Bazar", "Instrumentos", "Títulos", "Auras", "Coctelería")),
 		VIVIENDA("Vivienda", 25, List.of("Parcelas", "Estilos de entrada", "Ambientes de parcela", "Ampliación del baúl", "Bases protegidas", "Compras en el mercado")),
 		LUJO("Lujo", 20, List.of("Armas", "Escudos", "Aspectos", "Mochilas", "Vitrina del taller", "Mejoras del taller", "Grabados del taller", "Pase VIP")),
 		CIUDAD("Ciudad", 10, List.of("Obra de la ciudad", "Comisión"));

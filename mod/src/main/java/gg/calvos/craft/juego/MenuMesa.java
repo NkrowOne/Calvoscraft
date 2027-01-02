@@ -47,6 +47,11 @@ abstract class MenuMesa extends Botonera {
 		}
 	}
 
+	@Override
+	protected int tono() {
+		return Titulos.color("ruleta");
+	}
+
 	static void olvidar(UUID id) {
 		ULTIMA.remove(id);
 		EN_LISTA.remove(id);

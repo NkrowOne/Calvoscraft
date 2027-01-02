@@ -13,7 +13,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
@@ -60,8 +59,7 @@ final class Comida {
 			return;
 		}
 		String suya = Vecinos.fraseTienda(j, CLAVE), frase = suya.isEmpty() ? "¿Qué te pongo?" : suya;
-		Tienda m = new Tienda(0, j.getInventory(), j);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j), m.titulo(frase)), frase);
+		MenuEscaparate.mostrar(j, frase, (id, inventario) -> new Tienda(id, inventario, j));
 	}
 
 	static LiteralArgumentBuilder<CommandSourceStack> ordenes(LiteralArgumentBuilder<CommandSourceStack> raiz) {
@@ -72,12 +70,17 @@ final class Comida {
 		return CARTA.getOrDefault(p.id(), new Carta(p.muestra().getHoverName().getString(), ""));
 	}
 
-	private static String que(Armeria.Plato p) {
+	private static int medios(Armeria.Plato p) {
 		FoodProperties f = p.muestra().get(DataComponents.FOOD);
-		if (f == null) {
+		return f == null ? 0 : f.nutrition();
+	}
+
+	/** En la lista de Bedrock, lo que alimenta va escrito. */
+	private static String que(Armeria.Plato p) {
+		int medios = medios(p);
+		if (medios == 0) {
 			return carta(p).que;
 		}
-		int medios = f.nutrition();
 		return carta(p).que + " Recupera " + (medios % 2 == 0 ? medios / 2 : medios / 2 + ",5") + (medios == 2 ? " punto" : " puntos") + " de hambre.";
 	}
 
@@ -141,22 +144,32 @@ final class Comida {
 
 		@Override
 		protected List<Articulo> articulos() {
-			return this.platos().stream().map(p -> new Articulo(p.id(), carta(p).nombre, cuantos(p), 0xFFC98A, que(p), p.muestra(), p.id(), -1, false)).toList();
+			return this.platos().stream().map(p -> new Articulo(p.id(), carta(p).nombre, cuantos(p), 0xFFC98A, this.tactil ? que(p) : carta(p).que, p.muestra(), p.id(), -1, false)).toList();
+		}
+
+		private Armeria.Plato plato(Articulo a) {
+			return this.platos().stream().filter(q -> q.id().equals(a.clave())).findFirst().orElseThrow();
 		}
 
 		@Override
 		protected int cuesta(Articulo a) {
-			return this.platos().stream().filter(q -> q.id().equals(a.clave())).findFirst().orElseThrow().precio();
+			return this.plato(a).precio();
+		}
+
+		@Override
+		protected int hambre(Articulo a) {
+			return medios(this.plato(a));
 		}
 
 		@Override
 		protected List<Accion> acciones(Articulo a) {
-			Armeria.Plato p = this.platos().stream().filter(q -> q.id().equals(a.clave())).findFirst().orElseThrow();
+			Armeria.Plato p = this.plato(a);
 			if (p.pega() != null) {
 				return List.of(new Accion(p.pega(), Tono.GRIS, j -> this.contestar(p.pega())));
 			}
 			ItemStack i = p.muestra();
-			return List.of(new Accion("Comprar " + (i.getCount() > 1 ? i.getCount() + " " : "") + "por ¤" + Texto.numero(p.precio()), this.tengo() < p.precio() ? Tono.GRIS : Tono.ORO, j -> this.contestar(p.comprar().apply(p.precio()))));
+			boolean llega = this.tengo() >= p.precio();
+			return List.of(new Accion(!llega ? Compras.leFaltan(this.jugador, p.precio()) : "Comprar " + (i.getCount() > 1 ? i.getCount() + " " : "") + "por ¤" + Texto.numero(p.precio()), llega ? Tono.ORO : Tono.GRIS, j -> this.contestar(p.comprar().apply(p.precio()))));
 		}
 	}
 }

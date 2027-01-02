@@ -124,6 +124,13 @@ def boton(l, x, w):
     l.caja(x + 0.7, 20.9, w - 1.4, 11, 5.3, tono((44, 74, 132), (30, 52, 98), 20, 33))
 
 
+def para_tenir(l, x, y, w, h):
+    """Un botón que no es el principal, con el filo y el relieve de los de las ventanas. Va en gris: el servidor lo tiñe del color del menú (Pie.claro)."""
+    l.caja(x, y + 1.4, w, h + 0.6, 6, (62, 62, 62))
+    l.caja(x, y, w, h, 6, (255, 255, 255))
+    l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 5.2, tono((190, 190, 190), (140, 140, 140), y, y + h))
+
+
 def estante(y, rotulo):
     l = Lienzo(4, y - 3, 168, 32)
     balda(l, y, rotulo)
@@ -184,6 +191,15 @@ def gratis():
     return l.lista()
 
 
+def agotado():
+    """En lugar del precio: no queda ninguno, o ya ha comprado los que puede."""
+    l = Lienzo(0, 0, 18, 9)
+    l.caja(0.4, 0.4, 17.2, 8.2, 2, (60, 34, 8))
+    l.caja(0.9, 0.7, 16.2, 7.2, 1.7, (78, 84, 98))
+    l.texto("Agotado", 9, 5.7, 4, (226, 232, 244), "ms")
+    return l.lista()
+
+
 def confirma():
     """El botón que pide el segundo clic: va en el canto del estante, bajo lo que se acaba de pulsar."""
     l = Lienzo(0, 0, CONFIRMA, 11)
@@ -192,16 +208,25 @@ def confirma():
     return l.lista()
 
 
+def tarima(l, fondo=tono((34, 54, 98), (12, 20, 42), 144, 186), luz=(200, 224, 255)):
+    """Donde va un objeto a más del doble (Vitrina.java), en la ficha de lo elegido: una tarima con tres focos."""
+    l.caja(9, 143.5, 50, 45.5, 4.4, fondo)
+    x, suelo = 34, 182.6
+    for de, a, ancho, fuerza in ((x, x, 17, 34), (x - 15, x - 5, 10, 22), (x + 15, x + 5, 10, 22)):
+        foco = Lienzo(l.x, l.y, l.w, l.h)
+        foco.forma([(de - 1.7, 145), (de + 1.7, 145), (a + ancho, suelo), (a - ancho, suelo)], (*luz, fuerza))
+        l.im.alpha_composite(foco.im)
+        l.caja(de - 2.3, 143.5, 4.6, 1.5, 0.7, (255, 240, 196))
+    for dy, rx, ry, c in ((2.4, 21, 3.8, (110, 62, 16)), (1.2, 21, 3.8, (190, 116, 24)), (0, 21, 3.8, (246, 196, 96)), (0, 19.3, 3.1, (92, 58, 30)), (-0.3, 14.5, 2.1, (112, 72, 38))):
+        l._capa(lambda d: d.ellipse((*l._p(x - rx, suelo + dy - ry), *l._p(x + rx, suelo + dy + ry)), fill=255), c)
+
+
 def ficha():
-    """Lo elegido, debajo de los estantes: a la izquierda va su objeto, sobre una peana con luz."""
+    """Lo elegido, debajo de los estantes: a la izquierda va su objeto."""
     l = Lienzo(4, 138, 168, 57)
     l.caja(5, 139.5, 166, 53.5, 6, (7, 12, 26))
     l.caja(5.8, 140.3, 164.4, 51.9, 5.3, tono((40, 66, 116), (20, 33, 66), 140, 192))
-    l.caja(9, 143.5, 50, 45.5, 4.4, (12, 20, 42))
-    for r, a in ((21, 22), (16, 30), (11, 40)):
-        l.disco(34, 165, r, (150, 196, 255, a))
-    l.caja(18, 178, 32, 5.4, 2.7, (150, 88, 20))
-    l.caja(18, 176.8, 32, 5, 2.5, tono(CLARO, ORO2, 176, 182))
+    tarima(l)
     return l.lista()
 
 
@@ -219,7 +244,10 @@ def main():
         "precios": [suelta(precio(), y + 17, letras, prov, f"puesto_precio{f}") for f, y in enumerate(ESTANTES)],
         "hechos": [suelta(hecho(), y + 17, letras, prov, f"puesto_hecho{f}") for f, y in enumerate(ESTANTES)],
         "gratis": [suelta(gratis(), y + 17, letras, prov, f"puesto_gratis{f}") for f, y in enumerate(ESTANTES)],
+        "agotados": [suelta(agotado(), y + 17, letras, prov, f"puesto_agotado{f}") for f, y in enumerate(ESTANTES)],
         "confirma": [suelta(confirma(), y + 16, letras, prov, f"puesto_confirma{f}") for f, y in enumerate(ESTANTES)],
+        # El filo de sus pestañas: el color de los botones que no son el principal
+        "color": {q: int("%02x%02x%02x" % tenir(Image.new("RGBA", (1, 1), (96, 138, 212, 255)), *c).getpixel((0, 0))[:3], 16) for q, c in COLORES.items()},
     }
     h = Hoja("busto", [busto(q) for q in QUIENES.values()], -23, letras, prov, "puesto")
     trozos["bustos"] = {clave: h.en(i, 0) for i, clave in enumerate(QUIENES)}

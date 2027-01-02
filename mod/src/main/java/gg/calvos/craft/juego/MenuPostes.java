@@ -54,6 +54,11 @@ final class MenuPostes extends Compras {
 	}
 
 	@Override
+	protected int tono() {
+		return Titulos.color("poste");
+	}
+
+	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&lViajar por la ciudad");
@@ -62,7 +67,7 @@ final class MenuPostes extends Compras {
 		if (this.aqui != PLAZA) {
 			t.append(LAMINA.pieza(arte("marcos", this.aqui)));
 		}
-		return t.append(Pie.cerrar(this.entero())).append(this.dibujar(this.orden()));
+		return t.append(Pie.cerrar(this.entero(), this.tono())).append(this.dibujar(this.orden()));
 	}
 
 	static Inmobiliaria.Zona zona(Poste m) {

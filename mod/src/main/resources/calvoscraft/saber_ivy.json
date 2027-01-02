@@ -935,7 +935,7 @@
  "respuesta": "Escribe \"/noria\" y sigue la flecha hasta ella, en el Barrio Oeste. Haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
 
 {"id": "calvomatica", "tema": "la Calvomática",
- "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],
+ "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo se tira en la calvomática", "conseguir la corona"],
  "respuesta": ["Es la máquina de bolas gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\" y sigue la flecha hasta ella.", "Escribe \"/calvomatica\" y sigue la flecha. Junto a la máquina, haz clic en ella para conseguir gorros y auras. El premio más buscado es la Corona del Rey Calvo."]},
 
 {"id": "vales", "tema": "los vales de la Calvomática",
@@ -993,6 +993,10 @@
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
  "respuesta": ["Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Si pierdes un gorro que ya te habías puesto, recupéralo ahí gratis.", "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Con CalvosCraft Launcher, el título y el aura se cambian también en el inventario."]},
 
+{"id": "auras", "tema": "conseguir un aura",
+ "preguntas": ["cómo consigo auras", "cómo consigo un aura", "comprar un aura", "cuánto cuesta un aura", "qué auras hay", "cómo consigo las alas de luz", "quiero partículas a mi alrededor"],
+ "respuesta": "Escribe \"/perfil\", entra en «Progreso» y «Mi colección» y abre Auras. De las 18, doce se compran ahí, desde 1000 monedas; cinco salen en la Calvomática y una es del último rango."},
+
 {"id": "titulo", "tema": "conseguir un título",
  "preguntas": ["cómo consigo un título", "comprar un título", "cómo pongo algo junto a mi nombre", "título en el chat", "cuánto cuesta un título"],
  "respuesta": "Escribe \"/perfil\", entra en «Progreso» y «Mi colección» y abre Títulos. Ahí los compras y ves cómo se consiguen los demás. Se muestran junto a tu nombre; el de tu rango, solo sobre tu cabeza."},
@@ -1003,7 +1007,7 @@
 
 {"id": "rango_premios", "tema": "los premios de los rangos",
  "preguntas": ["qué dan los rangos", "premio por subir de rango", "qué gano al subir de rango", "cómo consigo el aura de estrellas", "el rango da ventajas"],
- "respuesta": "Cada rango da un título para llevar sobre la cabeza. Algunos dan también tiradas gratis en la Calvomática, y el último, el Aura de estrellas. No dan ventaja en combate. Míralos en \"/rango\"."},
+ "respuesta": "Cada rango da un título para llevar sobre la cabeza. Algunos dan también tiradas gratis en la Calvomática, y el último, el aura «Estrellas». No dan ventaja en combate. Míralos en \"/rango\"."},
 
 {"id": "rango_titulo", "tema": "quitar o poner el título del rango",
  "preguntas": ["cómo quito lo que pone sobre mi nombre", "quitar el título del rango", "poner el título de mi rango", "no quiero que se vea mi rango"],
@@ -1013,6 +1017,11 @@
  "preguntas": ["cómo veo mi progreso", "qué misiones me faltan", "abrir mi perfil", "ver mis estadísticas", "qué tengo pendiente", "los logros"],
  "respuesta": "Escribe \"/perfil\": la pestaña «Hoy» muestra las tareas pendientes y «Progreso», tus logros. Arriba ves tu rango de vecino. También tienes ahí tus parcelas, las tiendas, tus amigos y los ajustes.",
  "bedrock": "Agáchate y abre el inventario, o escribe \"/perfil\": «Hoy» muestra las tareas pendientes y «Progreso», tus logros. Arriba ves tu rango de vecino. También tienes ahí tus parcelas, las tiendas y tus amigos."},
+
+{"id": "progresos", "tema": "qué hay que hacer en cada progreso",
+ "preguntas": ["qué hay que hacer en un progreso", "cómo consigo un progreso", "la lista de progresos de minecraft", "cuánto paga un progreso", "qué progresos me faltan"],
+ "respuesta": "Escribe \"/perfil\", entra en «Progreso» y «Progresos» y elige una página. Haz clic en uno para ver qué hay que hacer y cuánto paga: 20, 50 o 150 monedas, la primera vez.",
+ "bedrock": "Escribe \"/perfil\", entra en «Progreso» y «Progresos» y elige una página: cada uno dice qué hay que hacer y cuánto paga, 20, 50 o 150 monedas la primera vez."},
 
 {"id": "monedas", "tema": "ganar monedas",
  "preguntas": ["cómo consigo monedas", "cómo gano dinero", "ganar monedas rápido", "cómo me hago rico", "conseguir dinero", "farmear monedas"],
