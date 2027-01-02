@@ -2954,6 +2954,14 @@
 			"sounds": [
 				"sounds/base/observa"
 			]
+		},
+		"calvoscraft:base.saludo": {
+			"category": "block",
+			"min_distance": 4,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/base/saludo"
+			]
 		}
 	}
 }

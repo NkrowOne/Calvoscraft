@@ -3527,5 +3527,13 @@
 				"attenuation_distance": 16
 			}
 		]
+	},
+	"base.saludo": {
+		"sounds": [
+			{
+				"name": "calvoscraft:base/saludo",
+				"attenuation_distance": 16
+			}
+		]
 	}
 }

@@ -83,19 +83,17 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	private static final float INCLINA = 14;
 	private static final float APARATO = 0.55F;
 	private static final DustParticleOptions LINEA = new DustParticleOptions(0x5AB4FF, 1.6F);
-	/** El saludo del Centinela: a qué distancia empieza y termina, cuánto tarda en poder sonar otra vez, lo que dura y cada cuánto se repite, ya sin sonido. */
+	/** A qué distancia recibe el Centinela a quien se acerca, a cuál lo da por ido, cuánto tarda en poder sonar otra vez y cuánto mira a los de la base, con el momento en que asiente. */
 	private static final double CERCA = 6, LEJOS = 9;
-	private static final int SILENCIO = 60 * 20, SALUDO = 28, VUELTA = 8 * 20, SEGUNDA_NOTA = 6;
-	private static final float VOLUMEN = 1, VOLUMEN_ALARMA = 0.8F, VOLUMEN_OBSERVA = 0.5F;
-	/** La alarma: hasta dónde la oyen los de la base y en qué tics da sus toques. Las mismas cifras que en herramientas/generar_sonidos_base.py. */
+	private static final int SILENCIO = 60 * 20, LO_SALUDA = 50, ASIENTE = 12, LEVANTA = 20;
+	private static final float VOLUMEN_SALUDO = 0.7F, VOLUMEN_ALARMA = 0.75F, VOLUMEN_OBSERVA = 0.55F;
+	/** Hasta dónde oyen la alarma los de la base. La misma cifra que en herramientas/generar_sonidos_base.py. */
 	private static final int OYEN = 16;
-	private static final List<Integer> TOQUES = List.of(0, 6, 12);
-	private static final SoundEvent ALARMA = SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "base.alarma"), OYEN);
-	/** Cuando alguien intenta construir en una base que no es suya: lo que tarda en repetirse y lo que dura la luz que recorre el bloque. */
-	private static final int OTRA_VEZ = 30, RECORRE = 14;
-	private static final SoundEvent OBSERVA = SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "base.observa"), OYEN);
-	private static final DustParticleOptions CELESTE = new DustParticleOptions(0x8FE0FF, 0.6F);
-	private static final DustParticleOptions ROJO = new DustParticleOptions(0xFF4A3D, 0.45F);
+	private static final SoundEvent ALARMA = sonido("base.alarma"), OBSERVA = sonido("base.observa"), SALUDO = sonido("base.saludo");
+	/** Lo que tarda en repetirse el aviso a quien intenta construir en una base que no es suya, y lo que dura su exclamación. */
+	private static final int OTRA_VEZ = 30, AVISA = 26;
+	/** En qué tics, desde que sale, late la exclamación: con las notas altas de la alarma. */
+	private static final List<Integer> LATE = List.of(6, 23);
 	private static PiezaBase bloque;
 
 	/** Los nombres están escritos en el mundo: no cambiarlos. */
@@ -143,32 +141,74 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	}
 
 	private static final Map<UUID, Mirando> MIRANDO = new HashMap<>();
-	/** Quien está junto a un Centinela: desde cuándo gira la luz, cuándo sonó por última vez y si ya se ha alejado. */
+	/** Quien está junto a un Centinela: cuándo sonó por última vez y si ya se ha alejado. */
 	private static final class Saludo {
 		final Bases.Base base;
-		int empieza, sono;
-		boolean fuera;
+		int sono;
+		boolean fuera = true;
 
-		Saludo(Bases.Base base, int t) {
+		Saludo(Bases.Base base, int sono) {
 			this.base = base;
-			this.empieza = this.sono = t;
+			this.sono = sono;
 		}
 	}
 
 	private static final Map<UUID, Saludo> SALUDOS = new HashMap<>();
 
-	/** El bloque que alguien ha intentado poner o tocar en una base que no es suya, y cuándo. */
-	private record Observado(BlockPos donde, int desde) {
+	/** Cuándo ha intentado construir cada uno por última vez en una base que no es suya. */
+	private static final Map<UUID, Integer> OBSERVADOS = new HashMap<>();
+
+	/** Una exclamación roja que salta, late con la alarma y se recoge. */
+	private static final class Aviso {
+		final Maqueta figura;
+		final Vec3 donde;
+		final float escala;
+		final int desde;
+		/** El tic en el que se recoge. */
+		int hasta;
+
+		Aviso(ServerLevel nivel, Vec3 donde, float rumbo, float escala, int desde, int hasta) {
+			this.figura = new Maqueta(nivel, "base/atril_aviso", "base/atril_aviso", donde, rumbo, 0, Maqueta.forma(new Quaternionf(), 0.01F), SIGUE).encendida().deFrente();
+			this.donde = donde;
+			this.escala = escala;
+			this.desde = desde;
+			this.hasta = hasta;
+		}
+
+		private void crece(float cuanto, int tics) {
+			this.figura.forma(Maqueta.forma(new Quaternionf(), this.escala * cuanto), tics);
+		}
+
+		/** @return si ha terminado */
+		boolean tick(int t) {
+			int va = t - this.desde;
+			if (t >= this.hasta) {
+				this.crece(0.01F, 3);
+				if (t >= this.hasta + 3) {
+					this.figura.quitar();
+					return true;
+				}
+			} else if (va == 1) {
+				this.crece(1.2F, 3);
+			} else if (va == 4 || LATE.contains(va - 3)) {
+				this.crece(1, 3);
+			} else if (LATE.contains(va)) {
+				this.crece(1.15F, 2);
+			}
+			return this.figura.perdida();
+		}
 	}
 
-	private static final Map<UUID, Observado> OBSERVADOS = new HashMap<>();
+	/** Las de quienes intentan construir donde no pueden. La de cada Centinela la lleva su cabeza. */
+	private static final List<Aviso> AVISOS = new ArrayList<>();
 
 	/** La cabeza de un Centinela y la luz de su foco, en Java y en Bedrock. */
 	private static final class Cabeza {
 		ItemDisplayElement java, haz;
 		FigurasBedrock.Ancla bedrock, hazBedrock;
+		Aviso aviso;
 		float rumbo, puesto, inclinado;
-		int gira, hasta;
+		int gira, hasta, saluda;
 		UUID mira;
 		boolean alerta;
 
@@ -200,9 +240,34 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 				this.bedrock.con("giro", Mth.wrapDegrees(this.rumbo));
 				this.hazBedrock.con("giro", Mth.wrapDegrees(this.rumbo));
 			}
+			if (this.aviso != null) {
+				this.aviso.figura.ir(this.aviso.donde, this.rumbo, 0); // En Bedrock no se vuelve sola hacia quien la mira.
+			}
+		}
+
+		/** Por encima de la cabeza, si no hay techo: a través de él delataría dónde está. */
+		void avisar(ServerLevel nivel, BlockPos p, int t) {
+			if (this.aviso == null && this.alerta && nivel.getBlockState(p.above(2)).isAir()) {
+				this.aviso = new Aviso(nivel, Vec3.atBottomCenterOf(p).add(0, 2.02, 0), this.rumbo, 0.85F, t, Integer.MAX_VALUE);
+			} else if (this.aviso != null) {
+				if (!this.alerta && this.aviso.hasta > t) {
+					this.aviso.hasta = t;
+				}
+				if (this.aviso.tick(t)) {
+					this.aviso = null;
+				}
+			}
 		}
 
 		void quitar() {
+			if (this.aviso != null) {
+				this.aviso.figura.quitar();
+				this.aviso = null;
+			}
+			this.sinBedrock();
+		}
+
+		void sinBedrock() {
 			if (this.bedrock != null) {
 				this.bedrock.discard();
 				this.hazBedrock.discard();
@@ -379,19 +444,20 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 		ServerPlayer j = c.mira != null && t < c.hasta ? nivel.getServer().getPlayerList().getPlayer(c.mira) : null;
 		boolean sigue = j != null && j.level() == nivel && j.isAlive();
-		if (!sigue) {
+		if (!sigue && c.mira != null) {
 			c.mira = null;
-		}
-		if (c.alerta && !sigue) {
-			c.alerta = false;
-			c.vestir(false);
 			c.gira = 0;
+			if (c.alerta) {
+				c.alerta = false;
+				c.vestir(false);
+			}
 		}
 		if (sigue) {
 			if (t % SIGUE == 0) {
 				Vec3 d = j.getEyePosition().subtract(Vec3.atBottomCenterOf(p).add(0, EJE_CABEZA + 5.3 / 16, 0));
 				c.rumbo = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
-				c.girar(Mth.clamp((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), -INCLINA, INCLINA), SIGUE);
+				boolean asiente = !c.alerta && t - c.saluda >= ASIENTE && t - c.saluda < LEVANTA;
+				c.girar(asiente ? INCLINA : Mth.clamp((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), -INCLINA, INCLINA / 2), SIGUE);
 			}
 		} else if (t >= c.gira) {
 			c.gira = t + CUARTO;
@@ -402,13 +468,13 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 	}
 
-	/** El Centinela se vuelve hacia él durante esos tics. Si ya vigila a otro que está más cerca, sigue con aquel. */
-	private static void fijar(ServerPlayer j, Bases.Base b, int t, int tics) {
+	/** El Centinela se vuelve hacia él durante esos tics. Si ya vigila a otro que está más cerca, sigue con aquel. @param alerta si no es de la base */
+	private static void fijar(ServerPlayer j, Bases.Base b, int t, int tics, boolean alerta) {
 		Cabeza c = CABEZAS.get(b.sitio());
-		if (c == null || Pirateo.abierta(b)) {
+		if (c == null || Pirateo.abierta(b) || c.alerta && !alerta) {
 			return;
 		}
-		if (c.mira != null && t < c.hasta && !c.mira.equals(j.getUUID())) {
+		if (c.alerta && c.mira != null && t < c.hasta && !c.mira.equals(j.getUUID())) {
 			ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(c.mira);
 			if (otro != null && otro.level() == j.level() && otro.position().distanceToSqr(escudo(b)) < j.position().distanceToSqr(escudo(b))) {
 				return;
@@ -416,43 +482,29 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 		c.hasta = Math.max(j.getUUID().equals(c.mira) ? c.hasta : 0, t + tics);
 		c.mira = j.getUUID();
-		if (!c.alerta) {
+		c.saluda = t;
+		if (alerta && !c.alerta) {
 			c.alerta = true;
 			c.vestir(false);
 		}
 	}
 
-	/** Ha intentado construir en una base que no es suya: el Centinela se vuelve hacia él, se oye cómo lo enfoca y una luz recorre el bloque. Suena en el bloque, no en el Centinela, para no decirle dónde está. */
+	/** Ha intentado construir en una base que no es suya: el Centinela se vuelve hacia él, se oye cómo lo enfoca y salta una exclamación en el hueco. Suena ahí, no en el Centinela, para no decirle dónde está. */
 	static void observar(ServerPlayer j, Bases.Base b, BlockPos p) {
 		int t = CalvosCraft.servidor().getTickCount();
-		Observado antes = OBSERVADOS.get(j.getUUID());
-		if (Pirateo.abierta(b) || antes != null && t - antes.desde < OTRA_VEZ) {
+		Integer antes = OBSERVADOS.get(j.getUUID());
+		if (Pirateo.abierta(b) || antes != null && t - antes < OTRA_VEZ) {
 			return;
 		}
-		// Le llega el bloque que ha tocado: la luz va en el hueco donde quería poner el suyo.
-		BlockPos hueco = j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult m && m.getType() == HitResult.Type.BLOCK ? sitio(j.level(), m) : p;
-		OBSERVADOS.put(j.getUUID(), new Observado(hueco.immutable(), t));
-		fijar(j, b, t, LO_OBSERVA);
-		Holder<SoundEvent> s = PaqueteRecursos.tiene(j) || Bedrock.es(j) ? Holder.direct(OBSERVA) : BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.SPYGLASS_USE);
-		j.connection.send(new ClientboundSoundPacket(s, SoundSource.BLOCKS, hueco.getX() + 0.5, hueco.getY() + 0.5, hueco.getZ() + 0.5, VOLUMEN_OBSERVA, 1, 0));
+		OBSERVADOS.put(j.getUUID(), t);
+		// Le llega el bloque que ha tocado: la exclamación va en el hueco donde quería poner el suyo.
+		Vec3 hueco = Vec3.atBottomCenterOf(j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult m && m.getType() == HitResult.Type.BLOCK ? sitio(j.level(), m) : p);
+		AVISOS.add(new Aviso(j.level(), hueco.add(0, 0.12, 0), j.getYRot() + 180, 0.7F, t, t + AVISA));
+		fijar(j, b, t, LO_OBSERVA, true);
+		suena(j, OBSERVA, SoundEvents.SPYGLASS_USE, hueco, VOLUMEN_OBSERVA);
 	}
 
-	/** Un marco de luz que sube por el bloque que ha intentado poner. Solo lo ve él. */
-	private static void recorrer(ServerPlayer j, int t) {
-		Observado o = OBSERVADOS.get(j.getUUID());
-		if (o == null || t - o.desde > RECORRE) {
-			return;
-		}
-		double alto = o.donde.getY() + 0.05 + 1.05 * (t - o.desde) / RECORRE, m = 0.56;
-		for (int i = 0; i < 8; i++) {
-			double q = -m + 2 * m * i / 8;
-			for (double[] v : new double[][] {{q, -m}, {m, q}, {-q, m}, {-m, -q}}) {
-				j.level().sendParticles(j, CELESTE, false, false, o.donde.getX() + 0.5 + v[0], alto, o.donde.getZ() + 0.5 + v[1], 1, 0, 0, 0, 0);
-			}
-		}
-	}
-
-	/** Al acercarse a un Centinela activo: a su dueño y a sus amigos los recibe con dos notas y dos hilos de luz; a los demás, con una alarma. Solo lo nota quien lo tiene a la vista: detrás de una pared no lo delata. */
+	/** Al acercarse a un Centinela activo: a su dueño y a sus amigos los mira, asiente y se oye un arpa; a los demás los recibe con la alarma y no les quita ojo. Solo lo nota quien lo tiene a la vista: detrás de una pared no lo delata. */
 	private static void saludar(ServerPlayer j, int t) {
 		Saludo a = SALUDOS.get(j.getUUID());
 		Bases.Base b = j.level().dimension() == Level.OVERWORLD && !j.isSpectator() ? Bases.en(j.level(), j.getBlockX(), j.getBlockZ()) : null;
@@ -470,55 +522,32 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		if (a != null && a.base == b && lejos > LEJOS) {
 			a.fuera = true;
 		}
-		if (lejos > LEJOS || Pirateo.abierta(b)) {
+		if (lejos > LEJOS || t % BORDE_CADA != 0 || Pirateo.abierta(b) || !aLaVista(j, b, v)) {
 			return;
 		}
+		boolean amigo = Bases.visita(b, j);
 		if (a == null || a.base != b || a.fuera) {
-			if (t % BORDE_CADA != 0 || lejos > CERCA || !aLaVista(j, b, v)) {
+			if (lejos > CERCA) {
 				return;
 			}
 			if (a == null || a.base != b) {
-				SALUDOS.put(j.getUUID(), a = new Saludo(b, t));
-				a.sono = t - SILENCIO;
+				SALUDOS.put(j.getUUID(), a = new Saludo(b, t - SILENCIO));
 			}
 			a.fuera = false;
-			a.empieza = t;
+			if (amigo) {
+				fijar(j, b, t, LO_SALUDA, false);
+			}
 			if (t - a.sono >= SILENCIO) {
 				a.sono = t;
-				if (Bases.visita(b, j)) {
-					nota(j, v, 0.8F);
+				if (amigo) {
+					suena(j, SALUDO, SoundEvents.AMETHYST_BLOCK_RESONATE, v, VOLUMEN_SALUDO);
 				} else {
 					alarma(j, b, v);
 				}
 			}
 		}
-		int va = (t - a.empieza) % VUELTA;
-		if (va == 0 && t != a.empieza && !aLaVista(j, b, v)) {
-			a.fuera = true;
-			return;
-		}
-		if (!Bases.visita(b, j)) {
-			if (t % BORDE_CADA == 0 && aLaVista(j, b, v)) {
-				fijar(j, b, t, LO_PIERDE);
-			}
-			if (TOQUES.contains(va)) {
-				onda(j, v);
-			}
-			return;
-		}
-		if (va == SEGUNDA_NOTA && a.sono == a.empieza && t - a.empieza == va) {
-			nota(j, v, 1.2F);
-		}
-		if (va > SALUDO) {
-			return;
-		}
-		double parte = va / (double) SALUDO, giro = parte * Math.PI * 3, radio = 0.78 - 0.1 * parte, alto = v.y - 0.75 + 1.5 * parte;
-		for (int i = 0; i < 2; i++) {
-			double g = giro + i * Math.PI;
-			j.level().sendParticles(j, i == 0 ? ParticleTypes.WAX_ON : ParticleTypes.SCRAPE, false, false, v.x + Math.cos(g) * radio, alto, v.z + Math.sin(g) * radio, 1, 0, 0, 0, 0);
-		}
-		if (va == SALUDO) {
-			j.level().sendParticles(j, ParticleTypes.WAX_OFF, false, false, v.x, v.y + 0.95, v.z, 4, 0.25, 0.1, 0.25, 0);
+		if (!amigo) {
+			fijar(j, b, t, LO_PIERDE, true);
 		}
 	}
 
@@ -526,28 +555,19 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	private static void alarma(ServerPlayer intruso, Bases.Base b, Vec3 v) {
 		for (ServerPlayer j : intruso.level().players()) {
 			if (j == intruso || Bases.visita(b, j) && j.position().distanceTo(v) <= OYEN) {
-				Holder<SoundEvent> s = PaqueteRecursos.tiene(j) || Bedrock.es(j) ? Holder.direct(ALARMA) : BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BELL_BLOCK);
-				j.connection.send(new ClientboundSoundPacket(s, SoundSource.BLOCKS, v.x, v.y, v.z, VOLUMEN_ALARMA, 1, 0));
+				suena(j, ALARMA, SoundEvents.BELL_BLOCK, v, VOLUMEN_ALARMA);
 			}
 		}
 	}
 
-	/** Un aro rojo con llamas que se abren, uno por cada toque de la alarma. */
-	private static void onda(ServerPlayer j, Vec3 v) {
-		int puntos = 36;
-		for (int i = 0; i < puntos; i++) {
-			double g = 2 * Math.PI * i / puntos, x = Math.cos(g), z = Math.sin(g);
-			j.level().sendParticles(j, ROJO, false, false, v.x + x * 0.8, v.y, v.z + z * 0.8, 1, 0, 0, 0, 0);
-			if (i % 2 == 0) {
-				// Con cantidad 0, el desplazamiento es la velocidad.
-				j.level().sendParticles(j, ParticleTypes.SMALL_FLAME, false, false, v.x + x * 0.8, v.y, v.z + z * 0.8, 0, x, 0, z, 0.08);
-			}
-		}
+	private static SoundEvent sonido(String clave) {
+		return SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, clave), OYEN);
 	}
 
-	/** Siempre con la misma semilla: las dos notas salen de la misma grabación. */
-	private static void nota(ServerPlayer j, Vec3 v, float tono) {
-		j.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.AMETHYST_BLOCK_RESONATE), SoundSource.BLOCKS, v.x, v.y, v.z, VOLUMEN, tono, 0));
+	/** Solo lo oye él. @param normal el de Minecraft, para quien juega en Java sin los gráficos */
+	private static void suena(ServerPlayer j, SoundEvent cual, SoundEvent normal, Vec3 v, float volumen) {
+		Holder<SoundEvent> s = PaqueteRecursos.tiene(j) || Bedrock.es(j) ? Holder.direct(cual) : BuiltInRegistries.SOUND_EVENT.wrapAsHolder(normal);
+		j.connection.send(new ClientboundSoundPacket(s, SoundSource.BLOCKS, v.x, v.y, v.z, volumen, 1, 0));
 	}
 
 	private static boolean aLaVista(ServerPlayer j, Bases.Base b, Vec3 v) {
@@ -631,7 +651,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		if (cual == Cual.ATRIL) {
 			Cabeza c = CABEZAS.computeIfAbsent(p.immutable(), k -> new Cabeza());
 			if (c.bedrock == null || c.bedrock.isRemoved() || c.hazBedrock.isRemoved()) {
-				c.quitar();
+				c.sinBedrock();
 				c.bedrock = new FigurasBedrock.Ancla(nivel, "obra").con("giro", mira.toYRot());
 				c.hazBedrock = new FigurasBedrock.Ancla(nivel, "obra").con("giro", mira.toYRot());
 				c.vestir(pirateado(p));
@@ -754,10 +774,6 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		if (t % 20 == 0) {
 			for (Bases.Base b : Bases.todas()) {
 				reponer(nivel, b.sitio(), Cual.ATRIL, b.mira);
-				if (t % 40 == 0 && nivel.isPositionEntityTicking(b.sitio()) && !Pirateo.abierta(b)) {
-					Vec3 v = escudo(b); // Un destello: solo se ve de cerca, para no delatar dónde está.
-					nivel.sendParticles(ParticleTypes.WAX_OFF, v.x, v.y, v.z, 1, 0.3, 0.35, 0.3, 0);
-				}
 				b.torretas.forEach(x -> reponer(nivel, x.sitio(), Cual.TORRETA, x.mira));
 			}
 			EN_BEDROCK.values().removeIf(Entity::isRemoved);
@@ -772,6 +788,12 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 				return false;
 			});
 		}
+		AVISOS.removeIf(a -> a.tick(t));
+		CABEZAS.forEach((p, c) -> {
+			if (nivel.isPositionEntityTicking(p)) {
+				c.avisar(nivel, p, t);
+			}
+		});
 		if (t % CADA != 0) {
 			return;
 		}
@@ -783,7 +805,6 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		ELIGIENDO.keySet().stream().filter(id -> s.getPlayerList().getPlayer(id) == null).toList().forEach(PiezaBase::soltar);
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
 			saludar(j, t);
-			recorrer(j, t);
 			Cual cual = j.level() == nivel && !Plano.enCiudad(j.getBlockX(), j.getBlockZ()) ? ObjetoBase.enMano(j) : null;
 			Eligiendo e = ELIGIENDO.get(j.getUUID());
 			if (e != null && e.cual != cual) {
