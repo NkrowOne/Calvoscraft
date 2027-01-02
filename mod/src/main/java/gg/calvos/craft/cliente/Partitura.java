@@ -5,6 +5,7 @@ import gg.calvos.craft.cliente.Pildoras.Pildora;
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -35,16 +36,27 @@ final class Partitura {
 	private static final long[] CUANDO = new long[PUNTOS];
 	private static final float[] DONDE = new float[PUNTOS], FUERZA = new float[PUNTOS], SACUDE = new float[PUNTOS];
 	private static final int[] CUAL = new int[PUNTOS];
+	/** Por dónde iba la melodía al avanzar tocando, en segundos, o NaN. */
+	private static final float[] POR = new float[PUNTOS];
 	/** Si en ese momento resbalaba de una nota a otra. */
 	private static final boolean[] RESBALA = new boolean[PUNTOS];
 	/** Cada nota de la estela acaba en redondo, y entre ella y la siguiente queda un hueco. La sacudida se ve como una onda: lo que sube y baja, en semitonos, y cuántas veces por segundo. */
 	private static final float[] PUNTA = {0, .05F, .2F, .5F, 1};
 	private static final float HUECO = 1.2F, ONDA = .42F, VECES = 5.2F, CADA = 2.5F;
+	/** Lo que la estela acaba antes que su nota, si va con ella: así no asoma. */
+	private static final float DENTRO = 5.5F;
 	/** Donde se prepara la estela: {@link Pintor} se queda con una copia de lo que dibuja. */
 	private static final int CABEN = 2 * PUNTOS;
 	private static final float[] X = new float[CABEN], Y = new float[CABEN], HALO = new float[CABEN], CUERPO = new float[CABEN], ALMA = new float[CABEN];
 	private static final int[] LUZ = new int[CABEN], COLOR = new int[CABEN], BLANCO = new int[CABEN];
 	private static int ultimo = -1, cuantos;
+	/** Los últimos golpes, al avanzar tocando: cuándo, a qué altura, con cuánta fuerza y por dónde iba la melodía. Lo que tarda en abrirse cada anillo, en milésimas, y hasta dónde; y el latido de la luz, que se va enseguida. */
+	private static final int ANILLOS = 4, SE_ABRE = 260;
+	private static final float ANCHO_ANILLO = 26;
+	private static float latido;
+	private static final long[] DADO = new long[ANILLOS];
+	private static final float[] ALTURA = new float[ANILLOS], BRIO = new float[ANILLOS], IBA = new float[ANILLOS];
+	private static int golpes;
 	/** Lo que lleva tocado desde que abrió el juego, en segundos: las indicaciones se van quitando. Y, de ello, lo acompañado por la mano izquierda. */
 	private static float tocado, acompanado;
 	private static final Rotulo ROTULO = new Rotulo();
@@ -76,9 +88,23 @@ final class Partitura {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "partitura"), Partitura::dibujar);
 	}
 
+	/** Un golpe de los que avanzan la melodía: la luz da un latido y se abre un anillo, como en {@link Vaiven}. Si repite la nota, la estela se parte. */
+	static void golpe(int nota, float fuerza) {
+		if (cuantos > 0 && CUAL[ultimo] == nota) {
+			FUERZA[ultimo] = 0;
+		}
+		golpes++;
+		DADO[golpes % ANILLOS] = Solista.ahora();
+		ALTURA[golpes % ANILLOS] = nota;
+		BRIO[golpes % ANILLOS] = fuerza;
+		IBA[golpes % ANILLOS] = posicion;
+		latido = fuerza;
+	}
+
 	/** Otra escala u otra melodía: lo dibujado ya no vale. */
 	static void cambiar() {
 		cuantos = 0;
+		Arrays.fill(DADO, 0);
 		posicion = 0;
 		terminada = 0;
 		iba = -1;
@@ -87,7 +113,19 @@ final class Partitura {
 
 	/** Lo que suena ahora. @param dobla lo que se aparta de la nota, en semitonos; @param resbala si va de una a otra sin escalones; @param sacude cuánto la sacude la mano, de 0 a 1; @param fuerza 0 si no suena */
 	static void anotar(long ahora, int nota, float dobla, boolean resbala, float sacude, float fuerza) {
+		anotar(ahora, nota, dobla, resbala, sacude, fuerza, Float.NaN);
+	}
+
+	/** @param por al avanzar tocando, a qué altura de la melodía suena, en segundos: la estela va entonces con sus notas, a la velocidad de quien toca */
+	static void anotar(long ahora, int nota, float dobla, boolean resbala, float sacude, float fuerza, float por) {
 		if (cuantos > 0 && ahora - CUANDO[ultimo] < 8) {
+			return;
+		}
+		if (cuantos > 0 && por < POR[ultimo] - .5F) {
+			// Empieza otra vez.
+			cuantos = 0;
+		} else if (cuantos > 0 && CUAL[ultimo] == nota && por - POR[ultimo] < .004F && FUERZA[ultimo] > 0 == fuerza > 0) {
+			// Mientras espera no hay nada nuevo que dibujar.
 			return;
 		}
 		ultimo = (ultimo + 1) % PUNTOS;
@@ -97,6 +135,7 @@ final class Partitura {
 		DONDE[ultimo] = nota + dobla;
 		RESBALA[ultimo] = resbala;
 		SACUDE[ultimo] = sacude;
+		POR[ultimo] = por;
 		FUERZA[ultimo] = fuerza;
 	}
 
@@ -116,6 +155,10 @@ final class Partitura {
 		if (v.completa()) {
 			return callado ? "Haz clic derecho para repetirla." : "";
 		}
+		if (Solista.avanzando()) {
+			// Mientras suena, solo la música.
+			return callado && !v.empezada() && !Solista.dejado() ? "Mantén el clic derecho y mueve el ratón arriba y abajo: cada golpe es la nota siguiente." : "";
+		}
 		if (tocado < 4 || Solista.dejado()) {
 			return "";
 		}
@@ -128,9 +171,6 @@ final class Partitura {
 		boolean vara = v.timbre().vara();
 		if (tocado < 20 && v.melodia() == null && v.timbre().desliza()) {
 			return vara ? "Mantén el clic para deslizarte entre las notas o vuelve a pulsarlo para separarlas." : "Mantén también el clic izquierdo para deslizar la nota con el ratón.";
-		}
-		if (v.melodia() != null && Solista.avanzando()) {
-			return callado && !v.empezada() ? "Mantén el clic derecho y mueve el ratón arriba y abajo: cada golpe es la nota siguiente." : "";
 		}
 		if (v.melodia() != null && tocado < 40) {
 			return vara ? "Toca a tu ritmo. Mantén el clic para unir las notas o vuelve a pulsarlo para separarlas." : "Sigue las notas a tu ritmo: te esperan.";
@@ -171,6 +211,7 @@ final class Partitura {
 		float donde = izq + w * (llegan ? .3F : .62F);
 		linea = linea < 0 || alfa < .1F ? donde : acerca(linea, donde, dt, 6);
 		brilla = acerca(brilla, v.suena() ? .55F + .45F * v.fuerza() : 0, dt, v.suena() ? 22 : 9);
+		latido = acerca(latido, 0, dt, 9);
 		float cy = alto(v.altura(), cima);
 		int suyo = color(v.altura());
 		lineas(p, v, izq, der, cima);
@@ -181,13 +222,14 @@ final class Partitura {
 			tema(p, v, cima, izq, der, cy, ahora);
 		}
 		estela(p, ahora, cima, izq, cancion ? Puntuacion.llama() : 0);
+		anillos(p, ahora, cima);
 		chispas(p, v, cy, suyo, dt);
 
 		Luces.aliento(p, linea, cy, Solista.ALIENTO, suyo, ahora);
 
 		// La voz: una luz, no un botón.
-		float r = 4.2F + 2.6F * brilla, late = 1 + .06F * (float) Math.sin(ahora / 90.0) * brilla;
-		int halo = Math.round((26 + 62 * brilla) * late), cerca = Math.round((15 + 19 * brilla) * late);
+		float r = 4.2F + 2.6F * brilla + 2 * latido, late = 1 + .06F * (float) Math.sin(ahora / 90.0) * brilla;
+		int halo = Math.round((26 + 62 * brilla + 34 * latido) * late), cerca = Math.round((15 + 19 * brilla + 12 * latido) * late);
 		p.imagenDe("escena/brillo", linea - halo / 2F, cy - halo / 2F, halo, Luces.opaco(suyo, .3F + .5F * brilla));
 		p.imagenDe("escena/brillo", linea - cerca / 2F, cy - cerca / 2F, cerca, Luces.opaco(Luces.claro(suyo, .5F), .5F + .5F * brilla));
 		p.caja(linea - r, cy - r, 2 * r, 2 * r, r, Luces.opaco(Luces.claro(suyo, .35F + .6F * brilla), .85F + .15F * brilla));
@@ -324,13 +366,17 @@ final class Partitura {
 
 	/** Por dónde va ya lo que se apuntó hace k veces. */
 	private static float donde(int k, long ahora) {
-		long hace = ahora - CUANDO[Math.floorMod(ultimo - k, PUNTOS)];
+		int i = Math.floorMod(ultimo - k, PUNTOS);
+		if (!Float.isNaN(POR[i])) {
+			return Math.min(linea, linea + (POR[i] - posicion) * corre);
+		}
+		long hace = ahora - CUANDO[i];
 		return hace > RECUERDA ? -Float.MAX_VALUE : linea - hace / 1000F * corre;
 	}
 
 	/** Una nota de la estela, de lo más nuevo a lo más viejo: como ha sonado, y con las puntas redondas. La que suena ahora llega hasta la luz. */
 	private static void trozo(Pintor p, int nuevo, int viejo, long ahora, float arriba, float izq, float llama) {
-		float fin = nuevo == 0 ? linea : donde(nuevo, ahora) - HUECO, empieza = Math.min(fin - 2, donde(viejo, ahora) + HUECO), r = Math.min(4, (fin - empieza) / 2);
+		float fin = nuevo == 0 ? linea : donde(nuevo, ahora) - (Float.isNaN(POR[Math.floorMod(ultimo - nuevo, PUNTOS)]) ? HUECO : DENTRO), empieza = Math.min(fin - 2, donde(viejo, ahora) + HUECO), r = Math.min(4, (fin - empieza) / 2);
 		int van = 0, i = Math.floorMod(ultimo - nuevo, PUNTOS), j = Math.floorMod(ultimo - viejo, PUNTOS);
 		for (int c = 0; nuevo > 0 && c < PUNTA.length; c++) {
 			van = punto(van, fin - PUNTA[c] * r, alto(DONDE[i], arriba), FUERZA[i], PUNTA[c], izq, tinte(DONDE[i], llama));
@@ -371,6 +417,16 @@ final class Partitura {
 		return van + 1;
 	}
 
+	private static void anillos(Pintor p, long ahora, float arriba) {
+		for (int i = 0; i < ANILLOS; i++) {
+			float hace = ahora - DADO[i], abre = hace / SE_ABRE;
+			if (abre < 1) {
+				float r = 2.4F + 4.8F * BRIO[i] + ANCHO_ANILLO * BRIO[i] * Luces.suave(abre), x = linea + Math.min(0, IBA[i] - posicion) * corre, y = alto(ALTURA[i], arriba);
+				p.borde(x - r, y - r, 2 * r, 2 * r, r, 1.6F, Luces.opaco(Luces.claro(color(ALTURA[i]), .4F), (1 - abre) * .8F));
+			}
+		}
+	}
+
 	/** Las notas de la melodía, que llegan por la derecha y esperan junto a la luz. */
 	private static void melodia(Pintor p, Solista.Vista v, float arriba, float izq, float der, float cy, float dt, long ahora) {
 		int[] pasos = v.melodia().pasos();
@@ -379,9 +435,10 @@ final class Partitura {
 			inicio += pasos[2 * i + 1] * .05F;
 		}
 		float esta = pasos[2 * v.van() + 1] * .05F, meta = inicio + (v.completa() ? esta : v.empezada() ? Math.min(v.lleva(), esta) : 0);
-		posicion = Math.abs(meta - posicion) > 6 ? meta : posicion + (meta - posicion) * Math.min(1, dt * 16);
+		boolean avanza = Solista.avanzando();
+		posicion = avanza ? Solista.marcha() : Math.abs(meta - posicion) > 6 ? meta : posicion + (meta - posicion) * Math.min(1, dt * 16);
 		float t = 0;
-		int sigue = v.empezada() ? v.van() + 1 : v.van(), toca = -1;
+		int sigue = avanza ? Solista.espera() : v.empezada() ? v.van() + 1 : v.van(), toca = -1;
 		while (2 * sigue < pasos.length && pasos[2 * sigue] == Timbre.SILENCIO) {
 			sigue++;
 		}
@@ -401,7 +458,8 @@ final class Partitura {
 		}
 		notas(p, l, toca, 60, izq, der, cy, ahora);
 		if (v.empezada() || v.completa()) {
-			tocado(p, l, izq - 20, linea, izq, der);
+			// La que espera aún no se llena, aunque asome por detrás de la luz.
+			tocado(p, l, izq - 20, avanza && toca >= 0 ? Math.min(linea, l.get(toca).x()) : linea, izq, der);
 		}
 	}
 

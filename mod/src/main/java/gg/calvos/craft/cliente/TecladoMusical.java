@@ -166,6 +166,8 @@ final class TecladoMusical extends Screen {
 	private int suTic;
 	private long suHora;
 	private float ritmo = TIC, porTic = 1;
+	/** Por dónde va lo que se dibuja de la pieza. */
+	private Marcha marcha = new Marcha();
 	/** Lo que ya ha tocado la otra mano. */
 	private int otra;
 	/** La canción que se toca con su base, o null. */
@@ -486,6 +488,7 @@ final class TecladoMusical extends Screen {
 			t += p[2 * i + 1];
 		}
 		this.total = t;
+		this.marcha = new Marcha();
 		int[] duran = IntStream.range(0, this.inicio.length).filter(i -> p[2 * i] != Timbre.SILENCIO).map(i -> p[2 * i + 1]).sorted().toArray();
 		this.porTic = NOTA / duran[duran.length / 2];
 		this.ritmo = TIC;
@@ -537,7 +540,7 @@ final class TecladoMusical extends Screen {
 		}
 	}
 
-	/** Por qué tic va, para dibujarlo: corre con el ritmo del jugador y espera en cada nota. */
+	/** Por qué tic va: corre con el ritmo del jugador y espera en cada nota. */
 	private float tic() {
 		float t = this.suTic + Math.max(0, ahora() - this.suHora) / this.ritmo;
 		return Math.min(t, this.van < 0 ? this.total + 40 : this.inicio[this.van]);
@@ -990,7 +993,8 @@ final class TecladoMusical extends Screen {
 
 	/** En una pieza, las notas caen hasta su tecla y ahí esperan. */
 	private void caen(Pintor p, float campo) {
-		float techo = this.suelo - campo, tic = this.tic();
+		float hace = Math.max(0, ahora() - this.suHora), techo = this.suelo - campo;
+		float tic = this.marcha.sigue(this.suTic + hace / this.ritmo, this.van < 0 ? this.total + 40 : this.inicio[this.van], 1000 / this.ritmo, hace > 0, this.paso);
 		int[] o = this.pieza.otra(), s = this.pieza.pasos();
 		for (int i = 0; i < o.length; i += 3) {
 			if (o[i + 1] == Melodia.PEDAL || o[i + 1] == Melodia.SIN_PEDAL) {

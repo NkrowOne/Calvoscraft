@@ -123,6 +123,8 @@ public final class Solista {
 	static final Aliento ALIENTO = new Aliento();
 	private static float soplo;
 	private static boolean pulsaba, sopla, suena, cede, nada;
+	/** Avanzando, los clics que empezaron y acabaron entre dos imágenes y aún no han sonado, y los que se han visto y el juego aún no ha contado. */
+	private static int rapidos, vistos;
 	/** Si alguien espera oírla: entonces, el clic no abre su tienda. */
 	private static boolean encargo;
 	private static boolean dejado, agachado;
@@ -171,7 +173,10 @@ public final class Solista {
 	private static Avance avance;
 	private static int[] pasos;
 	private static Muneca muneca;
-	private static float brio;
+	private static float brio, golpe;
+	/** Avanzando, lo que la luz bota hacia donde ha dado la mano, en semitonos; cuánto de eso al dar, y lo deprisa que vuelve, por segundo. */
+	private static final float BOTA = 2.4F, VUELVE = 11;
+	private static float bote;
 	private static int indice;
 
 	private Solista() {
@@ -305,6 +310,10 @@ public final class Solista {
 			VISTO[6] = ahora();
 			Riff.clicRapido();
 		}
+		if (!pulsaba && !cede && avance != null && avanzando() && ahora() - VISTO[6] > OTRO) {
+			VISTO[6] = ahora();
+			rapidos = 1;
+		}
 		return timbre != null && !cede;
 	}
 
@@ -387,6 +396,15 @@ public final class Solista {
 	/** Lo que se pulsa mientras se toca es del instrumento. Lo que se haya pulsado para elegir acorde no cambia el objeto que se lleva; en una canción, tampoco se suelta ni se guarda por darle a una tecla de al lado. */
 	public static void gastaTeclas() {
 		Options o = Minecraft.getInstance().options;
+		if (avance != null && avanzando() && ahora() - ultima < SIGUE && !o.keyShift.isDown()) {
+			// Ningún clic se pierde, por corto que sea: los que no se han visto pulsados también son una nota.
+			int clics = o.keyUse.isDown() && !pulsaba ? -1 : 0;
+			while (o.keyUse.consumeClick()) {
+				clics++;
+			}
+			rapidos += Math.max(0, clics - vistos);
+			vistos = 0;
+		}
 		if (ocupado()) {
 			gasta(o.keyAttack, o.keyPickItem);
 		}
@@ -585,6 +603,7 @@ public final class Solista {
 		empezada = completa = false;
 		avance = m.melodia != null && avanzando() ? seguida(m.melodia) : null;
 		muneca = new Muneca();
+		rapidos = vistos = 0;
 		van = avance == null ? 0 : pasos[0];
 		Partitura.cambiar();
 	}
@@ -1006,46 +1025,62 @@ public final class Solista {
 	private static void sigueMelodia(float gira, float dt, long ahora) {
 		float da = muneca.mueve(gira, dt);
 		boolean clic = sopla && toques != alEmpezar;
+		vistos += clic ? 1 : 0;
 		alEmpezar = toques;
+		if (!clic && rapidos > 0) {
+			rapidos--;
+			clic = true;
+		}
+		VISTO[6] = pulsaba ? ahora : VISTO[6];
 		if (clic || da > 0 && sopla) {
+			golpe = Math.clamp(fuerza * (clic ? 1 : .6F + .6F * da), .12F, 1);
 			int i = avance.golpe(!clic);
 			if (i >= 0) {
-				toca(i, Math.clamp(fuerza * (clic ? 1 : .6F + .6F * da), .12F, 1));
+				toca(i, golpe, clic);
+				Partitura.golpe(nota(van), golpe);
+				bote = clic ? 0 : -BOTA * golpe * Math.signum(muneca.donde());
 			}
+		}
+		int espera = avance.pendiente();
+		if (espera >= 0) {
+			toca(espera, golpe, false);
+			Partitura.golpe(nota(van), golpe);
 		}
 		avance.avanza(dt);
 		for (int i = avance.suena(); i >= 0; i = avance.suena()) {
-			toca(i, brio);
+			toca(i, brio, false);
 		}
 		completa = avance.acabada();
 		empezada = !avance.virgen() && !completa;
-		if (suena && (!avance.anda() || avance.acaba(indice))) {
+		if (suena && (!avance.anda() || avance.acaba(indice, sopla))) {
 			calla(musico);
 			suena = false;
 		}
 		int[] p = melodia().pasos();
-		if (empezada) {
-			int desde = 0;
-			for (int i = 0; i < van; i++) {
-				desde += p[2 * i + 1] * TIC;
-			}
-			lleva = Math.max(0, avance.pos() - desde) / 1000;
+		int desde = 0;
+		for (int i = 0; i < van; i++) {
+			desde += p[2 * i + 1] * TIC;
 		}
+		lleva = empezada ? Math.max(0, avance.pos() - desde) / 1000 : lleva;
 		if (suena) {
-			suene(musico, nota(van), 0, brio);
+			suene(musico, nota(van), 0, brio * avance.queda());
 		}
 		ultima = sopla || suena ? ahora : ultima;
-		soplo = brio;
-		dedo.pon(nota(suena || avance.van() >= pasos.length ? van : pasos[avance.van()]), nota(van), dt);
+		soplo = brio * avance.queda();
+		int luz = nota(suena || avance.van() >= pasos.length ? van : pasos[avance.van()]);
+		bote *= (float) Math.exp(-VUELVE * dt);
+		dedo.pon(luz, luz + bote, dt);
 		if (musico != null) {
 			acompana(dt);
 		}
-		Partitura.anotar(ahora, dedo.nota(), 0, false, 0, suena ? brio : 0);
+		// La estela no se sale de su nota, aunque el golpe llegue antes o la nota se mantenga.
+		Partitura.anotar(ahora, dedo.nota(), 0, false, 0, suena ? soplo : 0, Math.clamp(avance.seVe(), desde, desde + p[2 * van + 1] * TIC) / 1000);
 	}
 
-	private static void toca(int i, float f) {
+	/** Una nota de la melodía. De una a otra se pasa como siempre, sin cortar el sonido; solo se separa si es la misma o si es un clic nuevo. */
+	private static void toca(int i, float f, boolean clic) {
 		musico = Orquesta.yo(timbre);
-		if (suena) {
+		if (suena && (clic || nota(pasos[i]) == nota(van))) {
 			calla(musico);
 		}
 		indice = i;
@@ -1100,6 +1135,20 @@ public final class Solista {
 
 	/** Lo que hay que enseñar ahora. @param tema la canción que se toca, o null: lo demás de ella, en {@link Actuacion}; @param altura la de la mano, y nota, la que tiene más cerca; @param melodia la que se sigue, o null; @param van por qué nota, y lleva, cuántos segundos de ella */
 	record Vista(Timbre timbre, int[] escala, float altura, int nota, boolean suena, float fuerza, Melodia melodia, int van, float lleva, boolean empezada, boolean completa, long quieta, Tema tema) {
+	}
+
+	/** Avanzando, por dónde va lo que se dibuja de la melodía, en segundos ({@link Marcha}), y qué paso de ella espera al golpe. */
+	static float marcha() {
+		return avance.seVe() / 1000;
+	}
+
+	static int espera() {
+		return avance.van() < pasos.length ? pasos[avance.van()] : melodia().pasos().length;
+	}
+
+	/** Si ya ha sonado desde que lo ha cogido. */
+	static boolean haTocado() {
+		return ultima > cogido;
 	}
 
 	/** Cuánto hace que no toca, en milésimas. */

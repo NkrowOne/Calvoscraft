@@ -25,6 +25,9 @@ final class Mastil {
 	private static final float CENTRO = .45F;
 	/** Lo que ocupan por debajo los objetos y la vida, en puntos de la interfaz, y a qué altura queda la línea mientras suena la canción. */
 	private static final int SUELO = 78, CERCA = 88;
+	/** Dónde está el contorno de la púa de un número, por encima y, en cada cuerda, por debajo de donde se toca: la cuerda llega hasta él y no atraviesa el número. Y en cuánto se cierra al vibrar, para llegar entera. */
+	private static final float ENCIMA = 17, CIERRA = 46;
+	private static final float[] DEBAJO = {17.5F, 19.8F, 19.8F, 17.5F};
 	private static final int TROZOS = 30, SE_VE = 5000, SE_VA = 700;
 	/** Lo que dura el destello de un acierto y lo que se ve el título al empezar, en milésimas. */
 	private static final int ONDA = 380;
@@ -115,6 +118,11 @@ final class Mastil {
 
 	private static float y(float lado, float s) {
 		return fondo + (linea - fondo) * s + ABOMBA * s * lado * lado / 2.25F;
+	}
+
+	/** A qué escala está lo que queda a esa altura de la línea. */
+	private static float desde(float alto) {
+		return 1 + alto / (linea - fondo);
 	}
 
 	private static float lado(int cuerda) {
@@ -237,12 +245,19 @@ final class Mastil {
 			sujeta |= v.sujeta && v.nota.lleva(c);
 		}
 		VIBRA[c] = sujeta ? acerca(VIBRA[c], .55F + .45F * Riff.vibra(), dt, 9) : VIBRA[c] * (float) Math.exp(-dt * 4.2);
+		tramo(p, c, .22F, desde(-ENCIMA * hunde(c)), abajo);
+		tramo(p, c, 1.57F, desde(DEBAJO[c] * hunde(c)), abajo);
+	}
+
+	/** Un trozo de cuerda, desde lejos hasta la púa de su número: uno le llega por encima y otro por debajo. */
+	private static void tramo(Pintor p, int c, float lejos, float cerca, float abajo) {
 		float e = VIBRA[c], lado = lado(c), late = (float) Math.sin(reloj * (62 + 9 * c));
 		float[] x = new float[TROZOS], y = new float[TROZOS], fina = new float[TROZOS], lente = new float[TROZOS], unLado = new float[TROZOS], otroLado = new float[TROZOS];
 		int[] color = new int[TROZOS], luz = new int[TROZOS], borde = new int[TROZOS];
 		int suyo = ARGB.srgbLerp(Puntuacion.llama() * .7F, COLORES[c], Luces.ORO);
 		for (int i = 0; i < TROZOS; i++) {
-			float s = .22F + 1.35F * i / (TROZOS - 1), ms = momento(s), forma = (float) Math.sin(Math.PI * Math.clamp((s - .3F) / 1.2F, 0, 1)), abre = forma * e * 7 * s;
+			float s = lejos + (cerca - lejos) * i / (TROZOS - 1), ms = momento(s), forma = (float) Math.sin(Math.PI * Math.clamp((s - .3F) / 1.2F, 0, 1));
+			float cierra = Luces.suave(Math.abs(s - cerca) * (linea - fondo) / CIERRA), abre = forma * e * 7 * s * cierra;
 			x[i] = x(lado, s);
 			y[i] = y(lado, s);
 			float ve = seVe(ms, y[i], abajo);
@@ -252,7 +267,7 @@ final class Mastil {
 			otroLado[i] = x[i] + abre * (.82F - .18F * late);
 			float abierta = Math.min(1, abre / 2);
 			color[i] = Luces.opaco(ARGB.srgbLerp(.35F + .5F * e, Luces.CLARO, suyo), ve * (.62F + .3F * e) * (1 - .75F * abierta));
-			luz[i] = Luces.opaco(suyo, ve * Math.min(.8F, .16F + .2F * Puntuacion.llama() + .6F * e));
+			luz[i] = Luces.opaco(suyo, ve * cierra * Math.min(.8F, .16F + .2F * Puntuacion.llama() + .6F * e));
 			borde[i] = Luces.opaco(Luces.claro(suyo, .4F), ve * abierta * (.5F + .4F * e));
 		}
 		p.luz(x, y, lente, luz, TROZOS);
@@ -270,11 +285,16 @@ final class Mastil {
 		p.soltar();
 	}
 
+	/** Lo que mide la púa de un número, que al pisarlo se hunde. */
+	private static float hunde(int c) {
+		return 1 - .07F * PISA[c];
+	}
+
 	/** Por dónde se toca: el hueco de una púa. Al pisar su número se llena y se hunde. */
 	private static void hueco(Pintor p, int c, float dt, long ahora) {
 		boolean pisa = (Riff.pisa() & 1 << c) != 0;
 		PISA[c] = acerca(PISA[c], pisa ? 1 : 0, dt, pisa ? 40 : 14);
-		float x = x(lado(c), 1), y = y(lado(c), 1), s = 1 - .07F * PISA[c], falla = Math.max(0, 1 - (ahora - erro) / 220F) * (pisa ? 1 : 0);
+		float x = x(lado(c), 1), y = y(lado(c), 1), s = hunde(c), falla = Math.max(0, 1 - (ahora - erro) / 220F) * (pisa ? 1 : 0);
 		int color = ARGB.srgbLerp(falla, COLORES[c], 0xFFFF5A5A);
 		pinta(p, "pua_lleno", x, y, s, Luces.opaco(color, .12F + .6F * PISA[c]));
 		pinta(p, "pua_hueco", x, y, s, Luces.opaco(Luces.claro(color, .25F + .4F * PISA[c]), .8F + .2F * PISA[c]));
@@ -293,7 +313,10 @@ final class Mastil {
 			return;
 		}
 		int n = 26;
-		float s0 = escala(desde), s1 = escala(hasta);
+		float s0 = Math.min(escala(desde), desde(-ENCIMA)), s1 = escala(hasta);
+		if (s1 >= s0) {
+			return;
+		}
 		for (int c = 0; c < Pista.CUERDAS; c++) {
 			if (!v.nota.lleva(c)) {
 				continue;
