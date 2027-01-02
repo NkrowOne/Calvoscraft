@@ -2,7 +2,7 @@ package gg.calvos.craft.juego;
 
 import eu.pb4.graves.grave.Grave;
 import gg.calvos.craft.CalvosCraft;
-import gg.calvos.craft.ciudad.AroViaje;
+import gg.calvos.craft.ciudad.EnCubos;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -96,7 +96,7 @@ final class ViajeTumba {
 		float giro = (float) (Math.toDegrees(Math.atan2(hacia.z, hacia.x)) - 90), caida = (float) -Math.toDegrees(Math.atan2(hacia.y, hacia.horizontalDistance()));
 		j.teleportTo(nivel, pies.getX() + 0.5, pies.getY(), pies.getZ() + 0.5, Set.of(), giro, caida, true);
 		j.resetFallDistance();
-		AroViaje.viaja(j, antes, desde);
+		EnCubos.viaja(j, antes, desde);
 		j.sendSystemMessage(Texto.aviso("&fHas viajado hasta tu tumba por &e¤" + PRECIO + "&f. Te quedan &e¤" + Parcelas.cuenta(j.getUUID()).monedas + "&f."));
 	}
 

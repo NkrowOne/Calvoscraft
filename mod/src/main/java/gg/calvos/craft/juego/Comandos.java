@@ -13,7 +13,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
-import gg.calvos.craft.ciudad.AroViaje;
+import gg.calvos.craft.ciudad.EnCubos;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Noria;
@@ -501,7 +501,7 @@ public final class Comandos {
 		ServerLevel antes = (ServerLevel) j.level();
 		Vec3 desde = j.position();
 		j.teleportTo(ciudad(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, Set.of(), 180, 0, true);
-		AroViaje.viaja(j, antes, desde);
+		EnCubos.viaja(j, antes, desde);
 		Paseo.llega(j, p);
 	}
 
