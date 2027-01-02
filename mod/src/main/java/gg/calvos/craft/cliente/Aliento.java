@@ -22,9 +22,14 @@ final class Aliento {
 	private static final float CANCION = .68F, SIN_PARAR = .3F;
 	/** En milésimas: lo que dura al menos un descanso, lo que se pierde de él en soltar y volver a pulsar, y lo que se puede tocar entre dos antes de que una canción sea de las que no paran. */
 	private static final int DESCANSO = 150, MANO = 70, SEGUIDO = 20_000;
+	/** Qué parte del aire queda cuando conviene avisar a quien deja pasar los descansos sin soltar. */
+	private static final float AVISA = .55F;
 
 	/** Lo que queda, de 0 a 1, lo que dura lleno, en segundos, o 0 si no se acaba, lo que dura tocando las notas de la canción elegida, y cuánto hace que no suena. */
 	private float queda = 1, dura, cancion, callado = 1;
+	/** Cuánto lleva callado con el clic apretado, en segundos, y si ya ha dejado pasar así un descanso. */
+	private float aprieta;
+	private boolean pasado;
 	/** Si se ha quedado sin nada y aún no ha soltado, si todavía no ha tomado bastante, y si la canción no para nunca: en esas se respira entre nota y nota, también sin soltar. */
 	private boolean cortado, toma, seguida;
 
@@ -36,7 +41,7 @@ final class Aliento {
 			this.cancion *= 1.04F;
 		}
 		this.queda = this.callado = 1;
-		this.cortado = this.toma = false;
+		this.cortado = this.toma = this.pasado = false;
 	}
 
 	/** Lo que se gasta en un segundo con esa fuerza, respecto a la de serie. */
@@ -93,7 +98,7 @@ final class Aliento {
 			return 0;
 		}
 		this.toma = false;
-		this.callado = 0;
+		this.callado = this.aprieta = 0;
 		this.queda -= dt * cuanto;
 		if (this.queda <= 0) {
 			this.queda = 0;
@@ -112,7 +117,8 @@ final class Aliento {
 
 	/** Un instante sin soplar. */
 	void suelta(float dt) {
-		this.cortado = false;
+		this.cortado = this.pasado = false;
+		this.aprieta = 0;
 		this.respira(dt);
 	}
 
@@ -120,7 +126,15 @@ final class Aliento {
 	void espera(float dt) {
 		if (this.seguida) {
 			this.respira(dt);
+		} else {
+			this.aprieta += dt;
+			this.pasado |= this.aprieta * 1000 > DESCANSO;
 		}
+	}
+
+	/** Si ha dejado pasar un descanso sin soltar y ya no le queda mucho. */
+	boolean aguanta() {
+		return this.pasado && !this.cortado && this.dura > 0 && this.queda < AVISA;
 	}
 
 	/** Un instante tomando aire. Con la boca del instrumento entre los labios después de quedarse sin nada, no entra. */

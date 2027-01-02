@@ -465,6 +465,7 @@ final class Actuacion {
 	static String indicacion() {
 		return acabada ? "Haz clic derecho para repetirla."
 			: !anda ? "Haz clic derecho para empezar la canción." + (timbre.vara() ? " Mantén el clic para unir las notas." : "")
+			: Solista.ALIENTO.aguanta() ? "Suelta el clic en los descansos para respirar."
 			: Puntuacion.tocadas() < 2 ? "Mantén el clic derecho cuando la nota llegue a la luz, y mueve el ratón hasta su altura."
 			: viene() ? "Sigue la cinta con el ratón, sin soltar el clic." : "";
 	}
