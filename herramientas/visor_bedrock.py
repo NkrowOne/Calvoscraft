@@ -880,21 +880,27 @@ class Visor:
 
     def enlaza(self, raiz):
         """Los enlaces de vista, que leen de otro control, hasta que nada cambie."""
-        vistas = []
-        for c in raiz.todos():
+        vistas, todos = [], list(raiz.todos())
+        self.llamados = {}
+        for c in todos:
+            self.llamados.setdefault(c.nombre, []).append(c)
+        for c in todos:
             for b in c.enlaces:
                 if self.campo(c, b, "binding_type", "global") == "view" and not verdad(self.campo(c, b, "ignored", False)):
                     de = self.campo(c, b, "source_control_name")
                     fuente = self.fuente(c, de, verdad(self.campo(c, b, "resolve_sibling_scope", False))) if de else c
                     if fuente is None:
                         if c.propio:
-                            lejos = any(n.nombre == de for n in raiz.todos())
+                            lejos = de in self.llamados
                             self.avisos(c.propio, f"«{de}» no está entre sus hermanos ni dentro de él, y con resolve_sibling_scope no se busca más allá" if lejos else f"lee de un control que no existe: «{de}»")
                         continue
                     n = fuente
                     while n is not None and not n.generado:
                         n = n.padre
-                    if n is not None and c.propio and c not in n.todos():
+                    dentro = c
+                    while dentro is not None and dentro is not n:
+                        dentro = dentro.padre
+                    if n is not None and c.propio and dentro is None:
                         self.avisos(c.propio, f"lee de «{de}», que lo crea una lista o una rejilla: desde fuera no se puede")
                     vistas.append((c, b, fuente))
         for vuelta in range(12):
@@ -933,7 +939,7 @@ class Visor:
                     if n.nombre == nombre and n is not c:
                         return n
             return None
-        hallados = [n for n in self.raiz.todos() if n.nombre == nombre]
+        hallados = self.llamados.get(nombre, [])
         if len(hallados) > 1 and c.propio and any(n.padre is c.padre or n.padre is c for n in hallados[1:]):
             self.avisos(c.propio, f"hay {len(hallados)} controles «{nombre}» y sin resolve_sibling_scope se lee siempre el primero")
         return hallados[0] if hallados else None

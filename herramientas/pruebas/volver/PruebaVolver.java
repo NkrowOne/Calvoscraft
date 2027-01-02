@@ -93,7 +93,8 @@ import net.minecraft.world.level.GameType;
  * Recorre los menús como lo haría un jugador y comprueba que «Volver» regresa a la pantalla de la que se viene.
  * Un jugador fingido abre cada ventana, pulsa cada botón y, si se abre otra, pulsa «Volver»: tiene que acabar en la de antes, en la misma pestaña y en la misma página.
  * Lo hace tres veces: en Java sin nada, en Java con el modpack y en Bedrock. Con el modpack, además, desde las pantallas de su propio juego (el inventario, Escape, el mapa).
- * Se usa con volver.sh; el resultado queda en volver.tsv. Con «dibuja», en cambio, sigue un camino en Bedrock y guarda en formulario.json lo que se ve, para visor_bedrock.py.
+ * Se usa con volver.sh; el resultado queda en volver.tsv. En Bedrock guarda además en la carpeta «formularios» cada uno distinto que ve, con cómo se llega a él, para mirarlos todos con visor_bedrock.py.
+ * Con «dibuja», en cambio, sigue un camino en Bedrock y guarda en formulario.json lo que se ve.
  */
 public final class PruebaVolver implements ModInitializer {
 	/** Hasta cuántas ventanas seguidas, y cuántas distintas de un mismo sitio (sus pestañas, sus páginas, sus fichas). */
@@ -101,6 +102,8 @@ public final class PruebaVolver implements ModInitializer {
 	/** De botones iguales (los de una lista), con probar los primeros basta. */
 	private static final int IGUALES = 2;
 	/** No abren nada que interese, o dejarían al jugador fuera de la prueba. */
+	/** Cuántas ventanas de recetas se exploran en Bedrock. */
+	private static final int RECETAS = 30;
 	private static final Set<String> FUERA = Set.of("salir", "logout", "probarvolver");
 
 	private enum Modo {
@@ -123,7 +126,7 @@ public final class PruebaVolver implements ModInitializer {
 		));
 	}
 
-	/** @param que «sin», «con» o «tactil» para una sola forma de jugar, y detrás, si se quiere, cómo empieza la raíz */
+	/** @param que «sin», «con» o «tactil» para una sola forma de jugar, y detrás, si se quiere, cómo empieza la raíz o, para repartirlas entre varios servidores, qué parte: «2/3» */
 	private static int empezar(CommandSourceStack fuente, String que) {
 		if (trabajando) {
 			return 0;
@@ -165,6 +168,8 @@ public final class PruebaVolver implements ModInitializer {
 	private Pantalla delante;
 	/** El último formulario de Bedrock, tal como sale. */
 	private Map<String, Object> formulario;
+	/** Los que ya están en la carpeta. */
+	private final Set<String> guardados = new HashSet<>();
 	/** Lo último que le ha dicho el servidor en el chat. */
 	private String dicho = "";
 	private String cuenta, titulos;
@@ -572,6 +577,11 @@ public final class PruebaVolver implements ModInitializer {
 			if (!quien.equals(this.yo)) {
 				return this.antes != null && this.antes.casillas(quien, titulo, texto, nombres, escritos, alContestar);
 			}
+			List<Map<String, String>> campos = new ArrayList<>(List.of(Map.of("tipo", "label", "texto", texto)));
+			for (int n = 0; n < nombres.size(); n++) {
+				campos.add(Map.of("tipo", "input", "texto", nombres.get(n), "valor", escritos.size() > n && escritos.get(n) != null ? escritos.get(n) : ""));
+			}
+			PruebaVolver.this.formulario = Map.of("titulo", titulo, "casillas", campos);
 			PruebaVolver.this.delante = new Pantalla("casillas: " + limpio(titulo), limpio(titulo), List.of(new Boton("Enviar", "Enviar", () -> {
 				PruebaVolver.this.delante = null;
 				alContestar.accept(nombres.stream().map(n -> "a").toList());
@@ -775,15 +785,23 @@ public final class PruebaVolver implements ModInitializer {
 		}
 	}
 
+	/** @param n cuál es de todas, para repartirlas entre varios servidores */
+	private boolean entra(String raiz, int n) {
+		if (this.solo.matches("\\d/\\d")) {
+			return !raiz.startsWith("/recetas") && n % (this.solo.charAt(2) - '0') == this.solo.charAt(0) - '1';
+		}
+		return this.solo.startsWith("-") ? !raiz.startsWith(this.solo.substring(1)) : raiz.startsWith(this.solo);
+	}
+
 	private void recorrer() throws ReflectiveOperationException {
 		this.entrar();
 		try {
 			Deque<Camino> cola = new ArrayDeque<>();
 			Set<String> vistas = new HashSet<>();
 			Map<String, Integer> porSitio = new HashMap<>();
-			int raices = 0;
+			int raices = 0, n = 0;
 			for (Raiz r : this.raices()) {
-				if (this.solo.startsWith("-") ? r.nombre.startsWith(this.solo.substring(1)) : !r.nombre.startsWith(this.solo)) {
+				if (!this.entra(r.nombre, n++)) {
 					continue;
 				}
 				Pantalla p = this.abrir(r);
@@ -792,6 +810,7 @@ public final class PruebaVolver implements ModInitializer {
 					continue;
 				}
 				raices++;
+				this.guardar(r.nombre);
 				this.anotar("RAIZ", new Camino(r, List.of(), List.of()), null, p, "");
 				if (vistas.add(p.firma())) {
 					cola.add(new Camino(r, List.of(), List.of(p)));
@@ -809,6 +828,21 @@ public final class PruebaVolver implements ModInitializer {
 			this.salida.flush();
 		} finally {
 			this.salir();
+		}
+	}
+
+	/** Cada formulario distinto, una vez: cuentan sus botones y lo que se lee, sin las cifras. */
+	private void guardar(String camino) {
+		if (this.modo != Modo.TACTIL || this.delante == null || this.formulario == null || !this.guardados.add(igualar(new Gson().toJson(this.formulario)))) {
+			return;
+		}
+		Map<String, Object> f = new LinkedHashMap<>(Map.of("camino", camino));
+		f.putAll(this.formulario);
+		try {
+			Path carpeta = Files.createDirectories(Path.of("formularios"));
+			Files.writeString(carpeta.resolve(String.format("%04d.json", this.guardados.size())), new Gson().toJson(f), StandardCharsets.UTF_8);
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
 		}
 	}
 
@@ -836,6 +870,7 @@ public final class PruebaVolver implements ModInitializer {
 				continue;
 			}
 			Camino nuevo = c.y(paso, w);
+			this.guardar(nuevo.texto());
 			boolean misma = mismo(w.sitio, aqui.sitio);
 			if (!misma) {
 				this.comprobar(nuevo, b, antes, w);
@@ -843,7 +878,9 @@ public final class PruebaVolver implements ModInitializer {
 				// Con el mismo título, pero es otra: el servidor la toma por la de antes y se queda sin «Volver».
 				this.anotar("MISMO TÍTULO", nuevo, b, antes, describe(w));
 			}
-			if (nuevo.pasos.size() < HONDO && vistas.add(w.firma()) && porSitio.merge(igualar(w.sitio), 1, Integer::sum) <= POR_SITIO) {
+			// En Bedrock cada receta es una ventana con su título: son miles iguales, y con unas pocas basta.
+			boolean receta = this.modo == Modo.TACTIL && w.sitio.contains("figura-recetas");
+			if (nuevo.pasos.size() < HONDO && vistas.add(w.firma()) && porSitio.merge(receta ? "recetas" : igualar(w.sitio), 1, Integer::sum) <= (receta ? RECETAS : POR_SITIO)) {
 				cola.add(nuevo);
 			}
 		}
