@@ -1,6 +1,24 @@
 {
  "actualizaciones": [
   {
+   "id": "amigos-a-media-distancia",
+   "version": "2.4",
+   "resumen": "minimapa despejado: tus amigos, solo cuando hace falta",
+   "apartados": [
+    {
+     "icono": "filled_map",
+     "dibujo": "poste",
+     "titulo": "Mapa",
+     "solo": "java",
+     "cambios": [
+      "El minimapa ya no enseña a los amigos que tienes al lado ni a los que están muy lejos: solo a los que están a entre 100 y 1000 bloques.",
+      "¿Buscas a uno? Pulsa «Guíame hasta allí» en sus opciones, en el mapa de la tecla &eM&f: lo verás a cualquier distancia, y la flecha lo sigue aunque se mueva.",
+      "Si prefieres no ver a ninguno, desactiva «Verlos en el minimapa» en el panel del mapa. Ellos te seguirán viendo a ti."
+     ]
+    }
+   ]
+  },
+  {
    "id": "amigos-fiestas-carreras",
    "version": "2.3",
    "resumen": "trae a un amigo, Carnaval, contrarreloj y armas que no se pierden",

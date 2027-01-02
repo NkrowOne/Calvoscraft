@@ -2,6 +2,7 @@ package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import gg.calvos.craft.cliente.AmigosEnElMapa;
 import gg.calvos.craft.cliente.UltimaMuerte;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -13,7 +14,7 @@ import xaero.hud.minimap.element.render.MinimapElementRenderInfo;
 import xaero.hud.minimap.element.render.MinimapElementRenderLocation;
 import xaero.hud.minimap.player.tracker.PlayerTrackerMinimapElement;
 
-/** Los amigos lejanos, sobre el mundo, también van más pequeños y tenues, y de muy lejos no salen. En el minimapa, como siempre. */
+/** Los amigos lejanos, sobre el mundo, también van más pequeños y tenues, salvo aquel hasta el que guía el mapa. En el minimapa, como siempre. */
 @Pseudo
 @Mixin(targets = "xaero.hud.minimap.player.tracker.PlayerTrackerMinimapElementRenderer", remap = false)
 abstract class XaeroAmigosMixin {
@@ -22,13 +23,10 @@ abstract class XaeroAmigosMixin {
 	@Unique
 	private UltimaMuerte.Aspecto calvoscraft$aspecto = UltimaMuerte.Aspecto.ENTERA;
 
-	@Inject(method = DIBUJAR, at = @At("HEAD"), cancellable = true, require = 0)
+	@Inject(method = DIBUJAR, at = @At("HEAD"), require = 0)
 	private void calvoscraft$lejos(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) PlayerTrackerMinimapElement<?> amigo, @Local(argsOnly = true, ordinal = 0) boolean mirado, @Local(argsOnly = true) MinimapElementRenderInfo info) {
-		this.calvoscraft$aspecto = info.location != MinimapElementRenderLocation.IN_WORLD ? UltimaMuerte.Aspecto.ENTERA
+		this.calvoscraft$aspecto = info.location != MinimapElementRenderLocation.IN_WORLD || AmigosEnElMapa.esGuiado(amigo.getPlayerId()) ? UltimaMuerte.Aspecto.ENTERA
 			: UltimaMuerte.amigo(Math.hypot(amigo.getX() - info.renderEntityPos.x, amigo.getZ() - info.renderEntityPos.z), mirado);
-		if (this.calvoscraft$aspecto == null) {
-			cir.setReturnValue(false);
-		}
 	}
 
 	@ModifyExpressionValue(method = DIBUJAR, at = @At(value = "FIELD", target = "Lxaero/hud/minimap/player/tracker/PlayerTrackerMinimapElementRenderContext;iconScale:F"), require = 0)
