@@ -39,7 +39,7 @@ public final class MuertesSeguidas {
 	private MuertesSeguidas() {
 	}
 
-	/** Hace menos de esos segundos. Con la hora del reloj: al reiniciar el servidor, el mod vuelve a contar desde cero la protección de las antiguas. */
+	/** Hace menos de esos segundos, con la hora del reloj, como la protección (`use_real_time`, en la configuración del mod). */
 	static boolean hace(Grave tumba, int segundos) {
 		return System.currentTimeMillis() / 1000 - tumba.getCreationTime() < segundos;
 	}
@@ -82,7 +82,7 @@ public final class MuertesSeguidas {
 			return false;
 		}
 		Grave tumba = List.copyOf(GraveManager.INSTANCE.getByUuid(j.getUUID())).stream()
-			.filter(t -> !t.isRemoved() && t.isProtected() && hace(t, GraveManager.INSTANCE.getProtectionTime()) && !((Ampliable) (Object) t).calvoscraft$compartida() && t.getLocation().asGlobalPos().dimension() == j.level().dimension())
+			.filter(t -> !t.isRemoved() && t.isProtected() && !((Ampliable) (Object) t).calvoscraft$compartida() && t.getLocation().asGlobalPos().dimension() == j.level().dimension())
 			.max(Comparator.comparingLong(Grave::getId)).orElse(null);
 		if (tumba == null) {
 			return false;
