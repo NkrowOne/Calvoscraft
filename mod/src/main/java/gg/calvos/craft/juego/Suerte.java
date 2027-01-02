@@ -52,9 +52,11 @@ public final class Suerte {
 	static final int PRECIO_RUEDA = 50;
 	/** Los gajos, en el sentido de las agujas del reloj: monedas, o una de estas dos cosas. */
 	private static final int FICHA = -1, OTRA = -2;
-	static final int[] GAJOS = {250, 10, 25, 100, 10, 50, 10, 0, -1, 0, 10, 25, 100, 10, 25, -2};
+	static final int[] GAJOS = {250, 10, 25, -1, 10, 50, 10, 0, -1, 0, 10, 25, 100, 10, 25, -2};
 	/** Las tiradas de la Calvomática que da su gajo. */
 	private static final int TIRADAS_FICHA = 3;
+	/** En las tragaperras, La Veta y La Caída sale por sorpresa una tirada de la Calvomática cada tantas monedas apostadas, de media: una de cada 25 jugadas de ¤50 y una de cada 125 de ¤10. */
+	private static final int SORPRESA = 1250;
 
 	/** Las doce caras de cada carrete, por el puesto de su símbolo en {@link Tema}. */
 	static final int[][] CARRETES = {
@@ -63,7 +65,7 @@ public final class Suerte {
 		{0, 5, 4, 3, 4, 2, 4, 1, 4, 3, 5, 2}
 	};
 	/** Cuántas veces la apuesta pagan tres iguales y dos iguales. Tres coronas pagan el bote, siempre más que las demás. Lo comprueba herramientas/pruebas/suerte.py. */
-	private static final int[] TRES = {0, 40, 30, 15, 8, 4};
+	private static final int[] TRES = {0, 40, 30, 14, 7, 4};
 	private static final int[] DOS = {5, 1, 1, 1, 1, 0};
 
 	/** Un premio que no son monedas: cabe siempre en un hueco del inventario. */
@@ -294,6 +296,21 @@ public final class Suerte {
 		});
 	}
 
+	/** Cuántas tiradas de la Calvomática da por sorpresa una jugada de esa apuesta: una o ninguna. Se sortea al pagar, aparte del premio. */
+	static int sorpresa(int apuesta) {
+		return Azar.SORTEO.nextInt(SORPRESA) < apuesta ? 1 : 0;
+	}
+
+	/** La enseña, ya entregada, al terminar la jugada. @param p dónde sale el letrero */
+	static void ensenarSorpresa(UUID quien, Vec3 p, float rumbo) {
+		cartel(CalvosCraft.servidor().overworld(), "&d&l+1 TIRADA GRATIS\n&fpara la Calvomática", 0.8F, p, rumbo);
+		SonidoSuerte.sonar(p, quien, "rueda_otra", 0.7F, 1, SoundEvents.PLAYER_LEVELUP);
+		ServerPlayer j = jugador(quien);
+		if (j != null) {
+			j.sendSystemMessage(hastaCalvomatica(j, Texto.aviso("&fLa máquina te regala &duna tirada gratis &fde la Calvomática. ")));
+		}
+	}
+
 	/** El objeto que ha ganado en otro juego del Casino: lo entrega {@link #darObjeto}. */
 	static void apuntar(UUID id, Item item, int cuantos) {
 		Parcelas.cambiar(id, c -> {
@@ -302,9 +319,9 @@ public final class Suerte {
 		});
 	}
 
-	/** Las monedas apuntadas en otro juego del Casino. */
-	static void entregar(UUID id, String motivo, int monedas) {
-		dar(id, motivo, monedas, 0);
+	/** Las monedas y las tiradas de la Calvomática apuntadas en otro juego del Casino. */
+	static void entregar(UUID id, String motivo, int monedas, int fichas) {
+		dar(id, motivo, monedas, fichas);
 	}
 
 	private static void dar(UUID id, String motivo, int monedas, int fichas) {
@@ -351,9 +368,10 @@ public final class Suerte {
 			return;
 		}
 		dar(j.getUUID(), "Premios del Casino", monedas, fichas);
-		String que = monedas > 0 ? "&e¤" + Texto.numero(monedas) : "&d" + (fichas == 1 ? "una tirada gratis" : fichas + " tiradas gratis") + " &fde la Calvomática";
-		MutableComponent aviso = Texto.aviso("&fTu última tirada en el Casino se interrumpió. Aquí tienes tu premio: " + que + "&f." + (monedas > 0 ? "" : " "));
-		j.sendSystemMessage(monedas > 0 ? aviso : hastaCalvomatica(j, aviso));
+		String tiradas = fichas == 0 ? "" : "&d" + (fichas == 1 ? "una tirada gratis" : fichas + " tiradas gratis") + " &fde la Calvomática";
+		String que = monedas == 0 ? tiradas : "&e¤" + Texto.numero(monedas) + (fichas == 0 ? "" : " &fy " + tiradas);
+		MutableComponent aviso = Texto.aviso("&fTu última tirada en el Casino se interrumpió. Aquí tienes tu premio: " + que + "&f." + (fichas == 0 ? "" : " "));
+		j.sendSystemMessage(fichas == 0 ? aviso : hastaCalvomatica(j, aviso));
 	}
 
 	/** Sus tiradas se gastan allí, no desde cualquier sitio. */
@@ -409,8 +427,9 @@ public final class Suerte {
 		if (veces < 0) {
 			Parcelas.bote(m.apuesta >= ENTERO ? BOTE : Math.max(BOTE, Parcelas.bote() - monedas));
 		}
-		cobrar(j.getUUID(), "Tragaperras", precio, monedas, 0, premio, gratis);
-		TIRADAS.put(m, new Tirada(j.getUUID(), sale, m.apuesta, monedas, 0, veces < 0, premio, gratis));
+		int fichas = sorpresa(m.apuesta);
+		cobrar(j.getUUID(), "Tragaperras", precio, monedas, fichas, premio, gratis);
+		TIRADAS.put(m, new Tirada(j.getUUID(), sale, m.apuesta, monedas, fichas, veces < 0, premio, gratis));
 		if (gratis) {
 			int quedan = Parcelas.cuenta(j.getUUID()).suerteTiradas;
 			ensenar(j, "&dTirada gratis. &f" + (quedan == 0 ? "Era la última" : quedan == 1 ? "Te queda 1" : "Te quedan " + quedan));
@@ -453,6 +472,10 @@ public final class Suerte {
 			}
 			dar(t, "Premios de las tragaperras");
 			resultado(m, t, tema);
+			if (t.fichas > 0) {
+				// Sin premio, donde saldría el suyo; si lo hay, encima de él.
+				ensenarSorpresa(t.quien, m.frente(t.monedas == 0 && t.premio == null ? 2 : 2.75, 1.35), m.rumbo());
+			}
 		}
 	}
 
@@ -468,7 +491,7 @@ public final class Suerte {
 		if (t.monedas == 0 && t.premio == null) {
 			SonidoSuerte.sonar(m.frente(1.7, 1.1), t.quien, "nada", 0.6F, 1, SoundEvents.NOTE_BLOCK_BASS.value());
 			if (j != null) {
-				ensenar(j, "&7Sin premio");
+				ensenar(j, t.fichas > 0 ? "&dUna tirada gratis &fde la Calvomática" : "&7Sin premio");
 			}
 			return;
 		}

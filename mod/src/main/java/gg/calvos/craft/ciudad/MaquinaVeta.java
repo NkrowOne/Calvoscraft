@@ -303,6 +303,11 @@ public final class MaquinaVeta {
 		return this.sitio.en(0, ABAJO + LADO * 2.1, CARA + 7);
 	}
 
+	/** Por debajo del centro, para la tirada gratis: no tapa lo que se gana y se ve también de cerca. */
+	public Vec3 debajo() {
+		return this.sitio.en(0, ABAJO + 2, CARA + 9);
+	}
+
 	/** En el rótulo, para lo que se multiplica. */
 	public Vec3 arriba() {
 		return this.sitio.en(0, ABAJO + LADO * LADO_BLOQUES - 8, CARA + 9);
