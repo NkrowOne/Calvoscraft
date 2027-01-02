@@ -1,5 +1,5 @@
 """El Casero, uno de los jefes de las mazmorras: el esqueleto del Wither con su espada, que usa de bastón mientras espera a que le paguen el alquiler."""
-from criaturas.jefes import DE_HUESO, ESPADA, WITHER, anda, baston, c, der, dos, esqueleto, gira, habla, hacia, izq, junta, nace, pies, suelto
+from criaturas.jefes import CUERPO_DE_HUESO, DE_HUESO, ESPADA, WITHER, anda, baston, c, codos, der, dos, esqueleto, gira, habla, hacia, izq, junta, nace, pies, suelto
 
 
 def esculpir():
@@ -49,7 +49,7 @@ def figura(molde):
     f.gesto("ataca", [
         (0, {}),
         (0.12, {**c(0.8, -1.8, 1.6, 2, -16, 0), "torso": (-2, -30, -4), "cabeza": (4, 40, 0), "mandibula": (-5, 0, 0), **der(9.6, 16.0, 6.0, (0.42, -0.06, 0.9), (0, -1, 0)), **izq(-4.2, 18.6, -7.0, (-0.6, -0.8, 0.3)), **pies(None, (0.2, 1.6, -2.4))}, "frena"),
-        (0.20, {**c(0, -2.6, -1.8, -4, 6, 0), "torso": (-14, 4, 0), **der(8.8, 13.4, -4.6, (0.30, -0.88, -0.1), (0, -0.2, -1)), **pies(None, (0.2, 0, -5.4))}, "golpe"),
+        (0.20, {**c(0, -2.6, -1.8, -4, 6, 0), "torso": (-14, 4, 0), **der(8.8, 13.4, -4.6, (0.28, -0.84, -0.4), (0, 0.4, -0.9)), **izq(-10.8, 12.8, -1.0), **pies(None, (0.2, 0, -5.4))}, "golpe"),
         (0.25, {**c(-0.8, -2.4, -3.4, -5, 16, 0), "torso": (-18, 24, 3), "cabeza": (18, -30, 0), "mandibula": (-26, 0, 0), **der(4.2, 15.6, -10.6, (-0.05, -0.06, -1), (0, 1, 0)), **izq(-9.0, 16.0, 3.0, (-0.6, 0, 0.8))}, "golpe"),
         (0.34, {**c(-0.9, -1.8, -3.2, -3, 22, 0), "torso": (-8, 38, 3), "cabeza": (10, -46, 0), "mandibula": (-16, 0, 0), **der(-2.4, 20.6, -9.6, (-0.72, 0.62, -0.34), (-0.5, 0.2, 0.8), (0.9, -0.3, 0)), **izq(-9.6, 16.4, 4.0, (-0.6, 0, 0.8))}, "frena"),
         (0.47, {**c(0, -1.2, -1.6, 0, 8, 0), "torso": (-5, 14, 0), "cabeza": (4, -18, 0), "mandibula": (-3, 0, 0), **der(6.4, 18.0, -7.6, (0.1, -0.7, -0.7), (0, 0.7, -0.7)), **izq(-6.8, 15.0, -2.0, (-0.9, 0, 0.5)), **pies(None, (0, 1.2, -2.4))}),
@@ -117,4 +117,4 @@ def figura(molde):
         (1.18, {"mandibula": (0, 0, 0)}), (1.23, {**cae(monton, -3.1, 1.2, -16.6, (10, -40, 0)), "mandibula": (-24, 0, 0)}, "frena"), (1.29, {**cae(monton, -3.1, 0.0, -16.6, (0, -40, 0)), "mandibula": (0, 0, 0)}, "golpe"), (1.35, {**cae(monton, -3.1, 1.0, -16.6, (8, -40, 0)), "mandibula": (-20, 0, 0)}, "frena"),
         (1.41, {**cae(monton, -3.1, 0.0, -16.6, (0, -40, 0)), "mandibula": (0, 0, 0)}, "golpe"), (1.5, {})],
         entra=0.06, ondas=0, mirada=0)
-    return f
+    return codos(f, CUERPO_DE_HUESO)
