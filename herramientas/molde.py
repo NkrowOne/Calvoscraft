@@ -96,6 +96,25 @@ def _levanta(hacia, y, n):
     return np.where(alza > -2, plano * np.sqrt(np.maximum(0, 1 - alza**2)) + np.array((0, 1, 0)) * alza, hacia)
 
 
+def descontar(l):
+    """Quita de lo pintado en las caras de un Liso la luz que les va a poner el juego cuando la criatura está de pie."""
+    for q in l.caras:
+        n = np.cross(q["v"], q["u"])
+        if q["luz"]:  # lo que da luz no tiene sombra, mire hacia donde mire
+            q["hacia"] = np.tile(unitario(n * 0.12 + (0, 1, 0)), (2, 2, 1))
+            continue
+        hay, hacia = q["im"][..., 3] > 0, q.setdefault("hacia", np.tile(n, (2, 2, 1)))
+        claro = np.percentile(q["im"][hay, :3].max(-1), 97) / 255 if hay.any() else 0
+        # Lo muy claro tiene que mirar hacia arriba: el juego no puede aclararlo más.
+        hacia = q["hacia"] = _levanta(hacia, np.interp(min(claro, ALUMBRA[1][-1]), ALUMBRA[1], ALUMBRA[0]), n)
+        w = np.interp(hacia[..., 1], *ALUMBRA)
+        h, k = q["im"].shape[:2]
+        a, b = (np.arange(k) + 0.5) / k, ((np.arange(h) + 0.5) / h)[:, None]
+        c = q["im"][..., :3] / ((w[0, 0] * (1 - a) + w[0, 1] * a) * (1 - b) + (w[1, 0] * (1 - a) + w[1, 1] * a) * b)[..., None]
+        q["im"] = np.dstack((c * np.minimum(1, 255 / np.maximum(c.max(-1, keepdims=True), 1)), q["im"][..., 3]))
+    return sangrar(l)
+
+
 # --- El molde ---------------------------------------------------------------------------------------------------------------
 class Molde:
     def __init__(self, paleta, px=3.2, hondo=7.0):
@@ -121,21 +140,7 @@ class Molde:
         if not self._acabado:
             self._acabado = True
             for l in self.piezas.values():
-                for q in l.caras:
-                    n = np.cross(q["v"], q["u"])
-                    if q["luz"]:  # lo que da luz no tiene sombra, mire hacia donde mire
-                        q["hacia"] = np.tile(unitario(n * 0.12 + (0, 1, 0)), (2, 2, 1))
-                        continue
-                    hay, hacia = q["im"][..., 3] > 0, q.setdefault("hacia", np.tile(n, (2, 2, 1)))
-                    claro = np.percentile(q["im"][hay, :3].max(-1), 97) / 255 if hay.any() else 0
-                    # Lo muy claro tiene que mirar hacia arriba: el juego no puede aclararlo más.
-                    hacia = q["hacia"] = _levanta(hacia, np.interp(min(claro, ALUMBRA[1][-1]), ALUMBRA[1], ALUMBRA[0]), n)
-                    w = np.interp(hacia[..., 1], *ALUMBRA)
-                    h, k = q["im"].shape[:2]
-                    a, b = (np.arange(k) + 0.5) / k, ((np.arange(h) + 0.5) / h)[:, None]
-                    c = q["im"][..., :3] / ((w[0, 0] * (1 - a) + w[0, 1] * a) * (1 - b) + (w[1, 0] * (1 - a) + w[1, 1] * a) * b)[..., None]
-                    q["im"] = np.dstack((c * np.minimum(1, 255 / np.maximum(c.max(-1, keepdims=True), 1)), q["im"][..., 3]))
-                sangrar(l)
+                descontar(l)
         return self
 
     def pieza(self, nombre, eje, centro=None):

@@ -180,20 +180,12 @@ def colmillo():
     mango(e,-18.5,-11,.95,"seda"); e.pon(e.bola((0,-19,0),(1.7,1.5,1.7)),"negro"); e.pon(e.bola((0,-19,-1.5),(.6,.8,.35)),"ojo")
     return e,dict(hueso=M((232,222,196),.35),veneno=M((126,226,96),0,luz=True),negro=M((48,38,58),.5,fino=12),ojo=M((255,62,76),0,luz=True),seda=M((206,204,214),.2,dibujo=lambda x,y,z,g:np.where((y*1.2+x)%1.1<.3,.72,1.)))
 
-def buho(que=("cuerpo","garras","cabeza","penacho-1","penacho1","ala-1","ala1")):
-    """@param que los trozos que se esculpen: suelto, cada uno es el de criaturas/buho.py"""
-    e=Escultura(((-11,-12,-10),(11,13,10)),DADO); x,y,z=(e.p[...,k] for k in range(3))
-    if "cuerpo" in que: e.pon(e.bola((0,-2.5,0),(6,7.6,5.4)),"pluma")
-    if "cabeza" in que: e.pon(e.bola((0,5,-.4),(5.8,4.8,5)),"pluma",1)
-    if "cuerpo" in que: e.tinta(np.maximum(e.bola((0,-4,-4),(4.2,5.8,3.6)),e.d),"pecho")
-    for q in(-1,1):
-        if f"ala{q}" in que: e.pon(e.bola((q*5.4,-2.5,.8),(1.7,6.2,4),giro(z=q*8)),"ala",.3)
-        if f"penacho{q}" in que: e.pon(e.tubo([(q*3.2,8,-1.5),(q*5.0,11.8,-1.8)],[1.5,.2]),"ala",.5)
-        if "cabeza" in que: e.pon(e.bola((q*2.5,5.4,-4.1),(2.5,2.5,1.1)),"cara"); e.pon(e.bola((q*2.4,5.4,-5),(1.5,1.5,.7)),"iris"); e.pon(e.bola((q*2.3,5.4,-5.55),(.85,.85,.4)),"negro"); e.pon(e.bola((q*2.3-.35,5.9,-5.85),(.3,.3,.2)),"blanco")
-        if "garras" in que:
-            for k in(-1,0,1): e.pon(e.bola((q*2.2+k*.8,-10,-3),(.5,.6,1.3)),"pico")
-    if "cabeza" in que: e.pon(e.tubo([(0,4.4,-5),(0,2.8,-6.2)],[.95,.2]),"pico")
-    return e,dict(pluma=M((134,92,58),.1,dibujo=lambda x,y,z,g:np.where((y+np.abs(((x*1.0)%2)-1))%2<.4,.8,1.)),ala=M((96,62,42),.1,dibujo=lambda x,y,z,g:np.where((y+np.abs(((z*1.0)%2)-1))%1.8<.45,.72,1.)),pecho=M((224,196,150),.08,dibujo=lambda x,y,z,g:np.where((y+np.abs(((x*1.2)%2)-1))%1.9<.45,.72,1.)),cara=M((240,224,190),.05),iris=M((255,180,40),.4),negro=M((18,16,22),.8),blanco=M((255,255,255),0,luz=True),pico=M((230,160,50),.3))
+def buho():
+    """El mismo que se lleva en el hombro, quieto."""
+    from criaturas import buho as vivo
+    from criaturas.criatura import quieta
+    molde=vivo.esculpir().acabar()
+    return quieta(vivo.figura(molde),molde,lugar=(0,-10.6,0),sin=("parpado0","parpado1")),None
 
 def guitarra():
     e=Escultura(((-9,-19,-5),(9,20,5)),DADO); x,y,z=(e.p[...,k] for k in range(3)); g=giro(x=90)
@@ -1169,6 +1161,8 @@ ESPADA = dict(base="mano", gira=Z(-45), escala=0.56, corre=(0.9, 0.9, 0), inclin
 def espada(**k): return {**ESPADA, **k}
 def suelto(escala, **k): return dict(base="mano", gira=Z(-45), escala=escala, inclina=(14, 155, 25), **k)
 
+#: Las que guardan hacia dónde mira cada esquina, para la luz suave de cliente/Suaves.java: las hechas como las criaturas.
+SUAVES = {"buho"}
 #: nombre: (escultura, cómo se sujeta, o None si la coloca cliente/Agarre.java)
 MODELOS = {
     "medianoche": (medianoche, espada()), "brasa": (brasa, espada()), "rey": (rey, espada()), "colmillo": (colmillo, espada()),
@@ -1373,7 +1367,7 @@ def main():
         if pedidos and n not in pedidos:
             continue
         e = tallar(n)
-        cuantos, lado = e.escribir(f"arma/{n}", eje=CENTRO if n == "gaita_1" else (0, 0, 0))
+        cuantos, lado = e.escribir(f"arma/{n}", eje=CENTRO if n == "gaita_1" else (0, 0, 0), **({"rumbos": True} if n in SUAVES else {}))
         f = RES / f"models/item/arma/{n}.json"
         d = json.loads(f.read_text()); d["gui_light"] = "front"
         if postura is not None:
