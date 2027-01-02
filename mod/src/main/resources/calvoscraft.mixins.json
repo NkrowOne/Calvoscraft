@@ -201,6 +201,7 @@
     "ChunkConAguaMixin",
     "DescansoMixin",
     "AparicionMixin",
+    "AbstractCowMixin",
     "AcuaticasMixin",
     "AudioPlayerPermissionManagerMixin",
     "BeaconBlockEntityMixin",

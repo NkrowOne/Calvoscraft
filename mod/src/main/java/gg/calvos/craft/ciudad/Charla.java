@@ -48,6 +48,8 @@ public final class Charla {
 		String puesto;
 		/** Si atiende una mesa, sin toldo ni mostrador: su nombre va encima de la cabeza, como el de quien pasea. */
 		boolean mesa;
+		/** Si tiene mal genio: a quien le pega mucho, le da un empujón. */
+		boolean genio;
 		int sentido;
 		String mano;
 		/** Sus gestos ({@link Ademan}): cómo saluda a quien se acerca, los de cuando habla y qué hace si alguien toca música a su lado, «baila» u «oidos». */

@@ -1,6 +1,5 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.ciudad.Vecinos;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -95,7 +94,7 @@ public final class Caja {
 			}
 			ServerPlayer j = gg.calvos.craft.CalvosCraft.servidor().getPlayerList().getPlayer(this.quien);
 			if (j != null) {
-				Vecinos.atiende(j, true, this.objeto || this.debe > this.apostado ? "aplaude" : "encoge");
+				Curioseo.apuesta(j, this.apostado, this.debe, this.objeto);
 			}
 			if (this.objeto && j != null) {
 				Suerte.darObjeto(j);

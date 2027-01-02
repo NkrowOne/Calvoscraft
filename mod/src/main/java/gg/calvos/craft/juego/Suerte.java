@@ -488,6 +488,9 @@ public final class Suerte {
 	private static void resultado(SalaSuerte.Maquina m, Tirada t, Tema tema) {
 		ServerPlayer j = jugador(t.quien);
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
+		if (j != null) {
+			Curioseo.apuesta(j, t.apuesta, grande(t) ? t.apuesta * Curioseo.GRANDE : t.monedas, t.premio != null);
+		}
 		if (t.monedas == 0 && t.premio == null) {
 			SonidoSuerte.sonar(m.frente(1.7, 1.1), t.quien, "nada", 0.6F, 1, SoundEvents.NOTE_BLOCK_BASS.value());
 			if (j != null) {

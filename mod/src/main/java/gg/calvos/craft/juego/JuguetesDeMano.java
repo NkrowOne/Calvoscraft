@@ -8,6 +8,8 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Maqueta;
+import gg.calvos.craft.ciudad.Suceso;
+import gg.calvos.craft.ciudad.Sucesos;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -167,6 +169,7 @@ final class JuguetesDeMano {
 				this.piezas.getFirst().forma(hinchado(pisan ? 0.3F : 1), pisan ? 2 : 12);
 				if (pisan && this.t >= this.hasta) {
 					this.hasta = this.t + 20;
+					Sucesos.pedo(this.j, this.p);
 					sonar(this.nivel, this.p, "pedo_" + this.nivel.getRandom().nextInt(3), 1, 0.92F + this.nivel.getRandom().nextFloat() * 0.16F, SoundEvents.SLIME_BLOCK_BREAK, 0.6F);
 					this.nivel.sendParticles(new DustParticleOptions(0xA9B85C, 1.3F), this.p.x, this.p.y + 0.15, this.p.z, 9, 0.25, 0.08, 0.25, 0);
 				}
@@ -324,6 +327,7 @@ final class JuguetesDeMano {
 		}
 
 		private void saltar() {
+			Sucesos.pasa(this.j, Suceso.SUSTO);
 			Vec3 ojos = this.j.getEyePosition(), mira = this.j.getLookAngle(), sale = this.mano().add(mira.scale(0.5));
 			sonar(this.nivel, sale, "guante", 1, 1, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.8F);
 			this.nivel.sendParticles(ParticleTypes.CRIT, sale.x, sale.y, sale.z, 14, 0.15, 0.15, 0.15, 0.4);
@@ -403,6 +407,11 @@ final class JuguetesDeMano {
 					}
 					return false;
 				}
+			}
+			Vec3 cara = Sucesos.tartazo(this.j, this.p, fin);
+			if (cara != null) {
+				this.estampar(cara);
+				return false;
 			}
 			if (pared.getType() != HitResult.Type.MISS || this.t > CADUCA) {
 				this.estampar(fin);

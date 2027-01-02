@@ -23,24 +23,27 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Bocadillo {
 	/** Lo que mide por cada bloque que lo separa de quien lo lee: ocupa siempre lo mismo en la pantalla, y de cerca no se sale por abajo. */
-	private static final double TAMANO = 0.21, MENOR = 0.06, MAYOR = 0.75;
+	private static final double TAMANO = 0.21, MENOR = 0.06, MAYOR = 2.2;
 	/** Hasta dónde llega por arriba, sin taparle la cara: de cerca, algo más, porque el cuerpo queda muy abajo. Y lo que se separa de él: más de lo que alcanza con los brazos y lo que lleve en la mano, para que no lo tape. */
 	private static final double BARBILLA = 1.27, DE_CERCA = 1.4, BAJA = 0.11, CARA_A_CARA = 1.3, DELANTE = 1.1;
 	/** Si quien lo lee se mueve más que esto, se vuelve a ajustar. Se mira cada pocos tics. */
 	private static final double SE_MUEVE = 0.25;
 	private static final int AJUSTE = 3;
 
-	/** @param globo ninguno en Bedrock, donde se lee en {@code aviso}, encima de la barra de objetos */
-	private record Vivo(String quien, ServerPlayer para, Globo globo, Component aviso, int hasta, boolean conPie, Vec3 pies, Vec3[] visto) {
+	/**
+	 * @param globo ninguno en Bedrock, donde se lee en {@code aviso}, encima de la barra de objetos
+	 * @param pies dónde está quien habla y dónde estaba la última vez que se ajustó
+	 */
+	private record Vivo(String quien, ServerPlayer para, Globo globo, Component aviso, int hasta, boolean conPie, Vec3[] pies, Vec3[] visto) {
 		/** Lo pone delante de quien habla, a la altura y al tamaño que tocan desde donde se lee. */
 		void ajustar(ServerLevel nivel) {
-			Vec3 ojos = this.para.getEyePosition();
-			double dx = ojos.x - this.pies.x, dz = ojos.z - this.pies.z, lejos = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
+			Vec3 ojos = this.para.getEyePosition(), pies = this.pies[0];
+			double dx = ojos.x - pies.x, dz = ojos.z - pies.z, lejos = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
 			double cerca = Math.min(DELANTE, lejos / 2), hasta = lejos - cerca;
-			double barbilla = this.pies.y + Math.clamp(DE_CERCA - BAJA * (lejos - CARA_A_CARA), BARBILLA, DE_CERCA);
+			double barbilla = pies.y + Math.clamp(DE_CERCA - BAJA * (lejos - CARA_A_CARA), BARBILLA, DE_CERCA);
 			this.globo.talla((float) Math.clamp(hasta * TAMANO, MENOR, MAYOR));
 			// En la línea que va de los ojos a la barbilla.
-			double x = this.pies.x + dx / lejos * cerca, y = ojos.y + (barbilla - ojos.y) * hasta / lejos - this.globo.alto(), z = this.pies.z + dz / lejos * cerca;
+			double x = pies.x + dx / lejos * cerca, y = ojos.y + (barbilla - ojos.y) * hasta / lejos - this.globo.alto(), z = pies.z + dz / lejos * cerca;
 			if (this.visto[0] == null) {
 				this.globo.poner(nivel, x, y, z);
 				this.globo.suavizar(AJUSTE);
@@ -48,6 +51,7 @@ final class Bocadillo {
 				this.globo.mover(x, y, z);
 			}
 			this.visto[0] = ojos;
+			this.pies[1] = pies;
 		}
 
 		void quitar() {
@@ -140,9 +144,18 @@ final class Bocadillo {
 			VIVOS.add(new Vivo(quien.id, para, null, aviso, ahora + duracion(frase), conPie, null, null));
 			return;
 		}
-		Vivo v = new Vivo(quien.id, para, Globo.frase(nivel, frase, pie, j -> j == para), null, ahora + duracion(frase), conPie, new Vec3(x, y, z), new Vec3[1]);
+		Vivo v = new Vivo(quien.id, para, Globo.frase(nivel, frase, pie, j -> j == para), null, ahora + duracion(frase), conPie, new Vec3[] {new Vec3(x, y, z), null}, new Vec3[1]);
 		v.ajustar(nivel);
 		VIVOS.add(v);
+	}
+
+	/** Quien habla ha echado a andar: lo que dice va con él. */
+	static void sigue(String quien, double x, double y, double z) {
+		for (Vivo v : VIVOS) {
+			if (v.globo != null && v.quien.equals(quien)) {
+				v.pies[0] = new Vec3(x, y, z);
+			}
+		}
 	}
 
 	static void callar(String quien, ServerPlayer para) {
@@ -164,7 +177,7 @@ final class Bocadillo {
 			if (!sobra && v.aviso != null && (v.hasta - ahora) % REPITE_AVISO == 0) {
 				v.para.sendOverlayMessage(v.aviso);
 			}
-			if (!sobra && v.globo != null && ahora % AJUSTE == 0 && v.visto[0].distanceToSqr(v.para.getEyePosition()) > SE_MUEVE * SE_MUEVE) {
+			if (!sobra && v.globo != null && ahora % AJUSTE == 0 && Math.max(v.visto[0].distanceToSqr(v.para.getEyePosition()), v.pies[1].distanceToSqr(v.pies[0])) > SE_MUEVE * SE_MUEVE) {
 				v.ajustar(v.para.level());
 			}
 			return sobra || v.globo != null && v.globo.quitado();

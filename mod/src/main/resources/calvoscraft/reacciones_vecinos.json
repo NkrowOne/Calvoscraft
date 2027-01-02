@@ -1,0 +1,587 @@
+{
+ "tonos": {
+  "maruja": "bruto",
+  "anselmo": "bruto",
+  "iker": "bruto",
+  "nuria": "bruto",
+  "paco": "bruto",
+  "casilda": "bruto",
+  "roque": "bruto",
+  "manoli": "bruto",
+  "olimpia": "bruto",
+  "marcial": "bruto",
+  "rita": "bruto",
+  "amparo": "bruto",
+  "fausto": "bruto",
+  "tono": "picaro",
+  "fermin": "picaro",
+  "remedios": "picaro",
+  "candela": "picaro",
+  "pura": "picaro",
+  "lola": "picaro",
+  "vito": "picaro",
+  "carmela": "picaro",
+  "leandro": "picaro",
+  "curro": "picaro",
+  "chema": "fino",
+  "lucia": "fino",
+  "berto": "fino",
+  "gus": "fino",
+  "baltasar": "fino",
+  "nieves": "fino"
+ },
+ "momentos": {
+  "MUSICA_RATO_MAL": {
+   "bruto": [
+    "Llevo oyendo {puto} un rato y ya me estás tocando la moral…",
+    "¿Te queda mucho? Lo pregunto porque a mí me queda muy poca paciencia, joder.",
+    "Como no cambies de canción, acabas en el río, y {ese} detrás.",
+    "Me cago en la leche, qué rato más largo me estás dando."
+   ],
+   "picaro": [
+    "Cariño, llevas un buen rato con {tuyo}. Descansa, que se te va a quedar la mano tonta.",
+    "Yo aguanto mucho, pero esto ya es vicio.",
+    "He tenido citas malas, pero ninguna tan larga como este concierto."
+   ],
+   "fino": [
+    "Llevo un rato escuchando con educación. Se me está acabando.",
+    "Admiro tu constancia. ¿Has probado a ensayar en casa?",
+    "¿Sabes qué le vendría muy bien a esa pieza? Un final."
+   ]
+  },
+  "MUSICA_RATO_BIEN": {
+   "bruto": [
+    "Llevo un rato aquí escuchándote con cara de gilipollas. Y no me arrepiento.",
+    "Hostia, tú sigue, que hoy no trabajo.",
+    "Joder, qué bien suena {tuyo}. Casi se me escapa una lágrima. Casi."
+   ],
+   "picaro": [
+    "Así, sin prisa. Da gusto cuando alguien sabe usar las manos.",
+    "Sigue un poquito más, que ya casi me tienes.",
+    "Si tocas así de bien {tuyo}, no quiero saber qué más se te da bien. Bueno, sí."
+   ],
+   "fino": [
+    "Llevo un rato oyéndote y me has arreglado el día.",
+    "Qué maravilla. Por una vez, el ruido de la calle merece la pena.",
+    "No pares, por favor. Nadie nos espera."
+   ]
+  },
+  "MUSICA_BIEN": {
+   "bruto": [
+    "¡Coño, pero si sabes tocar!",
+    "Eso suena de puta madre.",
+    "¡Olé tus narices!"
+   ],
+   "picaro": [
+    "Uy, qué dedos tienes.",
+    "Con eso me sacas a bailar y lo que haga falta.",
+    "Así sí. Me has puesto la piel de gallina."
+   ],
+   "fino": [
+    "¡Qué bien suena!",
+    "Tienes buen oído. Y buen gusto.",
+    "Esto sí que alegra el día."
+   ]
+  },
+  "MUSICA_MAL": {
+   "bruto": [
+    "¿Eso es una canción o te has pillado un dedo?",
+    "Joder, ni una. No has dado ni una.",
+    "Me da pena {tuyo}. Nadie se merece ese trato."
+   ],
+   "picaro": [
+    "Ponle ganas, cielo, que puntería no le has puesto.",
+    "No pasa nada, a todos nos ha fallado alguna vez.",
+    "Has tocado todas las notas menos las buenas."
+   ],
+   "fino": [
+    "La intención es bonita. Lo demás, ya si eso, otro día.",
+    "Creo que esa nota no venía en la partitura.",
+    "Con un poco de práctica… Bueno, con bastante."
+   ]
+  },
+  "MUSICA_ESTRIDENTE": {
+   "bruto": [
+    "¡Me cago en todo, mis oídos!",
+    "¡Baja eso, hostia, que me sangra hasta el apellido!",
+    "¡Para, coño, que has despertado a mi abuelo! ¡Y está enterrado!"
+   ],
+   "picaro": [
+    "¡Ay, más suave, que eso tan fuerte no le gusta a nadie!",
+    "¡Madre mía, qué pitido! Ni mi suegra llega a esa nota.",
+    "Con cuidado, cariño, que lo tengo todo muy sensible. Los oídos también."
+   ],
+   "fino": [
+    "¡Ay! Eso lo han oído hasta los perros del pueblo de al lado.",
+    "¿Podrías tocar un poco más lejos? Un par de kilómetros.",
+    "Perdona, no te oigo. Desde hace un momento no oigo nada."
+   ]
+  },
+  "MUSICA_FIN_BIEN": {
+   "bruto": [
+    "¡Otra, joder, otra!",
+    "¿Ya está? Pues vaya mierda, ahora que me estaba animando."
+   ],
+   "picaro": [
+    "¿Ya has terminado? Yo todavía estaba empezando.",
+    "Otra vez, y ahora más despacio."
+   ],
+   "fino": [
+    "¡Bravo! ¿Nos tocas otra?",
+    "Ha sido precioso. Se me ha hecho corto."
+   ]
+  },
+  "MUSICA_FIN_MAL": {
+   "bruto": [
+    "¡Aleluya! Ya era hora, coño.",
+    "Qué silencio más bonito, hostia."
+   ],
+   "picaro": [
+    "Lo mejor ha sido el final.",
+    "Ya ha pasado, ya ha pasado. Qué a gusto me he quedado."
+   ],
+   "fino": [
+    "Gracias. Por parar, digo.",
+    "Ese último silencio te ha salido perfecto."
+   ]
+  },
+  "JOTA": {
+   "bruto": [
+    "¡Dale a las castañuelas, hostia, que aún me queda cadera!",
+    "¡Así se baila, y no esas mierdas modernas de ahora!"
+   ],
+   "picaro": [
+    "¡Ay, que se me sube la falda! ¡Tú sigue, sigue!",
+    "De joven bailaba esto toda la noche. Y luego, también la jota."
+   ],
+   "fino": [
+    "¡Viva la jota!",
+    "¡Qué alegría de castañuelas!"
+   ]
+  },
+  "PEDO": {
+   "bruto": [
+    "¡Joder, qué peste! ¿Has comido lentejas o un muerto?",
+    "Ese ha salido con premio, me juego el cuello.",
+    "¡Hostia puta, abre una ventana! ¿Cómo que estamos en la calle?"
+   ],
+   "picaro": [
+    "Mejor fuera que dentro, cariño.",
+    "Uy, eso ha sonado a confesión.",
+    "Qué confianza nos tenemos ya, ¿no?"
+   ],
+   "fino": [
+    "Voy a fingir que ha sido una silla.",
+    "Salud. ¿O eso es para los estornudos?",
+    "Qué curioso, hoy el viento viene de ti."
+   ]
+  },
+  "PISA_PEDO": {
+   "bruto": [
+    "¡He sido yo, qué pasa! Bueno, no. ¡Ha sido el cojín, coño!",
+    "¿Quién cojones ha puesto esto aquí?"
+   ],
+   "picaro": [
+    "Yo no he sido. Y si he sido, no ha sonado para tanto.",
+    "Ay, qué vergüenza. Esto en la primera cita no me pasa."
+   ],
+   "fino": [
+    "Eso no ha sido mío. Tengo testigos.",
+    "Ha sido el suelo. Está muy mal hecho."
+   ]
+  },
+  "POMPAS": {
+   "bruto": [
+    "¡Ven aquí, pompa de los cojones!",
+    "¡Toma! ¡Y toma! Joder, qué gusto da esto."
+   ],
+   "picaro": [
+    "Me encanta explotar cosas con el dedo. No preguntes.",
+    "Más, más pompas. Que no decaiga."
+   ],
+   "fino": [
+    "¡Qué bonitas! Parecen planetas.",
+    "He explotado una. Me da pena y gusto a la vez."
+   ]
+  },
+  "POLLO": {
+   "bruto": [
+    "¿Eso es un pollo o tu conciencia?",
+    "¡Calla a ese bicho, coño, que parece mi cuñado!"
+   ],
+   "picaro": [
+    "Aprieta con cariño, que el pollo también siente.",
+    "Hay quien aprieta un pollo y hay quien tiene pareja."
+   ],
+   "fino": [
+    "Ese pollo canta mejor que mucha gente que conozco.",
+    "Pobre animal. De goma, pero pobre."
+   ]
+  },
+  "BURLA": {
+   "bruto": [
+    "¡Ja! ¡Le has dado de lleno, qué hostia más bien puesta!",
+    "¡En toda la jeta! Con esto ya he echado el día."
+   ],
+   "picaro": [
+    "Ay, que se le ha mojado todo. Qué pena. Ja.",
+    "Tanto arreglarse por la mañana, y mira qué cuadro."
+   ],
+   "fino": [
+    "No debería reírme. Pero es que…",
+    "Menos mal que no he sido yo."
+   ]
+  },
+  "VUELA": {
+   "bruto": [
+    "¡Mira cómo vuela eso, la hostia!",
+    "Como me caiga en la cabeza, te lo comes."
+   ],
+   "picaro": [
+    "Uy, qué alto se te ha puesto.",
+    "Cómo sube. Tú has hecho esto más veces."
+   ],
+   "fino": [
+    "¡Qué alto! Dan ganas de irse con él.",
+    "Ojalá volar fuera tan fácil como lo haces parecer."
+   ]
+  },
+  "FUEGOS": {
+   "bruto": [
+    "¡La hostia, qué bonito! ¡Otro, otro!",
+    "¡Eso es un petardo, y no los de mi pueblo!"
+   ],
+   "picaro": [
+    "¡Oooh! Yo con menos ya me enamoro.",
+    "Así quiero acabar yo todas las noches."
+   ],
+   "fino": [
+    "¡Qué colores! Me quedaría aquí hasta que se acabaran.",
+    "Pide un deseo. ¿O eso era con las estrellas?"
+   ]
+  },
+  "PELIGRO": {
+   "bruto": [
+    "¡Al suelo, joder, que este está como una cabra!",
+    "¡Suelta esa palanca, me cago en mi vida!"
+   ],
+   "picaro": [
+    "¡Ay, avisa antes de tocar ahí!",
+    "No aprietes eso sin preguntarme, cariño."
+   ],
+   "fino": [
+    "¿Seguro que sabes para qué sirve esa palanca?",
+    "Yo me aparto. No es por ti. Bueno, sí es por ti."
+   ]
+  },
+  "BAILE": {
+   "bruto": [
+    "¡Fiesta, hostia! ¿Y las cañas quién las pone?",
+    "Me duele todo, pero esto lo bailo yo por mis cojones."
+   ],
+   "picaro": [
+    "Agárrate, que cuando muevo la cadera no respondo.",
+    "Yo solo bailo pegado. Tú verás."
+   ],
+   "fino": [
+    "Yo no bailo. Esto es un tic.",
+    "Qué buen ambiente. Hasta se me va el pie."
+   ]
+  },
+  "SUSTO": {
+   "bruto": [
+    "¡La madre que te parió, qué susto!",
+    "¡Casi me cago encima, joder! Casi."
+   ],
+   "picaro": [
+    "¡Ay! ¡Avisa, que no llevo ropa de repuesto!",
+    "Me has puesto el corazón a cien. Y sin invitarme a cenar."
+   ],
+   "fino": [
+    "¡Ah! No me he asustado. He gritado por educación.",
+    "Por favor, no lo repitas. Tengo el corazón justito."
+   ]
+  },
+  "GRACIA": {
+   "bruto": [
+    "Ja, ja. Qué tontería más grande. Hazlo otra vez, anda.",
+    "Estás fatal de lo tuyo, y me encanta."
+   ],
+   "picaro": [
+    "Tú sí que sabes hacer feliz a la gente con poco.",
+    "Ay, qué juguete. ¿Me lo dejas un ratito?"
+   ],
+   "fino": [
+    "¡Qué gracia! Necesitaba algo así.",
+    "Gracias. Hacía días que no pasaba nada divertido."
+   ]
+  },
+  "RUIDO": {
+   "bruto": [
+    "¡Me cago en la bocina y en quien te la vendió!",
+    "¡Hostia, que tengo oídos!"
+   ],
+   "picaro": [
+    "¡Qué pitido, madre mía! Has despertado a media plaza.",
+    "Si querías que te mirara, bastaba con un guiño."
+   ],
+   "fino": [
+    "Ya te había visto. No hacía falta la bocina.",
+    "Ese ruido debería llevar multa."
+   ]
+  },
+  "CAIDA": {
+   "bruto": [
+    "¡Menuda hostia te has dado! ¿Estás bien? Ja, ja… Perdona.",
+    "Joder, eso le ha dolido hasta al suelo."
+   ],
+   "picaro": [
+    "Uy, qué caída más mala. ¿Te doy un besito donde duele?",
+    "Si querías estar a mis pies, había formas más suaves."
+   ],
+   "fino": [
+    "¿Estás bien? He oído el crujido desde aquí.",
+    "Técnicamente has aterrizado. Lo demás es opinable."
+   ]
+  },
+  "ESTRENO": {
+   "bruto": [
+    "¡Hostia, qué guapo! ¿A quién le has robado eso?",
+    "Mírate, joder, si pareces alguien importante."
+   ],
+   "picaro": [
+    "Uy, qué bien te queda eso. Date la vuelta. Otra vez.",
+    "Eso te sienta de maravilla. Quitártelo también, seguro."
+   ],
+   "fino": [
+    "Qué elegancia. ¿Celebramos algo?",
+    "Te queda muy bien. Y no se lo digo a todos."
+   ]
+  },
+  "PREMIO": {
+   "bruto": [
+    "¡Toma ya! ¡Hoy pagas tú las cañas!",
+    "¡Qué potra tienes, joder!"
+   ],
+   "picaro": [
+    "Ay, desde que has ganado te miro con otros ojos.",
+    "¡Premio! ¿Me invitas a cenar?"
+   ],
+   "fino": [
+    "¡Enhorabuena! Ahora viene lo difícil: irse.",
+    "¡Bien jugado!"
+   ]
+  },
+  "GORDO": {
+   "bruto": [
+    "¡Hostia puta, qué pastizal! ¡Invita a algo, no seas rata!",
+    "¡Me cago en la mar, lo has reventado!"
+   ],
+   "picaro": [
+    "¡Madre del amor hermoso! ¿Te he dicho ya que estoy libre?",
+    "¡Qué premio más gordo! Y mira que he visto cosas gordas."
+   ],
+   "fino": [
+    "¡Increíble! Esto se contará durante años.",
+    "¡Qué barbaridad! Cuéntalo despacio, que aún no me lo creo."
+   ]
+  },
+  "PIERDE": {
+   "bruto": [
+    "Nada, a la mierda. La próxima.",
+    "Ánimo, joder, que peor le va a mi primo."
+   ],
+   "picaro": [
+    "Ven aquí, cariño, que perder también tiene su encanto.",
+    "Desafortunado en el juego… Ya sabes lo que toca."
+   ],
+   "fino": [
+    "Otra vez será. Un paseo también sienta bien.",
+    "Lo importante es participar. Eso dicen los que pierden."
+   ]
+  },
+  "MOJADO": {
+   "bruto": [
+    "¡Me cago en todo, que me acababa de secar!",
+    "¡Como te quite la pistolita, te la tragas!"
+   ],
+   "picaro": [
+    "¡Uy! Así, sin avisar, me has dejado empapado el pecho.",
+    "Si querías verme con la ropa pegada, haberlo dicho."
+   ],
+   "fino": [
+    "¡Oye! Que hoy no tocaba ducha.",
+    "Muy gracioso. ¿Tienes una toalla?"
+   ]
+  },
+  "TARTAZO": {
+   "bruto": [
+    "¡En toda la cara! ¡La madre que te parió!",
+    "Me cago en… Mmm. Pues está buena."
+   ],
+   "picaro": [
+    "Si querías que me chupara los dedos, habérmelo pedido.",
+    "Nata hasta en las orejas. Pues no me desagrada."
+   ],
+   "fino": [
+    "Vaya. De limón. Mi favorita.",
+    "Se dice «¿quieres un trozo?»."
+   ]
+  },
+  "HARTO_BROMA": {
+   "bruto": [
+    "¡Ya vale, coño, que una vez tiene gracia!",
+    "Otra más y te corro a gorrazos."
+   ],
+   "picaro": [
+    "Cariño, lo poco gusta y lo mucho cansa.",
+    "Ya está bien, que me salen arrugas."
+   ],
+   "fino": [
+    "La primera tuvo gracia. Esta, no.",
+    "¿No hay nadie más a quien molestar?"
+   ]
+  },
+  "GOLPE": {
+   "bruto": [
+    "¡Eh! ¿Pero a ti qué coño te pasa?",
+    "¡Ay, joder! ¿Y eso a qué viene?"
+   ],
+   "picaro": [
+    "¡Ay! Más flojito, que nos acabamos de conocer.",
+    "Si es para llamar mi atención, ya la tienes."
+   ],
+   "fino": [
+    "¡Ay! ¿He dicho algo malo?",
+    "Perdona, creo que te has equivocado de persona."
+   ]
+  },
+  "GOLPES": {
+   "bruto": [
+    "¡Otra más y te vas calentito a casa!",
+    "¡Para ya, hostia, que se me está hinchando la vena!"
+   ],
+   "picaro": [
+    "¡Para, para! Que a mí esto no me va.",
+    "¡Que me arrugas la ropa!"
+   ],
+   "fino": [
+    "¡Basta, por favor! Soy de huesos delicados.",
+    "La violencia nunca es la respuesta. Y menos hacia mí."
+   ]
+  },
+  "EMPUJON": {
+   "bruto": [
+    "¡A tomar por culo! ¡Te lo he avisado!",
+    "¡Hala, a volar! ¡Y da gracias!",
+    "¡Aire, coño, aire!"
+   ],
+   "picaro": [
+    "¡Se acabó! ¡A empujar sé yo mejor que tú!",
+    "¡Fuera, hombre ya!"
+   ],
+   "fino": [
+    "Lo siento, pero te lo has buscado.",
+    "¡Esto me duele más a mí!"
+   ]
+  },
+  "ARMA": {
+   "bruto": [
+    "¡Eh, eh, baja eso, me cago en la leche!",
+    "¡Joder, que yo no he hecho nada! Hoy, por lo menos."
+   ],
+   "picaro": [
+    "¿Eso es un arma o te alegras de verme?",
+    "Apunta a otro lado, cariño, que se te puede disparar."
+   ],
+   "fino": [
+    "Creo que podemos hablarlo como personas.",
+    "Llévate lo que quieras. Salvo la merienda, que aún no he comido."
+   ]
+  },
+  "ARMA_HARTO": {
+   "bruto": [
+    "Mira, o disparas o te vas, que se me cansan los brazos.",
+    "¿Vas a estar así todo el puto día?"
+   ],
+   "picaro": [
+    "Mucho apuntar y poca faena.",
+    "Ya se me han dormido los brazos, cielo."
+   ],
+   "fino": [
+    "¿Puedo bajar ya las manos? Tengo cosas que hacer.",
+    "Si te aburres, hay un molino muy bonito que ver."
+   ]
+  },
+  "ARMA_ALIVIO": {
+   "bruto": [
+    "Uf. Casi me da algo, joder.",
+    "Ahora vuelvo, que me tengo que cambiar de ropa interior."
+   ],
+   "picaro": [
+    "Ay, qué sofoco me ha entrado.",
+    "Ya puedes respirar tú también, que te va a dar algo."
+   ],
+   "fino": [
+    "Gracias. Sabía que eras buena gente.",
+    "Uf. He visto pasar mi vida. Era muy corta."
+   ]
+  },
+  "ARMA_GUSTA": {
+   "bruto": [
+    "Buena herramienta, sí, señor. ¿Quién te la afila?",
+    "Eso está bien cuidado, joder. Da gusto verlo."
+   ],
+   "picaro": [
+    "Qué arma más bonita. Y qué bien la agarras.",
+    "Así se sujeta, con firmeza."
+   ],
+   "fino": [
+    "Un arma magnífica. Guárdala, que aquí no hace falta.",
+    "Buen equilibrio. Se nota la calidad."
+   ]
+  },
+  "LLUVIA": {
+   "bruto": [
+    "¡Me cago en las nubes, que acababa de tender!",
+    "¡A cubierto, coño, que esto no es agua bendita!"
+   ],
+   "picaro": [
+    "¡Corre, que mojarse solo no tiene gracia!",
+    "Ay, que se me transparenta la camisa."
+   ],
+   "fino": [
+    "¡Vaya! Y el paraguas, en casa, tan seco.",
+    "Corre, que luego vienen los catarros."
+   ]
+  },
+  "SALTA": {
+   "bruto": [
+    "¿Qué pasa, que hay muelles en el suelo? ¡Pues yo también!",
+    "¡Venga, a saltar como gilipollas los dos!"
+   ],
+   "picaro": [
+    "Uy, cómo te mueves. ¿Eso es para mí?",
+    "Para, que con tanto bote se me sale todo."
+   ],
+   "fino": [
+    "¿Estamos celebrando algo?",
+    "No sé por qué saltamos, pero me gusta."
+   ]
+  },
+  "AGACHA": {
+   "bruto": [
+    "¿Qué se te ha perdido ahí abajo, las llaves o la dignidad?",
+    "Tú sube y baja, que a mí me crujen las rodillas, joder."
+   ],
+   "picaro": [
+    "¿Otra vez arriba y abajo? Invítame a algo primero.",
+    "Uy, qué reverencias. Me vas a sonrojar."
+   ],
+   "fino": [
+    "Igualmente. ¿Es un saludo, no?",
+    "Mucho gusto yo también, supongo."
+   ]
+  }
+ }
+}
