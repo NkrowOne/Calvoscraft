@@ -688,6 +688,13 @@ def bedrock():
     for c, f in piden.items():
         if c not in formas:
             fallo("Bedrock", f"{f}: no existe la forma {c}.")
+    gestos, codigo = lee(BEDROCK / "animations/gestos.animation.json"), [lee(f) for f in JAVA.rglob("*.java")]
+    suyos = {n for t in codigo for n in re.findall(r'Gestos\.hacer\(\w+, "(\w+)"\)', t)}
+    for n in sorted(suyos):
+        if f'"animation.calvoscraft.cuerpo.{n}"' not in gestos:
+            fallo("Bedrock", f"el gesto «{n}», que hace un jugador, no está en el paquete: ejecutar gestos_bedrock.py.")
+    if suyos and not any("GestosBedrock.cuerpo(" in t for t in codigo):
+        fallo("Bedrock", "los gestos que hace un jugador no se ven allí: falta GestosBedrock.cuerpo(j, cual) al final de ciudad/Gestos.hacer.")
 
 
 # ---- Límites ----------------------------------------------------------------------------------------------------------
