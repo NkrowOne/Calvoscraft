@@ -140,12 +140,13 @@ final class Puntuacion {
 		vistos = Math.abs(puntos - vistos) < 1 ? puntos : acerca(vistos, puntos, dt, 12);
 		int por = multiplica(), color = ARGB.srgbLerp(llama, Luces.BLANCO, Luces.ORO);
 		String cuantos = conMiles(Math.round(vistos));
-		p.velo(izq - 130, y - 44, 170, 76, Luces.opaco(Luces.VELO, .42F));
-		Luces.flota(p, "gruesa_21", cuantos, izq - p.mide("gruesa_21", cuantos), y, Luces.BLANCO, .95F);
+		float ocupa = p.mide("gruesa_21", cuantos);
+		sombra(p, izq - ocupa, y, ocupa);
+		Luces.flota(p, "gruesa_21", cuantos, izq - ocupa, y, Luces.BLANCO, .95F);
 		String cien = porcentaje() + " %";
 		Luces.flota(p, "gruesa_13", cien, izq - p.mide("gruesa_13", cien), y + 17, Luces.CLARO, pasadas == 0 ? 0 : .8F);
 		// Por cuánto se multiplican y, debajo, lo que falta para el siguiente.
-		p.velo(der - 40, y - 44, 170, 76, Luces.opaco(Luces.VELO, .42F));
+		sombra(p, der, y, p.mide("gruesa_26", "×" + por));
 		sube = acerca(sube, por, dt, 10);
 		float salta = 1 + .35F * Math.clamp(por - sube, 0, 1);
 		if (llama > .02F) {
@@ -163,6 +164,11 @@ final class Puntuacion {
 		if (racha > 4) {
 			Luces.flota(p, "gruesa_13", racha + " seguidas", der + 48, y - 3, Luces.CLARO, .85F);
 		}
+	}
+
+	/** La justa para que una cifra se lea sobre un suelo claro: no pasa de ella, para que no parezca una mancha. */
+	private static void sombra(Pintor p, float x, float y, float ancho) {
+		p.velo(x - 20, y - 33, ancho + 40, 50, Luces.opaco(Luces.VELO, .28F));
 	}
 
 	/** Cómo ha salido la última nota. @param x dónde empieza o, si va centrado, dónde está su mitad */

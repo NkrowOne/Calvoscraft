@@ -988,9 +988,9 @@ public final class Solista {
 		APUNTES.aparte(que, n, fuerza, tarda);
 	}
 
-	/** La altura a la que se dibuja. */
+	/** La altura a la que se dibuja: con la trompeta, donde la mano; avanzando, todos van de nota en nota. */
 	private static float luz() {
-		return timbre.vara() ? mano.donde() : dedo.luz();
+		return timbre.vara() && avance == null ? mano.donde() : dedo.luz();
 	}
 
 	/** Un instante más de una canción. @param bien si es una de sus notas; @param dt en segundos @return con qué fuerza suena: la que se ha elegido con la rueda, o menos si se acaba el aire; 0, si ya no queda */
