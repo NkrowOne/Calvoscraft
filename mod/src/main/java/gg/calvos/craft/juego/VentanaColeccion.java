@@ -40,7 +40,7 @@ final class VentanaColeccion {
 	}
 
 	/** Con la entrada de serie, que el menú del cofre no enseña: allí la vuelve a poner el botón de la que está en uso. */
-	private static List<Grupo> grupos(ServerPlayer j, Apartado a) {
+	static List<Grupo> grupos(ServerPlayer j, Apartado a) {
 		return a != Apartado.ENTRADAS ? a.grupos(j) : a.grupos(j).stream().map(g -> new Grupo(g.nombre(), Stream.concat(Stream.of(Coleccion.clasica(j)), g.piezas().stream()).toList())).toList();
 	}
 
@@ -107,7 +107,7 @@ final class VentanaColeccion {
 		return p.clave().equals(VestidorPayload.RANGO);
 	}
 
-	private static String que(ServerPlayer j, Pieza p) {
+	static String que(ServerPlayer j, Pieza p) {
 		return deRango(p) ? "Tu rango de vecino. " + Rango.falta(j.getUUID()) + "." : p.que();
 	}
 
@@ -118,6 +118,16 @@ final class VentanaColeccion {
 		}
 		Matcher m = p.suya() ? null : CUENTA.matcher(p.pie());
 		return m == null || !m.find() ? "" : ";van=" + m.group(1) + ";todos=" + m.group(2).replaceAll("\\D", "");
+	}
+
+	/** Lo que lleva de lo que se pide, para leerlo bajo su dibujo en Bedrock, donde no hay barra: «3 de 12»; de lo que va por cientos, «40 %». O null si no se cuenta. */
+	static String cuanto(ServerPlayer j, Pieza p) {
+		Matcher m = Pattern.compile("van=(\\d+);todos=(\\d+)").matcher(avance(j, p));
+		if (!m.find()) {
+			return null;
+		}
+		long van = Long.parseLong(m.group(1)), todos = Math.max(1, Long.parseLong(m.group(2)));
+		return todos < 100 ? van + " de " + todos : Math.min(99, 100 * van / todos) + " %";
 	}
 
 	/** El botón grande de esa pieza: ponérsela, quitársela, comprarla o ir a donde se consigue. Se decide con lo que tiene ahora. */

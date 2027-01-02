@@ -301,8 +301,11 @@ final class Recados {
 				hecho ? "&7Completado" : "&7" + que + " · &e¤" + paga(clave) + "\n&eMostrar el camino", 220, hecho ? null : Ventanas.orden("/misiones camino " + v)
 			));
 		}
+		if (todos.isEmpty()) {
+			l.add(Ventanas.principal(Ventanas.boton("writable_book", "Ver las misiones", null, 220, Ventanas.orden("/misiones"))));
+		}
 		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto(
-			todos.isEmpty() ? "&fCuando completes la historia de un vecino, podrá pedirte recados. Empieza en &e/misiones&f." : pendientes(id).isEmpty() ? "&fHas completado los recados de hoy. Mañana habrá otros." : "&fEstos son los recados de hoy. Mañana habrá otros.")),
+			todos.isEmpty() ? "&fCuando completes la historia de un vecino, podrá pedirte recados." : pendientes(id).isEmpty() ? "&fHas completado los recados de hoy. Mañana habrá otros." : "&fEstos son los recados de hoy. Mañana habrá otros.")),
 			List.of(), l, Ventanas.boton("Volver", null, 120, Ventanas.orden("/misiones")), 1);
 	}
 

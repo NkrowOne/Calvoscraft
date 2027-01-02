@@ -26,6 +26,8 @@ import net.minecraft.world.item.Items;
 final class MenuMonedas extends Compras {
 	private static final Lamina LAMINA = new Lamina("menu_monedas.json", "monedas_menu");
 	private static final int[] APORTES = {50, 200, 1000};
+	/** Hasta esta fase solo se ve el pedestal, igual en todas las obras. */
+	private static final int PEDESTAL = 3;
 
 	static final String TITULO = "Mis monedas";
 
@@ -87,8 +89,7 @@ final class MenuMonedas extends Compras {
 		if (!m.empezada()) {
 			v.dato("desde", m.fecha());
 		} else if (!m.terminada()) {
-			int falta = m.meta() - m.lleva();
-			int[] l = Arrays.stream(APORTES).map(n -> Math.min(n, falta)).distinct().toArray();
+			int[] l = this.importes();
 			v.dato("lleva", m.lleva()).dato("meta", m.meta()).dato("importes", Arrays.stream(l).mapToObj(String::valueOf).collect(Collectors.joining("/"))).hace("aportar", VentanaDeMenu.cada(l.length, k -> this.aportar(l[k])));
 			for (int k = 0; k < l.length; k++) {
 				v.dato("a" + k, l[k] > this.saldo() ? "GRIS " + leFaltan(this.jugador, l[k]) : "ORO " + rotulo("Aportar", l[k]));
@@ -104,9 +105,9 @@ final class MenuMonedas extends Compras {
 			}
 		}
 		for (Premio p : Premio.values()) {
-			String clave = p == Premio.TITULO ? "titulo/" + m.titulo.clave() : p == Premio.FIGURA || p == Premio.MINIATURA ? m.clave + "/" + p.name().toLowerCase(Locale.ROOT) : Recompensas.modelo(m, p.pieza(m).modelo());
-			v.cosa("p" + p.ordinal(), p == Premio.TITULO ? "Título «" + m.titulo.nombre() + "»" : p.nombre(m), null, ItemStack.EMPTY,
-				VentanaDeMenu.marcas("premio", clave, "color", p == Premio.TITULO ? m.titulo.color() : p.rareza.color, "precio", p.precio, "como", p.precio > 0 ? "al aportar ¤" + Texto.numero(p.precio) : "para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten", "tuyo", Recompensas.tiene(this.id, m, p) ? 1 : null),
+			String clave = clave(m, p);
+			v.cosa("p" + p.ordinal(), nombre(m, p), null, ItemStack.EMPTY,
+				VentanaDeMenu.marcas("premio", clave, "color", p == Premio.TITULO ? m.titulo.color() : p.rareza.color, "precio", p.precio, "como", como(p), "tuyo", Recompensas.tiene(this.id, m, p) ? 1 : null),
 				List.of(() -> MenuColeccion.obra(this.jugador, m, clave)));
 		}
 		List<Map.Entry<UUID, Integer>> primeros = Parcelas.mecenas(m, 3);
@@ -115,6 +116,82 @@ final class MenuMonedas extends Compras {
 			v.cosa("m" + i, Parcelas.nombre(q), null, SeBusca.cabeza(q), VentanaDeMenu.marcas("mecenas", i + 1, "yo", q.equals(this.id) ? 1 : null), List.of());
 		}
 		return v.hace("premios", this::premios);
+	}
+
+	/** La de «Mi colección». */
+	private static String clave(Monumento m, Premio p) {
+		return p == Premio.TITULO ? "titulo/" + m.titulo.clave() : p == Premio.FIGURA || p == Premio.MINIATURA ? m.clave + "/" + p.name().toLowerCase(Locale.ROOT) : Recompensas.modelo(m, p.pieza(m).modelo());
+	}
+
+	private static String nombre(Monumento m, Premio p) {
+		return p == Premio.TITULO ? "Título «" + m.titulo.nombre() + "»" : p.nombre(m);
+	}
+
+	private static String como(Premio p) {
+		return p.precio > 0 ? "al aportar ¤" + Texto.numero(p.precio) : "para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten";
+	}
+
+	/** Lo que se puede aportar de una vez: nunca más de lo que falta. */
+	private int[] importes() {
+		int falta = this.obra.meta() - this.obra.lleva();
+		return Arrays.stream(APORTES).map(n -> Math.min(n, falta)).distinct().toArray();
+	}
+
+	// --- En Bedrock, con el mismo reparto que una tienda --------------------------------------------------------
+
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil) {
+			return null;
+		}
+		ServerPlayer j = this.jugador;
+		Monumento m = this.obra;
+		Aspecto l = Aspecto.taquilla(j, "estatuas", m.titular(), frase.isEmpty() ? this.saludo() : frase);
+		List<Monumento> obras = Monumento.anunciadas();
+		int primera = Math.clamp(obras.indexOf(m) - Aspecto.EN_FILA / 2, 0, Math.max(0, obras.size() - Aspecto.EN_FILA));
+		for (Monumento otra : obras.subList(primera, Math.min(obras.size(), primera + Aspecto.EN_FILA))) {
+			l.pestana(otra.rotulo(), otra == m, () -> {
+				this.obra = otra;
+				this.cambiar();
+			});
+		}
+		boolean fin = m.terminada(), abierta = m.empezada() && !fin;
+		int suyo = Parcelas.aportado(this.id, m), fase = m.empezada() ? m.fase() : Monumento.FASES;
+		List<Component> que = new ArrayList<>();
+		if (abierta) {
+			que.add(linea("&e" + Texto.numero(m.lleva()) + " de ¤" + Texto.numero(m.meta())));
+		}
+		if (m.empezada()) {
+			que.add(linea("&7Has aportado &f¤" + Texto.numero(suyo)));
+		}
+		if (!fin) {
+			que.add(linea(Arrays.stream(Premio.values()).filter(q -> q.precio > suyo).findFirst().map(p -> "&7Próximo premio: &f" + nombre(m, p) + "&7. Te faltan &e¤" + Texto.numero(p.precio - suyo)).orElse("&7Ya tienes los premios que se consiguen con monedas.")));
+		}
+		List<Aspecto.Toque> toques = new ArrayList<>();
+		if (abierta) {
+			for (int n : this.importes()) {
+				boolean antes = this.seguro;
+				this.seguro = antes && n == this.aporte;
+				Orden o = this.compra(rotulo("Aportar", n), n, Compras.quedaran(j, n) + " No se devuelven.", () -> this.aportar(n));
+				this.seguro = antes;
+				toques.add(new Aspecto.Toque(MenuColeccion.papel(o.dibujo()), o.texto(), () -> {
+					this.seguro &= n == this.aporte;
+					this.aporte = n;
+					o.accion().run();
+				}));
+			}
+		} else {
+			toques.add(new Aspecto.Toque(Aspecto.Papel.ORO, fin ? "Ver mis premios" : "Ver los premios", this::premios));
+		}
+		l.articulo(fin ? 't' : 'x', fin ? "Hecha" : abierta ? 100L * m.lleva() / m.meta() + " %" : "Pronto", fin ? "Obra terminada" : abierta ? "Fase " + (fase + 1) + " de " + Monumento.FASES : "Empieza el " + m.fecha(),
+			Formularios.imagen("calvoscraft:monumento/" + (fase < PEDESTAL ? "fase" : m.clave) + fase), que, toques, true);
+		for (Premio p : Premio.values()) {
+			boolean tiene = Recompensas.tiene(this.id, m, p);
+			String clave = clave(m, p), como = como(p);
+			l.articulo(tiene ? 't' : p.precio > 0 ? 'a' : 'x', tiene ? "Tuyo" : p.precio > 0 ? Texto.numero(p.precio) : p.puestos + " puestos", nombre(m, p), Formularios.imagen(j, Formularios.dibujo(icono(p.icono(m), ""), clave)),
+				List.of(linea(tiene ? "&aConseguido" : "&e" + Character.toUpperCase(como.charAt(0)) + como.substring(1)), linea("&7" + p.que(m))), List.of(new Aspecto.Toque(Aspecto.Papel.AZUL, "Ver en mi colección", () -> MenuColeccion.obra(j, m, clave))), false);
+		}
+		return l;
 	}
 
 	private void aportar(int n) {
@@ -262,11 +339,7 @@ final class MenuMonedas extends Compras {
 				if (!m.terminada()) {
 					l.add("&e" + m.lleva() + " de ¤" + m.meta());
 				}
-				int suyo = Parcelas.aportado(this.id, m);
-				l.add("&7Tú has aportado &f¤" + suyo);
-				if (this.tactil) {
-					l.add(Arrays.stream(Premio.values()).filter(q -> q.precio > suyo).findFirst().map(p -> "&fPróximo premio: &b" + p.nombre(m) + "&f. Faltan &e¤" + Texto.numero(p.precio - suyo)).orElse("&aYa tienes los premios que se consiguen con monedas"));
-				}
+				l.add("&7Tú has aportado &f¤" + Parcelas.aportado(this.id, m));
 			}
 			l.add("&7Tienes &e¤" + Texto.numero(this.saldo()));
 			this.getContainer().setItem(13, icono(Items.GOLD_BLOCK, "&6&l" + m.titular(), l.toArray(String[]::new)));
@@ -282,10 +355,7 @@ final class MenuMonedas extends Compras {
 		}
 		for (int i = 0; i < APORTES.length && m.empezada() && !m.terminada(); i++) {
 			int n = APORTES[i];
-			if (this.tactil && n == this.aporte) {
-				continue; // En la lista de Bedrock ya lo dice el botón que aporta.
-			}
-			this.boton((this.entero() ? FICHA : 36) + i * 3, 3, 1, icono(n == this.aporte ? Items.RAW_GOLD : Items.GOLD_NUGGET, (n == this.aporte ? "&e&l" : "&f") + (this.tactil ? "Cambiar a " : "") + "¤" + n), q -> {
+			this.boton((this.entero() ? FICHA : 36) + i * 3, 3, 1, icono(n == this.aporte ? Items.RAW_GOLD : Items.GOLD_NUGGET, (n == this.aporte ? "&e&l" : "&f") + "¤" + n), q -> {
 				this.aporte = n;
 				this.seguro = false;
 				this.contestar(this.saludo());

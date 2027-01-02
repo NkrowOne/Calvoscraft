@@ -333,7 +333,7 @@ public final class Baul extends SimpleContainer {
 	/** Lo que cabe ahora, para «Mis monedas»: el siguiente paso o, si ya no hay más, su tamaño. */
 	static String estado(UUID id) {
 		int n = nivel(id);
-		return n == PRECIOS.length - 1 ? HUECOS + " huecos" : TAMANOS[n + 1] + " huecos por ¤" + PRECIOS[n + 1];
+		return n == PRECIOS.length - 1 ? HUECOS + " huecos" : TAMANOS[n + 1] + " huecos · ¤" + PRECIOS[n + 1];
 	}
 
 	/** Cuántos de sus huecos tienen algo. */

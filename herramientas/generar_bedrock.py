@@ -1178,6 +1178,24 @@ def temas_suerte():
     return re.findall(r'"(\w+)"', re.search(r"TEMAS = List\.of\((.+?)\);", java)[1]), figuras
 
 
+def en_pequeno(n, forma, imagen, todos):
+    """El dibujo de una obra para un botón, entera y en el centro. Devuelve su ruta."""
+    menor, mayor = ([g(c["origin"][i] + (c["size"][i] if g is max else 0) for c in todos) for i in range(3)] for g in (min, max))
+    guardar(BEDROCK / f"textures/calvoscraft/{n}.png", miniatura(forma, imagen, [(p + q) / 2 for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor)), 96))
+    return f"calvoscraft/{n}"
+
+
+def soportes():
+    """Dónde se puede exponer un objeto (ver Expositor.java): en la ciudad no son una obra, pero hay que elegirlos en una ventana."""
+    iconos = {}
+    for n in ("peana", "vitrina", "pared"):
+        atlas = Atlas()
+        todos = sum(cubos(f"expositor/{n}", atlas, 1, (0, 0, 0)).values(), [])
+        forma = geometria(f"obra.expositor_{n}", atlas.ancho, atlas.alto, [{"name": "todo", "pivot": [0, 0, 0], "cubes": todos}])
+        iconos[f"calvoscraft:expositor/{n}"] = en_pequeno(f"expositor_{n}", forma, atlas.imagen(), todos)
+    return iconos
+
+
 def obras():
     modelos = [(f"{c}/{q.stem}", escala) for c, escala in (("entrada", 2), ("monumento", 4)) for q in sorted((RES / f"models/item/{c}").glob("*.json"))]
     # Las de la plaza (ver Esculpidas.java).
@@ -1251,13 +1269,12 @@ def obras():
         if d == n:
             guardar(BEDROCK / f"textures/entity/obra/{n}.png", imagen)
         lista.append((n, f, d))
-        # Para los botones de «Mi perfil»: la clave es la de cada pieza en Coleccion.java.
-        clave = m.split("/")[1] if m.startswith("entrada/") else {
+        # Para los botones de «Mi perfil»: la clave es la de cada pieza en Coleccion.java. Una estatua sin terminar sale en su menú, en la fase por la que va.
+        clave = m.split("/")[1] if m.startswith("entrada/") else m if re.fullmatch(r"monumento/(?:fase[0-2]|(?!fase)[a-z]+[34])", m) else {
             "monumento/calva5": "calva/miniatura", "obra/pedestal": "calva/figura", **{f"monumento/{o}5": f"{o}/miniatura" for o in OTRAS}, **{f"obra/{o}_pedestal": f"{o}/figura" for o in OTRAS}, **{f"trofeo/{t}": f"trofeo/{t}" for t in ("arana", "jabali", "tortuga")}, "asalto/trono": "asalto/trono", "fiesta/cubitera": "fiesta/cubitera"}.get(m)
         if clave:
-            menor, mayor = ([g(c["origin"][i] + (c["size"][i] if g is max else 0) for c in todos) for i in range(3)] for g in (min, max))
-            guardar(BEDROCK / f"textures/calvoscraft/{n}.png", miniatura(forma, imagen, [(p + q) / 2 for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor)), 96))
-            iconos[f"calvoscraft:{clave}"] = f"calvoscraft/{n}"
+            iconos[f"calvoscraft:{clave}"] = en_pequeno(n, forma, imagen, todos)
+    iconos |= soportes()
     for n in ("atril", "torreta", "pirata"):
         guardar(BEDROCK / f"textures/calvoscraft/base_{n}.png", Image.open(RES / f"textures/item/base/icono_{n}.png").convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS))
         iconos[f"calvoscraft:base/icono_{n}"] = f"calvoscraft/base_{n}"

@@ -62,7 +62,10 @@ final class MenuBuzon extends Compras {
 
 	private Orden orden() {
 		List<Paqueteria.Hueco> l = this.lleno();
-		return l.isEmpty() ? this.nada(this.tactil ? "" : "Buzón vacío") : new Orden("aceptar", "Recoger todo", Items.HOPPER, () -> this.recoger(l));
+		if (l.isEmpty() && this.tactil) {
+			return new Orden("aceptar", "Enviar un paquete", Items.CHEST, () -> this.irse(q -> Paqueteria.destinatario(q, "", null)));
+		}
+		return l.isEmpty() ? this.nada("Buzón vacío") : new Orden("aceptar", "Recoger todo", Items.HOPPER, () -> this.recoger(l));
 	}
 
 	private void recoger(List<Paqueteria.Hueco> cuales) {

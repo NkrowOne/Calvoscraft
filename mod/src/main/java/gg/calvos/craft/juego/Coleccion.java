@@ -42,6 +42,7 @@ final class Coleccion {
 
 	/** La pestaña de los de la noche de caza. Detrás va la del botín del Rey Creeper, la última de las estatuas. */
 	static final String TROFEOS = "Trofeos";
+	static final String RETIRADOS = "Ya no se venden";
 
 	enum Estado { FALTA, TIENE, EN_USO }
 
@@ -116,7 +117,7 @@ final class Coleccion {
 				case TITULOS -> Stream.of(
 					new Grupo("En venta", Clase.TITULO.lista.stream().filter(x -> !Caprichos.retirado(x)).map(x -> comprable(j, Clase.TITULO, x)).toList()),
 					new Grupo("Por méritos", Stream.concat(Stream.of(rango(j), deLaCasa(j), currante(j), buenaPersona(j), campeon(j), unaYCarne(j)), Monumento.anunciadas().stream().map(m -> premio(j, m, Premio.TITULO))).toList()),
-					new Grupo("Ya no se venden", Clase.TITULO.lista.stream().filter(x -> Caprichos.retirado(x) && Clase.TITULO.tiene(j.getUUID(), x)).map(x -> comprable(j, Clase.TITULO, x)).toList())
+					new Grupo(RETIRADOS, Clase.TITULO.lista.stream().filter(x -> Caprichos.retirado(x) && Clase.TITULO.tiene(j.getUUID(), x)).map(x -> comprable(j, Clase.TITULO, x)).toList())
 				).filter(g -> !g.piezas.isEmpty()).toList();
 				// Tres pestañas: el menú de Java no enseña más a la vez.
 				case GORROS -> Stream.concat(
@@ -187,7 +188,7 @@ final class Coleccion {
 	private static Pieza comprable(ServerPlayer j, Clase c, Capricho x) {
 		UUID id = j.getUUID();
 		boolean entrada = c == Clase.ENTRADA, puesto = x.equals(c.puesto(id)), suyo = c.tiene(id, x);
-		Accion a = suyo ? alternar(c, x, puesto) : new Accion(Compras.rotulo("Comprar", x.precio()), x.precio(), "¿Comprar «" + x.nombre() + "» por ¤" + Texto.numero(x.precio()) + "?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
+		Accion a = suyo ? alternar(c, x, puesto) : new Accion(Compras.rotulo("Comprar", x.precio()), x.precio(), Compras.quedaran(j, x.precio()), q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
 		return new Pieza(
 			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
 			entrada ? x.dice() + " Se ve en todas tus parcelas." : x.dice() != null ? x.dice() : "Ya no se vende, pero es tuyo para siempre.", puesto ? "En uso" : suyo ? "Comprado" : "¤" + Texto.numero(x.precio()),
@@ -316,7 +317,7 @@ final class Coleccion {
 		}) : suya ? Accion.hacer("Usar esta aura", q -> {
 			Parcelas.cambiar(q.getUUID(), z -> z.aura = a.clave());
 			return llevas(a);
-		}) : deRango ? Accion.ir("Ver los rangos", Rango::abrir) : seVende ? new Accion(Compras.rotulo("Comprar", a.precio()), a.precio(), "¿Comprar el aura «" + a.nombre() + "» por ¤" + Texto.numero(a.precio()) + "?", q -> Auras.comprar(q.getUUID(), a) ? llevas(a) : null, null)
+		}) : deRango ? Accion.ir("Ver los rangos", Rango::abrir) : seVende ? new Accion(Compras.rotulo("Comprar", a.precio()), a.precio(), Compras.quedaran(j, a.precio()), q -> Auras.comprar(q.getUUID(), a) ? llevas(a) : null, null)
 			: conseguir(j, a.rareza(), a.nombre(), q -> Parcelas.cambiar(q.getUUID(), z -> {
 				z.auras.add(a.clave());
 				z.aura = a.clave();

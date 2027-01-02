@@ -569,11 +569,7 @@ public final class VeintiunaPropia extends Screen {
 			int cual = i;
 			float cx = x + cada * i, medio = cx + (cada - 6) / 2;
 			boolean encima = this.zona(cx, y, cada - 6, BARRA, () -> elegida = cual), suya = i == elegida;
-			if (suya) {
-				p.caja(cx, y, cada - 6, BARRA, 12, 0xFFB04352, 0xFF6E2432, false);
-			} else {
-				p.caja(cx, y, cada - 6, BARRA, 12, encima ? 0x70000000 : 0x46000000);
-			}
+			RuletaPropia.platillo(p, cx, y, cada - 6, BARRA, suya, encima);
 			RuletaPropia.ficha(p, medio, y + BARRA / 2F - (suya ? 1 : 0), suya ? 50 : encima ? 44 : 41, RuletaPropia.FICHAS[i], RuletaPropia.FICHAS[i]);
 		}
 		float bx = x + 4 * cada + 4, bw = w - 4 * cada - 4;

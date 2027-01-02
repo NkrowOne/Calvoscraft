@@ -446,12 +446,12 @@ public final class MenuTaller extends Botonera {
 		}
 		List<ItemStack> sale = Forja.desguace(i);
 		this.tarjeta(0, Items.ENCHANTED_BOOK, "Mejorar", "Sube el nivel de sus encantamientos o ponle otros", !i.isEmpty(), j -> this.hacer(q -> this.ir(Pagina.MEJORAS, "Elige un encantamiento.")));
-		this.tarjeta(1, Items.NAME_TAG, "Grabar nombre", "Ponle el nombre que quieras por ¤" + Forja.GRABADO, !i.isEmpty(), j -> this.hacer(q -> this.preguntarNombre()));
+		this.tarjeta(1, Items.NAME_TAG, "Grabar nombre", "Ponle el nombre que quieras · ¤" + Forja.GRABADO, !i.isEmpty(), j -> this.hacer(q -> this.preguntarNombre()));
 		this.tarjeta(2, Items.GRINDSTONE, this.pendiente.equals(DESGUACE) ? this.confirma() : "Desguazar", sale.isEmpty() ? "No se aprovecha nada" : "Recibes " + Forja.escribir(sale), !sale.isEmpty(), j -> this.hacer(q -> this.desguazar()));
 		if (!this.tactil || equipo > 0) {
 			this.boton(this.pie(), 3, 1, icono(Items.IRON_CHESTPLATE, equipo == 0 ? "&7Reparar el equipo" : this.pendiente.equals(clave(equipo)) ? "&a" + this.confirma("¤" + Texto.numero(equipo)) : "&f" + Compras.rotulo("Reparar el equipo", equipo), equipo == 0 ? "&7Está como nuevo" : "&7Tu armadura y tu barra de objetos"), j -> {
 				int ahora = Forja.equipo(j);
-				if (ahora == 0 || this.seguro(clave(ahora), "¿Reparo tu equipo por ¤" + Texto.numero(ahora) + "?")) {
+				if (ahora == 0 || this.seguro(clave(ahora), Compras.quedaran(this.jugador, ahora))) {
 					this.contestar(Forja.repararEquipo(j));
 				}
 			}, Pie.IZQUIERDA, this.altoPie(), Pie.CORTO, Pie.ALTO);
@@ -529,7 +529,7 @@ public final class MenuTaller extends Botonera {
 		} else if (!this.paga(m.precio())) {
 			this.pendiente = "";
 			this.contestar(Compras.faltan(this.jugador, m.precio()));
-		} else if (this.seguro(clave(m), "¿Te pongo " + m.siguiente() + " por ¤" + Texto.numero(m.precio()) + "?")) {
+		} else if (this.seguro(clave(m), Compras.quedaran(this.jugador, m.precio()))) {
 			this.hacer(q -> this.contestar(Forja.mejorar(this.jugador, q, m)));
 		}
 	}
@@ -588,7 +588,7 @@ public final class MenuTaller extends Botonera {
 			ItemStack boton = icono(p.item(), nombre, "&7" + String.join(", ", p.conEncantos()), ya ? "&7Hoy ya te has llevado una" : this.cuesta(clave(p), p.precio()));
 			boton.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 			Consumer<ServerPlayer> comprar = j -> {
-				if (ya || !this.paga(p.precio()) || this.seguro(clave(p), (this.tactil ? p.nombre() + ": " : "") + "¿Te la envuelvo por ¤" + Texto.numero(p.precio()) + "?")) {
+				if (ya || !this.paga(p.precio()) || this.seguro(clave(p), Compras.quedaran(this.jugador, p.precio()))) {
 					this.contestar(Forja.comprar(j, p));
 				}
 			};

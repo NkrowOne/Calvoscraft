@@ -26,11 +26,10 @@ final class Titulos {
 			case "vecinos", "comida" -> 0xB8602F;
 			case "progresos", "clasificacion", "concurso", "registro" -> 0x94582C;
 			case "busca", "armeria", "alerta" -> 0xA8383C;
-			case "veintiuna", "ruleta", "carrera" -> 0x8C2B3F;
+			case "veintiuna", "ruleta", "carrera", "barra" -> 0x8C2B3F;
 			case "monedas", "regalo", "calvomatica" -> 0xA87418;
-			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
-			case "estatuas" -> 0x5E7288;
-			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas", "sastreria" -> 0x7A4BB4;
+			case "base", "parcela", "venta", "inmobiliaria", "cama", "mercado", "bienvenida", "salvaje", "descubre", "entradas" -> 0x367A47;
+			case "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> 0x7A4BB4;
 			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola", "carnaval", Contrarreloj.FIGURA -> 0x4D409A;
 			case Recorrido.FIGURA -> 0x8C2B3F;
 			case "amigos", "gestos", "ivy", "bazar", Invitados.FIGURA -> 0x9E426B;
@@ -46,9 +45,9 @@ final class Titulos {
 	static String escena(String cual) {
 		return switch (cual) {
 			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
-			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "carnaval", "veintiuna", "ruleta", "carrera", Invitados.FIGURA -> "feria";
+			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "carnaval", "veintiuna", "ruleta", "carrera", "barra", Invitados.FIGURA -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
-			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
+			case "base", "parcela", "venta", "inmobiliaria", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
 			case "juegos", "musica", "poste", "viaje", "fiesta", Recorrido.FIGURA, Contrarreloj.FIGURA -> "ciudad";
 			case "tumba" -> "noche";
 			case "taller", "ajustes", "campana", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> "taller";
@@ -77,11 +76,12 @@ final class Titulos {
 			case "Calvomática" -> "calvomatica";
 			case "Inmobiliaria" -> "venta";
 			case "Misiones" -> "vecinos";
-			case "Misiones semanales" -> "clasificacion";
+			case "Misiones semanales" -> "vecinos";
 			case "Progresos" -> "progresos";
 			case "¿A qué lugar quieres ir?", "Viajar", MenuPostesCerca.TITULO -> "poste";
 			case Taller.TITULO, "Vitrina del día" -> "taller";
 			case "Vender un objeto" -> "mercado";
+			case "Mi buzón" -> Paqueteria.FIGURA;
 			case "Tu tumba" -> "tumba";
 			case "La versión de Java" -> "cuentas";
 			case "Mensaje del chat", "Pendiente" -> "campana";
@@ -103,7 +103,7 @@ final class Titulos {
 			case Explora.TITULO, "Rumor del día" -> "salvaje";
 			case "Juegos del Calvo", MenuJuegos.EVENTOS -> "juegos";
 			case MenuConcurso.TITULO, MenuConcurso.ULTIMO -> "concurso";
-			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
+			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores", "Abrir la página" -> "musica";
 			case "Gestos" -> "gestos";
 			case "Mi base", "Base 1", "Base 2", "Base 3", "Torreta", "Mis torretas", "¿Retirar el Centinela?", "Piratear" -> "base";
 			case "Clasificación de combates", MenuJuegos.CLASIFICACION -> "clasificacion";
@@ -113,7 +113,7 @@ final class Titulos {
 			case "Ir con alguien" -> "viaje";
 			case Baul.AMPLIAR -> "baul";
 			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
-			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Permisos.TITULO, Permisos.BUSCAR, Ambientes.TITULO, MenuPaseo.TITULO -> "parcela";
+			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Permisos.TITULO, Permisos.BUSCAR, Ambientes.TITULO, MenuPaseo.TITULO, "Exponer objetos", "Elige un soporte", "Cambiar de sitio", "En exposición", "Copia de adorno" -> "parcela";
 			case "Poner en venta", "Cambiar el precio" -> "venta";
 			case "Tragaperras", "El bote", "Megaloot", "La Veta", "La Caída", "El Cohete", "La Torre", "La Garra", "Cómo conseguir monedas", "Monedas", MenuEnvios.MONEDAS, MenuMonedas.TITULO -> "monedas";
 			case "Veintiuna" -> "veintiuna";
@@ -133,7 +133,7 @@ final class Titulos {
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
 			case "¡Te damos la bienvenida!" -> "bienvenida";
-			case "Discord", "Vincular Discord", "Cuenta vinculada", "¿Seguro que quieres desvincular Discord?", "Conexión con Discord" -> "discord";
+			case "Discord", "Vincular Discord", "Cuenta vinculada", "¿Seguro que quieres desvincular Discord?", "Conexión con Discord", "Entrar en Discord" -> "discord";
 			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Seguro que quieres separar las cuentas?" -> "cuentas";
 			case "Administración", "Administradores", "Mi modo" -> "escudo";
 			case Ventanas.VERSION_NUEVA, Ventanas.SIN_MODPACK -> "actualizar";
@@ -155,9 +155,9 @@ final class Titulos {
 				: t.startsWith("¿Unir con ") ? "cuentas"
 				: t.equals("¿Seguro que quieres eliminarla?") || t.equals("¿Seguro que quieres borrar la grabación?") ? "musica"
 				: t.equals("¿Seguro que quieres retirar tu obra?") ? "concurso"
-				: t.startsWith("¿Seguro que quieres quitar a ") || t.startsWith(MenuAmigos.TITULO + " · ") ? "amigos"
+				: t.startsWith("¿Seguro que quieres quitar a ") || t.startsWith("¿Quitar a ") || t.startsWith(MenuAmigos.TITULO + " · ") ? "amigos"
 				: t.startsWith("¿Te ha invitado ") ? Invitados.FIGURA
-				: t.startsWith("¿Seguro que quieres retirar el permiso a ") ? "parcela"
+				: t.startsWith("¿Seguro que quieres retirar el permiso a ") || t.startsWith("¿Retirar el permiso a ") ? "parcela"
 				: t.startsWith("Paquete ") || t.startsWith("¿Seguro que quieres recuperar el paquete ") ? Paqueteria.FIGURA
 				: t.startsWith("Base de ") || t.equals("¿Seguro que quieres retirar el Centinela?") ? "base"
 				: t.startsWith("Monedas de ") || t.startsWith("¿Regalar ") ? "monedas"

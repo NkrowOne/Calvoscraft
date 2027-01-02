@@ -719,6 +719,8 @@ class Visor:
             [b for b in (a.resuelve(crudo["bindings"]) or []) if isinstance(b, dict)] if isinstance(crudo.get("bindings"), str) and a.resuelve(crudo["bindings"]) is not NADA else []
         if isinstance(c.p.get("property_bag"), dict):
             c.bolsa.update(c.p["property_bag"])
+        if ["elegido", c.nombre] in self.estado:
+            c.bolsa["#toggle_state"] = True
         lista = crudo.get("controls", [])
         if isinstance(lista, str):
             lista = a.resuelve(lista)
@@ -961,6 +963,8 @@ class Visor:
     def pon_estados(self, raiz):
         pedidos = {}
         for modo, cual in self.estado:
+            if modo == "elegido":
+                continue  # Ya se puso al crearlo: de él leen otros.
             botones = [c for c in raiz.todos() if c.tipo in ("button", "toggle", "slider_box", "edit_box", "dropdown")]
             if cual.isdigit():
                 suyos = [c for c in botones if any(self.fila_de(c, col) == int(cual) for col in ("form_buttons", "custom_form"))] or botones[int(cual):int(cual) + 1]
@@ -1829,7 +1833,7 @@ def main():
     p.add_argument("--escala", type=float, default=3)
     p.add_argument("--desplazar", type=float, default=0, help="cuántos puntos se ha bajado la lista")
     p.add_argument("--fondo", help="una captura del juego para ponerla detrás")
-    p.add_argument("--estado", help="hover:N, pressed:N o hover:nombre; varios, separados por comas")
+    p.add_argument("--estado", help="hover:N, pressed:N, hover:nombre o, para un interruptor, elegido:nombre; varios, separados por comas")
     p.add_argument("--tactil", action="store_true", help="como en un móvil")
     p.add_argument("--paquete", default=PAQUETE, help="otra carpeta de paquete")
     p.add_argument("--arbol", action="store_true", help="escribe también cada control con su sitio y su tamaño en puntos")

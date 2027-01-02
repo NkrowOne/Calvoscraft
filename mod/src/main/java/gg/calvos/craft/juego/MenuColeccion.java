@@ -141,7 +141,7 @@ final class MenuColeccion extends Compras {
 	}
 
 	private void leer() {
-		this.grupos = this.apartado == null ? List.of() : this.apartado.grupos(this.jugador);
+		this.grupos = this.apartado == null ? List.of() : this.tactil ? VentanaColeccion.grupos(this.jugador, this.apartado) : this.apartado.grupos(this.jugador);
 		if (this.apartado != null) {
 			List<Pieza> l = this.grupos.get(this.grupo).piezas();
 			this.pieza = l.stream().filter(p -> p.clave().equals(this.elegida)).findFirst().orElse(l.getFirst());
@@ -158,9 +158,66 @@ final class MenuColeccion extends Compras {
 		return (this.tactil ? "Has reunido " + m.values().stream().filter(x -> x).count() + " de " + m.size() + ". " : "") + "Elige un apartado.";
 	}
 
+	// --- En Bedrock, con el mismo reparto que una tienda --------------------------------------------------------
+
 	@Override
-	protected String retrato() {
-		return this.apartado == Apartado.AURAS ? "ui/calvos/aura/foto_" + this.pieza.clave() : this.apartado == Apartado.TITULOS ? this.pieza.clave().replace("titulo/", "ui/calvos/emblema/") : null;
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil || this.apartado == null) {
+			return null;
+		}
+		ServerPlayer j = this.jugador;
+		Apartado cual = this.apartado;
+		// Su descripción ya se lee en la ficha.
+		Aspecto l = Aspecto.taquilla(j, cual.name().toLowerCase(Locale.ROOT), cual.nombre, frase.isEmpty() || frase.equals(this.pieza.que()) ? "Tienes " + cuenta(this.piezas(cual)) + "." : frase);
+		int primero = Math.clamp(this.grupo - Aspecto.EN_FILA / 2, 0, Math.max(0, this.grupos.size() - Aspecto.EN_FILA));
+		for (int g = primero; g < Math.min(this.grupos.size(), primero + Aspecto.EN_FILA); g++) {
+			int este = g;
+			l.pestana(this.grupos.get(g).nombre().equals(Coleccion.RETIRADOS) ? "Retirados" : this.grupos.get(g).nombre(), g == this.grupo, () -> this.ver(este));
+		}
+		for (Pieza p : this.visibles()) {
+			boolean esta = p == this.pieza;
+			Accion a = p.accion();
+			Orden o = this.orden(p, esta && this.seguro);
+			List<Component> que = List.of(linea((p.suya() ? "&a" : "&e") + (a.precio() > 0 ? "En venta" : p.pie())), linea("&7" + VentanaColeccion.que(j, p)));
+			String avance = a.precio() > 0 ? null : VentanaColeccion.cuanto(j, p);
+			l.articulo(
+				p.suya() ? 't' : a.precio() > this.saldo() ? 'r' : a.precio() > 0 ? 'a' : avance != null ? 'x' : 'i', p.suya() ? l.tuyo(p.estado() == Estado.EN_USO) : a.precio() > 0 ? Texto.numero(a.precio()) : avance != null ? avance : "",
+				p.nombre(), Formularios.imagen(j, Formularios.dibujo(icono(p.icono(), ""), p.clave())), cual == Apartado.AURAS ? "ui/calvos/aura/foto_" + p.clave() : null, que,
+				List.of(new Aspecto.Toque(papel(o.dibujo()), o.texto(), () -> {
+					if (!p.clave().equals(this.elegida)) {
+						this.elegida = p.clave();
+						this.seguro = false;
+						this.leer();
+					}
+					o.accion().run();
+				})), esta
+			);
+		}
+		return l;
+	}
+
+	/** El color del botón grande, en Bedrock. */
+	static Aspecto.Papel papel(String dibujo) {
+		return switch (dibujo) {
+			case "aceptar" -> Aspecto.Papel.ORO;
+			case "entregar" -> Aspecto.Papel.VERDE;
+			case Pie.OTRO -> Aspecto.Papel.AZUL;
+			default -> Aspecto.Papel.GRIS;
+		};
+	}
+
+	/** El de una pieza que no tiene por qué ser la elegida. @param armado si ya se ha hecho en ella el primer clic */
+	private Orden orden(Pieza p, boolean armado) {
+		Pieza antes = this.pieza;
+		boolean seguro = this.seguro;
+		this.pieza = p;
+		this.seguro = armado;
+		try {
+			return this.orden();
+		} finally {
+			this.pieza = antes;
+			this.seguro = seguro;
+		}
 	}
 
 	private Orden orden() {
@@ -242,7 +299,7 @@ final class MenuColeccion extends Compras {
 		return l.stream().filter(Pieza::suya).count() + " de " + l.size();
 	}
 
-	/** Las pestañas que se ven: como mucho tres, con la elegida entre ellas. */
+	/** Las pestañas que se ven en un cofre: como mucho tres, con la elegida entre ellas. */
 	private int primera() {
 		return Math.clamp(this.grupo - 1, 0, Math.max(0, this.grupos.size() - PESTANAS));
 	}
@@ -468,15 +525,15 @@ final class MenuColeccion extends Compras {
 			}
 			return;
 		}
+		if (this.tactil) {
+			return;
+		}
 		boolean ancho = this.entero();
 		int celdas = this.celdas(), columnas = this.dobles() ? 2 : ancho ? this.chicas() ? 4 : 3 : 6 / celdas, alto = this.grandes() ? 2 : 1, primero = ancho && !this.subidas() ? 18 : 9;
 		List<Pieza> l = this.visibles();
 		for (int i = 0; i < l.size(); i++) {
 			Pieza p = l.get(i);
 			var icono = icono(p.icono(), p.letra() + (p == this.pieza ? "&l" : "") + p.nombre(), (p.suya() ? "&a" : "&e") + p.pie());
-			if (this.tactil) {
-				Formularios.dibujo(icono, p.clave());
-			}
 			int paso = this.dobles() ? 83 : this.chicas() ? 36 : 54;
 			this.boton(primero + i % columnas * (this.dobles() ? 5 : celdas) + i / columnas * 9 * alto, celdas, alto, icono, x -> this.pulsar(p),
 				IZQUIERDA + (this.dobles() ? 0 : this.chicas() ? 11 : 2) + i % columnas * paso + 0.6, (this.subidas() ? 35.9 : 53.9) + i / columnas * alto * 18, paso - 1.2, alto * 18 - 1.2);
@@ -489,7 +546,7 @@ final class MenuColeccion extends Compras {
 			}
 		}
 		if (!this.dibujado) {
-			this.getContainer().setItem(16, icono(this.pieza.icono(), this.pieza.letra() + "&l" + this.pieza.nombre(), (this.pieza.suya() ? "&a" : "&e") + this.pieza.pie(), this.tactil ? "" : "&7" + this.pieza.que()));
+			this.getContainer().setItem(16, icono(this.pieza.icono(), this.pieza.letra() + "&l" + this.pieza.nombre(), (this.pieza.suya() ? "&a" : "&e") + this.pieza.pie(), "&7" + this.pieza.que()));
 		}
 		this.abajo(this::orden);
 	}

@@ -622,7 +622,7 @@ final class MenuMisiones {
 					Fila f = filas.get(i);
 					this.poner(22 + (i * 2 - filas.size() + 1), icono(
 						f.marca == 2 ? Items.DYE.pick(DyeColor.LIME) : f.marca == 1 ? Items.DYE.pick(DyeColor.YELLOW) : Items.DYE.pick(DyeColor.GRAY),
-						(f.marca == 2 ? "&a✔ " : f.marca == 1 ? "&e" : "&7") + f.que, f.cuenta.isEmpty() ? new String[0] : new String[] {"&f" + f.cuenta}
+						(f.marca == 2 ? "&a✔ " : f.marca == 1 ? "&e" : "&7") + f.que + (this.tactil && !f.cuenta.isEmpty() ? ": &f" + f.cuenta : ""), f.cuenta.isEmpty() || this.tactil ? new String[0] : new String[] {"&f" + f.cuenta}
 					));
 				}
 			}

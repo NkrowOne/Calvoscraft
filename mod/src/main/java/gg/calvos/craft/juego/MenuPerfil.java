@@ -78,6 +78,7 @@ final class MenuPerfil extends Botonera {
 	private MenuPerfil(int id, Inventory inventario, ServerPlayer j, Vista vista) {
 		super(id, inventario, j);
 		this.vista = vista;
+		this.pagina = this.abierta(null);
 		this.colocar();
 	}
 
@@ -144,6 +145,28 @@ final class MenuPerfil extends Botonera {
 			}
 		}
 		return v;
+	}
+
+	// --- En Bedrock, los progresos con el mismo reparto que una tienda ------------------------------------------
+
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil || this.pagina == null) {
+			return null;
+		}
+		ServerPlayer j = this.jugador;
+		Aspecto l = Aspecto.taquilla(j, "progresos", "Progresos", frase);
+		for (Pagina p : Pagina.values()) {
+			l.pestana(p.nombre, p == this.pagina, () -> this.ver(Vista.PROGRESOS, p));
+		}
+		for (AdvancementHolder a : this.ordenados()) {
+			DisplayInfo f = ficha(a);
+			boolean suyo = Logros.tiene(j, a), secreto = this.secreto(a);
+			String clase = f.type() == AdvancementType.CHALLENGE ? "&dReto &7· " : f.type() == AdvancementType.GOAL ? "&bObjetivo &7· " : "";
+			l.articulo(suyo ? 't' : 'a', suyo ? "Hecho" : "+" + paga(a), secreto ? SECRETO : this.leer(f.title()), Formularios.imagen(j, secreto ? new ItemStack(Items.ENDER_CHEST) : f.icon().create()),
+				List.of(linea(clase + (suyo ? "&aConseguido" : "&eRecompensa: ¤" + paga(a))), linea("&7" + (secreto ? "Descúbrelo jugando." : this.leer(f.description())))), List.of(), false);
+		}
+		return l;
 	}
 
 	// --- Qué se ve --------------------------------------------------------------------------------------------
@@ -275,8 +298,13 @@ final class MenuPerfil extends Botonera {
 
 	private void ver(Vista vista, Pagina p) {
 		this.vista = vista;
-		this.pagina = p;
+		this.pagina = this.abierta(p);
 		this.pasar(0);
+	}
+
+	/** En Bedrock, las páginas son pestañas: siempre hay una abierta. */
+	private Pagina abierta(Pagina p) {
+		return p == null && this.tactil && this.vista == Vista.PROGRESOS ? Pagina.STORY : p;
 	}
 
 	private void pasar(int hoja) {
@@ -296,17 +324,13 @@ final class MenuPerfil extends Botonera {
 	/** Los de la página abierta: primero, los que faltan. */
 	private List<AdvancementHolder> ordenados() {
 		List<AdvancementHolder> l = new ArrayList<>(this.pagina.logros());
-		if (this.tactil) {
-			// Leídos uno detrás de otro, solo interesan los que faltan.
-			l.removeIf(a -> Logros.tiene(this.jugador, a));
-		}
 		l.sort((a, b) -> Boolean.compare(Logros.tiene(this.jugador, a), Logros.tiene(this.jugador, b)));
 		return l;
 	}
 
 	/** Con el dibujo, las cinco filas de la lista; si no caben, repartidos: la última hoja no se queda casi vacía. */
 	private int caben() {
-		int casillas = this.tactil ? 10 : this.entero() ? 45 : CASILLAS, todos = this.ordenados().size();
+		int casillas = this.entero() ? 45 : CASILLAS, todos = this.ordenados().size();
 		return this.entero() && todos > casillas ? Math.ceilDiv(todos, Math.ceilDiv(todos, casillas)) : casillas;
 	}
 
@@ -440,7 +464,7 @@ final class MenuPerfil extends Botonera {
 
 	@Override
 	protected Runnable atras() {
-		return this.pagina == null ? null : () -> this.ver(Vista.PROGRESOS, null);
+		return this.pagina == null || this.tactil ? null : () -> this.ver(Vista.PROGRESOS, null);
 	}
 
 	@Override
@@ -459,6 +483,9 @@ final class MenuPerfil extends Botonera {
 				this.boton(this.dibujado ? 9 + 9 * i : 20 + i, this.dibujado ? 9 : 1, 1, icono, r.accion);
 				this.iconoDeLinea(9 + 9 * i, icono);
 			}
+			return;
+		}
+		if (this.tactil) {
 			return;
 		}
 		List<AdvancementHolder> l = this.visibles();

@@ -15,7 +15,7 @@ import json
 import re
 import shutil
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 UI = "textures/ui/calvos/"
 #: Lo que ocupa cada campo del título, con sus dos puntos.
@@ -140,29 +140,34 @@ def si_hay(dentro, cuando=HAY, **mas):
     return {"type": "panel", **mas, "controls": [DEL_BOTON, {"dentro": {"type": "panel", "size": ["100%", "100%"], "visible": False, "bindings": [vista(cuando)], "controls": [DEL_BOTON, *dentro]}}]}
 
 
-def boton_de_color():
+def boton_de_color(talla=1.0):
     """Un botón de texto que cambia de color según su papel."""
     return si_hay([
         *({f"fondo_{p}": {"type": "panel", "size": ["100%", "100%"], "bindings": [vista(f"({papel_} = '{p}')")], "controls": [{"boton@common.button": tocar(d, d + "_encima", d + "_pulsado")}]}} for p, d in CLASES.items()),
-        {"claro": letra(texto_, BLANCO, max_size=["100% - 8px", 10], bindings=[vista(texto_, "#text"), vista(f"(not ({papel_} = 'o'))")])},
-        {"oscuro": letra(texto_, TINTA, max_size=["100% - 8px", 10], bindings=[vista(texto_, "#text"), vista(f"({papel_} = 'o')")])},
+        {"claro": letra(texto_, BLANCO, talla, max_size=["100% - 8px", 10], bindings=[vista(texto_, "#text"), vista(f"(not ({papel_} = 'o'))")])},
+        {"oscuro": letra(texto_, TINTA, talla, max_size=["100% - 8px", 10], bindings=[vista(texto_, "#text"), vista(f"({papel_} = 'o')")])},
     ])
 
 
+#: La letra del reparto de lo que se enseña como una tienda sin serlo.
+SIN_TOLDO = "s"
+
+
 def marco(cual, tam, tope, dentro, toldo=False, frase=True, arriba=(), nombre=(1.25, "55%")):
-    """El panel del color de la ventana, con su cabecera: figura, nombre, frase, monedas y el aspa."""
-    alto = 36
+    """El panel del color de la ventana, con su cabecera: figura, nombre, frase, monedas y el aspa. @param toldo si lo lleva cuando el título no dice lo contrario"""
+    alto, con, sin_ = 36, vista(f"(not ({reparto_} = '{SIN_TOLDO}'))"), vista(f"({reparto_} = '{SIN_TOLDO}')")
+    letras = lambda sufijo, y, yf, *cuando: [{f"nombre{sufijo}": letra(titulo_, BLANCO, nombre[0], **en("top_left", 44, y), max_size=[nombre[1], 13], bindings=[vista(titulo_, "#text"), *cuando])},
+        *([{f"frase{sufijo}": letra(F, CLARO, 0.75, **en("top_left", 44, yf), max_size=["100% - 212px" if arriba else "62%", 8], bindings=[vista(F, "#text"), *cuando])}] if frase else [])]
     return {"type": "panel", "size": tam, "max_size": tope, "visible": False, "layer": 1, "bindings": [vista(es_ventana(cual))], "controls": [
         DEL_TITULO,
         {"fondo@server_form.calvos_fondo": {"layer": 0}},
         {"cabecera": {"type": "panel", "size": ["100%", alto], **en("top_middle"), "layer": 2, "controls": [
             DEL_TITULO,
             {"color@server_form.calvos_color": {}},
-            *([] if toldo else [{"paisaje": paisaje(tope[0])}]),
-            *([{"toldo": {"type": "panel", "size": ["100% - 2px", 9], **en("top_middle"), "clips_children": True, "layer": 1, "controls": [{"rayas": imagen("toldo", (480, 9), **en("top_left"), layer=1)}]}}] if toldo else []),
+            {"paisaje": {**paisaje(tope[0]), **({"visible": False, "bindings": [sin_]} if toldo else {})}},
+            *([{"toldo": {"type": "panel", "size": ["100% + 10px", 12], **en("top_middle", 0, -3), "layer": 2, "visible": False, "bindings": [con], "controls": [{"rayas@server_form.calvos_toldo": {}}]}}] if toldo else []),
             {"figura": {"type": "image", "size": [30, 30], "keep_ratio": True, "layer": 3, **en("left_middle", 8, 1), "bindings": [vista(figura_, "#texture")]}},
-            {"nombre": letra(titulo_, BLANCO, nombre[0], **en("top_left", 44, 11 if toldo else 7 if frase else 13), max_size=[nombre[1], 13])},
-            *([{"frase": letra(F, CLARO, 0.75, **en("top_left", 44, 25 if toldo else 22), max_size=["100% - 212px" if arriba else "62%", 8])}] if frase else []),
+            *([*letras("", 11, 25, con), *letras("_liso", 7, 22, sin_)] if toldo else letras("", 7 if frase else 13, 22)),
             {"monedero": {**imagen("monedero", (74, 15)), "layer": 3, **en("right_middle", -30, 2), "visible": False, "bindings": [vista(hay_saldo_)]}},
             {"monedas": letra(saldo_, ORO, **en("right_middle", -32, 2), size=[56, 10], text_alignment="center")},
             {"cerrar@server_form.calvos_cerrar": {}}, *arriba,
@@ -186,7 +191,7 @@ def paisaje(ancho):
 
 
 def pestanas(cuantas):
-    """En fila. La elegida, en oro, no se toca."""
+    """En fila. La elegida, encendida, no se toca."""
     return {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 19], **en("top_middle"), "collection_name": "form_buttons", "controls": [
         {f"pestana_{k}@server_form.calvos_pestana": {"size": [f"{100 / cuantas:.2f}%", "100%"], "collection_index": k}} for k in range(cuantas)]}
 
@@ -194,9 +199,9 @@ def pestanas(cuantas):
 def pestana():
     return si_hay([
         {"otra": {"type": "panel", "size": ["100% - 3px", "100%"], "bindings": [vista(f"(not ({papel_} = 's'))")], "controls": [{"boton@common.button": tocar("pestana", "pestana_encima", "pestana_pulsada")}]}},
-        {"esta": imagen("enviar_oro", ("100% - 3px", "100%"), layer=2, bindings=[vista(f"({papel_} = 's')")])},
+        {"esta": imagen("pestana_viva", ("100% - 3px", "100%"), layer=2, bindings=[vista(f"({papel_} = 's')")])},
         {"claro": letra(texto_, BLANCO, 0.9, max_size=["100% - 8px", 9], bindings=[vista(texto_, "#text"), vista(f"(not ({papel_} = 's'))")])},
-        {"oscuro": letra(texto_, TINTA, 0.9, max_size=["100% - 8px", 9], bindings=[vista(texto_, "#text"), vista(f"({papel_} = 's')")])},
+        {"oro": letra(texto_, ORO, 0.9, max_size=["100% - 8px", 9], bindings=[vista(texto_, "#text"), vista(f"({papel_} = 's')")])},
     ])
 
 
@@ -228,7 +233,14 @@ def casilla(k):
     return {f"casilla_{k}": {"collection_index": puesto(k), **si_hay([
         {f"calvos_art_{k}@server_form.calvos_interruptor": {"$toggle_group_forced_index": k, "size": ["100% - 3px", "100% - 3px"], "layer": 2}},
         {"lo_demas@server_form.calvos_articulo": {}},
+        {"encendido": {"type": "panel", "size": ["100%", "100%"], "layer": 9, "visible": False, "bindings": [elegido(k)], "controls": [
+            DEL_BOTON, {"precio": {"type": "panel", "size": ["100%", "100%"], "bindings": [vista(f"({papel_} = 'a')")], "controls": [DEL_BOTON, *etiqueta("a", "etiqueta_viva", TINTA)]}}]}},
     ], size=[f"{100 / COLUMNAS:g}%", "100%"])}}
+
+
+def elegido(k):
+    """Lo que se ve mientras está puesto el interruptor de ese artículo."""
+    return {"binding_type": "view", "source_control_name": f"calvos_art_{k}", "source_property_name": "#toggle_state", "target_property_name": "#visible"}
 
 
 def articulo():
@@ -239,7 +251,7 @@ def articulo():
             {"boton@common.button": tocar("casilla_directa", "casilla_directa_encima", "casilla_directa_encima")}]}},
         {"dibujo": dibujo(28, **en("top_middle", 0, 4))},
         {"nombre": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, 34), size=["100% - 8px", "default"], max_size=["100% - 8px", 24], text_alignment="center")},
-        *etiqueta("a", "etiqueta", ORO), *etiqueta("r", "etiqueta", [0.95, 0.60, 0.60]), *etiqueta("t", "etiqueta_tuyo", BLANCO), *etiqueta("x", "etiqueta", SUAVE),
+        *etiqueta("a", "etiqueta_precio", ORO), *etiqueta("r", "etiqueta_precio", [0.95, 0.60, 0.60]), *etiqueta("t", "etiqueta_tuyo", BLANCO), *etiqueta("x", "etiqueta", SUAVE),
     ]}
 
 
@@ -251,6 +263,8 @@ def piezas_de_ficha():
     return {
         "calvos_ficha_fondo": {"type": "panel", "size": ["100%", "100%"], "controls": [{"fondo": imagen("ficha")}, {"escena": si_hay([{"foco": imagen("escena")}], size=["100% - 10px", 62], **en("top_middle", 0, 5), layer=1)}]},
         "calvos_ficha_dibujo": {"type": "panel", "size": ["100%", 62], **en("top_middle", 0, 5), "layer": 1, "controls": [{"dibujo": dibujo(44, **en("center", 0, -5))}]},
+        # La imagen del segundo botón, si la lleva: una foto con su propio fondo, que tapa el dibujo.
+        "calvos_ficha_foto": {"type": "panel", "size": ["100%", 62], **en("top_middle", 0, 5), "layer": 9, "controls": [{"foto": dibujo(62)}]},
         "calvos_ficha_nombre": {"type": "panel", "size": ["100%", "100%c + 3px"], "controls": [DEL_BOTON, {"texto": letra(texto_, BLANCO, **en("top_left"), size=["100%", "default"], max_size=["100%", 20], text_alignment="left")}]},
         "calvos_ficha_que": {"type": "panel", "size": ["100%", "100%c"], "controls": [
             DEL_BOTON, {"texto": letra(texto_, SUAVE, 0.75, **en("top_left"), size=["100%", "default"], text_alignment="left", line_padding=1)}]},
@@ -259,14 +273,20 @@ def piezas_de_ficha():
 
 def ficha(k):
     """Lo que se ve de un artículo al tocarlo. Es opaca y lo tapa todo: debajo está la -1, la que sale al abrir."""
-    mia = {"layer": 1} if k < 0 else {"layer": 20, "visible": False, "bindings": [
-        {"binding_type": "view", "source_control_name": f"calvos_art_{k}", "source_property_name": "#toggle_state", "target_property_name": "#visible"}]}
+    mia = {"layer": 1} if k < 0 else {"layer": 20, "visible": False, "bindings": [elegido(k)]}
     return {f"ficha_{k}" if k >= 0 else "de_entrada": {"type": "collection_panel", "collection_name": "form_buttons", "size": ["100%", "100%"], **mia, "controls": [
         {"fondo@server_form.calvos_ficha_fondo": {"collection_index": puesto(k)}},
-        {"dibujo@server_form.calvos_ficha_dibujo": {"collection_index": puesto(k)}},
+        {"dibujo@server_form.calvos_ficha_dibujo": {"collection_index": puesto(k)}}, {"foto@server_form.calvos_ficha_foto": {"collection_index": puesto(k, 1)}},
         {"letras": {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 16px", f"100% - {71 + 54}px"], **en("top_middle", 0, 71), "collection_name": "form_buttons", "clips_children": True, "layer": 1, "controls": [
             {"nombre@server_form.calvos_ficha_nombre": {"collection_index": puesto(k)}}, {"que@server_form.calvos_ficha_que": {"collection_index": puesto(k, 1)}}]}},
-        *({f"boton_{n}@server_form.calvos_boton": {"collection_index": puesto(k, 2 + n), "size": ["100% - 10px", alto], **en("bottom_middle", 0, -5 - sube), "layer": 2}} for n, (alto, sube) in enumerate(((25, 0), (19, 27), (19, 48)))),
+        {"boton@server_form.calvos_boton": {"collection_index": puesto(k, 2), "size": ["100% - 10px", 25], **en("bottom_middle", 0, -5), "layer": 2}},
+        # Encima, los otros dos en la misma fila: si solo hay uno, la ocupa entera.
+        {"otros": {"type": "stack_panel", "orientation": "horizontal", "size": ["100% - 10px", 19], **en("bottom_middle", 0, -32), "layer": 2, "collection_name": "form_buttons", "controls": [
+            {"tercero": {**DEL_BOTON["dato"], "collection_index": puesto(k, 4)}},
+            {"izquierda@server_form.calvos_boton_menor": {"collection_index": puesto(k, 3), "size": ["fill", "100%"]}},
+            {"derecha": {"type": "stack_panel", "orientation": "horizontal", "size": ["50%", "100%"], "collection_name": "form_buttons", "visible": False, "bindings": [vista(HAY, de="tercero")], "controls": [
+                {"aire": hueco(2)}, {"boton@server_form.calvos_boton_menor": {"collection_index": puesto(k, 4), "size": ["fill", "100%"]}}]}},
+        ]}},
     ]}}
 
 
@@ -292,12 +312,12 @@ def tienda():
             {"fichas": {"type": "panel", "size": ["40% - 4px", "100% - 23px"], **en("bottom_right"), "controls": [ficha(k) for k in range(-1, ARTICULOS)]}},
         ], toldo=True, arriba=[volver(SALIDA)]),
         "calvos_estantes": en_filas(76, filas, lambda f: (puesto(f * COLUMNAS), [casilla(k) for k in range(f * COLUMNAS, (f + 1) * COLUMNAS)])),
-        "calvos_articulo": articulo(), "calvos_pestana": pestana(), **piezas_de_ficha(), "calvos_boton": boton_de_color(),
+        "calvos_articulo": articulo(), "calvos_pestana": pestana(), **piezas_de_ficha(), "calvos_boton": boton_de_color(), "calvos_boton_menor": boton_de_color(0.8),
         "calvos_interruptor@common.toggle": {
             "$toggle_name": "calvos_articulos", "$radio_toggle_group": True, "$toggle_group_default_selected": -1, "$toggle_binding_type": "none", "$toggle_property_bag": {"#toggle_state": False},
             **{f"${a}_control": f"server_form.calvos_{'elegida' if a.startswith('checked') else 'casilla_encima' if a == 'unchecked_hover' else 'casilla'}"
                 for a in ("unchecked", "checked", "unchecked_hover", "checked_hover", "unchecked_locked", "checked_locked", "unchecked_locked_hover", "checked_locked_hover")}},
-        "calvos_casilla": imagen("casilla"), "calvos_casilla_encima": imagen("casilla_encima"), "calvos_elegida": imagen("casilla_elegida"),
+        "calvos_casilla": imagen("casilla"), "calvos_casilla_encima": imagen("casilla_encima"), "calvos_elegida": {"type": "panel", "controls": [{"fondo": imagen("casilla_elegida")}, {"luz": imagen("casilla_luz", layer=1)}]},
     }
 
 
@@ -682,6 +702,15 @@ def colores(raiz):
     return sorted({azul, *re.findall(r"-> 0x([0-9A-F]{6})", re.search(r"static int color\(.*?\n\t}", titulos, re.S)[0])})
 
 
+def de_tiendas(raiz):
+    """Los de las que tienen quien atienda, que son las que llevan toldo."""
+    from puesto import QUIENES
+    titulos = (raiz / "mod/src/main/java/gg/calvos/craft/juego/Titulos.java").read_text()
+    casos = re.findall(r"case ([^\n]+?) -> 0x([0-9A-F]{6})", re.search(r"static int color\(.*?\n\t}", titulos, re.S)[0])
+    suyos = {c for cuales, c in casos for q in re.findall(r'"(\w+)"', cuales) if q in QUIENES}
+    return sorted(suyos)
+
+
 def mezcla(a, b, k):
     return tuple(round(x + (y - x) * k) for x, y in zip(a, b))
 
@@ -725,9 +754,9 @@ def dibujos(g, raiz):
     fondo("casilla_pulsada", (0, 0, 0, 70), (255, 255, 255, 90), radio=4)
     fondo("volver", (8, 14, 34, 200), (255, 255, 255, 120), radio=4)
     fondo("volver_encima", (38, 52, 92, 235), (255, 255, 255, 220), radio=4)
-    fondo("casilla_elegida", (255, 214, 110, 46), (0xFF, 0xD6, 0x6E, 255), radio=4)
-    fondo("casilla_directa", (255, 214, 110, 20), (255, 214, 110, 90), radio=4)
-    fondo("casilla_directa_encima", (255, 214, 110, 56), (255, 214, 110, 190), radio=4)
+    fondo("casilla_elegida", (255, 255, 255, 44), (255, 255, 255, 92), radio=4)
+    fondo("casilla_directa", (255, 255, 255, 34), (255, 255, 255, 72), radio=4)
+    fondo("casilla_directa_encima", (255, 255, 255, 78), (255, 255, 255, 180), radio=4)
     fondo("casilla_apagada", (0x10, 0x12, 0x20, 150), radio=4)
     # Con nombres que miden siempre lo mismo: los manda el servidor enteros. Ver Aspecto y AvisosBedrock.
     for carpeta in ("b", "m"):
@@ -747,10 +776,25 @@ def dibujos(g, raiz):
         g.dibujo(f"b/b{n:02d}", 80, 4, lambda d: (g.caja(d, (0, 0, 80, 4), 2, (0x0B, 0x0D, 0x18)), n and g.caja(d, (0, 0, max(4, 80 * n / BARRA), 4), 2, (0x7F, 0xE0, 0x9A) if n == BARRA else (0xFF, 0xD6, 0x6E))))
     fondo("etiqueta", (8, 10, 20, 190), radio=3.5, alto=11, ancho=16, corte=[4, 4, 4, 4])
     fondo("etiqueta_tuyo", (0x2F, 0x96, 0x58, 255), radio=3.5, alto=11, ancho=16, corte=[4, 4, 4, 4])
+    fondo("etiqueta_precio", (8, 10, 20, 190), radio=3.5, alto=11, ancho=24, corte=[14, 4, 4, 4])
+    fondo("etiqueta_viva", (0xFF, 0xF6, 0xE0, 255), radio=3.5, alto=11, ancho=24, corte=[14, 4, 4, 4])
+    moneda = Image.open(raiz / "mod/src/main/resources/assets/calvoscraft/textures/item/premio_monedas.png").convert("RGBA")
+    moneda = moneda.crop(moneda.getbbox())
+    for nombre in ("etiqueta_precio", "etiqueta_viva"):
+        ruta = g.BEDROCK / f"{UI}{nombre}.png"
+        im, chica = Image.open(ruta).convert("RGBA"), moneda.copy()
+        chica.thumbnail((8 * P, 8 * P), Image.Resampling.LANCZOS)
+        im.alpha_composite(chica, (round(3.5 * P), (im.height - chica.height) // 2))
+        im.save(ruta, optimize=True)
     fondo("ficha", (0x10, 0x12, 0x1E, 255), (0x35, 0x3A, 0x52, 255), radio=5)
     fondo("pestana", (0, 0, 0, 80), (255, 255, 255, 52), radio=5)
     fondo("pestana_encima", (255, 255, 255, 40), (255, 255, 255, 130), radio=5)
     fondo("pestana_pulsada", (0, 0, 0, 120), (255, 255, 255, 80), radio=5)
+
+    def viva_(d):
+        caja_(d, (0, 0, 24, 19), 5, (255, 255, 255, 58), (255, 255, 255, 150))
+        g.caja(d, (6, 15.4, 18, 16.8), 0.7, (0xFF, 0xD6, 0x6E))
+    g.dibujo("pestana_viva", 24, 19, viva_, [7, 6, 7, 6])
 
     # Las pestañas de «Mi perfil», cada una con el color de su página, y la abierta, que es parte del panel.
     for c in dict.fromkeys((*SOLAPAS, DE_FUERA)):
@@ -781,7 +825,7 @@ def dibujos(g, raiz):
             x = 9.5 if cual == "y" else 1.5
             g.caja(d, (x, 1.5, x + 8, 9.5), 4, blanco if cual == "y" else (0xB4, 0xBC, 0xD0))
         g.dibujo(f"interruptor_{cual}", 19, 11, interruptor)
-    for sufijo, borde in (("", (255, 255, 255, 96)), ("_encima", (0xFF, 0xD6, 0x6E, 255)), ("_pulsada", (255, 255, 255, 220))):
+    for sufijo, borde in (("", (255, 255, 255, 96)), ("_encima", (255, 255, 255, 235)), ("_pulsada", (255, 255, 255, 170))):
         # Solo el borde: dentro está la foto.
         g.dibujo(f"orla{sufijo}", 24, 24, lambda d: caja_(d, (0, 0, 24, 24), 3, (0, 0, 0, 0), borde, 1.2), 6)
     velo = Image.new("RGBA", (4, 64))
@@ -847,41 +891,72 @@ def dibujos(g, raiz):
         d.ellipse((k, k, 17 * k - 1, 17 * k - 1), (0xFF, 0xF3, 0xD6))
     g.dibujo("ruleta_ficha", 18, 18, ficha_)
 
-    def toldo(d):
-        k = P * FINO
-        for n in range(30):
-            x, c = n * 16, blanco if n % 2 else (255, 255, 255, 70)
-            d.rectangle((x * k, 0, (x + 16) * k - 1, 4 * k), c)
-            d.pieslice((x * k, -1 * k, (x + 16) * k - 1, 9 * k - 1), 0, 180, c)
-    g.dibujo("toldo", 480, 9, toldo)
+    def toldo(d, color):
+        """Las rayas, con su borde redondo y la barra de la que cuelgan."""
+        k, tela = P * FINO, mezcla(color, blanco, .30)
+        for n in range(29):
+            x, c = n * 16 + 5, (0xF6, 0xF4, 0xEC) if n % 2 else tela
+            d.rectangle((x * k, 2 * k, (x + 16) * k - 1, 6 * k), c)
+            d.pieslice((x * k, 1 * k, (x + 16) * k - 1, 11.4 * k - 1), 0, 180, c)
+            d.rectangle((x * k, 2 * k, (x + 16) * k - 1, 3.6 * k), mezcla(c, (0, 0, 0), .14))
+        d.rounded_rectangle((0, 0, 474 * k - 1, 2.6 * k), 1.3 * k, mezcla(color, (0, 0, 0), .28))
+        d.rounded_rectangle((.6 * k, .4 * k, 473.4 * k - 1, 1.3 * k), .5 * k, mezcla(color, blanco, .18))
+    for c in de_tiendas(raiz):
+        g.dibujo(f"toldo_{c}", 474, 12, lambda d: toldo(d, tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))))
 
     def monedero(d):
         g.caja(d, (0, 0, 74, 15), 7, (0xE9, 0xB2, 0x4A))
         g.caja(d, (1, 1, 73, 14), 6.2, (0x12, 0x12, 0x1C))
     g.dibujo("monedero", 74, 15, monedero)
-    moneda = Image.open(raiz / "mod/src/main/resources/assets/calvoscraft/textures/item/premio_monedas.png").convert("RGBA")
     ruta = g.BEDROCK / f"{UI}monedero.png"
     im = Image.open(ruta).convert("RGBA")
-    chica = moneda.crop(moneda.getbbox())
+    chica = moneda.copy()
     chica.thumbnail((13 * P, 13 * P), Image.Resampling.LANCZOS)
     im.alpha_composite(chica, (2 * P, (im.height - chica.height) // 2))
     im.save(ruta, optimize=True)
 
-    # El sitio donde se enseña el artículo: un foco sobre una tarima.
-    ancho, alto = 160, 62
-    im = Image.new("RGBA", (ancho * P, alto * P), (0, 0, 0, 0))
-    luz = Image.new("L", im.size, 0)
-    ImageDraw.Draw(luz).polygon([(68 * P, 0), (92 * P, 0), (122 * P, 52 * P), (38 * P, 52 * P)], 70)
-    im.paste((255, 255, 255, 255), (0, 0), Image.new("L", im.size, 12))
-    im.alpha_composite(Image.merge("RGBA", [*Image.new("RGB", im.size, (255, 236, 190)).split(), luz.filter(ImageFilter.GaussianBlur(3 * P))]))
+    def foco(tam, arriba, abajo, suelo, fuerza, calida=(255, 244, 218)):
+        """Un haz que cae desde arriba y se abre hasta el suelo, donde deja un charco de luz."""
+        ancho, alto = tam
+        luz = Image.new("L", (ancho * P, alto * P), 0)
+        d, medio = ImageDraw.Draw(luz), ancho / 2
+        d.polygon([((medio + x) * P, y * P) for x, y in ((-arriba / 2, -4), (arriba / 2, -4), (abajo / 2, suelo), (-abajo / 2, suelo))], fuerza)
+        luz = luz.filter(ImageFilter.GaussianBlur(3 * P))
+        tira = Image.new("L", (1, luz.height))
+        for y in range(luz.height):
+            tira.putpixel((0, y), round(255 - 120 * min(1, y / (suelo * P))))
+        luz = ImageChops.multiply(luz, tira.resize(luz.size))
+        charco = Image.new("L", luz.size, 0)
+        ImageDraw.Draw(charco).ellipse([v * P for v in (medio - abajo * .46, suelo - 5, medio + abajo * .46, suelo + 5)], min(255, round(fuerza * 1.1)))
+        luz = ImageChops.lighter(luz, charco.filter(ImageFilter.GaussianBlur(2.5 * P)))
+        return Image.merge("RGBA", [*Image.new("RGB", luz.size, calida).split(), luz])
+
+    def redonda(im, radio):
+        mascara = Image.new("L", im.size, 0)
+        ImageDraw.Draw(mascara).rounded_rectangle((0, 0, im.width - 1, im.height - 1), radio * P, 255)
+        return Image.composite(im, Image.new("RGBA", im.size, (0, 0, 0, 0)), mascara)
+
+    # La casilla elegida, sin marco: la ilumina un foco, como en Java.
+    redonda(foco((66, 73), 20, 50, 29, 190), 4).save(g.BEDROCK / f"{UI}casilla_luz.png", optimize=True)
+
+    # El sitio donde se enseña el artículo: de noche, con la ciudad al fondo, sobre la misma tarima que en Java.
+    ancho, alto = 165, 62
+    im = Image.new("RGBA", (ancho * P, alto * P))
     d = ImageDraw.Draw(im)
-    for baja, c in ((3, (0x7A, 0x47, 0x12, 255)), (0, (0xE8, 0xA9, 0x3E, 255))):
-        d.ellipse((44 * P, (45 + baja) * P, 116 * P, (57 + baja) * P), c)
-    d.ellipse((47 * P, 46.2 * P, 113 * P, 55.6 * P), (0x5A, 0x36, 0x18, 255))
-    mascara = Image.new("L", im.size, 0)
-    ImageDraw.Draw(mascara).rounded_rectangle((0, 0, im.width - 1, im.height - 1), 4 * P, 255)
-    vacio = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    Image.composite(im, vacio, mascara).save(g.BEDROCK / f"{UI}escena.png", optimize=True)
+    for y in range(im.height):
+        d.line((0, y, im.width, y), (*mezcla((0x1E, 0x2A, 0x52), (0x12, 0x18, 0x34), y / im.height), 255))
+    escenas = texturas / "gui/escena"
+    lejos = Image.open(escenas / "ciudad_c.png").convert("RGBA")
+    lejos = lejos.resize((round(lejos.width * 30 * P / lejos.height), 30 * P), Image.Resampling.LANCZOS)
+    im.alpha_composite(lejos.crop((lejos.width - im.width, 0, lejos.width, lejos.height)), (0, 21 * P))
+    d.rectangle((0, 51 * P, im.width, im.height), (0x0D, 0x12, 0x28, 255))
+    im.alpha_composite(foco((ancho, alto), 30, 92, 51, 105))
+    tarima = Image.open(escenas / "tarima.png").convert("RGBA")
+    tarima = tarima.resize((86 * P, round(86 * P * tarima.height / tarima.width)), Image.Resampling.LANCZOS)
+    im.alpha_composite(tarima, ((im.width - tarima.width) // 2, 40 * P))
+    brillo = Image.open(escenas / "tarima_luz.png").convert("RGBA").resize(tarima.size, Image.Resampling.LANCZOS)
+    im.alpha_composite(brillo, ((im.width - tarima.width) // 2, 40 * P))
+    redonda(im, 4).save(g.BEDROCK / f"{UI}escena.png", optimize=True)
 
     # Las figuras de las cabeceras: quien atiende en las tiendas y, en lo demás, la misma de Java.
     from puesto import QUIENES
@@ -914,14 +989,14 @@ def guardar(im, ruta, lado=120):
     im.quantize(96, method=Image.Quantize.FASTOCTREE).save(ruta, optimize=True)
 
 
-def de_color(nombre, todos):
+def de_color(nombre, todos, **mas):
     """El fondo de la ventana, o el de su cabecera: una imagen por color, y se ve la suya. Con una sola que cambie de dibujo, Bedrock no la enseña."""
-    return {"type": "panel", "size": ["100%", "100%"], "controls": [DEL_TITULO, *({c.lower(): imagen(f"{nombre}_{c}", visible=False, bindings=[vista(f"({color_} = '{en_letras(c)}')")])} for c in todos)]}
+    return {"type": "panel", "size": ["100%", "100%"], "controls": [DEL_TITULO, *({c.lower(): imagen(f"{nombre}_{c}", visible=False, bindings=[vista(f"({color_} = '{en_letras(c)}')")], **mas)} for c in todos)]}
 
 
-def piezas(todos):
-    """@param todos los colores de las ventanas"""
-    return {"calvos_fondo": de_color("panel", todos), "calvos_color": de_color("cabecera", todos), **tienda(), **perfil(), **fichas(), **ruleta(), **naipes()}
+def piezas(todos, de_tiendas_):
+    """@param todos los colores de las ventanas @param de_tiendas_ los de las que llevan toldo"""
+    return {"calvos_fondo": de_color("panel", todos), "calvos_color": de_color("cabecera", todos), "calvos_toldo": de_color("toldo", de_tiendas_, keep_ratio=False), **tienda(), **perfil(), **fichas(), **ruleta(), **naipes()}
 
 
 def ventanas():

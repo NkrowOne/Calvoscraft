@@ -200,7 +200,7 @@ public final class MenuInmobiliaria extends Compras {
 				this.contestar(impide);
 			});
 		}
-		return this.compra(Compras.rotulo("Comprar", precio), precio, "¿Comprar la parcela " + p.id() + " por ¤" + Texto.numero(precio) + "?", () -> {
+		return this.compra(Compras.rotulo("Comprar", precio), precio, quedaran(this.jugador, precio), () -> {
 			String error = Inmobiliaria.comprar(this.jugador, p, precio);
 			if (error == null && this.propia) {
 				this.pequenas = false;
@@ -542,7 +542,7 @@ public final class MenuInmobiliaria extends Compras {
 			}
 		};
 		return t.precio == 0 ? new Orden("aceptar", "Reclamar gratis", Items.GRASS_BLOCK, hacer)
-			: this.compra(Compras.rotulo("Reclamar", t.precio), t.precio, p == null ? "" : "¿Reclamar la parcela " + p.id() + " por ¤" + Texto.numero(t.precio) + "?", hacer);
+			: this.compra(Compras.rotulo("Reclamar", t.precio), t.precio, p == null ? "" : quedaran(this.jugador, t.precio), hacer);
 	}
 
 	private static String tono(Orden o) {

@@ -248,7 +248,7 @@ public final class AvisosBedrock {
 		for (int i = texto.indexOf(". "); i >= 0 && i < LARGO; i = texto.indexOf(". ", i + 1)) {
 			fin = i + 1;
 		}
-		return fin > 0 ? texto.substring(0, fin) : texto.substring(0, texto.lastIndexOf(' ', LARGO - 1)) + "…";
+		return fin > 0 ? texto.substring(0, fin) : texto.substring(0, texto.lastIndexOf(' ', LARGO - 1)) + "...";
 	}
 
 	/** Justo los bytes del campo. Lo que sobra se rellena con un código que no se ve ni ocupa sitio, y uno o dos espacios. */

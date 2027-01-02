@@ -110,7 +110,8 @@ final class MenuAmigos {
 	private static void hacer(ServerPlayer j, CommandContext<CommandSourceStack> c, Accion que) {
 		UUID id = Comandos.pedido(j, c);
 		if (id != null) {
-			volver(j, c, id, Amistades.texto(que, Amistades.hacer(que, j.getUUID(), id), Parcelas.nombre(id)));
+			String dice = Amistades.texto(que, Amistades.hacer(que, j.getUUID(), id), Parcelas.nombre(id));
+			Camino.sin(j, que == Accion.QUITAR ? "amigos ficha " + id : "", () -> volver(j, c, id, dice));
 		}
 	}
 

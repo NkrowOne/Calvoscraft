@@ -738,6 +738,15 @@ public final class RuletaPropia extends Screen {
 		p.texto("fina_14", t, x - p.mide("fina_14", t), medio("fina_14", y), color);
 	}
 
+	/** Donde descansa cada ficha de las que se pueden elegir: la elegida, sobre el suyo encendido. */
+	static void platillo(Pintor p, float x, float y, float w, float h, boolean suya, boolean encima) {
+		if (suya) {
+			p.caja(x, y, w, h, 12, 0xFFB04352, 0xFF6E2432, false);
+		} else {
+			p.caja(x, y, w, h, 12, encima ? 0x70000000 : 0x46000000);
+		}
+	}
+
 	private void ordenes(Pintor p) {
 		float x = this.tx, y = this.ty + 3 * this.ch + 2 * this.cg + 78, w = this.w - this.tx - 12;
 		boolean estrecha = this.cw < COLUMNA - 2;
@@ -746,13 +755,8 @@ public final class RuletaPropia extends Screen {
 			int cual = i;
 			float cx = x + cada * i, medio = cx + (cada - 4) / 2;
 			boolean encima = this.zona(cx, y, cada - 4, 74, () -> elegida = cual), suya = i == elegida;
-			if (suya) {
-				p.caja(cx, y, cada - 4, 74, 12, 0xFF5C2430, 0xFF3A141E, false);
-				p.borde(cx, y, cada - 4, 74, 12, 1.5F, ORO);
-			} else {
-				p.caja(cx, y, cada - 4, 74, 12, encima ? 0x70000000 : 0x46000000);
-			}
-			ficha(p, medio, y + 37 - (suya ? 2 : 0), suya ? 47 : encima ? 45 : 43, FICHAS[i], FICHAS[i]);
+			platillo(p, cx, y, cada - 4, 74, suya, encima);
+			ficha(p, medio, y + 37 - (suya ? 1 : 0), suya ? 49 : encima ? 44 : 41, FICHAS[i], FICHAS[i]);
 		}
 		x += 4 * cada + 6;
 		int total = Tapete.suma(this.pone), ultimas = Tapete.suma(this.mesa.ultimas());

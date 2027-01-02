@@ -21,6 +21,8 @@ import net.minecraft.world.item.ItemStack;
 final class Aspecto {
 	/** Las pestañas que se ven, el estante vacío o la campana, y «Volver»: los mismos que en herramientas/ventanas_bedrock.py. */
 	private static final int PESTANAS = 8, ESTANTE_VACIO = 6, SALIDA = 7, ARTICULOS = 48, ACCIONES = 3, FICHAS = 50, POCAS = 5, CIFRA = 24, DIBUJO = 24;
+	/** Las pestañas que caben en una tienda. */
+	static final int EN_FILA = ESTANTE_VACIO;
 	/** Lo que miden, en «Mi perfil», la foto, el nombre y lo que va a la derecha de una tarjeta. */
 	private static final int FOTO = 33, NOMBRE = 40, CUENTA = 16;
 	private static final String FOTOS = "textures/ui/calvos/";
@@ -46,8 +48,9 @@ final class Aspecto {
 
 	private final ServerPlayer j;
 	private final String ventana, figura, dibujo, nombre, frase;
-	/** En «Mi perfil», la letra de su página. */
+	/** En «Mi perfil», la letra de su página; en lo que se ve como una tienda sin serlo, {@link #SIN_TOLDO}. */
 	private char reparto = '.';
+	private static final char SIN_TOLDO = 's';
 	private final List<Boton> pestanas = new ArrayList<>(), puestos = new ArrayList<>();
 	/** Lo que se ve en la ficha al abrir, y si es un artículo o solo lo que explica. */
 	private List<Boton> entrada;
@@ -67,9 +70,11 @@ final class Aspecto {
 		return new Aspecto(j, "tienda", puesto, "ui/calvos/cara-" + puesto, nombre, frase);
 	}
 
-	/** Lo mismo, donde no atiende nadie: con la figura de su cabecera en Java. */
+	/** Lo mismo, donde no atiende nadie: sin toldo, con el paisaje y la figura de su cabecera en Java. */
 	static Aspecto taquilla(ServerPlayer j, String figura, String nombre, String frase) {
-		return new Aspecto(j, "tienda", figura, dibujada(figura), nombre, frase);
+		Aspecto a = new Aspecto(j, "tienda", figura, dibujada(figura), nombre, frase);
+		a.reparto = SIN_TOLDO;
+		return a;
 	}
 
 	/**
@@ -240,12 +245,17 @@ final class Aspecto {
 		return this.articulo(estado != null ? puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? Texto.numero(precio) : "", nombre, Formularios.imagen(this.j, ver), que, toques, primero);
 	}
 
-	/** Un artículo con lo que lleve debajo ya escrito. @param papel «a», en oro; «r», en rojo; «t», en verde, o «x», apagado */
+	/** Un artículo con lo que lleve debajo ya escrito. @param papel «a», un precio; «r», uno que no puede pagar; «t», en verde; «x», apagado, o «i», nada */
 	Aspecto articulo(char papel, String debajo, String nombre, String imagen, List<Component> que, List<Toque> toques, boolean primero) {
+		return this.articulo(papel, debajo, nombre, imagen, null, que, toques, primero);
+	}
+
+	/** @param foto la que se ve en su ficha en lugar del dibujo, con su propio fondo, o null */
+	Aspecto articulo(char papel, String debajo, String nombre, String imagen, String foto, List<Component> que, List<Toque> toques, boolean primero) {
 		if (this.puestos.size() >= ARTICULOS * (2 + ACCIONES)) {
 			return this;
 		}
-		List<Boton> l = this.ficha(papel, debajo, nombre, imagen, que, toques);
+		List<Boton> l = this.ficha(papel, debajo, nombre, imagen, foto, que, toques);
 		this.puestos.addAll(l);
 		if (primero || this.entrada == null) {
 			this.entrada = l;
@@ -255,7 +265,7 @@ final class Aspecto {
 
 	/** Lo que se ve en la ficha al abrir si no se elige ningún artículo. Va antes que ellos. */
 	Aspecto entrada(String nombre, String imagen, List<Component> que, List<Toque> toques) {
-		this.entrada = this.ficha('i', "", nombre, imagen, que, toques);
+		this.entrada = this.ficha('i', "", nombre, imagen, null, que, toques);
 		return this;
 	}
 
@@ -272,13 +282,18 @@ final class Aspecto {
 		return this;
 	}
 
-	private List<Boton> ficha(char papel, String debajo, String nombre, String imagen, List<Component> que, List<Toque> toques) {
+	/** Lo que se lee bajo el dibujo de lo que ya es suyo: con su marca, si además lo lleva puesto. */
+	String tuyo(boolean puesto) {
+		return puesto ? this.leer("✔") + " En uso" : "Tuyo";
+	}
+
+	private List<Boton> ficha(char papel, String debajo, String nombre, String imagen, String foto, List<Component> que, List<Toque> toques) {
 		StringBuilder texto = new StringBuilder();
 		que.forEach(c -> texto.append(texto.isEmpty() ? "" : "\n").append(Formularios.texto(this.j, c).replace("§7", "§r")));
 		List<Boton> l = new ArrayList<>(List.of(
 			boton(papel, debajo, this.liso(nombre), imagen, () -> {
 			}),
-			boton('a', "", texto.isEmpty() ? " " : texto.toString(), null, () -> {
+			boton('a', "", texto.isEmpty() ? " " : texto.toString(), foto, () -> {
 			})
 		));
 		for (int n = 0; n < ACCIONES; n++) {

@@ -178,6 +178,16 @@ public final class Camino {
 		con(j, ruta(j).pulsada, orden.strip().replaceFirst("^/", "").replaceAll("\\s+", " ").replaceFirst("^p(?= |$)", "parcela"), que);
 	}
 
+	/** Lo que se abra mientras tanto no regresa a la ventana de esa orden, porque lo que enseñaba ya no existe, sino a la de antes. */
+	static void sin(ServerPlayer j, String orden, Runnable que) {
+		Ruta r = ruta(j);
+		Paso p = r.pulsada;
+		while (p != null && (p.pregunta || orden.equals(p.orden))) {
+			p = p.desde;
+		}
+		con(j, p, r.orden, que);
+	}
+
 	/** Lo que se contesta más tarde (una contraseña que se comprueba, una canción que se lee) viene también de donde se pidió. */
 	static Consumer<Runnable> luego(ServerPlayer j) {
 		Ruta r = ruta(j);

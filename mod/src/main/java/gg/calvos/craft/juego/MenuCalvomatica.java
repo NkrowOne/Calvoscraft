@@ -201,7 +201,7 @@ final class MenuCalvomatica extends Botonera {
 			if (i.getCount() > 1) {
 				suyo.add(linea("&7Recibes " + i.getCount()));
 			}
-			a.articulo('a', r.color.replace('&', '§') + cada, p.nombre(), Formularios.imagen(j, i), suyo, tirar, false);
+			a.articulo('x', r.color.replace('&', '§') + cada, p.nombre(), Formularios.imagen(j, i), suyo, tirar, false);
 		}
 		return a;
 	}

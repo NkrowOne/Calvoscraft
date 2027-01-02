@@ -1129,7 +1129,8 @@ public final class Mercado {
 				ItemStack i = this.jugador.getInventory().getItem(n);
 				int hueco = n;
 				if (!i.isEmpty()) {
-					l.add(Formularios.boton(this.jugador, i, null, () -> Puestos.pedirPrecio(this.jugador, hueco)));
+					// Lo que hace cada uno ya lo sabe quien lo lleva: en la tarjeta, su nombre y cuántos hay.
+					l.add(new Formularios.Boton("§f" + Toldo.nombre(this.jugador, i) + (i.getCount() > 1 ? " §r×" + i.getCount() : ""), Formularios.imagen(this.jugador, i), () -> Puestos.pedirPrecio(this.jugador, hueco)));
 				}
 			}
 			if (l.isEmpty()) {

@@ -80,5 +80,15 @@
  "calvoscraft.titulo.buenapersona": "\u00a78[\u00a7dBuena persona\u00a78]\u00a7r ",
  "calvoscraft.titulo.casa": "\u00a78[\u00a7cDe la casa\u00a78]\u00a7r ",
  "calvoscraft.titulo.unaycarne": "\u00a78[\u00a7cU\u00f1a y carne\u00a78]\u00a7r ",
+ "calvoscraft.titulo.inocente": "\u00a78[\u00a7bYo no he sido\u00a78]\u00a7r ",
+ "calvoscraft.titulo.avion": "\u00a78[\u00a7bModo avi\u00f3n\u00a78]\u00a7r ",
+ "calvoscraft.titulo.inquieto": "\u00a78[\u00a7bCulo inquieto\u00a78]\u00a7r ",
+ "calvoscraft.titulo.creeper": "\u00a78[\u00a7aCarne de creeper\u00a78]\u00a7r ",
+ "calvoscraft.titulo.santo": "\u00a78[\u00a7eMano de santo\u00a78]\u00a7r ",
+ "calvoscraft.titulo.pico": "\u00a78[\u00a7ePico de oro\u00a78]\u00a7r ",
+ "calvoscraft.titulo.peligro": "\u00a78[\u00a7cPeligro p\u00fablico\u00a78]\u00a7r ",
+ "calvoscraft.titulo.serie": "\u00a78[\u00a7dFuera de serie\u00a78]\u00a7r ",
+ "calvoscraft.titulo.pez": "\u00a78[\u00a7bPez gordo\u00a78]\u00a7r ",
+ "calvoscraft.titulo.viva": "\u00a78[\u00a7eLeyenda viva\u00a78]\u00a7r ",
  "calvoscraft.chat.habla": "%1$s%3$s %2$s\u00a77\u00bb\u00a7r %4$s"
 }

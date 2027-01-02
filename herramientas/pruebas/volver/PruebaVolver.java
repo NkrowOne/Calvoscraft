@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.CommandNode;
@@ -15,7 +16,10 @@ import gg.calvos.craft.red.DesdePayload;
 import gg.calvos.craft.red.MisAmigosPayload;
 import gg.calvos.craft.red.PantallaPayload;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintWriter;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -594,7 +598,19 @@ public final class PruebaVolver implements ModInitializer {
 
 		@Override
 		public String traducir(UUID quien, String clave) {
-			return null;
+			return LETRAS.get(clave); // Lo demás ya lo busca Formularios.
+		}
+	}
+
+	/** Los dibujos que el servidor de verdad le da a la extensión de Bedrock: la moneda, lo hecho, los avisos... */
+	private static final Map<String, String> LETRAS = letras();
+
+	private static Map<String, String> letras() {
+		try (InputStream e = CalvosCraft.class.getResourceAsStream("/calvoscraft/letras_bedrock.json")) {
+			return new Gson().fromJson(new String(e.readAllBytes(), StandardCharsets.UTF_8), new TypeToken<Map<String, String>>() {
+			}.getType());
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
 		}
 	}
 

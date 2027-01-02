@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -71,13 +72,19 @@ public final class Formularios {
 	/** Un botón: lo que se lee, la imagen (sin «textures/»; puede faltar) y lo que hace. */
 	record Boton(String texto, String imagen, Runnable accion) {
 		Boton {
-			if (imagen == null) {
-				imagen = switch (sinColor(texto)) {
+			String dice = sinColor(texto);
+			if (dice.startsWith("Buscar")) {
+				imagen = "ui/magnifyingGlass";
+			} else if (dice.startsWith("No, ")) {
+				imagen = "ui/calvos/icono_volver"; // No hace nada: vuelve a la ventana de antes.
+			} else if (dice.startsWith("Sí, ") && "ui/cancel".equals(imagen)) {
+				imagen = "ui/icon_trash";
+			} else if (imagen == null) {
+				imagen = switch (dice) {
 					case "Volver" -> "ui/calvos/icono_volver";
 					case "Cerrar", "Cancelar", "Ahora no", "Más tarde" -> "ui/cancel";
 					case "Anterior", "Más reciente" -> "items/book_normal";
 					case "Añadir" -> "ui/color_plus";
-					case String t when t.startsWith("No, ") -> "ui/cancel";
 					case String t when t.startsWith("Sí, ") -> "ui/confirm";
 					default -> null;
 				};
@@ -93,7 +100,7 @@ public final class Formularios {
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
 	private static final Pattern COLUMNAS = Pattern.compile("tabla=[^,;]*,[^,;]*(?:;|$)"), CABECERA = Pattern.compile("tabla=([^;]*[^;, ])(?:;|$)"), DOS_COLUMNAS = Pattern.compile("(?m)^(.*?)((?:§.)*) - ");
 	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)(?:;dibujo=([^;]+))?");
-	private static final Pattern SIMBOLOS = Pattern.compile("([✔✖→←▶★♪⚔]) ?");
+	private static final Pattern SIMBOLOS = Pattern.compile("([✔✖✕→←▶★♪⚔]) ?");
 	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
 	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
@@ -119,7 +126,7 @@ public final class Formularios {
 	static {
 		String[][] ordenes = {
 			{"parcela permisos retirar", "ui/cancel"}, {"parcela permisos dar", "ui/color_plus"}, {"parcela permisos", "items/door_wood"}, {"amigos aceptar", "ui/confirm"}, {"amigos rechazar", "ui/cancel"}, {"amigos cancelar", "ui/cancel"}, {"amigos quitar", "ui/cancel"}, {"amigos añadir", "ui/color_plus"}, {"amigos mapa", "items/map_filled"}, {"amigos esconder", "items/map_filled"}, {"amigos ubicacion", "items/map_filled"}, {"amigos seguir", "items/compass_item"}, {"juegos invitar", "ui/calvos/figura-juegos"}, {"parcela ir", "ui/calvos/figura-parcela"}, {"parcela ver", "ui/calvos/figura-parcela"}, {"parcela dejar", "ui/icon_trash"}, {"parcela restaurar", "items/iron_shovel"},
-			{"parcela", "ui/calvos/figura-parcela"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "ui/calvos/figura-venta"}, {"baul", "ui/calvos/figura-baul"}, {"mochila", "ui/calvos/figura-perfil"}, {"sastreria", "ui/calvos/figura-sastreria"}, {"bazar", "ui/calvos/figura-bazar"}, {"pasaporte", "ui/calvos/figura-pasaporte"}, {"rango", "ui/calvos/figura-titulos"}, {"rumor", "ui/calvos/figura-descubre"}, {"instrumentos cancion 0", "ui/calvos/figura-instrumentos"}, {"instrumentos cancion -1", "ui/calvos/icono_volver"}, {"instrumentos cancion", "ui/calvos/figura-musica"}, {"instrumentos", "ui/calvos/figura-instrumentos"}, {"comida", "ui/calvos/figura-comida"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "ui/calvos/figura-mapa-correo"}, {"paquetes", "ui/calvos/figura-paquetes"}, {"ciudad", "ui/calvos/figura-viaje"}, {"salvaje", "ui/calvos/figura-salvaje"}, {"mercado", "ui/calvos/figura-mercado"}, {"armeria", "ui/calvos/figura-armeria"}, {"arsenal", "ui/calvos/figura-arsenal"}, {"taller", "ui/calvos/figura-taller"}, {"fiesta", "ui/calvos/figura-fiesta"},
+			{"parcela", "ui/calvos/figura-parcela"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "ui/calvos/figura-venta"}, {"baul", "ui/calvos/figura-baul"}, {"mochila", "ui/calvos/figura-perfil"}, {"sastreria", "ui/calvos/figura-sastreria"}, {"bazar", "ui/calvos/figura-bazar"}, {"pasaporte", "ui/calvos/figura-pasaporte"}, {"rango", "ui/calvos/figura-titulos"}, {"rumor", "ui/calvos/figura-descubre"}, {"instrumentos cancion 0", "ui/calvos/figura-instrumentos"}, {"instrumentos cancion -1", "ui/calvos/icono_volver"}, {"instrumentos cancion", "ui/calvos/figura-musica"}, {"instrumentos", "ui/calvos/figura-instrumentos"}, {"comida", "ui/calvos/figura-comida"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "ui/calvos/figura-mapa-correo"}, {"paquetes", "ui/calvos/figura-paquetes"}, {"ciudad", "ui/calvos/figura-viaje"}, {"salvaje", "ui/calvos/figura-salvaje"}, {"mercado", "ui/calvos/figura-mercado"}, {"armeria", "ui/calvos/figura-armeria"}, {"arsenal", "ui/calvos/figura-arsenal"}, {"taller armas", "ui/calvos/figura-arsenal"}, {"taller feria", "ui/calvos/figura-bazar"}, {"taller", "ui/calvos/figura-taller"}, {"fiesta", "ui/calvos/figura-fiesta"},
 			{"calvomatica premios", "ui/calvos/figura-coleccion"}, {"calvomatica auras", "ui/calvos/figura-auras"}, {"calvomatica aura", "ui/calvos/figura-auras"}, {"calvomatica ayuda", "ui/calvos/figura-ayuda"}, {"calvomatica", "ui/calvos/figura-calvomatica"},
 			{"juegos titulo", "ui/calvos/figura-titulos"}, {"juegos salir", "ui/cancel"}, {"juegos guardia", "ui/calvos/juego_guardia"}, {"juegos", "ui/calvos/figura-juegos"},
 			{"casino girar", "ui/calvos/icono_tirada"}, {"casino", "ui/calvos/figura-ruleta"}, {"monedas", "ui/calvos/figura-monedas"}, {"misiones", "ui/calvos/figura-vecinos"}, {"perfil coleccion", "ui/calvos/figura-coleccion"}, {"perfil progresos", "ui/calvos/figura-progresos"}, {"perfil", "ui/calvos/figura-perfil"}, {"sethome", "ui/calvos/figura-cama"}, {"home", "ui/calvos/figura-cama"}, {"menu", "ui/calvos/figura-ivy"}, {"ivy", "ui/calvos/figura-ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"},
@@ -272,7 +279,7 @@ public final class Formularios {
 	private static String conSimbolos(UUID quien, String t, String codigo) {
 		return quien == null ? t : SIMBOLOS.matcher(t).replaceAll(m -> Matcher.quoteReplacement(switch (m.group(1)) {
 			case "✔" -> dibujado(quien, "hecho", codigo);
-			case "✖" -> dibujado(quien, "error", codigo);
+			case "✖", "✕" -> dibujado(quien, "error", codigo);
 			case "→", "▶" -> "» ";
 			case "←" -> "« ";
 			default -> "";
@@ -333,8 +340,8 @@ public final class Formularios {
 	private static String texto(UUID quien, Component c, boolean boton) {
 		StringBuilder s = new StringBuilder();
 		escribir(quien, Bedrock.tactil(c), Style.EMPTY, boton, s);
-		// El punto medio sale en Bedrock como una raya descolocada, y con el redondo el juego cambia la letra del texto entero.
-		return SUELTO.matcher(s.toString().strip()).replaceAll("$1").replace(" · ", " - ").replace('•', '-');
+		// El punto medio sale en Bedrock como una raya descolocada, y con el redondo o los suspensivos en una sola letra el juego cambia la del texto entero.
+		return SUELTO.matcher(s.toString().strip()).replaceAll("$1").replace(" · ", " - ").replace('•', '-').replace("…", "...");
 	}
 
 	static String texto(UUID quien, Component c) {
@@ -389,7 +396,7 @@ public final class Formularios {
 				largo = lineas(t) > 1 ? LARGO : mide;
 			} else if (linea == 0) {
 				// No cabe entera: se queda en la última palabra que quepa.
-				s.append("\n").append(recortar(t, LARGO * LINEAS - 4)).append("…");
+				s.append("\n").append(recortar(t, LARGO * LINEAS - 4)).append("...");
 				break;
 			} else {
 				break;
@@ -431,7 +438,7 @@ public final class Formularios {
 	// ---- De los menús de cofre ----
 
 	private static Component nombre(ItemStack i) {
-		return i.has(DataComponents.CUSTOM_NAME) ? i.getHoverName() : i.getOrDefault(DataComponents.ITEM_NAME, i.getItem().getName(i));
+		return i.getHoverName();
 	}
 
 	private static List<Component> notas(ItemStack i) {
@@ -621,7 +628,7 @@ public final class Formularios {
 		for (ActionButton b : todos) {
 			l.add(new Boton(
 				(Ventanas.avisa(b) ? "§c§l! §r" : "") + rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of()), false), dibujo(b),
-				escriben.contains(b) ? () -> rellenar(j, paso, titulo, b.button().label(), s.toString(), campos, b, () -> ventana(j, paso, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
+				escriben.contains(b) ? () -> rellenar(j, paso, titulo, SIN_DECIR.contains(b.button().label().getString()) ? titulo : b.button().label(), s.toString(), campos, b, () -> ventana(j, paso, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
 			));
 		}
 		de(paso, () -> lista(j, titulo, s + "\n", l, () -> true, otraVez));
@@ -638,6 +645,9 @@ public final class Formularios {
 		// Si cada celda ya dice lo que es, la cabecera sobra.
 		return k.find() && !t.contains(k.group(1).replaceAll("^.*, *|:\\d+", "")) ? "§7" + k.group(1).replaceAll(":\\d+", "").replaceAll(", *", " - ") + "\n" + t : t;
 	}
+
+	/** Lo que dice un botón de escribir cuando no dice qué se escribe: entonces su ventana lleva el nombre de aquella de la que sale. */
+	private static final Set<String> SIN_DECIR = Set.of("Buscar", "Enviar", "Continuar", "Guardar", "Aceptar", "Preguntar", "Cambiar", "Añadir");
 
 	/** @param de el título de la ventana de la que sale */
 	private static void rellenar(ServerPlayer j, Camino.Paso paso, Component de, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {
@@ -691,7 +701,7 @@ public final class Formularios {
 		if (figura != null) {
 			return "ui/calvos/figura-" + figura;
 		}
-		String deJava = !hay ? null : m.group(1).equals("cara") ? "ui/icon_steve" : m.group(1).equals("imagen") ? "ui/calvos/icono_" + m.group(2) : IMAGENES.get(m.group(2));
+		String deJava = !hay ? null : m.group(2).equals("purple_shulker_box") ? "ui/calvos/figura-baul" : m.group(1).equals("cara") ? "ui/icon_steve" : m.group(1).equals("imagen") ? "ui/calvos/icono_" + m.group(2) : IMAGENES.get(m.group(2));
 		return deJava != null ? deJava : propio;
 	}
 
