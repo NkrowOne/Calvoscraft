@@ -53,6 +53,7 @@ final class Puntuacion {
 	/** @param vale cuánto más vale que una sencilla: 1, lo mismo */
 	static void juzgar(Juicio como, float vale) {
 		pasadas++;
+		Ademanes.acierto(como.vale);
 		if (como == Juicio.FALLADA) {
 			racha = 0;
 			return;
