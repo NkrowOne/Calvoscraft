@@ -133,7 +133,6 @@ final class Cordaje {
 		float w = Math.min(ANCHO, p.ancho - 16), izq = (p.ancho - w) / 2, der = izq + w, arriba = p.alto - SUELO / p.unidad() - HUECO - ALTO;
 		boolean fuera = !Minecraft.getInstance().options.getCameraType().isFirstPerson();
 		p.velo(izq - 40, arriba - 40, w + 80, ALTO + 80, ARGB.color(fuera ? 90 : 120, Luces.VELO));
-		p.perfil = Luces.PERFIL;
 
 		boolean cancion = v.tema() != null;
 		Puntuacion.arder(cancion && Acompana.anda(), dt);
@@ -152,7 +151,6 @@ final class Cordaje {
 			golpes(p, izq, der, arriba);
 		}
 		mano(p, v, ahora, arriba, dt);
-		p.perfil = 0;
 		boolean callado = !v.pulsa() && quieta > CALLADO, fiesta = v.completa() && ahora - terminada < Luces.FIESTA * 1000;
 		if (v.serie() != null) {
 			acordes(p, v, dt, arriba);
@@ -195,7 +193,7 @@ final class Cordaje {
 		for (int t = Math.max(0, (int) mastil - 1); t <= mastil + SE_VEN + 1; t++) {
 			float x = traste(t, izq), ve = dentro(x, izq);
 			if (ve > .02F) {
-				float cuerpo = t == 0 ? 3 : 1.3F, fuerte = (t == 0 ? .6F : .3F) * ve;
+				float cuerpo = t == 0 ? 3 : 1.3F, fuerte = (t == 0 ? .5F : .22F) * ve;
 				p.cinta(new float[]{x, x, x, x}, new float[]{y0, y0 + 12, y1 - 12, y1}, new float[]{cuerpo, cuerpo, cuerpo, cuerpo}, new int[]{Luces.opaco(Luces.CLARO, 0), Luces.opaco(Luces.CLARO, fuerte), Luces.opaco(Luces.CLARO, fuerte), Luces.opaco(Luces.CLARO, 0)}, 4);
 			}
 			// Las marcas que llevan las guitarras para orientarse.
@@ -246,8 +244,8 @@ final class Cordaje {
 			float suena = energia(v, c, ahora), r = 6.4F + 1.2F * suena;
 			int color = color(c, Math.round(DEDO[c])), halo = Math.round(28 + 16 * suena);
 			p.imagenDe("escena/brillo", x - halo / 2F, y - halo / 2F, halo, Luces.opaco(color, ve * (.3F + .55F * suena)));
-			p.caja(x - r, y - r, 2 * r, 2 * r, r, Luces.opaco(color, ve * (.82F + .18F * suena)));
-			p.borde(x - r, y - r, 2 * r, 2 * r, r, 1, Luces.opaco(Luces.claro(color, .6F), ve));
+			p.caja(x - r, y - r, 2 * r, 2 * r, r, Luces.opaco(color, ve * (.62F + .3F * suena)));
+			p.borde(x - r, y - r, 2 * r, 2 * r, r, 1, Luces.opaco(Luces.claro(color, .6F), ve * .9F));
 		}
 	}
 
@@ -289,7 +287,7 @@ final class Cordaje {
 			int tinte = ARGB.srgbLerp(Math.min(1, e * 1.6F), Luces.CLARO, suya);
 			// Donde se abre, la cuerda quieta deja de verse.
 			float abierta = Math.min(1, abre / 2.2F);
-			base[k] = Luces.opaco(tinte, ve * muda * (.6F + .35F * e) * (1 - .8F * abierta));
+			base[k] = Luces.opaco(tinte, ve * muda * (.36F + .5F * e) * (1 - .8F * abierta));
 			borde[k] = Luces.opaco(Luces.claro(suya, .35F), ve * abierta * (.55F + .4F * e));
 			luz[k] = Luces.opaco(suya, ve * Math.min(1, forma * 1.5F + .15F) * Math.min(.62F, e * .85F));
 		}
@@ -339,9 +337,7 @@ final class Cordaje {
 				SALTA[c] = 0;
 			}
 		}
-		p.perfil = 0;
 		LUCES.dibuja(p, dt);
-		p.perfil = Luces.PERFIL;
 		float r = 4.2F + 1.8F * brilla;
 		int lejos = Math.round(26 + 44 * brilla), cerca = Math.round(15 + 15 * brilla);
 		p.imagenDe("escena/brillo", linea - lejos / 2F, cy - lejos / 2F, lejos, Luces.opaco(color, .3F + .45F * brilla));
@@ -364,8 +360,8 @@ final class Cordaje {
 				p.imagenDe("escena/brillo", cx - 38, base - 24, 76, 36, Luces.opaco(Luces.ORO, .22F * es));
 				Luces.centrado(p, "gruesa_18", nombre, cx, base, Luces.ORO, es);
 			}
-			Luces.centrado(p, "gruesa_15", nombre, cx, base, Luces.CLARO, .9F * (1 - es));
-			Luces.flota(p, "gruesa_10", String.valueOf(i + 1), cx - medio - 9, base - 5, es > .5F ? Luces.ORO : Luces.CLARO, (.8F + .1F * es) * numeros);
+			Luces.centrado(p, "gruesa_15", nombre, cx, base, Luces.CLARO, .62F * (1 - es));
+			Luces.flota(p, "gruesa_10", String.valueOf(i + 1), cx - medio - 9, base - 5, es > .5F ? Luces.ORO : Luces.CLARO, (.55F + .35F * es) * numeros);
 		}
 	}
 
@@ -473,7 +469,7 @@ final class Cordaje {
 			if (otra > una) {
 				// Las que van a la vez, unidas por un hilo de luz.
 				float y0 = alto(una, arriba), y1 = alto(otra, arriba);
-				int arribaColor = Luces.opaco(color(una, t[una]), ve * (.55F + .3F * junto)), abajoColor = Luces.opaco(color(otra, t[otra]), ve * (.55F + .3F * junto));
+				int arribaColor = Luces.opaco(color(una, t[una]), ve * (.3F + .35F * junto)), abajoColor = Luces.opaco(color(otra, t[otra]), ve * (.3F + .35F * junto));
 				p.luz(new float[]{x, x}, new float[]{y0, y1}, new float[]{9, 9}, new int[]{arribaColor, abajoColor}, 2);
 				p.cinta(new float[]{x, x}, new float[]{y0, y1}, new float[]{1.6F, 1.6F}, new int[]{arribaColor, abajoColor}, 2);
 			}
@@ -487,8 +483,8 @@ final class Cordaje {
 					int halo = Math.round(34 + 12 * late);
 					p.imagenDe("escena/brillo", x - halo / 2F, y - halo / 2F, halo, Luces.opaco(color, junto * (.5F + .35F * late)));
 				}
-				p.caja(x - r, y - r, 2 * r, 2 * r, r, Luces.opaco(color, ve * (.8F + .15F * junto)));
-				p.borde(x - r, y - r, 2 * r, 2 * r, r, 1, Luces.opaco(Luces.claro(color, .5F), ve));
+				p.caja(x - r, y - r, 2 * r, 2 * r, r, Luces.opaco(color, ve * (.5F + .35F * junto)));
+				p.borde(x - r, y - r, 2 * r, 2 * r, r, 1, Luces.opaco(Luces.claro(color, .45F), ve * (.65F + .35F * junto)));
 			}
 			if (toca && junto > 0) {
 				guia(p, v, una, otra, t, junto, ahora, arriba);
