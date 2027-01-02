@@ -4,14 +4,15 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.juego.Premios.Aura;
 import gg.calvos.craft.juego.Premios.Rareza;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -33,9 +34,9 @@ public final class Auras {
 	private static final double LEJOS = 24;
 	private static final int A_LA_VEZ = 8;
 	private static final int[] IRIS = {0xFF4B4B, 0xFFA63D, 0xFFE94D, 0x5BE36B, 0x4DB8FF, 0xB070FF}, FIESTA = {0xFF5A6E, 0xFFC83C, 0x5AD1FF, 0x8CF06E, 0xD98CFF};
-	/** Una de las alas: a un lado y de alto, desde el hombro. */
+	/** El borde de una de las alas: a un lado y de alto, desde el hombro. */
 	private static final double[][] ALA = {
-		{.3, 1.3}, {.5, 1.62}, {.72, 1.92}, {.96, 2.14}, {1.22, 2.24}, {1.3, 2.0}, {1.2, 1.78}, {1.22, 1.56}, {1.06, 1.38}, {1.04, 1.16}, {.86, 1.04}, {.78, .84}, {.56, .86}, {.38, 1.02}, {.62, 1.3}, {.8, 1.56}, {1.0, 1.84}
+		{.3, 1.3}, {.5, 1.62}, {.72, 1.92}, {.96, 2.14}, {1.22, 2.24}, {1.3, 2.0}, {1.2, 1.78}, {1.22, 1.56}, {1.06, 1.38}, {1.04, 1.16}, {.86, 1.04}, {.78, .84}, {.56, .86}, {.38, 1.02}
 	};
 
 	/** Lo que emite en cada tick. */
@@ -149,9 +150,21 @@ public final class Auras {
 
 		/** Con una velocidad, en los ejes del mundo; en algunas partículas es otra cosa: el color de una nota o de dónde viene. */
 		void punto(ParticleOptions que, double lado, double alto, double delante, double vx, double vy, double vz) {
+			this.punto(s -> que, que == ParticleTypes.PORTAL ? 6 : 2, lado, alto, delante, vx, vy, vz);
+		}
+
+		/** Un punto de luz que no se suelta: dura lo que se pide y acompaña al jugador si anda. Con ellos se dibujan figuras. */
+		void luz(int color, int dura, double lado, double alto, double delante) {
+			Vec3 paso = this.j.getKnownMovement().horizontal();
+			// Andando duran menos: si gira, no se queda atrás media figura.
+			int ticks = paso.lengthSqr() > .002 ? Math.min(dura, 14) : dura;
+			this.punto(s -> new TrailParticleOption(s.add(paso.scale(ticks)), color, ticks), 2, lado, alto, delante, 0, 0, 0);
+		}
+
+		private void punto(Function<Vec3, ParticleOptions> que, int deCada, double lado, double alto, double delante, double vx, double vy, double vz) {
 			ServerLevel nivel = (ServerLevel) this.j.level();
 			// En Bedrock cada una es mayor y dura más: con la mitad basta.
-			boolean toca = TURNO.merge(this.j.getUUID(), 1, (a, b) -> (a + b) % 1024) % (que == ParticleTypes.PORTAL ? 6 : 2) == 0;
+			boolean toca = TURNO.merge(this.j.getUUID(), 1, (a, b) -> (a + b) % 1024) % deCada == 0;
 			for (ServerPlayer v : this.ven) {
 				boolean bedrock = Bedrock.es(v);
 				if (bedrock && !toca) {
@@ -166,7 +179,7 @@ public final class Auras {
 					d = bedrock ? -Math.abs(delante) - 1.6 : delante;
 				}
 				Vec3 s = this.sitio(lado, alto, d);
-				nivel.sendParticles(v, que, false, false, s.x, s.y, s.z, 0, vx, vy, vz, 1);
+				nivel.sendParticles(v, que.apply(s), false, false, s.x, s.y, s.z, 0, vx, vy, vz, 1);
 			}
 		}
 
@@ -185,21 +198,21 @@ public final class Auras {
 
 	/** Notas de todos los colores que suben en espiral. */
 	static void melodia(Pincel p, int t) {
-		if (t % 6 == 0) {
-			double a = t * .16 - Math.toRadians(p.j.getVisualRotationYInDegrees());
-			p.punto(ParticleTypes.NOTE, .8 * Math.cos(a), 1.35 + .55 * Math.sin(t * .05), .8 * Math.sin(a), t / 6 % 25 / 24.0, 0, 0);
+		if (t % 2 == 0) {
+			double a = t * .16 + (t % 4 == 0 ? 0 : Math.PI) - Math.toRadians(p.j.getVisualRotationYInDegrees());
+			p.punto(ParticleTypes.NOTE, .8 * Math.cos(a), 1.35 + .55 * Math.sin(t * .05), .8 * Math.sin(a), t / 2 % 25 / 24.0, 0, 0);
 		}
 	}
 
 	static void cerezo(Pincel p, int t) {
-		if (t % 4 == 0) {
+		if (t % 2 == 0) {
 			p.punto(ParticleTypes.CHERRY_LEAVES, p.suelto(.9), 2.5 + p.suelto(.2), p.suelto(.9));
 		}
 	}
 
 	/** Dos latidos seguidos y una pausa. */
 	static void corazones(Pincel p, int t) {
-		int n = t % 26;
+		int n = t % 18;
 		if (n == 0 || n == 5) {
 			double alto = n == 0 ? 1.75 : 2.05, lejos = n == 0 ? .6 : .42;
 			p.punto(ParticleTypes.HEART, lejos, alto, -.2);
@@ -209,22 +222,18 @@ public final class Auras {
 
 	/** Un círculo de fuego a los pies. */
 	static void llamas(Pincel p, int t) {
-		if (t % 2 == 0) {
-			p.vuelta(t % 4 == 0 ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME, t * .62, .8 + p.suelto(.05), .08, .02 + .025 * p.azar.nextDouble());
-		}
+		p.vuelta(t % 2 == 0 ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME, t * .62, .8 + p.suelto(.05), .08, .02 + .025 * p.azar.nextDouble());
 	}
 
 	/** Brillos dorados por todo el cuerpo. */
 	static void destellos(Pincel p, int t) {
-		if (t % 3 == 0) {
-			p.vuelta(t % 9 == 0 ? ParticleTypes.WAX_OFF : ParticleTypes.WAX_ON, p.azar.nextDouble() * Math.TAU, .5 + .15 * p.azar.nextDouble(), .2 + 1.8 * p.azar.nextDouble(), 0);
-		}
+		p.vuelta(t % 3 == 0 ? ParticleTypes.WAX_OFF : ParticleTypes.WAX_ON, p.azar.nextDouble() * Math.TAU, .5 + .15 * p.azar.nextDouble(), .2 + 1.8 * p.azar.nextDouble(), 0);
 	}
 
 	/** Dos estrellas en órbita, con su estela, en un anillo inclinado. */
 	static void estrellas(Pincel p, int t) {
-		if (t % 3 == 0) {
-			double a = t * .13 + (t % 6 == 0 ? 0 : Math.PI);
+		if (t % 2 == 0) {
+			double a = t * .13 + (t % 4 == 0 ? 0 : Math.PI);
 			p.vuelta(ParticleTypes.END_ROD, a, 1.05, 1.15 + .45 * Math.sin(a), 0);
 		}
 	}
@@ -232,8 +241,8 @@ public final class Auras {
 	// --- Las de la tienda ---------------------------------------------------------------------------------------
 
 	private static void otono(Pincel p, int t) {
-		if (t % 4 == 0) {
-			ParticleOptions hoja = t % 12 == 0 ? ParticleTypes.RED_POPLAR_LEAVES : t % 12 == 4 ? ParticleTypes.ORANGE_POPLAR_LEAVES : ParticleTypes.YELLOW_POPLAR_LEAVES;
+		if (t % 3 == 0) {
+			ParticleOptions hoja = t % 9 == 0 ? ParticleTypes.RED_POPLAR_LEAVES : t % 9 == 3 ? ParticleTypes.ORANGE_POPLAR_LEAVES : ParticleTypes.YELLOW_POPLAR_LEAVES;
 			p.vuelta(hoja, t * .21, 1.1, 1.1 + .9 * Math.abs(Math.sin(t * .04)), 0);
 		}
 	}
@@ -259,21 +268,24 @@ public final class Auras {
 	}
 
 	private static void luciernagas(Pincel p, int t) {
-		if (t % 12 == 0) {
-			p.vuelta(ParticleTypes.FIREFLY, p.azar.nextDouble() * Math.TAU, .7 + .7 * p.azar.nextDouble(), .5 + 1.5 * p.azar.nextDouble(), 0);
+		if (t % 2 == 0) {
+			double a = p.azar.nextDouble() * Math.TAU, r = .6 + .7 * p.azar.nextDouble(), alto = .3 + 1.9 * p.azar.nextDouble();
+			p.luz(0xE8F24A, 24, r * Math.cos(a), alto, r * Math.sin(a));
+			if (t % 8 == 0) {
+				p.vuelta(ParticleTypes.FIREFLY, a + 2, r, alto, 0);
+			}
 		}
 	}
 
-	/** La partícula va desde donde dice su velocidad hasta su sitio. */
 	private static void runas(Pincel p, int t) {
-		if (t % 2 == 0) {
-			double a = t * .37;
+		for (int i = 0; i < 3; i++) {
+			double a = t * .37 + Math.TAU / 3 * i;
 			p.punto(ParticleTypes.ENCHANT, p.suelto(.15), 2.15, -.2 + p.suelto(.15), 1.25 * Math.cos(a), -1.6, 1.25 * Math.sin(a));
 		}
 	}
 
 	private static void portal(Pincel p, int t) {
-		if (t % 2 == 0) {
+		for (int i = 0; i < 2; i++) {
 			double a = p.azar.nextDouble() * Math.TAU;
 			p.punto(ParticleTypes.PORTAL, p.suelto(.2), .3 + 1.5 * p.azar.nextDouble(), -.16 + p.suelto(.2), 1.3 * Math.cos(a), p.suelto(.5), 1.3 * Math.sin(a));
 		}
@@ -287,71 +299,72 @@ public final class Auras {
 		}
 	}
 
-	private static final ParticleOptions NUBE = new DustParticleOptions(0xB4C0D4, 2.6F), NUBARRON = new DustParticleOptions(0x7C89A3, 2.6F);
+	private static final List<ParticleOptions> NUBE = IntStream.of(0xC3CEE0, 0x9AA8C2, 0x7785A0).mapToObj(c -> (ParticleOptions) new DustParticleOptions(c, 3.4F)).toList();
 
 	private static void tormenta(Pincel p, int t) {
-		if (t % 2 == 0) {
-			p.vuelta(t % 4 == 0 ? NUBE : NUBARRON, p.azar.nextDouble() * Math.TAU, .6 * Math.sqrt(p.azar.nextDouble()), 2.75 + p.suelto(.1), 0);
+		for (int i = 0; i < 2; i++) {
+			double a = p.azar.nextDouble() * Math.TAU, r = .7 * Math.sqrt(p.azar.nextDouble());
+			p.punto(NUBE.get((t + i) % NUBE.size()), r * Math.cos(a), 2.7 + .22 * (1 - r) + p.suelto(.05), r * Math.sin(a) - .15);
 		}
-		if (t % 3 == 0) {
+		if (t % 2 == 0) {
 			p.vuelta(ParticleTypes.FALLING_WATER, p.azar.nextDouble() * Math.TAU, .65 * Math.sqrt(p.azar.nextDouble()), 2.6, 0);
 		}
-		if (t % 60 < 3) {
-			for (int i = 0; i < 4; i++) {
-				p.punto(ParticleTypes.ELECTRIC_SPARK, p.suelto(.12) + .3 * Math.sin(t / 60), 2.55 - .22 * i, -.3 + p.suelto(.1));
+		if (t % 50 == 0) {
+			double lado = .5 * Math.sin(t * .7);
+			for (int i = 0; i < 7; i++) {
+				p.luz(0xFFE36B, 7, lado + (i % 2 == 0 ? .1 : -.1), 2.5 - .2 * i, -.45);
 			}
 		}
 	}
 
 	/** Una descarga en zigzag entre dos puntos del cuerpo. */
 	private static void rayo(Pincel p, int t) {
-		if (t % 7 != 0) {
+		if (t % 4 != 0) {
 			return;
 		}
-		double a = p.azar.nextDouble() * Math.TAU, b = a + 1 + p.azar.nextDouble(), y = .3 + 1.5 * p.azar.nextDouble(), z = .3 + 1.5 * p.azar.nextDouble();
-		for (int i = 0; i < 6; i++) {
-			double k = i / 5.0;
-			p.vuelta(ParticleTypes.ELECTRIC_SPARK, Mth.lerp(k, a, b), .5 + (i % 2) * .16, Mth.lerp(k, y, z) + p.suelto(.06), 0);
+		double a = p.azar.nextDouble() * Math.TAU, gira = .8 + p.azar.nextDouble(), y = .3 + 1.6 * p.azar.nextDouble(), z = .3 + 1.6 * p.azar.nextDouble();
+		for (int i = 0; i < 12; i++) {
+			double k = i / 11.0, b = a + gira * k, r = .55 + (i % 2) * .14;
+			p.luz(i % 3 == 0 ? 0xFFFFFF : 0x7FDFFF, 8, r * Math.cos(b), Mth.lerp(k, y, z) + (i % 2) * .12, r * Math.sin(b));
 		}
 	}
 
-	/** Cada dos segundos y medio, una esfera de chispas de un color. */
+	/** Cada dos segundos, una esfera de chispas de un color. */
 	private static void pirotecnia(Pincel p, int t) {
-		int n = t % 50;
+		int n = t % 40;
 		if (n > 0 && n < 9 && n % 2 == 0) {
 			p.punto(ParticleTypes.FIREWORK, 0, 1.9 + .13 * n, -.35);
 		}
 		if (n != 10) {
 			return;
 		}
-		int color = FIESTA[t / 50 % FIESTA.length], cuantas = 18;
+		int color = FIESTA[t / 40 % FIESTA.length], cuantas = 36;
 		for (int i = 0; i < cuantas; i++) {
 			double y = 1 - 2 * (i + .5) / cuantas, r = Math.sqrt(1 - y * y), a = i * 2.39996;
 			Vec3 hasta = p.sitio(.9 * r * Math.cos(a), 3.2 + .8 * y, -.35 + .9 * r * Math.sin(a));
-			p.punto(new TrailParticleOption(hasta, color, 14 + p.azar.nextInt(8)), .15 * r * Math.cos(a), 3.2, -.35);
+			p.punto(new TrailParticleOption(hasta, color, 16 + p.azar.nextInt(10)), .15 * r * Math.cos(a), 3.2, -.35);
 		}
 	}
 
-	private static final List<ParticleOptions> BANDAS = Arrays.stream(IRIS).mapToObj(c -> (ParticleOptions) new DustParticleOptions(c, .9F)).toList();
-
-	/** Lo recorre de lado a lado, todas las bandas a la vez. */
+	/** Lo recorre de lado a lado, todas las bandas a la vez; cuando vuelve a empezar, lo primero sigue encendido. */
 	private static void arcoiris(Pincel p, int t) {
-		int n = t % 2;
-		double a = Math.PI * ((t / 2 * 5) % 14 + .5) / 14;
-		for (int i = n; i < BANDAS.size(); i += 2) {
-			double r = 1.25 - .1 * i;
-			p.punto(BANDAS.get(i), r * Math.cos(a), .95 + r * Math.sin(a), -.45);
+		double a = Math.PI * (t / 2 * 7 % 20 + .5) / 20;
+		for (int i = t % 2; i < IRIS.length; i += 2) {
+			double r = 1.3 - .11 * i;
+			p.luz(IRIS[i], 40, r * Math.cos(a), .95 + r * Math.sin(a), -.45);
 		}
 	}
 
-	private static final ParticleOptions PLUMA = new DustParticleOptions(0xE8F6FF, .95F), FILO = new DustParticleOptions(0x8CCBFF, .95F);
-
-	/** Las dos a la vez, punto a punto; se abren y se cierran despacio. */
+	/** Las dos a la vez: el borde, punto a punto, y tres plumas blancas desde el hombro. Se abren y se cierran despacio. */
 	private static void alas(Pincel p, int t) {
-		double[] q = ALA[t * 4 % ALA.length];
-		double abre = .88 + .12 * Math.sin(t * .09);
-		ParticleOptions que = t * 4 % ALA.length < 14 ? FILO : PLUMA;
-		p.punto(que, q[0] * abre, q[1], -.3 - .25 * q[0]);
-		p.punto(que, -q[0] * abre, q[1], -.3 - .25 * q[0]);
+		double abre = .85 + .15 * Math.sin(t * .09), u = t * 5 % 28 / 2.0, k = (t % 4 + 1) / 5.0;
+		double[] a = ALA[(int) u], b = ALA[((int) u + 1) % ALA.length], punta = ALA[4 + 2 * (t / 4 % 3)], hombro = ALA[0];
+		pluma(p, 0x8CCBFF, 28, abre, Mth.lerp(u % 1, a[0], b[0]), Mth.lerp(u % 1, a[1], b[1]));
+		pluma(p, 0xF2FAFF, 14, abre, Mth.lerp(k, hombro[0], punta[0]), Mth.lerp(k, hombro[1], punta[1]));
+	}
+
+	private static void pluma(Pincel p, int color, int dura, double abre, double lado, double alto) {
+		p.luz(color, dura, lado * abre, alto, -.3 - .25 * lado);
+		p.luz(color, dura, -lado * abre, alto, -.3 - .25 * lado);
 	}
 }
