@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * Quien toca la oye dentro de la suya ({@link Curso}); quien solo escucha, donde están los músicos. Lo que toca otra persona sale de la partitura, a compás, y calla mientras falla.
  * Lo que se ve está en {@link Atriles}.
  */
-final class Banda {
+public final class Banda {
 	/** A cuántos bloques se puede unir alguien y hasta dónde se oye a una banda desde fuera. */
 	private static final int CERCA = 16, ALCANCE = 24;
 	/** En milésimas: sin noticias de una banda, se olvida; lo que se espera a que el servidor diga que sí, y lo que tiene que faltar para la frase siguiente. */
@@ -512,6 +512,11 @@ final class Banda {
 	static List<Uno> musicos() {
 		Grupo g = GRUPOS.get(banda);
 		return g != null && g.musicos.size() > 1 ? g.musicos : mio == null && Solista.ahora() - acabo < DESPEDIDA ? juntos : List.of();
+	}
+
+	/** Si esa persona está tocando la misma canción: entonces no se ve su nombre sobre su cabeza, que ya está arriba con los demás ({@link Atriles}) y los dos se pisaban. */
+	public static boolean conmigo(Entity otro) {
+		return musicos().stream().anyMatch(u -> u.quien == otro.getId());
 	}
 
 	/** Las partes que no lleva nadie. */

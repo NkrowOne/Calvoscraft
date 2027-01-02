@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.cliente.Banda;
 import gg.calvos.craft.cliente.Cubos;
 import gg.calvos.craft.cliente.Directas;
 import gg.calvos.craft.cliente.Figuras;
@@ -46,11 +47,15 @@ abstract class EntityRenderDispatcherMixin {
 		}
 	}
 
-	/** Lo que ya se sabe de una figura en este tic no se vuelve a preguntar (ver Figuras). */
+	/** Lo que ya se sabe de una figura en este tic no se vuelve a preguntar (ver Figuras). Y quien toca con uno la misma canción va sin su nombre encima (ver Banda). */
 	@WrapMethod(method = "extractEntity")
 	private <E extends Entity> EntityRenderState calvoscraft$estado(E e, float parcial, Operation<EntityRenderState> juego) {
 		if (!(e instanceof Figuras.Figura f)) {
-			return juego.call(e, parcial);
+			EntityRenderState visto = juego.call(e, parcial);
+			if (e instanceof Player j && Banda.conmigo(j)) {
+				visto.nameTag = null;
+			}
+			return visto;
 		}
 		EntityRenderState estado = f.calvoscraft$estado(parcial, this.camera, Figuras.ahora());
 		if (estado == null) {

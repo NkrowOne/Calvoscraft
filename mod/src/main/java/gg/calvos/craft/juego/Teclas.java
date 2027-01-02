@@ -651,7 +651,7 @@ public final class Teclas {
 			enciende(j, p, cual);
 			if (p.pulso != null) {
 				Tecla t = p.teclas().get(cual);
-				Pulso.Juicio como = p.pulso.toque(j, cual, tarda(id));
+				Pulso.Juicio como = p.pulso.toque(j, cual);
 				if (como != Pulso.Juicio.NADA) {
 					Vecinos.acierto(j, como == Pulso.Juicio.ACIERTO ? 100 : 0);
 				}
@@ -821,7 +821,7 @@ public final class Teclas {
 	private static String texto(ServerPlayer j, Puestas p) {
 		List<Tecla> teclas = p.teclas();
 		int toca = p.toca(0), luego = p.toca(1);
-		if (p.pulso != null && !p.pulso.luce(j)) {
+		if (p.pulso != null && !p.pulso.luce(j, tarda(j.getUUID()))) {
 			// Todavía no: se ve cuál es, pero no se enciende.
 			luego = toca;
 			toca = -1;

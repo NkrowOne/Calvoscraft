@@ -15,10 +15,13 @@ import net.minecraft.server.level.ServerPlayer;
 final class Pulso {
 	enum Juicio { ACIERTO, FALLO, NADA }
 
-	/** En milésimas: lo que se puede adelantar y retrasar un toque, cuánto antes se ilumina su tecla, lo que tarda de más en llegar todo a Bedrock, que lo recibe a tandas, y lo que cuenta como el mismo toque. */
-	private static final int PRONTO = 320, TARDE = 260, LUZ = 260, TANDA = 50, MISMO = 180;
+	/**
+	 * En milésimas: lo que se puede adelantar y retrasar un toque; lo que da tiempo a tocar desde que se ilumina su tecla, y lo que pasa como poco desde la nota anterior, para que se vea que
+	 * es otra; lo que tarda de más en llegar todo a Bedrock, que lo recibe a tandas, y lo que cuenta como el mismo toque.
+	 */
+	private static final int PRONTO = 360, TARDE = 260, LUZ = 260, OTRA = 150, TANDA = 50, MISMO = 180;
 	/** En milésimas: lo que hay como poco hasta la primera nota, lo que se espera a que se vaya la lista de canciones, lo que dura cada número de la cuenta atrás y el silencio que la pide. */
-	private static final int CUENTA = 2600, LISTA = 600, NUMERO = 600, SILENCIO = 2600;
+	private static final int CUENTA = 2600, LISTA = 600, NUMERO = 600, SILENCIO = 4500;
 	/** En tics: cada cuánto se dice a los demás por dónde va, y lo que suena una nota equivocada. */
 	private static final int AVISA = 20, EQUIVOCADA = 5;
 
@@ -81,9 +84,13 @@ final class Pulso {
 		return this.va;
 	}
 
-	/** Si la tecla que toca ya está encendida. */
-	boolean luce(ServerPlayer j) {
-		return this.sigue(j) && this.va < this.cuando.length && this.ms(j) >= this.cuando[this.va] - LUZ;
+	/** Si la tecla que toca ya está encendida. @param tarda lo que se tarda en saber que la ha tocado: se enciende antes para que la nota llegue a su hora */
+	boolean luce(ServerPlayer j, int tarda) {
+		if (!this.sigue(j) || this.va >= this.cuando.length) {
+			return false;
+		}
+		int justa = this.cuando[this.va] - LUZ;
+		return this.ms(j) >= Math.max(justa - tarda - TANDA, this.va == 0 ? Integer.MIN_VALUE : Math.min(justa, this.cuando[this.va - 1] + OTRA));
 	}
 
 	/** Los que lleva acertados, de cada cien. */
@@ -142,13 +149,12 @@ final class Pulso {
 	}
 
 	/** Ha tocado una tecla. */
-	Juicio toque(ServerPlayer j, int cual, int tarda) {
+	Juicio toque(ServerPlayer j, int cual) {
 		if (!this.sigue(j) || this.va >= this.cuando.length) {
 			return Juicio.NADA;
 		}
-		// Lo que estaba oyendo al tocarla.
-		int ms = this.ms(j), oia = ms - tarda - TANDA;
-		if (cual == this.tecla[this.va] && oia >= this.cuando[this.va] - PRONTO) {
+		int ms = this.ms(j);
+		if (cual == this.tecla[this.va] && ms >= this.cuando[this.va] - PRONTO) {
 			if (!this.bien) {
 				this.abre = this.cuando[this.va];
 				this.bien = true;
