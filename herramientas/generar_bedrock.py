@@ -1206,7 +1206,7 @@ def obras():
     # Las que solo salen durante una partida en las máquinas de baile, y la botella de la sala VIP.
     if "fiesta" in ciudad:
         medidas = json.loads((DATOS / "fiesta.json").read_text())
-        comercios |= {f"fiesta/{m}": medidas[m]["e"] for m in ("pantalla", "flecha_izq", "flecha_abajo", "flecha_arriba", "flecha_der", "cubitera", *(m for m in medidas if m.startswith("vaso_")))}
+        comercios |= {f"fiesta/{m}": medidas[m]["e"] for m in ("pantalla", "flecha_izq", "flecha_abajo", "flecha_arriba", "flecha_der", "cubitera", "charco", *(m for m in medidas if m.startswith("vaso_")))}
     modelos += list(comercios.items())
     # Los juguetes de Gus que salen de la mano (ver Suelto.java).
     modelos += list(generar_juguetes.EN_BEDROCK.items())

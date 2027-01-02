@@ -373,6 +373,17 @@
   "fondo": 0,
   "alto": 1
  },
+ "charco": {
+  "e": 0.5034,
+  "alza": 0.0,
+  "x": 0.75,
+  "z": 0.625,
+  "caras": 1,
+  "puntos": 4096,
+  "ancho": 1.5,
+  "fondo": 1.25,
+  "alto": 0
+ },
  "vaso_atardecer": {
   "e": 0.1409,
   "alza": 0.21,

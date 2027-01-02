@@ -414,6 +414,7 @@ public final class Fiesta {
 		SalaFiestas.levantar(j);
 		pasar(j);
 		Mareo.quitar(j);
+		Fotomaton.salir(j);
 		TOCADO.remove(j.getUUID());
 		ESPERAN.remove(j.getUUID());
 		AVISADO.remove(j.getUUID());

@@ -101,6 +101,7 @@
     "jei.TextWidgetMixin",
     "HealthElementMixin",
     "EmotecraftDonativosMixin",
+    "FotoEnLaManoMixin",
     "EmotecraftExternoMixin",
     "VozFilasMixin",
     "VozLetrasMixin",

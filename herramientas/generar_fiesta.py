@@ -1046,6 +1046,10 @@ def foto():
     (RES / "items/foto.json").write_text('{"model": {"type": "minecraft:model", "model": "calvoscraft:item/foto"}}\n')
 
 
+#: Los del charco, que son los de las copas de la carta, más vivos.
+LIMA_C, NARANJA_C, AMARILLO_C, AZUL_C, ROSA_C = (132, 214, 76), (255, 158, 54), (255, 220, 92), (92, 200, 240), (246, 98, 148)
+
+
 def burbuja():
     """La de quien ha bebido de más (ciudad/Burbujas.java): casi todo es aire, con el borde claro, un brillo y un reflejo."""
     p, f = Pieza("burbuja"), Cara(1, 1, px=32)
@@ -1056,12 +1060,45 @@ def burbuja():
     return p
 
 
+def charco():
+    """El de quien ha bebido demasiado (ciudad/Charco.java): los colores de las cuatro copas, revueltos como un helado derretido, con salpicaduras alrededor."""
+    ancho, fondo = 1.5, 1.25
+    p, f = Pieza("charco"), Cara(ancho, fondo, px=40)
+
+    def mancha(x, y, r, c, fase, onda=1.0):
+        puntos = []
+        for k in range(72):
+            a = math.tau * k / 72
+            q = r * (1 + onda * (0.1 * math.sin(3 * a + fase) + 0.07 * math.sin(5 * a - 1.7 * fase) + 0.045 * math.sin(8 * a + 2.3 * fase)))
+            puntos.append((x + q * 1.18 * math.cos(a), y + q * math.sin(a)))
+        f.poli(puntos, c)
+
+    g = random.Random(5)
+    for a, lejos, r, c in ((0.5, 0.57, 0.055, LIMA_C), (1.9, 0.53, 0.04, NARANJA_C), (2.8, 0.56, 0.06, AZUL_C), (4.0, 0.54, 0.045, ROSA_C), (5.2, 0.55, 0.05, LIMA_C), (5.8, 0.58, 0.03, NARANJA_C)):
+        x, y = ancho / 2 + lejos * 1.2 * math.cos(a), fondo / 2 + lejos * math.sin(a)
+        f.disco(x, y, r, mezcla(c, (0, 0, 0), 0.25)).disco(x, y - 0.006, r * 0.82, c)
+    x, y = ancho / 2, fondo / 2
+    mancha(x, y + 0.012, 0.455, mezcla(LIMA_C, (0, 0, 0), 0.35), 1.1)
+    mancha(x, y, 0.44, LIMA_C, 1.1)
+    for dx, dy, r, c, fase in ((0.03, -0.02, 0.365, NARANJA_C, 2.4), (-0.03, 0.02, 0.29, AMARILLO_C, 3.9), (0.03, 0.01, 0.235, AZUL_C, 0.7), (-0.01, -0.02, 0.165, ROSA_C, 5.0), (0.02, 0.01, 0.085, LIMA_C, 2.0)):
+        mancha(x + dx, y + dy, r, mezcla(c, (0, 0, 0), 0.12), fase, 1.5)
+        mancha(x + dx, y + dy - 0.008, r * 0.95, c, fase, 1.5)
+    for _ in range(9): # Los tropezones.
+        a, q = g.uniform(0, math.tau), g.uniform(0.1, 0.36)
+        tx, ty, c = x + q * 1.15 * math.cos(a), y + q * math.sin(a), g.choice((NARANJA_C, ROSA_C, AMARILLO_C, AZUL_C))
+        f.disco(tx, ty + 0.008, 0.03, mezcla(c, (0, 0, 0), 0.4)).disco(tx, ty, 0.027, mezcla(c, (255, 255, 255), 0.2))
+    for bx, by, r in ((-0.3, -0.24, 0.032), (-0.22, -0.285, 0.018), (0.3, 0.16, 0.022)):
+        f.disco(x + bx, y + by, r, (255, 255, 255), 235)
+    p.caja(0, 0, 0, ancho, 0, fondo, arriba=f)
+    return p
+
+
 def main():
     for c in ("models/item", "items", "textures/item"):
         shutil.rmtree(RES / c / "fiesta", ignore_errors=True)
     piezas = [cabina(), altavoz(), bola(), botellero(), taburete(), sofa("sofa_granate", 2.8, (142, 44, 60)), sofa("sofa_verde", 2.4, (46, 104, 92)), sofa("sofa_azul", 2.8, (54, 76, 128)), mesita(), maquina(), fotomaton(), perchero(), cordon(),
               cartelera("cartel_bola", (112, 58, 122), dib_bola), cartelera("cartel_vinilo", (196, 88, 70), dib_vinilo), pantalla(), *(flecha_suelta(n, g, c) for n, g, c in (("izq", 270, TURQUESA), ("abajo", 180, CORAL), ("arriba", 0, AMBAR), ("der", 90, VIOLETA))),
-              botellero("botellero_vip", (34, 32, 38), ORO, ORO2), sofa("sofa_vip", 2.4, ESMERALDA, ORO, ORO2), taburete("taburete_vip", ESMERALDA, ORO, ORO2), mesita("mesita_vip", ORO, ORO2, (-0.27, 0.27)), cubitera(), cordon("cordon_vip", ORO, ORO2), arana(), barra_vip(), cartel_vip(), *(copa(n) for n in COPAS), burbuja(), *(vaso(n) for n in (*COPAS, *DEL_CASINO)), coctelera()]
+              botellero("botellero_vip", (34, 32, 38), ORO, ORO2), sofa("sofa_vip", 2.4, ESMERALDA, ORO, ORO2), taburete("taburete_vip", ESMERALDA, ORO, ORO2), mesita("mesita_vip", ORO, ORO2, (-0.27, 0.27)), cubitera(), cordon("cordon_vip", ORO, ORO2), arana(), barra_vip(), cartel_vip(), *(copa(n) for n in COPAS), burbuja(), charco(), *(vaso(n) for n in (*COPAS, *DEL_CASINO)), coctelera()]
     datos = {p.nombre: p.escribir() for p in piezas}
     for n, (zocalo, muro, dibujo) in PAPELES.items():
         datos[n] = papel(n, CARAS[n], zocalo, muro, dibujo).escribir()

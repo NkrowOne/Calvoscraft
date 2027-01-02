@@ -235,7 +235,7 @@
 	"baile_maquina": "maquina de baile, maquinas de baile, maquina de bailar, maquinas de bailar, maquina del baile, juego de las flechas, dance dance*",
 	"pincha": "pinchar, pincho, pinchas, dj, disc jockey, deejay, mesa de mezclas",
 	"botella": "botella con bengalas, botellas con bengalas, bengala*, reservado, reservados, brindar, brindo, brindis",
-	"mareo": "mareo, mareado, mareada, me mareo, mareos, borracho, borracha, borrachera",
+	"mareo": "mareo, mareado, mareada, me mareo, mareos, borracho, borracha, borrachera, vomit*, potar, he potado",
 	"fotomaton": "fotomaton*, foto maton, cabina de fotos, maquina de fotos",
 	"gracias": "gracias, grasias, thx, ty, crack, genia, eres una maquina, eres la maquina, que maquina eres, grande ivy, eres la mejor",
 	"piropo": "guapa, preciosa, hermosa, bonita, te quiero, te amo, me gustas, casate conmigo, quieres salir conmigo, tienes novio, me encantas",
@@ -1210,9 +1210,9 @@
  "bedrock": "Toca a quien atiende una barra del Party Club Sahur, como la camarera de La Pista, y elige una copa. Cuesta 10 monedas y, durante un minuto y dentro del club, caminas más rápido, caes despacio, saltas más alto o brillas."},
 
 {"id": "mareo", "tema": "el mareo por beber muchas copas",
- "preguntas": ["por qué se me mueve la pantalla en el party club", "por qué estoy mareado", "cómo se quita el mareo", "por qué salen burbujas al beber", "qué pasa si bebo muchas copas", "mi personaje se mueve solo"],
- "respuesta": "Has bebido varias copas seguidas. Se pasa en un minuto y medio como mucho, al salir del local o con el agua de la barra del Casino. Si la pantalla te molesta, baja «Efectos de distorsión» en accesibilidad.",
- "bedrock": "Has bebido varias copas seguidas. No hace daño: se pasa solo en un minuto y medio como mucho, o al instante si sales del local o bebes un vaso de agua en la barra del Casino."},
+ "preguntas": ["por qué se me mueve la pantalla en el party club", "por qué estoy mareado", "cómo se quita el mareo", "por qué salen burbujas al beber", "qué pasa si bebo muchas copas", "mi personaje se mueve solo", "por qué ando torcido", "por qué he vomitado"],
+ "respuesta": "Has bebido varias copas seguidas: te vas hacia los lados y, si te pasas, vomitas. Se quita en un minuto y medio, al salir del local o con el agua del Casino. ¿Te molesta la pantalla? Baja «Efectos de distorsión» en accesibilidad.",
+ "bedrock": "Has bebido varias copas seguidas: te vas hacia los lados y, si te pasas, vomitas. No hace daño. Se quita solo en un minuto y medio, o al instante si sales del local o bebes agua en la barra del Casino."},
 
 {"id": "pinchar", "tema": "pinchar en La Pista del Party Club Sahur",
  "preguntas": ["cómo pincho en la pista", "cómo puedo ser dj", "puedo pinchar en el party club", "cómo uso la cabina del dj", "cuánto dura el turno de dj", "cómo tiro confeti en la discoteca"],

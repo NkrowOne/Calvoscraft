@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.SalaFiestas;
 import java.awt.image.BufferedImage;
@@ -16,19 +17,25 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import javax.imageio.ImageIO;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
@@ -104,6 +111,10 @@ final class Fotomaton {
 		}
 	}
 
+	/** Cada cuántos tics se mira quién tiene una foto en la mano. */
+	private static final int MIRA = 10;
+	/** Las fotos que el juego de cada jugador ya tiene, aunque no las lleve. */
+	private static final Map<UUID, Set<Integer>> VISTAS = new HashMap<>();
 	private static HttpClient http;
 	private static UUID quien;
 	private static int t;
@@ -138,7 +149,34 @@ final class Fotomaton {
 			.sorted(Comparator.comparingDouble(j -> -j.getX())).toList();
 	}
 
+	/** Minecraft solo envía el dibujo de un mapa a quien lo lleva, y con el modpack los demás lo verían en blanco en su mano. Cada foto se envía una vez a cada jugador que la tiene cerca. */
+	private static void mostrar(ServerPlayer j, ItemStack foto) {
+		MapId id = foto.get(DataComponents.MAP_ID);
+		MapItemSavedData m = id == null || !foto.has(DataComponents.ITEM_NAME) ? null : j.level().getMapData(id);
+		if (m == null || !m.locked) { // Un mapa de verdad no se enseña: diría dónde está lo suyo.
+			return;
+		}
+		for (ServerPlayer otro : PlayerLookup.tracking(j)) {
+			if (!Bedrock.es(otro) && VISTAS.computeIfAbsent(otro.getUUID(), k -> new HashSet<>()).add(id.id())) {
+				otro.connection.send(new ClientboundMapItemDataPacket(id, m.scale, m.locked, List.of(), new MapItemSavedData.MapPatch(0, 0, LADO, LADO, m.colors)));
+			}
+		}
+	}
+
+	static void salir(ServerPlayer j) {
+		VISTAS.remove(j.getUUID());
+	}
+
 	static void tick() {
+		if (CalvosCraft.servidor().getTickCount() % MIRA == 0) {
+			for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
+				for (InteractionHand mano : InteractionHand.values()) {
+					if (j.getItemInHand(mano).is(Items.FILLED_MAP)) {
+						mostrar(j, j.getItemInHand(mano));
+					}
+				}
+			}
+		}
 		if (quien == null) {
 			return;
 		}
@@ -427,7 +465,7 @@ final class Fotomaton {
 				hay.add(new int[] {id, c >> 16 & 255, c >> 8 & 255, c & 255});
 			}
 		}
-		Map<Integer, Byte> sabidos = new java.util.HashMap<>();
+		Map<Integer, Byte> sabidos = new HashMap<>();
 		byte[] m = new byte[rgb.length];
 		for (int i = 0; i < rgb.length; i++) {
 			m[i] = sabidos.computeIfAbsent(rgb[i] & 0xFFFFFF, c -> {
