@@ -256,7 +256,7 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 			case Instrumento.CALLA, Instrumento.PEDAL -> true;
 			case Instrumento.SONIDO -> this.electronico() && g.n() >= 0 && g.n() < Sintetizador.SONIDOS;
 			case Instrumento.PALANCA -> this.electronico() || this.vibra();
-			case Instrumento.TEMA -> g.n() == Tema.NINGUNO || g.n() < 0 && !Tema.de(this.clave).isEmpty() || Tema.de(g.n()) != null && Tema.de(g.n()).instrumentos().contains(this.clave);
+			case Instrumento.TEMA -> g.n() == Tema.NINGUNO || Tema.de(g.n()) != null && Tema.de(g.n()).instrumentos().contains(this.clave);
 			case Instrumento.DESLIZA -> this.desliza() && this.llega(g.n()) && g.fuerza() >= 0;
 			case Instrumento.NOTA, Instrumento.SUELTA -> (this.llega(g.n()) || this.izquierda(g.n())) && g.fuerza() >= 0;
 			default -> false;

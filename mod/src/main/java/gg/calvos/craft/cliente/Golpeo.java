@@ -2,12 +2,10 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.juego.Compas;
 import gg.calvos.craft.juego.Cuerdas;
-import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Percusion;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -80,10 +78,6 @@ final class Golpeo {
 
 	// El ritmo que se sigue.
 	private static Compas.Ritmo ritmo;
-	/** Si es una canción con su base, la canción, lo que la lleva y cuándo acaba; si no, null. */
-	private static Tema tema;
-	private static Base base;
-	private static long seAcaba;
 	private static int van;
 	private static boolean completa;
 	/** Cuándo se dio el último golpe, cuándo acaba el redoble que le toca y lo despacio que va quien toca: 1 es como está escrito. */
@@ -96,15 +90,9 @@ final class Golpeo {
 	private Golpeo() {
 	}
 
-	/** @param r el ritmo que se sigue; @param cancion la canción. Los dos null, para tocar libre */
-	static void elegir(Timbre t, Compas.Ritmo r, Tema cancion) {
+	/** @param r null, para tocar libre */
+	static void elegir(Timbre t, Compas.Ritmo r) {
 		timbre = t;
-		tema = cancion;
-		base = cancion == null ? null : new Base(t, cancion, Solista.APUNTES);
-		r = cancion == null ? r : deTema(cancion);
-		if (cancion != null) {
-			TemaAbierto.de(cancion);
-		}
 		ficha = FICHAS.get(t.clave());
 		ritmo = r;
 		mano = ficha.hueco > 0 || esSilbato() ? 0 : -.6F;
@@ -113,16 +101,6 @@ final class Golpeo {
 		pulsaba = false;
 		volver();
 		Vaiven.cambiar();
-	}
-
-	/** Los golpes de una canción, en tics. Cada nota es un golpe, más ocho si no lleva acento. */
-	private static Compas.Ritmo deTema(Tema t) {
-		List<Compas.Golpe> l = new ArrayList<>();
-		for (int i = 0; i < t.cuantas(); i++) {
-			int hasta = i + 1 < t.cuantas() ? t.empieza(i + 1) : t.acaba(i), dura = Math.max(1, Math.round(hasta / TIC) - Math.round(t.empieza(i) / TIC));
-			l.add(new Compas.Golpe((byte) (t.nota(i) & 7), t.nota(i) < 8, Math.clamp(Math.round((t.acaba(i) - t.empieza(i)) / TIC), 1, dura), dura));
-		}
-		return new Compas.Ritmo(t.nombre(), List.copyOf(l), null);
 	}
 
 	private static boolean esSilbato() {
@@ -301,10 +279,6 @@ final class Golpeo {
 				t += p.dura();
 			}
 		}
-		if (base != null) {
-			base.lleva(tema.empieza(van), tempo);
-			seAcaba = ahora + (long) ((tema.dura() - tema.empieza(van)) * tempo);
-		}
 		empezo = ahora;
 		van++;
 		completa = van == l.size();
@@ -378,20 +352,13 @@ final class Golpeo {
 
 	/** Lo que a la guitarra le toca ahora. */
 	private static void acompanar(long ahora) {
-		if (base != null && base.anda()) {
-			if (ahora > seAcaba || !completa && !pulsaba && ahora > posa) {
-				base.deja();
-			} else {
-				base.sigue(tema.empieza(van - 1) + (ahora - empezo) / tempo);
-			}
-		}
 		while (!GUITARRA.isEmpty() && GUITARRA.peek().cuando <= ahora) {
 			rasguear(GUITARRA.poll().trastes);
 			posa = posa > 0 ? ahora + ACABA : 0;
 		}
 		if (pulsaba) {
 			posa = 0;
-		} else if (posa > 0 && ahora > posa && !(base != null && completa) && GUITARRA.isEmpty()) {
+		} else if (posa > 0 && ahora > posa && GUITARRA.isEmpty()) {
 			callar();
 		}
 	}
@@ -448,7 +415,7 @@ final class Golpeo {
 
 	/** Al soltar, la mano lo para. La guitarra acaba lo que le tocaba hasta el golpe siguiente. */
 	private static void soltar(long ahora) {
-		if (ritmo == null || ritmo.guitarra() == null && base == null || golpeo == 0) {
+		if (ritmo == null || ritmo.guitarra() == null || golpeo == 0) {
 			callar();
 			return;
 		}
@@ -463,9 +430,6 @@ final class Golpeo {
 	static void callar() {
 		pulsaba = sopla = false;
 		GUITARRA.clear();
-		if (base != null) {
-			base.deja();
-		}
 		if (golpeo == 0 && suRoce == 0) {
 			return;
 		}

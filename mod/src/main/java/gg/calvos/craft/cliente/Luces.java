@@ -1,5 +1,6 @@
 package gg.calvos.craft.cliente;
 
+import gg.calvos.craft.juego.Repertorio.Ritmo;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.util.ARGB;
 
@@ -8,6 +9,8 @@ final class Luces {
 	static final int VELO = 0xFF050A18, CLARO = 0xFFDCE8FB, BLANCO = 0xFFFFFFFF, ORO = 0xFFFFE49A;
 	/** El color de lo último que queda de aire, y en cuántos trozos se dibuja su anillo entero. */
 	private static final int APURO = 0xFFFF8F6B, VUELTA = 56;
+	/** Lo que separa la etiqueta del título. */
+	private static final int ETIQUETA = 9;
 	/** De la nota más grave a la más aguda. */
 	private static final int[] COLORES = {0xFF6C9CFF, 0xFF55CBF4, 0xFF68E3AC, 0xFFFFD863, 0xFFFF9A75};
 	private static final int MOTAS = 180;
@@ -52,15 +55,31 @@ final class Luces {
 		flota(p, letra, texto, cx - p.mide(letra, texto) / 2F, base, color, cuanto);
 	}
 
+	/** Lo que mide la etiqueta que dice quién lleva el tiempo. */
+	static float etiqueta(Pintor p, Ritmo r) {
+		return p.mide("gruesa_10", r.nombre) + 14;
+	}
+
+	/** @param y la línea del título al que acompaña */
+	static void etiqueta(Pintor p, Ritmo r, float x, float y, float ve) {
+		float ancho = etiqueta(p, r);
+		p.caja(x, y - 13, ancho, 15, 7.5F, opaco(r.color, .2F * ve));
+		p.borde(x, y - 13, ancho, 15, 7.5F, 1, opaco(r.color, .7F * ve));
+		flota(p, "gruesa_10", r.nombre, x + 7, y - 2, r.color, ve);
+	}
+
 	/** El nombre de lo que se toca y, debajo, una indicación. @param base la de la indicación */
-	static void rotulo(Pintor p, String nombre, float ve, String dice, float veDice, float cx, float base) {
+	static void rotulo(Pintor p, String nombre, Ritmo ritmo, float ve, String dice, float veDice, float cx, float base) {
 		if (Math.max(ve, veDice) < .03F) {
 			return;
 		}
 		dice = p.recortar("fina_14", dice, p.ancho - 20);
-		float ancho = Math.max(p.mide("gruesa_18", nombre) * ve, p.mide("fina_14", dice) * veDice);
+		float titulo = p.mide("gruesa_18", nombre), lleva = ritmo == null ? 0 : ETIQUETA + etiqueta(p, ritmo), ancho = Math.max((titulo + lleva) * ve, p.mide("fina_14", dice) * veDice);
 		p.velo(cx - ancho / 2 - 60, base - 33 - 16 * ve, ancho + 120, 56 + 22 * ve, opaco(VELO, .5F * Math.max(ve, veDice)));
-		centrado(p, "gruesa_18", nombre, cx, base - 17, BLANCO, ve);
+		centrado(p, "gruesa_18", nombre, cx - lleva / 2, base - 17, BLANCO, ve);
+		if (ritmo != null) {
+			etiqueta(p, ritmo, cx + (titulo - lleva) / 2 + ETIQUETA, base - 17, ve);
+		}
 		centrado(p, "fina_14", dice, cx, base, BLANCO, veDice);
 	}
 
