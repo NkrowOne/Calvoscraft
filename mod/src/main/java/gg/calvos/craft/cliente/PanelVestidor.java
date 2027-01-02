@@ -1,6 +1,7 @@
 package gg.calvos.craft.cliente;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import gg.calvos.craft.Matiz;
 import gg.calvos.craft.mixin.AbstractContainerScreenAccessor;
 import gg.calvos.craft.red.VestidorClic;
 import gg.calvos.craft.red.VestidorPayload;
@@ -320,7 +321,7 @@ final class PanelVestidor {
 			Pieza a = l.get(i);
 			float cy = y + 2 * (REJILLA_Y + (i - fila) * (RENGLON + 1)), ancho = w - (barra ? 9 : 0);
 			ficha(p, t, x, cy, ancho, 2 * RENGLON, a, encima == i);
-			p.centrado("gruesa_13", a.nombre(), x + ancho / 2, cy + 15, ancho - 14, 0xFF000000 | a.color());
+			p.matizado("gruesa_13", a.nombre(), x + (ancho - Math.min(ancho - 14, p.mide("gruesa_13", a.nombre()))) / 2, cy + 15, ancho - 14, 0xFF000000 | a.color());
 		}
 		if (barra) {
 			float alto = 2 * (RENGLONES * (RENGLON + 1) - 1), largo = alto * RENGLONES / l.size();
@@ -353,7 +354,7 @@ final class PanelVestidor {
 		Pieza q = puesta(aura ? tiene.auras() : tiene.titulos());
 		String que = aura ? "Las partículas que te acompañan" : "Se lee junto a tu nombre";
 		return q == null ? List.of(texto(aura ? "Tu aura" : "Tu título", ORO), texto(que, GRIS), texto(aura ? "Haz clic para elegirla" : "Haz clic para elegirlo", ORO))
-			: List.of(Component.literal(aura ? "Tu aura: " : "Tu título: ").append(texto(q.nombre(), q.color())), texto(que, GRIS), texto(aura ? "Haz clic para cambiarla" : "Haz clic para cambiarlo", ORO));
+			: List.of(Component.literal(aura ? "Tu aura: " : "Tu título: ").append(aura ? texto(q.nombre(), q.color()) : Matiz.escribir(q.nombre(), q.color())), texto(que, GRIS), texto(aura ? "Haz clic para cambiarla" : "Haz clic para cambiarlo", ORO));
 	}
 
 	private static List<Component> explicarRango() {

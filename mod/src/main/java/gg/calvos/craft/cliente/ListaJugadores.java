@@ -312,7 +312,7 @@ public final class ListaJugadores {
 		int tw = anchoTitulo(p, f);
 		if (!f.titulo().isEmpty() && tx + tw <= fin - (origen != null ? 5 : 0)) {
 			p.caja(tx, centro - 7.5F, tw, 15, 7.5F, 0x2E000000 | f.color() & 0xFFFFFF);
-			p.texto("gruesa_10", f.titulo(), tx + 7, centro + 3.5F, 0xFF000000 | f.color());
+			p.matizado("gruesa_10", f.titulo(), tx + 7, centro + 3.5F, tw, 0xFF000000 | f.color());
 		}
 	}
 

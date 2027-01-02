@@ -686,7 +686,7 @@ public final class AmigosPropio extends Screen {
 		if (algo) {
 			float tx = x;
 			if (!f.titulo().isEmpty()) {
-				p.desde("gruesa_13", f.titulo(), tx, cy + 12, w, 0xFF000000 | f.color());
+				p.matizado("gruesa_13", f.titulo(), tx, cy + 12, w, 0xFF000000 | f.color());
 				tx += Math.min(w, p.mide("gruesa_13", f.titulo())) + 8;
 			}
 			if (!f.rango().isEmpty() && tx < x + w - 30) {

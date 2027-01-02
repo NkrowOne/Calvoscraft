@@ -83,6 +83,13 @@ abstract class VitrinaPropia {
 		return 0xFF000000 | Integer.parseInt(b.marcas.get("color"));
 	}
 
+	/** Su color para el nombre, aclarado lo justo si es oscuro: la ficha también lo es. */
+	static int letra(Boton b) {
+		int color = color(b);
+		float luz = (.2126F * ARGB.red(color) + .7152F * ARGB.green(color) + .0722F * ARGB.blue(color)) / 255;
+		return luz >= .5F || Matiz.tiene(color) ? color : ARGB.srgbLerp((.5F - luz) / (1 - luz), color, 0xFFFFFFFF);
+	}
+
 	// ---- Lo que se pulsa ----
 
 	boolean pulsar(Boton b) {

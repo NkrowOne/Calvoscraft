@@ -996,7 +996,7 @@
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
- "respuesta": ["Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Si pierdes un gorro que ya te habías puesto, recupéralo ahí gratis.", "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Con CalvosCraft Launcher, el título y el aura se cambian también en el inventario."]},
+ "respuesta": ["Escribe \"/perfil\", entra en «Progreso» y «Mi colección» y elige un gorro, un aura o un título: su botón te lo pone o te lo quita. Si pierdes un gorro que ya te habías puesto, recupéralo ahí gratis.", "Escribe \"/perfil\", entra en «Progreso» y «Mi colección» y elige un gorro, un aura o un título: su botón te lo pone o te lo quita. Con CalvosCraft Launcher, el título y el aura se cambian también en el inventario."]},
 
 {"id": "auras", "tema": "conseguir un aura",
  "preguntas": ["cómo consigo auras", "cómo consigo un aura", "comprar un aura", "cuánto cuesta un aura", "qué auras hay", "cómo consigo las alas de luz", "quiero partículas a mi alrededor"],
@@ -1016,7 +1016,7 @@
 
 {"id": "rango_titulo", "tema": "quitar o poner el título del rango",
  "preguntas": ["cómo quito lo que pone sobre mi nombre", "quitar el título del rango", "poner el título de mi rango", "no quiero que se vea mi rango"],
- "respuesta": "Escribe \"/perfil titulos\" y abre la pestaña Retos. Ahí te pones o te quitas el título de tu rango, que cambia solo cuando subes."},
+ "respuesta": "Escribe \"/perfil titulos\". Está entre los que se consiguen por méritos: ahí te lo pones o te lo quitas. Cambia solo cuando subes de rango."},
 
 {"id": "perfil", "tema": "ver tu progreso",
  "preguntas": ["cómo veo mi progreso", "qué misiones me faltan", "abrir mi perfil", "ver mis estadísticas", "qué tengo pendiente", "los logros"],
@@ -1249,7 +1249,7 @@
 
 {"id": "trono_rey", "tema": "el Trono del rey",
  "preguntas": ["cómo coloco el trono", "cómo me siento en el trono", "cómo muevo el trono del rey", "dónde está mi trono"],
- "respuesta": "Está en «Mi colección», en Estatuas, pestaña Rey Creeper: colócalo desde ahí en tu parcela. Haz clic derecho en él para sentarte. Para moverlo o guardarlo, agáchate y haz clic derecho."},
+ "respuesta": "Está en «Mi colección», en Estatuas, con el botín del Rey Creeper: colócalo desde ahí en tu parcela. Haz clic derecho en él para sentarte. Para moverlo o guardarlo, agáchate y haz clic derecho."},
 
 {"id": "tormenta_rey", "tema": "la tormenta del Rey Creeper",
  "preguntas": ["qué son los círculos azules del rey creeper", "qué hago en la tormenta del rey creeper", "cómo descargo al rey creeper"],

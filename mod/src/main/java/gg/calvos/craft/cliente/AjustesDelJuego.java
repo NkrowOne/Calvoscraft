@@ -498,8 +498,19 @@ final class AjustesDelJuego {
 			boolean puesto = e.isSelected();
 			Runnable pulsa = puesto ? e.canUnselect() ? e::unselect : null : e::select;
 			Identifier dibujo = e.getIconTexture();
-			return new Paquete(e.getTitle(), e.getExtendedDescription().getString().replace('\n', ' '), dibujo, puesto, this.con(pulsa), this.con(puesto && e.canMoveUp() ? e::moveUp : null), this.con(puesto && e.canMoveDown() ? e::moveDown : null))
+			boolean nuestro = e.getId().startsWith("server/");
+			return new Paquete(nuestro ? Component.literal("Calvoscraft") : e.getTitle(), frase(e), dibujo, puesto, this.con(pulsa), this.con(puesto && e.canMoveUp() ? e::moveUp : null), this.con(puesto && e.canMoveDown() ? e::moveDown : null))
 				.con(() -> e.getCompatibility().isCompatible() ? null : e.getCompatibility().getDescription(), () -> true, () -> false);
+		}
+
+		/** Minecraft deja en inglés lo que dicen algunos de los suyos y el del servidor. */
+		private static String frase(PackSelectionModel.Entry e) {
+			return switch (e.getId()) {
+				case "vanilla" -> "El aspecto normal de Minecraft";
+				case "high_contrast" -> "Botones y ventanas con más contraste";
+				case "programmer_art" -> "El aspecto de las primeras versiones de Minecraft";
+				default -> e.getId().startsWith("server/") ? "Los dibujos, los modelos y los sonidos del servidor" : e.getDescription().getString().replace('\n', ' ');
+			};
 		}
 
 		private Runnable con(Runnable que) {

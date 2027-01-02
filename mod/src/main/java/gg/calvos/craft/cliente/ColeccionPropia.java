@@ -225,11 +225,11 @@ final class ColeccionPropia extends VitrinaPropia {
 		String estado = this.estado(mira);
 		int letra = !falta ? VentanaPropia.VERDE : mira.marcas.get("pie").startsWith("¤") ? VentanaPropia.ACOMPANA : VentanaPropia.ORO;
 		if (dibujo) {
-			p.matizado("gruesa_18", nombre(mira), tx, y + 29, tw, color);
+			p.matizado("gruesa_18", nombre(mira), tx, y + 29, tw, letra(mira));
 			p.desde("fina_12", estado, tx, y + 47, tw, letra);
 		} else {
 			float ancho = p.mide("gruesa_13", estado);
-			p.matizado("gruesa_18", nombre(mira), tx, y + 29, tw - ancho - 10, color);
+			p.matizado("gruesa_18", nombre(mira), tx, y + 29, tw - ancho - 10, letra(mira));
 			p.texto("gruesa_13", estado, x + w - 14 - ancho, y + 28, letra);
 		}
 		if (va != null) {
@@ -458,9 +458,10 @@ final class ColeccionPropia extends VitrinaPropia {
 			p.centrado("gruesa_13", nombre(b), cx, y + baja + h - 20, w - 8, VentanaPropia.BLANCO);
 			p.centrado("gruesa_10", puesta ? "En uso" : suya ? b.marcas.containsKey("serie") ? "De serie" : "Tuya" : b.marcas.get("pie"), cx, y + baja + h - 7, w - 8, puesta ? VentanaPropia.VERDE : suya ? VentanaPropia.ACOMPANA : VentanaPropia.ORO);
 		} else if (h >= CON_NOMBRE) {
-			// Con una palabra larga, la letra fina, que ocupa menos.
-			String letra = Arrays.stream(nombre(b).split(" ")).mapToInt(t -> p.mide("gruesa_10", t)).max().orElse(0) > w - 6 ? "fina_10" : "gruesa_10";
-			List<String> l = p.partir(letra, nombre(b), w - 6, 2);
+			// Con una palabra larga, la letra fina, que ocupa menos, y cada palabra en su línea: si aun así no cabe, se encoge.
+			boolean larga = Arrays.stream(nombre(b).split(" ")).anyMatch(t -> p.mide("gruesa_10", t) > w - 6);
+			String letra = larga ? "fina_10" : "gruesa_10";
+			List<String> l = larga ? List.of(nombre(b).split(" ", 2)) : p.partir(letra, nombre(b), w - 6, 2);
 			for (int i = 0; i < l.size(); i++) {
 				p.centrado(letra, l.get(i), cx, y + baja + h - 21 + 11 * i + (l.size() == 1 ? 5 : 0), w - 4, suya ? VentanaPropia.BLANCO : VentanaPropia.ACOMPANA);
 			}

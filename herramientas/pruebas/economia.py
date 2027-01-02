@@ -206,7 +206,8 @@ FERIA, ARMAS = feria()
 PROPIOS = [(rareza, int(precio)) for rareza, precio in re.findall(r'new Objeto\("\w+", "[^"]+", Rareza\.(\w+),.*\)\.por\((\d+)\)', fuente("Feria.java"))]
 BARATOS, CAROS = sorted(p for _, p in PROPIOS if p < FERIA[0]), sorted(p for _, p in PROPIOS if p > FERIA[2])
 AMBIENTES = [int(p) for p in todos("Ambientes.java", r'new Ambiente\("\w+", "[^"]+", "[^"]+", "\w+", (\d+),', 5)]
-CAPRICHOS = [int(p) for p in todos("Caprichos.java", r'new Capricho\("\w+", "[^"]+", (\d+),', 12)]
+RETIRADOS = re.findall(r'"(\w+)"', re.search(r"RETIRADOS = Set\.of\((.*?)\)", fuente("Caprichos.java"))[1])
+CAPRICHOS = [int(p) for c, p in todos("Caprichos.java", r'new Capricho\("(\w+)", "[^"]+", ([\d_]+),', 18) if c not in RETIRADOS]
 PORTICOS, TITULOS = CAPRICHOS[:6], CAPRICHOS[6:]
 AURAS = [int(p) for p in todos("Auras.java", r'new Aura\("\w+", "[^"]+", Rareza\.\w+, 0x\w+, (\d+),', 12)]
 PASE_VIP, COPA = numero("Fiesta.java", "PASE"), numero("Fiesta.java", "BEBIDA")  # sala VIP, una sola vez, y coctelería
@@ -240,7 +241,8 @@ METAS = [
     ("Juguete o instrumento grande", "Ocio", FERIA[2], {"7 h": 5, "21 h": 3}),
     ("Juguete caro", "Ocio", CAROS[0], {"7 h": 6, "21 h": 3}),
     ("El juguete más caro", "Ocio", CAROS[-1], {"21 h": 8}),
-    ("Título", "Ocio", TITULOS[0], {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
+    ("Título más barato", "Ocio", min(TITULOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
+    ("Título más caro", "Ocio", max(TITULOS), {"21 h": 6}),  # para presumir, como el aura más cara
     ("Aura más barata", "Ocio", min(AURAS), {"3 h": 3, "7 h": 1}),
     ("Aura más cara", "Ocio", max(AURAS), {"21 h": 6}),  # para presumir, como los aspectos exclusivos
     ("Pórtico más barato", "Vivienda", min(PORTICOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
