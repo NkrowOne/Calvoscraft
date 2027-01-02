@@ -77,6 +77,8 @@
     "PaginaGestosMixin",
     "AvisosGestosMixin",
     "BibliotecaGestosMixin",
+    "FondosGestosMixin",
+    "PersonajeGestosMixin",
     "ModIdHelperMixin",
     "RecipeBookmarkElementMixin",
     "jei.AbstractContainerScreenHandlerMixin",

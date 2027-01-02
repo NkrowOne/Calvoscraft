@@ -40,13 +40,13 @@ public final class RuedaGestos {
 			int color = encima ? VentanaPropia.BLANCO : VentanaPropia.SUAVE;
 			p.caja(medio - 10, y + h / 2 - 9.5F, 20, 3, 1.5F, color);
 			p.caja(medio - 1.5F, y + h / 2 - 18, 3, 20, 1.5F, color);
-			p.centrado("gruesa_12", "Añadir gesto", medio, y + h / 2 + 26, w - 12, color);
+			p.centrado("gruesa_13", "Añadir gesto", medio, y + h / 2 + 26, w - 12, color);
 		} else {
 			p.caja(x + 1, y + h - 4 - PIE, w - 2, PIE, 9, ARGB.color(0, VentanaPropia.PANEL2), ARGB.color(0xF4, VentanaPropia.PANEL2), false);
-			p.centrado("gruesa_12", nombre, medio, y + h - 12, w - 12, encima ? VentanaPropia.ORO : VentanaPropia.BLANCO);
+			p.centrado("gruesa_13", nombre, medio, y + h - 12, w - 12, encima ? VentanaPropia.ORO : VentanaPropia.BLANCO);
 		}
 		p.caja(x + 6, y + 6, 18, 18, 6, ARGB.color(0xC8, VentanaPropia.PANEL2));
-		p.centrado("gruesa_12", String.valueOf(numero), x + 15, y + 19, 18, encima ? VentanaPropia.ORO : VentanaPropia.BLANCO);
+		p.centrado("gruesa_13", String.valueOf(numero), x + 15, y + 19, 18, encima ? VentanaPropia.ORO : VentanaPropia.BLANCO);
 		p.fin();
 	}
 
@@ -59,6 +59,18 @@ public final class RuedaGestos {
 		}
 	}
 
+	/** Donde se ve al personaje que ensaya un gesto. */
+	public static boolean hueco(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1) {
+		if (!Piel.sirve()) {
+			return false;
+		}
+		VentanaPropia.tintar(Tinte.AZUL);
+		Pintor p = Pintor.enPuntos(g);
+		VentanaPropia.hueco(p, 2 * x0, 2 * y0, 2 * (x1 - x0), 2 * (y1 - y0));
+		p.fin();
+		return true;
+	}
+
 	/** Los paneles con texto de Emotecraft: la ayuda, los avisos y los menús que despliega. */
 	public static boolean panel(GuiGraphicsExtractor g, int x, int y, int w, int h, float opaco) {
 		if (!Piel.sirve()) {
@@ -66,26 +78,25 @@ public final class RuedaGestos {
 		}
 		VentanaPropia.tintar(Tinte.AZUL);
 		Pintor p = Pintor.enPuntos(g);
-		p.caja(2 * x - 8, 2 * y - 4, 2 * w + 16, 2 * h + 10, 10, JuntoAlMapa.con(opaco, 0x60000000));
-		p.caja(2 * x - 8, 2 * y - 6, 2 * w + 16, 2 * h + 10, 10, JuntoAlMapa.con(opaco, ARGB.color(0xF4, VentanaPropia.PANEL)), JuntoAlMapa.con(opaco, ARGB.color(0xF4, VentanaPropia.PANEL2)), false);
-		p.borde(2 * x - 8, 2 * y - 6, 2 * w + 16, 2 * h + 10, 10, 1, JuntoAlMapa.con(opaco, VentanaPropia.FILO));
+		float a = 2 * x - 6, ancho = 2 * w + 12;
+		p.caja(a, 2 * y + 2, ancho, 2 * h, 10, JuntoAlMapa.con(opaco, 0x60000000));
+		p.caja(a, 2 * y, ancho, 2 * h, 10, JuntoAlMapa.con(opaco, ARGB.color(0xF4, VentanaPropia.PANEL)), JuntoAlMapa.con(opaco, ARGB.color(0xF4, VentanaPropia.PANEL2)), false);
+		p.borde(a, 2 * y, ancho, 2 * h, 10, 1, JuntoAlMapa.con(opaco, VentanaPropia.FILO));
 		p.fin();
 		return true;
 	}
 
-	/** Las flechas que pasan de página. */
+	/** Las flechas que pasan de página y la que sube de carpeta: cuando no llevan a ningún sitio, no salen. */
 	public static boolean flecha(GuiGraphicsExtractor g, AbstractWidget b, boolean adelante) {
-		if (!Piel.sirve()) {
-			return false;
+		if (!Piel.sirve() || !b.active) {
+			return Piel.sirve();
 		}
 		float lado = 30, cx = 2 * b.getX() + b.getWidth(), cy = 2 * b.getY() + b.getHeight();
-		boolean encima = b.active && b.isHoveredOrFocused();
+		boolean encima = b.isHoveredOrFocused();
 		VentanaPropia.tintar(Tinte.AZUL);
 		Pintor p = Pintor.enPuntos(g);
-		if (b.active) {
-			VentanaPropia.macizo(p, cx - lado / 2, cy - lado / 2, lado, lado, VentanaPropia.AZUL, VentanaPropia.AZUL2, VentanaPropia.FILO_BOTON, encima ? 1 : 0, 0);
-		}
-		p.flecha(cx, cy - 1, 16, adelante ? 0 : 180, b.active ? VentanaPropia.BLANCO : ARGB.color(0x60, VentanaPropia.BLANCO));
+		VentanaPropia.macizo(p, cx - lado / 2, cy - lado / 2, lado, lado, VentanaPropia.AZUL, VentanaPropia.AZUL2, VentanaPropia.FILO_BOTON, encima ? 1 : 0, 0);
+		p.flecha(cx, cy - 1, 16, adelante ? 90 : -90, VentanaPropia.BLANCO);
 		p.fin();
 		return true;
 	}

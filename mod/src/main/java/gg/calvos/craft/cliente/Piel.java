@@ -143,14 +143,19 @@ public final class Piel {
 		return dentro > 0;
 	}
 
+	/** La de Minecraft, o la de Jade, que es la misma y solo cuenta los anchos a su manera. */
+	private static boolean suya(Font f) {
+		return f == Minecraft.getInstance().font || f.getClass().getName().equals("snownee.jade.util.JadeFont");
+	}
+
 	/** Si un texto que se pide ahora con esa letra debe salir con la nuestra. Se pregunta al pedirlo: se dibuja después, cuando ya no se sabe de qué pantalla era. */
 	public static boolean cambia(Font f) {
-		return dentro > 0 && f == Minecraft.getInstance().font;
+		return dentro > 0 && suya(f);
 	}
 
 	/** Para que los anchos se midan con la misma letra. */
 	public static FontDescription mide(Font f, FontDescription c) {
-		return dentro > 0 && f == Minecraft.getInstance().font && c.equals(FontDescription.DEFAULT) ? GRUESA[escala()] : c;
+		return dentro > 0 && suya(f) && c.equals(FontDescription.DEFAULT) ? GRUESA[escala()] : c;
 	}
 
 	// ---- Los carteles que salen al señalar algo ----
