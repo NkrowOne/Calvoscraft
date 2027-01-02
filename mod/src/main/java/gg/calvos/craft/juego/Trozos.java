@@ -25,4 +25,10 @@ final class Trozos {
 			}
 		})));
 	}
+
+	/** Empieza a leer lo que se verá al llegar, mientras el jugador aún espera. Se suelta solo a los quince segundos. */
+	static void adelantar(ServerLevel nivel, ChunkPos centro) {
+		// Uno más de lo que se ve, porque el juego también envía el borde, y con tope: crece al cuadrado y lo lejano puede llegar después.
+		nivel.getChunkSource().addTicketWithRadius(TicketType.PORTAL, centro, Math.min(nivel.getServer().getPlayerList().getViewDistance(), 10) + 1);
+	}
 }
