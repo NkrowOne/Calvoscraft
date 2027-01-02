@@ -1826,6 +1826,54 @@ def chorro():
             "minecraft:particle_appearance_lighting": {}}}})
 
 
+def particula(archivo, ident, colores, fotos, lado, dura, deprisa, direccion="outwards", cuantas=1, seguidas=False, **mas):
+    """
+    Una partícula del juego que aquí se dibuja de nuevo, con su mismo nombre. Geyser no manda las variables que piden las de serie («variable.direction», «variable.particle_count»):
+    no se veían y dejaban errores en el registro del jugador. fotos: dibujos de 8 por 8 en fila; una al azar o, con «seguidas», una tras otra.
+    """
+    n = len(fotos)
+    im = Image.new("RGBA", (8 * n, 8))
+    for i, foto in enumerate(fotos):
+        for y, fila in enumerate(foto.split()):
+            for x, q in enumerate(fila):
+                if q != ".":
+                    im.putpixel((8 * i + x, y), colores[int(q)])
+    guardar(BEDROCK / f"textures/particle/calvos_{archivo}.png", im)
+    uv = {"texture_width": 8 * n, "texture_height": 8}
+    uv |= {"flipbook": {"base_UV": [0, 0], "size_UV": [8, 8], "step_UV": [8, 0], "max_frame": n, "stretch_to_lifetime": True, "loop": False}} if seguidas else {"uv": [f"8 * math.floor({n} * v.particle_random_2)" if n > 1 else 0, 0], "uv_size": [8, 8]}
+    guardar(BEDROCK / f"particles/{archivo}.json", {"format_version": "1.10.0", "particle_effect": {
+        "description": {"identifier": f"minecraft:{ident}", "basic_render_parameters": {"material": "particles_alpha", "texture": f"textures/particle/calvos_{archivo}"}},
+        "components": {
+            "minecraft:emitter_rate_instant": {"num_particles": cuantas},
+            "minecraft:emitter_lifetime_once": {"active_time": 1},
+            "minecraft:emitter_shape_sphere": {"radius": 0.05, "direction": direccion},
+            "minecraft:particle_initial_speed": deprisa,
+            "minecraft:particle_lifetime_expression": {"max_lifetime": dura},
+            "minecraft:particle_appearance_billboard": {"size": [lado] * 2, "facing_camera_mode": "rotate_xyz", "uv": uv},
+            **{f"minecraft:{k}": v for k, v in mas.items()}}}})
+
+
+def particulas():
+    """La burbuja que revienta (pompas, copas y brindis), la estrella de un golpe, la chispa eléctrica y las letras mágicas."""
+    encoge = "math.sin(90 + 90 * v.particle_age / v.particle_lifetime)"
+    particula("burbuja", "bubble_column_bubble", [None, (150, 214, 255, 255), (200, 236, 255, 255), (255, 255, 255, 255)], (
+        "........ ..1111.. .1332.1. .132..1. .12...1. .1....1. ..1111.. ........", ".111111. 133....1 132....1 12.....1 1......1 1......1 1......1 .111111.",
+        ".1.11.1. 1......1 ..3..2.. 1......1 1......1 ..2..3.. 1......1 .1.11.1.", "1......1 ........ ........ ........ ........ ........ ........ 1......1"),
+        "0.06 + 0.05 * v.particle_random_1", "math.random(0.3, 0.5)", 0.15, seguidas=True, particle_appearance_lighting={})
+    particula("golpe", "critical_hit_emitter", [None, (196, 150, 92, 255), (246, 222, 170, 255), (255, 252, 240, 255)], (
+        "...1.... ...2.... .1.3.1.. 1233321. .1.3.1.. ...2.... ...1.... ........", "........ .1...1.. ..2.2... ...3.... ..2.2... .1...1.. ........ ........"),
+        f"(0.07 + 0.05 * v.particle_random_1) * {encoge}", "math.random(0.35, 0.7)", "math.random(1.5, 3.5)", cuantas="v.particle_count ?? 1",
+        particle_motion_dynamic={"linear_acceleration": [0, -4, 0], "linear_drag_coefficient": 3})
+    particula("electrica", "electric_spark_particle", [None, (74, 170, 255, 255), (168, 226, 255, 255), (255, 255, 255, 255)], (
+        "...1.... ...2.... ...3.... .123321. ...3.... ...2.... ...1.... ........", ".....1.. ....2... ...3.... ..233... ....3... ...2.... ..1..... ........"),
+        f"(0.05 + 0.05 * v.particle_random_1) * {encoge}", "math.random(0.2, 0.5)", "math.random(0.6, 2)", particle_motion_dynamic={"linear_drag_coefficient": 2.5})
+    particula("letra", "enchanting_table_particle", [None, (226, 206, 255, 255)], (
+        "..11.... ...1.... .1.1.1.. ...1.... ...11... ........ ...1.... ........", ".1...1.. .1...1.. .11111.. .....1.. ...1.1.. .....1.. ........ ........",
+        ".1111... .1...... .1.11... .1..1... ....1... .1111... ........ ........", "...1.... ..1.1... .1...1.. ........ .11111.. ...1.... ...1.... ........",
+        ".1.1.1.. .1.1.1.. .1...1.. .1...1.. .11111.. ........ ..1.1... ........", ".11111.. .....1.. ..11.1.. ..1..1.. ..1111.. ........ ...1.... ........"),
+        f"(0.06 + 0.03 * v.particle_random_1) * {encoge}", "math.random(0.8, 1.5)", 0.25, [0, -1, 0])
+
+
 def cordel():
     """
     El de la cometa, del cielo a la mano (Maqueta.Hilo). Mide un bloque y se estira: más fino cuanto más cerca de la mano, para que en la pantalla de quien lo sujeta no engorde.
@@ -1922,6 +1970,7 @@ if __name__ == "__main__":
     chispa()
     borde()
     chorro()
+    particulas()
     for n in FIGURAS:
         shutil.rmtree(BEDROCK / f"textures/entity/{n}", ignore_errors=True)
     datos = {**personas(), **rotulos(), **piezas(), **obras(), **expuestos(), **postes(), **ruleta()}
