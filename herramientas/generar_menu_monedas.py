@@ -160,7 +160,7 @@ def aporte(elegido, x):
     """@param x lo que le falta a su columna para empezar en un píxel entero: así coincide con el contorno del modpack"""
     l = Lienzo(0, 0, 54, 16)
     l.caja(x, 0.4, 53, 14, 6.4, (222, 232, 255) if elegido else LINEA)
-    l.caja(x + 0.8, 1.2, 51.4, 12.4, 5.6, (98, 118, 172) if elegido else CARTA2)
+    l.caja(x + 0.8, 1.2, 51.4, 12.4, 5.6, (78, 96, 142) if elegido else CARTA2)
     f = Lienzo(0, 0, 54, 16)
     moneda(f, x + 14.5, 7.4, 3.6)
     return Image.alpha_composite(velo(l.lista()), f.lista())

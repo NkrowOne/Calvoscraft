@@ -27,8 +27,8 @@ BLANCO, SUAVE = (244, 247, 255), (165, 180, 212)
 #: La moneda y los marcos dorados: su brillo, su sombra y el fondo oscuro de dentro.
 CLARO, BRONCE, HONDO = (255, 236, 160), (150, 88, 20), (9, 15, 32)
 ORO, ORO2, TINTA = (255, 204, 77), (240, 164, 41), (62, 38, 8)
-#: Lo elegido, en todos los menús: el canto claro y el fondo encendido. Nunca un marco dorado.
-LUZ, ENCENDIDA = (222, 232, 255), (98, 118, 172)
+#: Lo elegido, en todos los menús: el canto claro y el fondo encendido, que toma el color del panel (ver velo). Nunca un marco dorado.
+LUZ, ENCENDIDA = (222, 232, 255), (70, 86, 128)
 VERDE, CORAL, CIELO, LILA = (88, 196, 122), (247, 117, 117), (94, 178, 245), (176, 132, 235)
 
 
