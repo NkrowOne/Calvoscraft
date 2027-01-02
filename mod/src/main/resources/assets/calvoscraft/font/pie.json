@@ -52,16 +52,16 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar53_0.png",
-   "height": 18,
-   "ascent": -97,
+   "file": "calvoscraft:font/pie_tarima_00.png",
+   "height": 48,
+   "ascent": -129,
    "chars": [
     "\ue303"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar110_0_0.png",
+   "file": "calvoscraft:font/pie_aceptar53_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -70,7 +70,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar110_0_1.png",
+   "file": "calvoscraft:font/pie_aceptar54_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -79,7 +79,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar166_0_0.png",
+   "file": "calvoscraft:font/pie_aceptar110_0_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -88,7 +88,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar166_0_1.png",
+   "file": "calvoscraft:font/pie_aceptar110_0_1.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -97,7 +97,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar166_0_2.png",
+   "file": "calvoscraft:font/pie_aceptar166_0_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -106,7 +106,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar53_0.png",
+   "file": "calvoscraft:font/pie_aceptar166_0_1.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -115,7 +115,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar110_0_0.png",
+   "file": "calvoscraft:font/pie_aceptar166_0_2.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -124,7 +124,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar110_0_1.png",
+   "file": "calvoscraft:font/pie_entregar53_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -133,7 +133,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar166_0_0.png",
+   "file": "calvoscraft:font/pie_entregar54_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -142,7 +142,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar166_0_1.png",
+   "file": "calvoscraft:font/pie_entregar110_0_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -151,7 +151,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar166_0_2.png",
+   "file": "calvoscraft:font/pie_entregar110_0_1.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -160,7 +160,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar53_0.png",
+   "file": "calvoscraft:font/pie_entregar166_0_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -169,7 +169,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar110_0_0.png",
+   "file": "calvoscraft:font/pie_entregar166_0_1.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -178,7 +178,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar110_0_1.png",
+   "file": "calvoscraft:font/pie_entregar166_0_2.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -187,7 +187,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar166_0_0.png",
+   "file": "calvoscraft:font/pie_dejar53_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -196,7 +196,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar166_0_1.png",
+   "file": "calvoscraft:font/pie_dejar54_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -205,7 +205,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar166_0_2.png",
+   "file": "calvoscraft:font/pie_dejar110_0_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -214,7 +214,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro53_0.png",
+   "file": "calvoscraft:font/pie_dejar110_0_1.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -223,7 +223,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro110_0_0.png",
+   "file": "calvoscraft:font/pie_dejar166_0_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -232,7 +232,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro110_0_1.png",
+   "file": "calvoscraft:font/pie_dejar166_0_1.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -241,7 +241,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro166_0_0.png",
+   "file": "calvoscraft:font/pie_dejar166_0_2.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -250,7 +250,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro166_0_1.png",
+   "file": "calvoscraft:font/pie_seguro53_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -259,7 +259,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro166_0_2.png",
+   "file": "calvoscraft:font/pie_seguro54_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -268,7 +268,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_volver_0.png",
+   "file": "calvoscraft:font/pie_seguro110_0_0.png",
    "height": 18,
    "ascent": -97,
    "chars": [
@@ -277,115 +277,115 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar53_1.png",
+   "file": "calvoscraft:font/pie_seguro110_0_1.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue31c"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar110_1_0.png",
+   "file": "calvoscraft:font/pie_seguro166_0_0.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue31d"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar110_1_1.png",
+   "file": "calvoscraft:font/pie_seguro166_0_1.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue31e"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar166_1_0.png",
+   "file": "calvoscraft:font/pie_seguro166_0_2.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue31f"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar166_1_1.png",
+   "file": "calvoscraft:font/pie_otro53_0.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue320"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_aceptar166_1_2.png",
+   "file": "calvoscraft:font/pie_otro54_0.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue321"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar53_1.png",
+   "file": "calvoscraft:font/pie_otro110_0_0.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue322"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar110_1_0.png",
+   "file": "calvoscraft:font/pie_otro110_0_1.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue323"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar110_1_1.png",
+   "file": "calvoscraft:font/pie_otro166_0_0.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue324"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar166_1_0.png",
+   "file": "calvoscraft:font/pie_otro166_0_1.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue325"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar166_1_1.png",
+   "file": "calvoscraft:font/pie_otro166_0_2.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue326"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_entregar166_1_2.png",
+   "file": "calvoscraft:font/pie_flecha_0.png",
    "height": 18,
-   "ascent": -185,
+   "ascent": -97,
    "chars": [
     "\ue327"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar53_1.png",
+   "file": "calvoscraft:font/pie_aceptar53_1.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -394,7 +394,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar110_1_0.png",
+   "file": "calvoscraft:font/pie_aceptar54_1.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -403,7 +403,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar110_1_1.png",
+   "file": "calvoscraft:font/pie_aceptar110_1_0.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -412,7 +412,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar166_1_0.png",
+   "file": "calvoscraft:font/pie_aceptar110_1_1.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -421,7 +421,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar166_1_1.png",
+   "file": "calvoscraft:font/pie_aceptar166_1_0.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -430,7 +430,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_dejar166_1_2.png",
+   "file": "calvoscraft:font/pie_aceptar166_1_1.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -439,7 +439,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro53_1.png",
+   "file": "calvoscraft:font/pie_aceptar166_1_2.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -448,7 +448,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro110_1_0.png",
+   "file": "calvoscraft:font/pie_entregar53_1.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -457,7 +457,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro110_1_1.png",
+   "file": "calvoscraft:font/pie_entregar54_1.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -466,7 +466,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro166_1_0.png",
+   "file": "calvoscraft:font/pie_entregar110_1_0.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -475,7 +475,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro166_1_1.png",
+   "file": "calvoscraft:font/pie_entregar110_1_1.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -484,7 +484,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_seguro166_1_2.png",
+   "file": "calvoscraft:font/pie_entregar166_1_0.png",
    "height": 18,
    "ascent": -185,
    "chars": [
@@ -493,11 +493,218 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/pie_volver_1.png",
+   "file": "calvoscraft:font/pie_entregar166_1_1.png",
    "height": 18,
    "ascent": -185,
    "chars": [
     "\ue334"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_entregar166_1_2.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue335"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_dejar53_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue336"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_dejar54_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue337"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_dejar110_1_0.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue338"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_dejar110_1_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue339"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_dejar166_1_0.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue33a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_dejar166_1_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue33b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_dejar166_1_2.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue33c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_seguro53_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue33d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_seguro54_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue33e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_seguro110_1_0.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue33f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_seguro110_1_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue340"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_seguro166_1_0.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue341"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_seguro166_1_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue342"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_seguro166_1_2.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue343"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_otro53_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue344"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_otro54_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue345"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_otro110_1_0.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue346"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_otro110_1_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue347"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_otro166_1_0.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue348"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_otro166_1_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue349"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_otro166_1_2.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue34a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/pie_flecha_1.png",
+   "height": 18,
+   "ascent": -185,
+   "chars": [
+    "\ue34b"
    ]
   }
  ]

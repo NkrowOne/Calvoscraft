@@ -304,7 +304,7 @@ final class MenuRuleta extends MenuMesa {
 		if (n == 0) {
 			t.append(LAMINA.centrar("mesas_salidos", 7.4, 88, "Aquí verás los últimos números", SUAVE));
 		}
-		t.append(Pie.cerrar(true));
+		t.append(Pie.cerrar(true, this.tono()));
 		t.append(total > 0 ? pie("otro", 1, "Borrar") : pie(MesaRuleta.ultima(this.jugador.getUUID()) != null ? "otro" : "gris", 1, "Repetir"));
 		return t.append(total > 0 && this.partida.fase() != Fase.GIRA ? pie("oro", 2, "Apostar ¤" + total) : pie("gris", 2, this.partida.fase() == Fase.GIRA ? "No va más" : "Apostar"));
 	}

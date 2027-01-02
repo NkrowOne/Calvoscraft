@@ -128,6 +128,11 @@ final class MenuMonedas extends Compras {
 	}
 
 	@Override
+	protected int tono() {
+		return Titulos.color("estatuas");
+	}
+
+	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&l" + this.obra.titular()); // No deja sitio para el saldo, que va en su icono.

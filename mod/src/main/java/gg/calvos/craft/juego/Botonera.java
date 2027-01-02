@@ -123,6 +123,11 @@ abstract class Botonera extends ChestMenu {
 		return this.dibujado && !this.tactil && this.abajo != null;
 	}
 
+	/** El de su cabecera: del mismo color van los botones del pie que no son el principal. */
+	protected int tono() {
+		return MenuMisiones.AZUL;
+	}
+
 	/** La primera casilla de los botones del pie. */
 	protected final int pie() {
 		return this.entero() ? PIE : 45;

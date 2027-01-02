@@ -1,1 +1,1 @@
-{"parent":"calvoscraft:item/arma/platillo","gui_light":"front","display":{"gui":{"rotation":[14,0,0],"translation":[-2.0,-22.25,0],"scale":[1.795,1.795,1.795]}}}
+{"parent":"calvoscraft:item/arma/platillo","gui_light":"front","display":{"gui":{"rotation":[14,0,0],"translation":[-2.0,0.5,0],"scale":[1.795,1.795,1.795]}}}

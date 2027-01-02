@@ -149,6 +149,7 @@ public final class Formularios {
 		leer("/calvoscraft/iconos_bedrock.json", IMAGENES);
 		leer("/calvoscraft/iconos_gorros.json", IMAGENES);
 		leer("/calvoscraft/iconos_muebles.json", IMAGENES);
+		leer("/calvoscraft/iconos_auras.json", IMAGENES);
 		leer("/calvoscraft/iconos_obras.json", IMAGENES);
 		for (String disco : List.of("cat", "blocks", "otherside", "far", "mall", "chirp")) {
 			IMAGENES.put("music_disc_" + disco, "items/record_" + disco);
@@ -179,7 +180,7 @@ public final class Formularios {
 		for (int c = 1; c <= CarreraCerdos.CERDOS.size(); c++) {
 			IMAGENES.put("calvoscraft:cerdo_" + c, "ui/calvos/cerdo_" + c);
 		}
-		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
+		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery", "dnt", "mns", "nullscape")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
 		}
 	}

@@ -6,8 +6,6 @@ import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -81,7 +79,10 @@ public final class Premios {
 	}
 
 	/** Estela de partículas que rodea la cabeza del jugador. */
-	public record Aura(String clave, String nombre, Rareza rareza, ParticleOptions particula) {
+	/**
+	 * @param color el de su nombre; @param precio en monedas, o 0 si no se vende; @param que lo que se ve; @param efecto cómo es y cómo se mueve ({@link Auras})
+	 */
+	public record Aura(String clave, String nombre, Rareza rareza, int color, int precio, String que, Auras.Efecto efecto) {
 	}
 
 	/** Un objeto, un aura, monedas, tiradas gratis (suyas o de las tragaperras), un arma, algo de feria o reparaciones; {@code icono} es lo que se enseña al abrir la cápsula. */
@@ -105,11 +106,11 @@ public final class Premios {
 	}
 
 	public static final List<Aura> AURAS = List.of(
-		new Aura("musica", "Aura musical", Rareza.MECHON, ParticleTypes.NOTE),
-		new Aura("petalos", "Aura de cerezo", Rareza.MECHON, ParticleTypes.CHERRY_LEAVES),
-		new Aura("amor", "Aura de amor calvo", Rareza.MELENA, ParticleTypes.HEART),
-		new Aura("fuego", "Aura en llamas", Rareza.MELENA, ParticleTypes.SMALL_FLAME),
-		new Aura("brillo", "Brillo de calva recién encerada", Rareza.CALVA, ParticleTypes.WAX_OFF)
+		new Aura("musica", "Melodía", Rareza.MECHON, 0x7FE8A0, 0, "Notas de colores suben a tu alrededor.", Auras::melodia),
+		new Aura("petalos", "Cerezo", Rareza.MECHON, 0xFFB7DB, 0, "Pétalos de cerezo caen sobre ti.", Auras::cerezo),
+		new Aura("amor", "Corazones", Rareza.MELENA, 0xFF7285, 0, "Corazones que laten junto a tu cabeza.", Auras::corazones),
+		new Aura("fuego", "Llamas", Rareza.MELENA, 0xFF9A3C, 0, "Un círculo de fuego arde a tus pies.", Auras::llamas),
+		new Aura("brillo", "Destellos", Rareza.CALVA, 0xFFD95A, 0, "Brillos dorados por todo tu cuerpo.", Auras::destellos)
 	);
 
 	private static final List<Premio> TODOS = lista();
@@ -242,6 +243,6 @@ public final class Premios {
 	}
 
 	static Aura aura(String clave) {
-		return Stream.concat(AURAS.stream(), Stream.of(Rango.AURA)).filter(a -> a.clave.equals(clave)).findFirst().orElse(null);
+		return Auras.de(clave);
 	}
 }

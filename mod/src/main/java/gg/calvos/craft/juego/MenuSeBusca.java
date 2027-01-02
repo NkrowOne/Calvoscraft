@@ -157,6 +157,11 @@ final class MenuSeBusca extends Compras {
 	}
 
 	@Override
+	protected int tono() {
+		return Titulos.color("busca");
+	}
+
+	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&lSe busca &8· &0¤" + Texto.numero(this.saldo()));

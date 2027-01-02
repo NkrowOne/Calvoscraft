@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.ArrayList;
@@ -8,10 +9,12 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -27,7 +30,8 @@ import net.minecraft.world.item.component.ItemLore;
  */
 final class MenuPerfil extends Botonera {
 	private static final Lamina LAMINA = MenuColeccion.LAMINA, COMUN = MenuMisiones.LAMINA;
-	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E;
+	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E, RETO = 0xE3A6FF;
+	private static final String SECRETO = "Progreso secreto";
 	/** Lo que cabe de una página de progresos sin los gráficos del servidor. */
 	private static final int CASILLAS = 36;
 	/** Lo que lleva de cada cosa, por el orden de {@link #principio}. */
@@ -69,6 +73,8 @@ final class MenuPerfil extends Botonera {
 	private Vista vista;
 	private Pagina pagina;
 	private int hoja;
+	/** El progreso de la ficha, o null si es el primero de los que se ven. */
+	private Identifier elegido;
 
 	private MenuPerfil(int id, Inventory inventario, ServerPlayer j, Vista vista) {
 		super(id, inventario, j);
@@ -220,7 +226,12 @@ final class MenuPerfil extends Botonera {
 	private void ver(Vista vista, Pagina p) {
 		this.vista = vista;
 		this.pagina = p;
-		this.hoja = 0;
+		this.pasar(0);
+	}
+
+	private void pasar(int hoja) {
+		this.hoja = hoja;
+		this.elegido = null;
 		this.refrescar();
 	}
 
@@ -243,12 +254,36 @@ final class MenuPerfil extends Botonera {
 		return l;
 	}
 
+	/** Con el dibujo, las cinco filas de la lista; si no caben, repartidos: la última hoja no se queda casi vacía. */
 	private int caben() {
-		return this.tactil ? 10 : this.entero() ? 72 : CASILLAS;
+		int casillas = this.tactil ? 10 : this.entero() ? 45 : CASILLAS, todos = this.ordenados().size();
+		return this.entero() && todos > casillas ? Math.ceilDiv(todos, Math.ceilDiv(todos, casillas)) : casillas;
 	}
 
 	private int hojas() {
 		return Math.max(1, Math.ceilDiv(this.ordenados().size(), this.caben()));
+	}
+
+	private List<AdvancementHolder> visibles() {
+		List<AdvancementHolder> l = this.ordenados();
+		int desde = this.hoja * this.caben();
+		return l.subList(Math.min(desde, l.size()), Math.min(l.size(), desde + this.caben()));
+	}
+
+	/** El de la ficha: el que se ha pulsado o el primero de los que se ven. */
+	private AdvancementHolder elegido() {
+		List<AdvancementHolder> l = this.visibles();
+		return l.stream().filter(a -> a.id().equals(this.elegido)).findFirst().orElse(l.getFirst());
+	}
+
+	/** Uno de los que no se explican hasta que se consiguen. */
+	private boolean secreto(AdvancementHolder a) {
+		return ficha(a).hidden() && !Logros.tiene(this.jugador, a);
+	}
+
+	/** Los dibujos de los objetos de otros mods que llevan los progresos, para verlos en grande. */
+	static List<String> ajenos() {
+		return CalvosCraft.servidor() == null ? List.of() : logros().stream().map(a -> ficha(a).icon().create().get(DataComponents.ITEM_MODEL)).filter(m -> m != null && !m.getNamespace().equals("minecraft")).map(Identifier::toString).toList();
 	}
 
 	// --- El dibujo --------------------------------------------------------------------------------------------
@@ -262,6 +297,11 @@ final class MenuPerfil extends Botonera {
 	}
 
 	@Override
+	protected int tono() {
+		return this.vista == Vista.SEMANA ? MenuMisiones.color(Semana.plan().vecino()) : Titulos.color("progresos");
+	}
+
+	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&l" + this.nombre());
@@ -269,7 +309,7 @@ final class MenuPerfil extends Botonera {
 		if (this.vista == Vista.SEMANA) {
 			String v = Semana.plan().vecino();
 			return this.lineas(
-				MenuMisiones.cabecera(this.jugador, 45, frase, 104, MenuMisiones.color(v)).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
+				MenuMisiones.cabecera(this.jugador, 45, frase, 104, MenuMisiones.color(v), Titulos.escena("vecinos"), true).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
 					.append(MenuMisiones.nombre(this.jugador, "Semana de " + Misiones.historia(v).corto))
 			);
 		}
@@ -304,18 +344,26 @@ final class MenuPerfil extends Botonera {
 			MenuColeccion.resumen(t, "Tus progresos", total[0] * 100 / total[1] + " %", total[0] == total[1] ? "Todos conseguidos" : "Te faltan " + (total[1] - total[0]), "Cada progreso de Minecraft tiene su recompensa",
 				total[0], total[1], pagan == 0 ? "" : "Por ganar: ¤" + Texto.numero(pagan), de(total[0], total[1]));
 		}
-		return t.append(Pie.volver(this.entero()));
+		return t.append(Pie.volver(this.entero(), this.tono()));
 	}
 
 	private Component casillas(MutableComponent t) {
-		List<AdvancementHolder> l = this.ordenados();
-		for (int i = 0; i < this.caben() && this.hoja * this.caben() + i < l.size(); i++) {
-			boolean suyo = Logros.tiene(this.jugador, l.get(this.hoja * this.caben() + i));
-			t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("logros").get(i / 9).getAsJsonArray().get(suyo ? 1 : 0).getAsString(), 7 + i % 9 * 18, 18, CLARO));
+		List<AdvancementHolder> l = this.visibles();
+		AdvancementHolder este = this.elegido();
+		for (int i = 0; i < l.size(); i++) {
+			t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("logros").get(i / 9).getAsJsonArray().get((Logros.tiene(this.jugador, l.get(i)) ? 2 : 0) + (l.get(i) == este ? 1 : 0)).getAsString(), 7 + i % 9 * 18, 18, CLARO));
 		}
+		boolean suyo = Logros.tiene(this.jugador, este), secreto = this.secreto(este);
+		t.append(Pie.ficha()).append(Pie.tarima());
+		MenuColeccion.explicar(t, secreto ? SECRETO : this.leer(ficha(este).title()), ficha(este).type() == AdvancementType.CHALLENGE ? RETO : CLARO, secreto ? "Descúbrelo jugando." : this.leer(ficha(este).description()),
+			suyo ? "Conseguido" : "Recompensa: ¤" + paga(este), suyo);
 		int[] total = this.total();
 		t.append(Pie.rotulo(this.hojas() > 1 ? "Página " + (this.hoja + 1) + " de " + this.hojas() : this.abajo(), de(total[0], total[1])));
-		return this.hojas() > 1 ? t.append(Pie.volver(this.entero())).append(Pie.principal(this.entero(), Pie.ACEPTAR, this.abajo())) : t.append(Pie.volver(this.entero()));
+		return this.hojas() > 1 ? t.append(Pie.volver(this.entero(), this.tono())).append(Pie.principal(this.entero(), Pie.ACEPTAR, this.abajo())) : t.append(Pie.volver(this.entero(), this.tono()));
+	}
+
+	private String leer(Component c) {
+		return Formularios.sinColor(Formularios.texto(this.jugador, c));
 	}
 
 	/** Lo que dice el botón de abajo de una página. */
@@ -328,9 +376,9 @@ final class MenuPerfil extends Botonera {
 
 	private ItemStack objeto(AdvancementHolder a) {
 		DisplayInfo f = ficha(a);
-		boolean suyo = Logros.tiene(this.jugador, a), secreto = f.hidden() && !suyo;
+		boolean suyo = Logros.tiene(this.jugador, a), secreto = this.secreto(a);
 		ItemStack i = secreto ? new ItemStack(Items.ENDER_CHEST) : f.icon().create();
-		i.set(DataComponents.ITEM_NAME, Texto.de(suyo ? "&a✔ " : "&e").append(secreto ? Component.literal("Progreso secreto") : f.title()));
+		i.set(DataComponents.ITEM_NAME, Texto.de(suyo ? "&a✔ " : "&e").append(secreto ? Component.literal(SECRETO) : f.title()));
 		List<Component> l = new ArrayList<>();
 		l.add(Botonera.linea(suyo ? "&aConseguido" : "&f+¤" + paga(a)));
 		l.add(secreto ? Botonera.linea("&7Descúbrelo jugando.") : Botonera.linea("&7").copy().append(f.description()));
@@ -352,16 +400,24 @@ final class MenuPerfil extends Botonera {
 			}
 			return;
 		}
-		List<AdvancementHolder> l = this.ordenados();
-		int caben = this.caben();
-		for (int i = 0; i < caben && this.hoja * caben + i < l.size(); i++) {
-			this.poner(9 + i, this.objeto(l.get(this.hoja * caben + i)));
+		List<AdvancementHolder> l = this.visibles();
+		for (int i = 0; i < l.size(); i++) {
+			AdvancementHolder a = l.get(i);
+			this.poner(9 + i, this.dibujado ? marcar(this.objeto(a), 9 + i, 7.5 + i % 9 * 18, 35.5 + i / 9 * 18, 17, 17) : this.objeto(a));
+			if (this.dibujado) {
+				this.acciones.put(9 + i, x -> {
+					this.elegido = a.id();
+					this.refrescar();
+				});
+			}
+		}
+		if (this.dibujado) {
+			this.poner(Toldo.PEANA, this.callado(Vitrina.poner(this.objeto(this.elegido()))));
 		}
 		this.boton(this.pie(), 3, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(Vista.PROGRESOS, null));
 		if (this.hojas() > 1) {
 			this.boton(this.pie() + 3, 6, 1, icono(Items.MAP, "&f&l" + this.abajo()), x -> {
-				this.hoja = (this.hoja + 1) % this.hojas();
-				this.refrescar();
+				this.pasar((this.hoja + 1) % this.hojas());
 			});
 		}
 	}

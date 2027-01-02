@@ -128,7 +128,7 @@ final class Coleccion {
 						Stream.of(corona(j)), latas(j), Fiestas.premios(j.getUUID()).stream().map(f -> deFiesta(j, f))
 					).flatMap(x -> x).toList())
 				).toList();
-				case AURAS -> List.of(new Grupo("Calvomática", Stream.concat(Premios.AURAS.stream(), Stream.of(Rango.AURA)).map(a -> aura(j, a)).toList()));
+				case AURAS -> Auras.FAMILIAS.entrySet().stream().map(f -> new Grupo(f.getKey(), f.getValue().stream().map(a -> aura(j, a)).toList())).toList();
 				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
 				case ESTATUAS -> Stream.concat(
 					Monumento.anunciadas().stream().map(m -> new Grupo(m.rotulo(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())),
@@ -171,10 +171,10 @@ final class Coleccion {
 	private static Pieza comprable(ServerPlayer j, Clase c, Capricho x) {
 		UUID id = j.getUUID();
 		boolean entrada = c == Clase.ENTRADA, puesto = x.equals(c.puesto(id)), suyo = c.tiene(id, x);
-		Accion a = suyo ? alternar(c, x, puesto) : new Accion("Comprar por ¤" + x.precio(), x.precio(), "¿Comprar «" + x.nombre() + "» por ¤" + x.precio() + "?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
+		Accion a = suyo ? alternar(c, x, puesto) : new Accion("Comprar por ¤" + Texto.numero(x.precio()), x.precio(), "¿Comprar «" + x.nombre() + "» por ¤" + Texto.numero(x.precio()) + "?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
 		return new Pieza(
 			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), entrada ? BLANCO : x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
-			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre, en el chat y sobre tu cabeza.", puesto ? "En uso" : suyo ? "Comprado" : "¤" + x.precio(),
+			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre, en el chat y sobre tu cabeza.", puesto ? "En uso" : suyo ? "Comprado" : "¤" + Texto.numero(x.precio()),
 			puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
 		);
 	}
@@ -287,22 +287,27 @@ final class Coleccion {
 		return Math.min(r.canje(), Parcelas.cuenta(j.getUUID()).vales) + " de " + r.canje() + " vales";
 	}
 
+	private static String llevas(Premios.Aura a) {
+		return "Llevas puesta el aura «" + a.nombre() + "». También la ven los demás.";
+	}
+
 	private static Pieza aura(ServerPlayer j, Premios.Aura a) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		boolean suya = c.auras.contains(a.clave()), puesta = suya && a.clave().equals(c.aura), deRango = a == Rango.AURA;
-		Accion x = !suya && deRango ? Accion.ir("Ver los rangos", Rango::abrir) : !suya ? conseguir(j, a.rareza(), a.nombre(), q -> Parcelas.cambiar(q.getUUID(), z -> {
-			z.auras.add(a.clave());
-			z.aura = a.clave();
-		})) : puesta ? Accion.hacer("Quitar el aura", q -> {
+		boolean suya = c.auras.contains(a.clave()), puesta = suya && a.clave().equals(c.aura), deRango = a == Rango.AURA, seVende = a.precio() > 0;
+		Accion x = puesta ? Accion.hacer("Quitar el aura", q -> {
 			Parcelas.cambiar(q.getUUID(), z -> z.aura = null);
 			return "Ya no llevas ningún aura.";
-		}) : Accion.hacer("Usar esta aura", q -> {
+		}) : suya ? Accion.hacer("Usar esta aura", q -> {
 			Parcelas.cambiar(q.getUUID(), z -> z.aura = a.clave());
-			return "Llevas puesta: " + a.nombre() + ".";
-		});
+			return llevas(a);
+		}) : deRango ? Accion.ir("Ver los rangos", Rango::abrir) : seVende ? new Accion("Comprar por ¤" + Texto.numero(a.precio()), a.precio(), "¿Comprar el aura «" + a.nombre() + "» por ¤" + Texto.numero(a.precio()) + "?", q -> Auras.comprar(q.getUUID(), a) ? llevas(a) : null, null)
+			: conseguir(j, a.rareza(), a.nombre(), q -> Parcelas.cambiar(q.getUUID(), z -> {
+				z.auras.add(a.clave());
+				z.aura = a.clave();
+			}));
 		return new Pieza(
-			a.clave(), a.nombre(), a.rareza().tinte, a.rareza().color, Items.NETHER_STAR, suya ? "Partículas que te acompañan. No se ven en combate ni al agacharte." : deRango ? "Se consigue al alcanzar el último rango de vecino." : "Se consigue en la Calvomática. Es un premio " + a.rareza().nivel.toLowerCase() + ".",
-			puesta ? "En uso" : suya ? "Conseguida" : deRango ? "Último rango" : faltan(j, a.rareza()), puesta ? Estado.EN_USO : suya ? Estado.TIENE : Estado.FALTA, x
+			a.clave(), a.nombre(), a.color(), a.rareza().color, Items.NETHER_STAR, a.que() + (suya || seVende ? "" : deRango ? " Se consigue con el último rango de vecino." : " Se consigue en la Calvomática."),
+			puesta ? "En uso" : suya ? seVende ? "Comprada" : "Conseguida" : deRango ? "Último rango" : seVende ? "¤" + Texto.numero(a.precio()) : faltan(j, a.rareza()), puesta ? Estado.EN_USO : suya ? Estado.TIENE : Estado.FALTA, x
 		);
 	}
 
@@ -566,8 +571,8 @@ final class Coleccion {
 	private static Pieza premio(ServerPlayer j, Monumento m, Premio p) {
 		UUID id = j.getUUID();
 		boolean suyo = Recompensas.tiene(id, m, p);
-		String pide = p.precio > 0 ? Math.min(Parcelas.aportado(id, m), p.precio) + " de ¤" + p.precio : "Del 1.º al " + p.puestos + ".º";
-		String como = p.precio > 0 ? "Se consigue al aportar ¤" + p.precio + " " + m.a() + "." : "Para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten " + m.a() + (m.minimo() > 0 ? ", desde ¤" + m.minimo() : "") + ".";
+		String pide = p.precio > 0 ? Texto.numero(Math.min(Parcelas.aportado(id, m), p.precio)) + " de ¤" + Texto.numero(p.precio) : "Del 1.º al " + p.puestos + ".º";
+		String como = p.precio > 0 ? "Se consigue al aportar ¤" + Texto.numero(p.precio) + " " + m.a() + "." : "Para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten " + m.a() + (m.minimo() > 0 ? ", desde ¤" + m.minimo() : "") + ".";
 		String clave, que = como, pie = suyo ? "Conseguido" : pide;
 		Estado e = suyo ? Estado.TIENE : Estado.FALTA;
 		Accion a = suyo ? null : conseguir(j, m, p);

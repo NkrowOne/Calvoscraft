@@ -135,12 +135,12 @@ abstract class Compras extends Botonera {
 	}
 
 	protected final MutableComponent dibujar(Orden o) {
-		return Pie.principal(this.entero(), o.dibujo, o.texto);
+		return Pie.principal(this.entero(), o.dibujo, o.texto, this.tono());
 	}
 
 	/** El pie entero: volver y lo principal. */
 	protected final MutableComponent pie(Orden o) {
-		return Pie.volver(this.entero()).append(this.dibujar(o));
+		return Pie.volver(this.entero(), this.tono()).append(this.dibujar(o));
 	}
 
 	protected final void abajo(Consumer<ServerPlayer> volver, Supplier<Orden> orden) {
