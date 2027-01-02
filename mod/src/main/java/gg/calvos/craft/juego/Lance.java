@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Aros;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Caidas;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.ciudad.Lugares;
@@ -144,6 +145,7 @@ abstract class Lance {
 	final List<Bicho> bichos = new ArrayList<>();
 	private final List<Entity> cosas = new ArrayList<>();
 	private final List<Aros.Aro> aros = new ArrayList<>();
+	private final List<Caidas.Marca> marcas = new ArrayList<>();
 	Vec3 centro;
 	int t, hechos, vidas;
 	private boolean acabado, perdidos;
@@ -177,13 +179,18 @@ abstract class Lance {
 		}
 		return switch (p.tipo) {
 			case "atrapa" -> "Persigue " + al(p.bicho) + " y tócal" + (ella(p.bicho) ? "a " : "o ") + p.n + " veces. Cada vez que lo consigas, volverá a escapar.";
-			case "espanta" -> "Golpea a l" + (ella(p.bicho) ? "a" : "o") + "s " + varios(p.bicho) + " antes de que lleguen al círculo dorado. Hay que espantar " + p.n + " y tienes cuatro intentos.";
+			case "espanta" -> "Golpea a l" + (ella(p.bicho) ? "a" : "o") + "s " + varios(p.bicho) + " antes de que lleguen al cuadrado dorado. Hay que espantar " + p.n + " y tienes cuatro intentos.";
 			case "golpea" -> p.salta ? "Golpea a " + p.n + " " + varios(p.bicho) + " mientras saltan de la fuente."
 				: "Golpea a " + p.n + " " + varios(p.bicho) + " en cuanto asomen del suelo." + (p.trampa != null ? " No golpees a los " + varios(p.trampa) + "." : "");
-			case "recoge" -> "Coge " + p.n + " " + p.varios + " en los círculos dorados." + (p.trampa != null ? " En los rojos caen " + p.malos + "." : "");
+			case "recoge" -> "Ponte debajo de " + p.n + " " + p.varios + " para coger" + los(p.uno, "").trim() + "." + (p.trampa != null ? " Aléjate de " + (p.malo.startsWith("un") ? los(p.malo, p.malos) : "la " + p.malo) + "." : "");
 			case "torea" -> "Esquiva " + al(p.bicho) + " cuando embista. Golpéala cuando se maree. Hay que hacerlo " + p.n + " veces y tienes cuatro intentos.";
 			default -> "Pisa el chorro de aire y cruza " + p.n + " aros volando. Si caes, vuelve al chorro: no pierdes los que llevas.";
 		};
+	}
+
+	/** «una nota», «notas»: «las notas». */
+	private static String los(String uno, String varios) {
+		return (uno.startsWith("una ") ? "las " : "los ") + varios;
 	}
 
 	private static String al(String especie) {
@@ -449,10 +456,17 @@ abstract class Lance {
 		VIVOS.remove(this.id, this);
 		this.bichos.forEach(this::humo);
 		this.bichos.clear();
-		this.cosas.forEach(Entity::discard);
+		this.cosas.forEach(c -> {
+			c.discard();
+			if (c instanceof Cosa q && q.bulto != null) {
+				q.bulto.quitar();
+			}
+		});
 		this.cosas.clear();
 		this.aros.forEach(Aros.Aro::quitar);
 		this.aros.clear();
+		this.marcas.forEach(Caidas.Marca::quitar);
+		this.marcas.clear();
 	}
 
 	/** Ha salido del servidor: cuando vuelva, la tarjeta le espera junto a quien se la propuso. */
@@ -550,13 +564,25 @@ abstract class Lance {
 		}
 	}
 
-	/** El polvo de colores apenas se distingue entre los edificios: donde hay que ir se levanta un aro dorado y, donde va a caer algo malo, un flotador rojo. Sin el modpack en Java, solo queda el polvo. */
-	final Aros.Aro aro(Vec3 pie, boolean rojo) {
+	/** En el suelo: un cuadrado donde hay que ponerse o lo que hay que proteger y, donde va a caer algo malo, un estallido. Nunca un aro, que parece que haya que atravesarlo (el dueño, 2-1). */
+	final Caidas.Marca marca(Vec3 pie, boolean peligro) {
+		Caidas.Marca m = Caidas.marca(this.j, pie, peligro);
+		this.marcas.add(m);
+		return m;
+	}
+
+	final void retira(Caidas.Marca m) {
+		m.quitar();
+		this.marcas.remove(m);
+	}
+
+	/** Un aro de verdad, para cruzarlo volando. Sin el modpack en Java, solo queda el polvo. */
+	final Aros.Aro aro(Vec3 pie) {
 		if (!Aros.ve(this.j)) {
 			return null;
 		}
 		Vec3 va = this.j.position().subtract(pie);
-		Aros.Aro a = Aros.poner(this.j, rojo ? Aros.Pieza.FLOTADOR : Aros.Pieza.ARO, pie, (float) Math.toDegrees(Math.atan2(-va.x, va.z)));
+		Aros.Aro a = Aros.poner(this.j, Aros.Pieza.ARO, pie, (float) Math.toDegrees(Math.atan2(-va.x, va.z)));
 		a.siguiente();
 		this.aros.add(a);
 		return a;
@@ -579,7 +605,10 @@ abstract class Lance {
 	}
 
 	final Cosa pone(BlockState bloque, Vec3 donde) {
-		Cosa c = new Cosa(this.nivel, bloque, this.id);
+		return this.pone(new Cosa(this.nivel, bloque, this.id), donde);
+	}
+
+	final Cosa pone(Cosa c, Vec3 donde) {
 		c.setPos(donde);
 		c.setStartPos(c.blockPosition());
 		this.cosas.add(c);
@@ -718,7 +747,10 @@ abstract class Lance {
 		int tiempo, hasta;
 		boolean trampa;
 		Vec3 cae = Vec3.ZERO;
-		Aros.Aro aro;
+		/** Solo para Bedrock: en Java la dibuja {@link Caidas}. */
+		boolean bedrock;
+		Caidas.Bulto bulto;
+		Caidas.Marca marca;
 
 		Cosa(ServerLevel nivel, BlockState bloque, UUID dueno) {
 			super(EntityTypes.FALLING_BLOCK, nivel);
@@ -742,7 +774,7 @@ abstract class Lance {
 
 		@Override
 		public boolean broadcastToPlayer(ServerPlayer j) {
-			return j.getUUID().equals(this.dueno) && super.broadcastToPlayer(j);
+			return j.getUUID().equals(this.dueno) && (!this.bedrock || Caidas.enBloque(j, this.bloque, this.trampa)) && super.broadcastToPlayer(j);
 		}
 
 		@Override
@@ -887,7 +919,7 @@ abstract class Lance {
 				this.centro = c;
 			}
 			this.pone(this.guarda, this.centro).setGlowingTag(true);
-			this.aro(this.centro, false);
+			this.marca(this.centro, false);
 		}
 
 		@Override
@@ -902,9 +934,6 @@ abstract class Lance {
 
 		@Override
 		void tick() {
-			if (this.t % 8 == 0) {
-				this.corro(this.centro, 1.6, ORO, 14);
-			}
 			if (this.t >= this.otro && this.vivos() < Math.min(A_LA_VEZ, 2 + this.hechos / 3)) {
 				this.otro = this.t + Math.max(16, 42 - 2 * this.hechos);
 				Bicho b = this.nacePara(this.p.bicho, this.centro, 10, 15);
@@ -1072,7 +1101,7 @@ abstract class Lance {
 
 	/** Un corro en el suelo dice dónde va a caer cada cosa: en los dorados hay que estar y de los rojos hay que apartarse. */
 	private static final class Recoge extends Lance {
-		private static final double ALTO = 24, ALCANCE = 2, ESTALLA = 3.2;
+		private static final double ALTO = 20, ALCANCE = 2.2, ESTALLA = 3, APARTE = 5.5;
 		private final List<Cosa> caen = new ArrayList<>();
 		private int otro;
 
@@ -1082,7 +1111,7 @@ abstract class Lance {
 
 		@Override
 		String instruccion() {
-			return this.p.trampa == null ? "&fVe a los círculos &edorados" : "&fVe a los círculos &edorados &fy evita los &crojos";
+			return "&fPonte debajo de &e" + los(this.p.uno, this.p.varios);
 		}
 
 		@Override
@@ -1093,22 +1122,19 @@ abstract class Lance {
 		@Override
 		void tick() {
 			if (this.t >= this.otro) {
-				this.otro = this.t + Math.max(26, 44 - 2 * this.hechos);
+				this.otro = this.t + Math.max(28, 46 - 2 * this.hechos);
 				this.suelta();
 			}
 			for (Cosa c : List.copyOf(this.caen)) {
 				int queda = c.hasta - this.t;
 				if (queda > 0) {
-					c.setPos(c.cae.add(0, ALTO * queda / c.tiempo, 0));
-					if (queda % 5 == 0) {
-						double radio = c.trampa ? ESTALLA : ALCANCE;
-						this.corro(c.cae, radio, c.trampa ? ROJO : ORO, c.trampa ? 20 : 14);
-						this.corro(c.cae.add(0, 0.9, 0), radio, c.trampa ? ROJO : ORO, c.trampa ? 20 : 14); // Por encima de la hierba.
-						DustParticleOptions que = new DustParticleOptions(c.trampa ? ROJO : ORO, 1.2F);
-						for (double y = 1; y < c.getY() - c.cae.y; y += 1.5) {
-							this.polvo(que, c.cae.add(0, y, 0), 1, 0, 0, 0);
-						}
-						this.polvo(c.trampa ? ParticleTypes.LARGE_SMOKE : ParticleTypes.END_ROD, c.position().add(0, 1, 0), 2, 0.2, 0.3, 0.01);
+					Vec3 va = c.cae.add(0, ALTO * queda / c.tiempo, 0);
+					c.setPos(va);
+					c.needsSync = true; // De estos bloques, el juego solo manda la posición una vez por segundo.
+					c.bulto.mover(va);
+					c.marca.cae(queda, c.tiempo);
+					if (c.trampa && queda % 2 == 0) {
+						this.polvo(ParticleTypes.LARGE_SMOKE, va.add(0, 1.8, 0), 2, 0.15, 0.3, 0.01);
 					}
 					continue;
 				}
@@ -1121,21 +1147,29 @@ abstract class Lance {
 
 		private void suelta() {
 			boolean trampa = this.p.trampa != null && this.hechos > 0 && this.azar.nextInt(3) == 0;
-			Vec3 p = trampa ? this.suelo(this.j.getX(), this.j.getY(), this.j.getZ()) : this.hueco(this.j.position(), 4, 9);
-			if (p == null || p.distanceTo(this.centro) > 24) {
-				p = this.hueco(this.centro, 2, 10);
+			Vec3 p = trampa ? this.suelo(this.j.getX(), this.j.getY(), this.j.getZ()) : null;
+			for (int i = 0; i < 8 && !this.libre(p); i++) {
+				p = i < 5 ? this.hueco(this.j.position(), 4, 10) : this.hueco(this.centro, 2, 14);
 			}
-			if (p == null) {
+			if (!this.libre(p)) {
 				return;
 			}
-			Cosa c = this.pone(bloque(trampa ? this.p.trampa : this.p.bloque), p.add(0, ALTO, 0));
+			Cosa c = new Cosa(this.nivel, bloque(trampa ? this.p.trampa : this.p.bloque), this.id);
+			c.bedrock = true;
 			c.trampa = trampa;
+			this.pone(c, p.add(0, ALTO, 0));
 			c.cae = p;
-			c.tiempo = trampa ? 46 : Math.max(44, 62 - 2 * this.hechos);
+			c.tiempo = trampa ? 46 : Math.max(70, 96 - 4 * this.hechos); // El paquete, despacio; la trampa, a plomo.
 			c.hasta = this.t + c.tiempo;
-			c.aro = this.aro(p, trampa);
+			c.bulto = Caidas.bulto(this.j, c.getBlockState(), c.position(), trampa);
+			c.marca = this.marca(p, trampa);
 			this.caen.add(c);
 			this.suena(trampa ? SoundEvents.TNT_PRIMED : SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.5F, trampa ? 1.2F : 0.8F);
+		}
+
+		/** Cerca de donde empezó y sin pisar otra marca: encima de un cuadrado, un estallido no se entendería. */
+		private boolean libre(Vec3 p) {
+			return p != null && p.distanceTo(this.centro) <= 24 && this.caen.stream().allMatch(c -> c.cae.distanceTo(p) > APARTE);
 		}
 
 		private void llega(Cosa c) {
@@ -1143,7 +1177,8 @@ abstract class Lance {
 			BlockState b = c.getBlockState();
 			this.caen.remove(c);
 			this.retira(c);
-			this.retira(c.aro);
+			c.bulto.quitar();
+			this.retira(c.marca);
 			if (c.trampa) {
 				this.polvo(ParticleTypes.EXPLOSION, c.cae.add(0, 0.8, 0), 4, 0.8, 0.4, 0);
 				this.suena(SoundEvents.GENERIC_EXPLODE.value(), 0.7F, 1.1F);
@@ -1153,7 +1188,7 @@ abstract class Lance {
 				}
 				return;
 			}
-			if (lejos < ALCANCE + 0.3) {
+			if (Math.max(Math.abs(this.j.getX() - c.cae.x), Math.abs(this.j.getZ() - c.cae.z)) < ALCANCE) {
 				this.polvo(ParticleTypes.HAPPY_VILLAGER, c.cae.add(0, 1, 0), 12, 0.5, 0.5, 0);
 				this.suma();
 				return;
@@ -1417,7 +1452,7 @@ abstract class Lance {
 
 		private void figura() {
 			this.retira(this.figura);
-			this.figura = this.aro(this.aro.add(0, -Aros.Pieza.ARO.alto(), 0), false);
+			this.figura = this.aro(this.aro.add(0, -Aros.Pieza.ARO.alto(), 0));
 		}
 
 		/** El siguiente, a un lado o al otro y sin salir de la zona ni meterse en un edificio. */

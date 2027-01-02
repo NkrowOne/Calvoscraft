@@ -29,6 +29,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 import cartel_carrera
 import cerdos
 import esculpir_contrarreloj
+import esculpir_pruebas
 import esculpir_juegos
 import esculpir_salas
 import esculpir_pirata
@@ -1185,6 +1186,7 @@ def obras():
     modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/atril_roto", 1), ("base/torreta", 1), ("base/ballesta", 1), ("base/aparato", esculpir_pirata.ESCALA), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga"))]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     modelos += [(f"juego/{n}", q[1]) for n, q in esculpir_contrarreloj.PIEZAS.items()]
+    modelos += [(f"juego/{n}", q[1]) for n, q in esculpir_pruebas.PIEZAS.items()]
     # Lo que está quieto en el Casino (ver SalaSuerte.java); lo que se mueve, en suerte().
     modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
     # Las mesas del Casino y la taquilla de la carrera (ver MesasCasino.java); lo que se mueve, en mesas().
