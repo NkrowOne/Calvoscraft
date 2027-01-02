@@ -200,7 +200,7 @@ public final class Cohete {
 		if (j != null) {
 			Maquinas.ensenar(j, luna ? "&6&l¡Has llegado a la Luna! &aGanas &e¤" + Texto.numero(gana) : "&aCobras en " + dice(veces) + ": &e¤" + Texto.numero(gana));
 		}
-		Casino.premio(v.quien, "El Cohete", gana, m.encima(), m.rumbo());
+		Casino.premio(v.quien, "El Cohete", PRECIO, gana, m.encima(), m.rumbo());
 	}
 
 	/** Se va del servidor a mitad del vuelo, o el servidor se apaga: cobra lo que llevaba y, si era pronto para cobrar, recupera la apuesta. */

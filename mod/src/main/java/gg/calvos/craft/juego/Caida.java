@@ -107,7 +107,7 @@ public final class Caida {
 		if (j != null) {
 			Maquinas.ensenar(j, gana < PRECIO ? "&fRecuperas &e¤" + gana : gana == PRECIO ? "&fRecuperas tus &e¤" + gana : "&aHas ganado &e¤" + Texto.numero(gana));
 		}
-		Casino.premio(b.quien, "La Caída", gana, m.encima(), m.rumbo());
+		Casino.premio(b.quien, "La Caída", PRECIO, gana, m.encima(), m.rumbo());
 		if (caja.conSorpresa()) {
 			Suerte.ensenarSorpresa(b.quien, m.centro(), m.rumbo());
 		}

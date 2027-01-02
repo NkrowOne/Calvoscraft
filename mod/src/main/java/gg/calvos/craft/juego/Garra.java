@@ -185,7 +185,7 @@ public final class Garra {
 		if (j != null) {
 			Maquinas.ensenar(j, "&aHas pescado: &f" + PELUCHES[q.columna] + "&a. Ganas &e¤" + Texto.numero(gana));
 		}
-		Casino.premio(q.quien, "La Garra", gana, m.encima(), m.rumbo());
+		Casino.premio(q.quien, "La Garra", PRECIO, gana, m.encima(), m.rumbo());
 	}
 
 	/** Se va del servidor a mitad, o el servidor se apaga: la caja le entrega el premio si ya había agarrado o, si la pinza aún paseaba, su apuesta. */

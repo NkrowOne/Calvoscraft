@@ -340,6 +340,8 @@ def main():
         "calvoscraft.cara": "%s" + hueco(COLUMNA - 8),
         # Quien llega por primera vez, con su propia cara.
         "calvoscraft.icono.nuevo": "%s" + hueco(COLUMNA - 8),
+        # Y la de quien gana un premio grande en el Casino.
+        "calvoscraft.icono.premio": "%s" + hueco(COLUMNA - 8),
         # Quien no tiene los gráficos ve el texto de reserva que manda el servidor (juego/Chat.java y config.conf de Solstice).
         "calvoscraft.chat.habla": "%1$s%3$s %2$s %4$s",
         "calvoscraft.chat.privado": "%1$s%2$s → %3$s  %4$s",

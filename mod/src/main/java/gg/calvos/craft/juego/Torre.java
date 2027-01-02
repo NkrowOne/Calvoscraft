@@ -191,7 +191,7 @@ public final class Torre {
 		if (j != null) {
 			Maquinas.ensenar(j, (cima ? "&6&l¡Has llegado a la cima! &aGanas &e¤" : "&aCobras &e¤") + Texto.numero(gana));
 		}
-		Casino.premio(q.quien, "La Torre", gana, m.encima(), m.rumbo());
+		Casino.premio(q.quien, "La Torre", PRECIO, gana, m.encima(), m.rumbo());
 	}
 
 	private static void acabar(Partida q) {
