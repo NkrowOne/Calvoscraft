@@ -427,6 +427,8 @@ def forma(clave, e):
     elif clave == "alas":
         from re import findall
         puntos = [(float(a), float(b)) for a, b in findall(r"\{(\d?\.\d+), (\d?\.\d+)\}", (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Auras.java").read_text())]
+        # Una pluma blanca por dentro del borde.
+        puntos += [(0.62, 1.3), (0.8, 1.56), (1.0, 1.84)]
         for n, (x, y) in enumerate(puntos):
             for q in (1, -1):
                 e.poner(suelta(*(((140, 203, 255), (190, 228, 255)) if n < 14 else ((214, 238, 255), (255, 255, 255)))), q * x, y, -0.3, 0.17)

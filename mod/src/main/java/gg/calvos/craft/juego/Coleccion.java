@@ -171,10 +171,10 @@ final class Coleccion {
 	private static Pieza comprable(ServerPlayer j, Clase c, Capricho x) {
 		UUID id = j.getUUID();
 		boolean entrada = c == Clase.ENTRADA, puesto = x.equals(c.puesto(id)), suyo = c.tiene(id, x);
-		Accion a = suyo ? alternar(c, x, puesto) : new Accion("Comprar por ¤" + x.precio(), x.precio(), "¿Comprar «" + x.nombre() + "» por ¤" + x.precio() + "?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
+		Accion a = suyo ? alternar(c, x, puesto) : new Accion("Comprar por ¤" + Texto.numero(x.precio()), x.precio(), "¿Comprar «" + x.nombre() + "» por ¤" + Texto.numero(x.precio()) + "?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
 		return new Pieza(
 			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), entrada ? BLANCO : x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
-			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre, en el chat y sobre tu cabeza.", puesto ? "En uso" : suyo ? "Comprado" : "¤" + x.precio(),
+			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre, en el chat y sobre tu cabeza.", puesto ? "En uso" : suyo ? "Comprado" : "¤" + Texto.numero(x.precio()),
 			puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
 		);
 	}
@@ -288,7 +288,7 @@ final class Coleccion {
 	}
 
 	private static String llevas(Premios.Aura a) {
-		return "Llevas puesta el aura «" + a.nombre() + "». La ven los demás jugadores; en combate y al agacharte se oculta.";
+		return "Llevas puesta el aura «" + a.nombre() + "». También la ven los demás.";
 	}
 
 	private static Pieza aura(ServerPlayer j, Premios.Aura a) {
@@ -300,14 +300,14 @@ final class Coleccion {
 		}) : suya ? Accion.hacer("Usar esta aura", q -> {
 			Parcelas.cambiar(q.getUUID(), z -> z.aura = a.clave());
 			return llevas(a);
-		}) : deRango ? Accion.ir("Ver los rangos", Rango::abrir) : seVende ? new Accion("Comprar por ¤" + a.precio(), a.precio(), "¿Comprar el aura «" + a.nombre() + "» por ¤" + a.precio() + "?", q -> Auras.comprar(q.getUUID(), a) ? llevas(a) : null, null)
+		}) : deRango ? Accion.ir("Ver los rangos", Rango::abrir) : seVende ? new Accion("Comprar por ¤" + Texto.numero(a.precio()), a.precio(), "¿Comprar el aura «" + a.nombre() + "» por ¤" + Texto.numero(a.precio()) + "?", q -> Auras.comprar(q.getUUID(), a) ? llevas(a) : null, null)
 			: conseguir(j, a.rareza(), a.nombre(), q -> Parcelas.cambiar(q.getUUID(), z -> {
 				z.auras.add(a.clave());
 				z.aura = a.clave();
 			}));
 		return new Pieza(
 			a.clave(), a.nombre(), a.color(), a.rareza().color, Items.NETHER_STAR, a.que() + (suya || seVende ? "" : deRango ? " Se consigue con el último rango de vecino." : " Se consigue en la Calvomática."),
-			puesta ? "En uso" : suya ? seVende ? "Comprada" : "Conseguida" : deRango ? "Último rango" : seVende ? "¤" + a.precio() : faltan(j, a.rareza()), puesta ? Estado.EN_USO : suya ? Estado.TIENE : Estado.FALTA, x
+			puesta ? "En uso" : suya ? seVende ? "Comprada" : "Conseguida" : deRango ? "Último rango" : seVende ? "¤" + Texto.numero(a.precio()) : faltan(j, a.rareza()), puesta ? Estado.EN_USO : suya ? Estado.TIENE : Estado.FALTA, x
 		);
 	}
 
@@ -544,8 +544,8 @@ final class Coleccion {
 	private static Pieza premio(ServerPlayer j, Monumento m, Premio p) {
 		UUID id = j.getUUID();
 		boolean suyo = Recompensas.tiene(id, m, p);
-		String pide = p.precio > 0 ? Math.min(Parcelas.aportado(id, m), p.precio) + " de ¤" + p.precio : "Del 1.º al " + p.puestos + ".º";
-		String como = p.precio > 0 ? "Se consigue al aportar ¤" + p.precio + " " + m.a() + "." : "Para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten " + m.a() + (m.minimo() > 0 ? ", desde ¤" + m.minimo() : "") + ".";
+		String pide = p.precio > 0 ? Texto.numero(Math.min(Parcelas.aportado(id, m), p.precio)) + " de ¤" + Texto.numero(p.precio) : "Del 1.º al " + p.puestos + ".º";
+		String como = p.precio > 0 ? "Se consigue al aportar ¤" + Texto.numero(p.precio) + " " + m.a() + "." : "Para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten " + m.a() + (m.minimo() > 0 ? ", desde ¤" + m.minimo() : "") + ".";
 		String clave, que = como, pie = suyo ? "Conseguido" : pide;
 		Estado e = suyo ? Estado.TIENE : Estado.FALTA;
 		Accion a = suyo ? null : conseguir(j, m, p);
