@@ -466,7 +466,7 @@ public final class Misiones {
 	}
 
 	/** Al hacer clic en un vecino que tiene una historia pendiente y no abre su menú, se dice qué falta, debajo de lo que conteste. */
-	private static void explicar(ServerPlayer j, String quien, boolean conocido) {
+	private static void explicar(ServerPlayer j, String quien) {
 		UUID id = j.getUUID();
 		Cometido activo = enMarcha(id);
 		if (con(id, quien) == null || activo != null && quien.equals(activo.quien)) {
@@ -479,8 +479,6 @@ public final class Misiones {
 		} else if (quedanHoy(id) == 0) {
 			sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F, 1);
 			Vecinos.pie(j, Texto.de("&fHoy ya has completado " + TOPE), Texto.de("&e" + corto(quien) + " &fte espera mañana"));
-		} else if (!conocido) {
-			Vecinos.pie(j, Texto.de("&eHaz clic otra vez &fpara ver qué necesita"));
 		}
 	}
 
@@ -613,11 +611,10 @@ public final class Misiones {
 	/**
 	 * Clic en alguien de la ciudad.
 	 *
-	 * @param conocido si ya se han presentado
 	 * @param atiende si al hacerle clic abre otra cosa, así que solo se le interrumpe cuando hace falta
 	 * @return lo que dice, vacío si ha abierto el menú de su misión, o null si no tiene nada que ver con las misiones
 	 */
-	public static String hablar(ServerPlayer j, String quien, boolean conocido, boolean atiende) {
+	public static String hablar(ServerPlayer j, String quien, boolean atiende) {
 		if (!Sesion.iniciada(j) || Obra.activa(j)) {
 			return null;
 		}
@@ -627,15 +624,15 @@ public final class Misiones {
 			if (Fiestas.hablar(j, quien)) {
 				return "";
 			}
-			if (conocido && !EN_SU_TIENDA.contains(quien) && estado(j, quien) == Estado.DISPONIBLE) {
+			if (!EN_SU_TIENDA.contains(quien) && estado(j, quien) == Estado.DISPONIBLE) {
 				MenuMisiones.abrir(j, quien);
 				return "";
 			}
-			if (conocido && (Recados.hablar(j, quien) || !atiende && Rumores.hablar(j, quien))) {
+			if (Recados.hablar(j, quien) || !atiende && Rumores.hablar(j, quien)) {
 				return "";
 			}
 			if (!atiende) {
-				explicar(j, quien, conocido);
+				explicar(j, quien);
 			}
 			return null;
 		}
@@ -663,11 +660,11 @@ public final class Misiones {
 				return "";
 			}
 		}
-		if (conocido && !atiende && Recados.hablar(j, quien)) {
+		if (!atiende && Recados.hablar(j, quien)) {
 			return "";
 		}
 		if (!atiende) {
-			explicar(j, quien, conocido);
+			explicar(j, quien);
 		}
 		return null;
 	}

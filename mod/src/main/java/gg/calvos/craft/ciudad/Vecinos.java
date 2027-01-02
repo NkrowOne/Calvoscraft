@@ -214,7 +214,7 @@ public final class Vecinos {
 	}
 
 	private static final List<Vecino> VECINOS = new ArrayList<>();
-	/** Lo que tiene que decir quien atiende un puesto, cuando se cierre su menú: antes no se vería. */
+	/** Lo que tiene que decir un vecino cuando se cierre su menú: antes no se vería. */
 	private record Luego(Vecino quien, int hasta) {
 	}
 
@@ -526,7 +526,7 @@ public final class Vecinos {
 				this.mira = v;
 				this.desde = t;
 			} else if (t - this.desde >= SE_QUEDA) {
-				String frase = Charla.comentar(j, v.voz);
+				String frase = Charla.conoce(j, v.voz) ? Charla.comentar(j, v.voz) : Charla.responder(j, v.voz);
 				decir(nivel, v, frase, j, t);
 				Bocadillo.sinEspera(v.voz.id, j);
 				this.mira = null;
@@ -764,7 +764,7 @@ public final class Vecinos {
 			if (j == null || j.level() != nivel || e.getValue().hasta < t || j.distanceToSqr(v.x, v.y, v.z) > ATIENDE * ATIENDE) {
 				return true;
 			}
-			if (Formularios.ocupado(j)) {
+			if (Formularios.ocupado(j) || Misiones.enPrueba(j)) {
 				return false;
 			}
 			decir(nivel, v, Charla.responder(j, v.voz), j, t);
@@ -827,13 +827,16 @@ public final class Vecinos {
 					Bocadillo.sonido(j, e, SoundEvents.VILLAGER_AMBIENT, 0.35F, 0.85F + VECINOS.indexOf(v) * 0.045F);
 					return;
 				}
-				String mision = Misiones.hablar(j, v.voz.id, Charla.conoce(j, v.voz), v.puesto != null);
+				String mision = Misiones.hablar(j, v.voz.id, v.puesto != null);
 				if (mision != null) {
 					Bocadillo.callar(v.voz.id, j);
 					if (!mision.isEmpty()) {
 						decir(nivel, v, Charla.rellenar(mision, j), j, t);
-					} else {
+					} else if (Charla.conoce(j, v.voz)) {
 						v.hacer(nivel, "explica");
+					} else { // Se presenta al cerrar el menú.
+						v.hacer(nivel, v.voz.saluda);
+						LUEGO.put(j.getUUID(), new Luego(v, t + TRAS_MENU));
 					}
 				} else if (v.puesto != null) {
 					Bocadillo.callar(v.voz.id, j);
