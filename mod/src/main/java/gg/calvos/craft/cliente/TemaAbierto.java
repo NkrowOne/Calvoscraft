@@ -34,7 +34,9 @@ final class TemaAbierto implements Cancion.Fuente {
 					this.audio = new Cancion.Audio(abrir(donde(t, "_base"), true), null, null, partes);
 					return;
 				}
-				this.audio = new Cancion.Audio(abrir(donde(t, ""), true), t.grabada() ? abrir(donde(t, "_suya"), true) : null, !t.acordes() && esta(donde(t, "_ritmo")) ? abrir(donde(t, "_ritmo"), true) : null, null);
+				// La melodía de quien da los golpes, o la guitarra que acompaña, suenan solas.
+				String sola = t.golpes() ? "_suya" : t.acordes() ? "" : "_ritmo";
+				this.audio = new Cancion.Audio(abrir(donde(t, ""), true), t.grabada() ? abrir(donde(t, "_suya"), true) : null, !sola.isEmpty() && esta(donde(t, sola)) ? abrir(donde(t, sola), true) : null, null);
 			} catch (IOException | RuntimeException e) {
 				CalvosCraft.LOG.warn("No se ha podido abrir la canción {}", t.clave(), e);
 			}

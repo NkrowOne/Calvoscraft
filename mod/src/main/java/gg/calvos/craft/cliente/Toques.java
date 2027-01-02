@@ -83,8 +83,8 @@ final class Toques {
 
 	private void golpea(Tema t) {
 		for (int i = 0; i < t.cuantas(); i++) {
-			int que = t.nota(i) & 7;
-			float f = t.nota(i) < 8 ? .86F : .6F;
+			int que = t.nota(i) & Tema.FUERTE - 1;
+			float f = t.nota(i) >= Tema.FUERTE ? .86F : .6F;
 			if (que != Percusion.REDOBLE) {
 				this.pon(t.empieza(i), Instrumento.NOTA, que, f, 0);
 				continue;

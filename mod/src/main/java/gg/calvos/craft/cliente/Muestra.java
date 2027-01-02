@@ -65,10 +65,12 @@ record Muestra(List<Trazo> trazos, float dura, int dificultad) {
 		if (m.rasguea()) {
 			return Acompanamiento.de(cual).golpes().stream().map(g -> new Trazo(g.cuando(), 0, Cordaje.alto(g.acorde()) + (g.baja() ? -.04F : .04F), Luces.color(Cordaje.alto(g.acorde())))).toList();
 		}
-		if (t.manera() == Timbre.Manera.GOLPES) {
-			return golpes(Golpeo.deTema(cual), t);
+		if (cual.golpes()) {
+			List<Trazo> l = new ArrayList<>();
+			IntStream.range(0, cual.cuantas()).forEach(i -> golpe(l, cual.empieza(i), Golpeo.dura(t, cual, i), (byte) (cual.nota(i) & Tema.FUERTE - 1)));
+			return l;
 		}
-		Pista pista = t.clave().equals("electrica") ? Pista.de(cual) : null;
+		Pista pista = Pista.de(cual);
 		if (pista != null) {
 			List<Trazo> l = new ArrayList<>();
 			for (int i = 0; i < pista.compases(); i++) {
@@ -120,13 +122,16 @@ record Muestra(List<Trazo> trazos, float dura, int dificultad) {
 		List<Trazo> l = new ArrayList<>();
 		float van = 0;
 		for (Compas.Golpe g : r.golpes()) {
-			float dura = g.que() == Percusion.REDOBLE || t.clave().equals("silbato") ? g.suena() * TIC : 0;
-			for (float lado : g.que() == Percusion.AMBOS ? new float[] {-1, 1} : new float[] {Vaiven.lado(g.que())}) {
-				l.add(new Trazo(van, dura, .5F - .36F * lado, Vaiven.color(g.que())));
-			}
+			golpe(l, van, g.que() == Percusion.REDOBLE || t.clave().equals("silbato") ? g.suena() * TIC : 0, g.que());
 			van += g.dura() * TIC;
 		}
 		return l;
+	}
+
+	private static void golpe(List<Trazo> l, float cuando, float dura, byte que) {
+		for (float lado : que == Percusion.AMBOS ? new float[] {-1, 1} : new float[] {Vaiven.lado(que)}) {
+			l.add(new Trazo(cuando, dura, .5F - .36F * lado, Vaiven.color(que)));
+		}
 	}
 
 	private static List<Trazo> acordes(Cuerdas.Serie s) {

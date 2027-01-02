@@ -87,7 +87,7 @@ public final class Conjunta {
 			this.parte(Parte.BAJO, List.of("electrica"), Tema.Parte.RITMO, bajo);
 		}
 		if (o.has("ritmo")) {
-			this.parte(Parte.RITMO, GOLPES, Tema.Parte.INSTRUMENTO, this.golpes(o.get("ritmo").getAsString().split(" "), con("", o.getAsJsonArray("dibujos_ritmo"))));
+			this.parte(Parte.RITMO, GOLPES, Tema.Parte.GOLPES, this.golpes(o.get("ritmo").getAsString().split(" "), con("", o.getAsJsonArray("dibujos_ritmo"))));
 		}
 		this.voces(Parte.SEGUNDA, segunda);
 	}
@@ -169,7 +169,7 @@ public final class Conjunta {
 				}
 				double parte = this.compas / d.length();
 				boolean redoble = d.charAt(i) == 'R';
-				l.addAll(List.of((int) Math.round(c * this.compas + i * parte), redoble ? (int) ((hasta - i) * parte * .9) : GOLPE, redoble ? Percusion.REDOBLE : mano % 2 + (d.charAt(i) == 'x' ? 8 : 0)));
+				l.addAll(List.of((int) Math.round(c * this.compas + i * parte), redoble ? (int) ((hasta - i) * parte * .9) : GOLPE, redoble ? Percusion.REDOBLE : mano % 2 + (d.charAt(i) == 'x' ? 0 : Tema.FUERTE)));
 				mano++;
 			}
 		}

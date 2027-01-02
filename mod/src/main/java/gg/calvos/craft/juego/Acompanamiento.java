@@ -24,7 +24,9 @@ public final class Acompanamiento {
 		Map.entry("verbena", new Acompanamiento(250F, 2222.222F, 4, "intro copla copla estribillo copla copla estribillo fin",
 			"intro - Rem:uno", "copla Rem:rumba Do:rumba Si♭:rumba La:rumba", "estribillo Solm:fuerte Rem:fuerte La:fuerte Rem:fuerte Solm:fuerte Rem:fuerte Si♭:fuerte La:fuerte", "fin La:remate Rem:cierre", "uno D.......d.u.D.U.", "rumba D.u.d.U.d.u.D.U.", "fuerte D.u.d.U.D.u.d.U.", "remate D..U..D.U.D.U.D.", "cierre D...")),
 		Map.entry("madrugada", new Acompanamiento(250F, 2553.191F, 4, "intro estrofa estrofa estribillo estribillo respiro estribillo estribillo fin",
-			"intro - -", "estrofa Mim:suave Do:suave Sol:suave Re:suave", "estribillo Mim:lleno Do:lleno Sol:lleno Re:lleno", "respiro Mim:largo Do:largo Sol:suave Re:suave", "fin Mim:cierre Mim:cierre", "suave D..ud.U.D..ud.U.", "lleno D..U..D.U..D..U.", "largo D.......U.......", "cierre D...")));
+			"intro - -", "estrofa Mim:suave Do:suave Sol:suave Re:suave", "estribillo Mim:lleno Do:lleno Sol:lleno Re:lleno", "respiro Mim:largo Do:largo Sol:suave Re:suave", "fin Mim:cierre Mim:cierre", "suave D..ud.U.D..ud.U.", "lleno D..U..D.U..D..U.", "largo D.......U.......", "cierre D...")),
+		Map.entry("lucesdeestadio", compases(15, 2142.857F, 32)),
+		Map.entry("patio", compases(10, 2400, 35)));
 
 	/** En milésimas: cuándo empieza el primer compás y cuánto dura cada uno. Y los pulsos que lleva. */
 	public final float empieza, compas;
@@ -62,6 +64,11 @@ public final class Acompanamiento {
 			}
 		}
 		this.compases = van;
+	}
+
+	/** Una de la que no se rasguea nada: solo dice por dónde van los compases. */
+	private static Acompanamiento compases(float empieza, float compas, int cuantos) {
+		return new Acompanamiento(empieza, compas, 4, "nada ".repeat(cuantos).trim(), "nada -");
 	}
 
 	private static String trozo(String nombre, String... trozos) {

@@ -187,7 +187,7 @@ public final class Orquesta {
 				// En una que se toca entre varios, cambiar de parte no la corta.
 				va.situar(ms);
 			} else {
-				Cancion nueva = new Cancion(TemaAbierto.de(t), t.grabada(), t.notas(), t.firmes(), coro);
+				Cancion nueva = new Cancion(TemaAbierto.de(t), t.grabada(), this.timbre.manera() == Timbre.Manera.TECLAS, t.sonadas(false), t.firmes().length == 0 ? t.firmes() : t.sonadas(true), coro);
 				nueva.situar(ms);
 				this.coro = coro;
 				this.oida = null;

@@ -78,7 +78,7 @@ public final class Solista {
 
 	/**
 	 * Lo que se puede tocar con ese instrumento. @param melodia la que se sigue, o null si se toca libre; @param serie los acordes que se rasguean y pieza, la que se sigue en una guitarra, o null;
-	 * @param ritmo el que se sigue en la percusión, o null; @param tema la canción con su base, o null, y rasguea, si de ella se tocan los acordes en vez de la melodía
+	 * @param ritmo el que se sigue en la percusión sin base, o null; @param tema la canción con su base, o null, y rasguea, si de ella se tocan los acordes en vez de la melodía
 	 */
 	record Modo(Ficha ficha, Escala escala, Melodia melodia, Cuerdas.Serie serie, Cuerdas.Pieza pieza, Compas.Ritmo ritmo, Tema tema, boolean rasguea) {
 		static Modo libre(Escala e) {
@@ -351,7 +351,7 @@ public final class Solista {
 
 	/** Si lo que se toca ahora es una canción con su base, a la altura del ratón. */
 	static boolean conTema() {
-		return tema() != null && !conRiff() && !conCuerdas();
+		return tema() != null && !conRiff() && !conCuerdas() && !conGolpes();
 	}
 
 	/** Si es una de las que vienen por el mástil, con los números y el clic. */

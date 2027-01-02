@@ -7,6 +7,8 @@ public final class Cancion implements Instrumento {
 	private static final int DESCOLOCADA = 4400, EMPALME = 1300;
 	/** Lo que suenan la base y lo grabado: juntos, como el resto de la música del juego. */
 	private static final float BASE = .53F, SUYA = .62F;
+	/** Con teclas: lo que puede apartarse una de su hora, en milésimas, y lo que se abre antes del ataque, en muestras. */
+	private static final int VALE = 260, PRE = 300;
 
 	/** Lo que hay que tener abierto: estéreo, alternas. @param suya la parte del jugador o, si rasguea, la melodía; null si toca con su instrumento de siempre; @param ritmo la guitarra que acompaña, o null; @param partes si se toca entre varios, las de {@link Coro}, con una sola muestra para los dos oídos */
 	public record Audio(short[] base, short[] suya, short[] ritmo, short[][] partes) {
@@ -18,7 +20,7 @@ public final class Cancion implements Instrumento {
 	}
 
 	private final Fuente fuente;
-	private final boolean grabada;
+	private final boolean grabada, teclas;
 	/** Si se toca entre varios, las demás partes; si no, null. */
 	private final Coro coro;
 	/** Si canta nota a nota, las suyas, y entre cuándo y cuándo se sostiene cada una; si lleva el ritmo, ninguna. */
@@ -35,16 +37,20 @@ public final class Cancion implements Instrumento {
 	/** Lo último que se ha pedido. */
 	private volatile boolean suena;
 	private volatile float altura, dobla, fuerza;
+	/** Con teclas: entre dónde y dónde se oye la grabación, en muestras. */
+	private volatile int abre, hasta;
 
 	/**
 	 * @param grabada si la parte del jugador sale de una grabación
-	 * @param notas en una grabada nota a nota, de tres en tres, en milésimas: cuándo empieza cada una, cuánto dura y cuál es
+	 * @param teclas si se toca con un teclado: la grabación se abre con cada tecla acertada ({@link #tecla}) y se oye hasta donde dura su nota
+	 * @param notas en una grabada nota a nota o con teclas, de tres en tres, en milésimas: cuándo empieza cada una, cuánto dura y cuál es
 	 * @param firmes de dos en dos: entre cuándo y cuándo se sostiene, desde su principio. Si lleva el ritmo, como una guitarra que rasguea, ninguna
 	 * @param coro si se toca entre varios, las demás partes; si no, null
 	 */
-	public Cancion(Fuente fuente, boolean grabada, int[] notas, int[] firmes, Coro coro) {
+	public Cancion(Fuente fuente, boolean grabada, boolean teclas, int[] notas, int[] firmes, Coro coro) {
 		this.fuente = fuente;
 		this.grabada = grabada;
+		this.teclas = grabada && teclas && firmes.length == 0;
 		this.coro = coro;
 		this.notas = notas;
 		this.firmes = firmes;
@@ -97,7 +103,35 @@ public final class Cancion implements Instrumento {
 			this.suena = true;
 		} else if (que == CALLA) {
 			this.suena = false;
+			this.hasta = 0;
 		}
+	}
+
+	/** Si la grabación se abre tecla a tecla. */
+	boolean conTeclas() {
+		return this.teclas;
+	}
+
+	/** Se ha pulsado una tecla. @return si era la de una nota de ahora, en cualquier octava: entonces suena la grabación, y no su instrumento */
+	boolean tecla(int n, float fuerza) {
+		int ahora = this.va(), cual = -1, menos = Integer.MAX_VALUE;
+		for (int i = 0; i < this.notas.length; i += 3) {
+			int lejos = Math.abs(this.notas[i] - ahora);
+			if ((this.notas[i + 2] - n) % 12 == 0 && lejos < Math.min(menos, VALE)) {
+				cual = i;
+				menos = lejos;
+			}
+		}
+		if (cual < 0) {
+			return false;
+		}
+		int desde = muestras(this.notas[cual]) - PRE, hasta = muestras(this.notas[cual] + this.notas[cual + 1]);
+		this.fuerza = fuerza;
+		// Si se adelanta un poco, la nota espera a su hora: lo de antes no se oye.
+		this.abre = this.pos < this.hasta ? Math.min(this.abre, desde) : desde;
+		this.hasta = Math.max(this.hasta, hasta);
+		this.dobla = 0;
+		return true;
 	}
 
 	private static float de(Audio a, int i, int oido) {
@@ -147,7 +181,7 @@ public final class Cancion implements Instrumento {
 				if (this.suya == null) {
 					this.suya = new Grabada(a.suya);
 				}
-				if (this.suena) {
+				if (this.teclas ? p + cuantas > this.abre && p < this.hasta : this.suena) {
 					this.suya.toca(this.dobla, this.fuerza);
 				} else {
 					this.suya.calla();
