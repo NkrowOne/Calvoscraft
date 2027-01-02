@@ -13,7 +13,7 @@ import java.util.stream.IntStream;
  * @param instrumentos con cuáles se toca. Una misma canción puede estar dos veces, con otras notas para otros instrumentos
  * @param dura en milésimas
  * @param parte cómo suena lo que toca el jugador
- * @param notas de tres en tres: cuándo empieza y cuánto dura, en milésimas, y qué nota es, como en MIDI ({@link #baja})
+ * @param notas de tres en tres: cuándo empieza y cuánto dura, en milésimas, y qué nota es, como en MIDI ({@link #baja}); en la percusión, qué golpe es, más ocho si no lleva acento
  * @param curvas las notas que se deslizan hasta otra, de cuatro en cuatro: cuál es, entre qué dos momentos sube o baja, en milésimas, y a qué nota llega
  * @param firmes si está grabada nota a nota, de dos en dos: entre cuándo y cuándo se sostiene cada una sin cambiar, en milésimas desde su principio
  */

@@ -115,12 +115,12 @@ final class Golpeo {
 		Vaiven.cambiar();
 	}
 
-	/** Los golpes de una canción, en tics. */
+	/** Los golpes de una canción, en tics. Cada nota es un golpe, más ocho si no lleva acento. */
 	private static Compas.Ritmo deTema(Tema t) {
 		List<Compas.Golpe> l = new ArrayList<>();
 		for (int i = 0; i < t.cuantas(); i++) {
 			int hasta = i + 1 < t.cuantas() ? t.empieza(i + 1) : t.acaba(i), dura = Math.max(1, Math.round(hasta / TIC) - Math.round(t.empieza(i) / TIC));
-			l.add(new Compas.Golpe((byte) t.nota(i), true, Math.clamp(Math.round((t.acaba(i) - t.empieza(i)) / TIC), 1, dura), dura));
+			l.add(new Compas.Golpe((byte) (t.nota(i) & 7), t.nota(i) < 8, Math.clamp(Math.round((t.acaba(i) - t.empieza(i)) / TIC), 1, dura), dura));
 		}
 		return new Compas.Ritmo(t.nombre(), List.copyOf(l), null);
 	}
