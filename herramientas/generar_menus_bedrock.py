@@ -5,12 +5,15 @@ Escribe servidor/bedrock/ui/server_form.json y sus dibujos. El juego junta ese a
 Las medidas son puntos del juego; los dibujos van a 4×.
 """
 import json
+import math
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import carga_bedrock
 import cerdos
+import muerte_bedrock
 import ventanas_bedrock as ventanas
 from generar_chat import TITULO
 from plano_ciudad import BARRIOS
@@ -328,7 +331,7 @@ def aspecto():
         # Los que empiezan por «~» están en otro sitio de la ventana: aquí no se ven ni ocupan. Ver ventanas_bedrock.APARTE.
         # El dato no se llama como los demás: quien mirase el título desde fuera de la lista encontraría este.
         "calvos_fila": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": [
-            {"suyo": ventanas.DEL_BOTON["dato"]}, {"fila": {"type": "panel", "size": ["100%", 40], "bindings": [ventanas.vista(f"(not ({ventanas.papel_} = '~'))", de="suyo")], "controls": [{"boton@common.button": fila()}]}}]},
+            {"suyo": ventanas.DEL_BOTON["dato"]}, {"fila": {"type": "panel", "size": ["100%", 40], "bindings": [ventanas.vista(f"(not ({ventanas.papel_} = '~'))", de="suyo")], "controls": [{"suyo": ventanas.DEL_BOTON["dato"]}, *ventanas.dos_veces(fila(), f"(not (({ventanas.B} - '{ventanas.TOCADO}') = {ventanas.B}))", f"(({ventanas.B} - '{ventanas.TOCADO}') = {ventanas.B})", de="suyo")]}}]},
         "custom_form_scrolling_content": {
             "controls": [
                 {"generated_form@server_form.generated_contents": {}},
@@ -424,13 +427,13 @@ def letras():
     # Las caras de la carrera de cerdos, para la barra de arriba (TiraCarrera.java).
     for i in range(6):
         textos[f"calvoscraft.cerdo.{i + 1}"] = poner(cerdos.cabeza(i, 96), CHICA, 12)
-    # Hacia dónde hay que ir: las dieciséis flechas de Java (font/rumbo.json), con su celeste.
-    flechas = Image.open(LETRAS / "misiones_rumbo.png").convert("RGBA")
-    lado = flechas.width // 16
+    # Hacia dónde hay que ir: dieciséis flechas, como las de Java (font/rumbo.json) y con su celeste. Son más finas: a este tamaño, en las anchas no se sabe cuál es la punta.
     for i in range(16):
-        f = Image.new("RGBA", (lado, flechas.height), (0x55, 0xFF, 0xFF, 255))
-        f.putalpha(flechas.crop((i * lado, 0, (i + 1) * lado, flechas.height)).getchannel("A"))
-        textos[f"calvoscraft.rumbo.{i}"] = poner(f, CHICA, 11)
+        giro, medio, lado = math.radians(22.5 * i), 104, 208
+        punta = [(medio + 100 * (x * math.cos(giro) - y * math.sin(giro)), medio + 100 * (x * math.sin(giro) + y * math.cos(giro))) for x, y in ((0, -1), (0.56, 0.78), (0, 0.4), (-0.56, 0.78))]
+        f = Image.new("RGBA", (lado, lado), (0x55, 0xFF, 0xFF, 0))
+        ImageDraw.Draw(f).polygon(punta, (0x55, 0xFF, 0xFF, 255))
+        textos[f"calvoscraft.rumbo.{i}"] = poner(f, CHICA, 13, Image.Resampling.BOX)
     # Los títulos, con la letra del juego: dibujados a nueve puntos no se leen.
     for clave, (titulo, color) in TITULO.items():
         rgb = [color >> n & 255 for n in (16, 8, 0)]
@@ -450,6 +453,9 @@ def main():
     ruta = BEDROCK / "ui/server_form.json"
     ruta.parent.mkdir(exist_ok=True)
     ruta.write_text(json.dumps(aspecto(), ensure_ascii=False, separators=(",", ":")) + "\n")
+    carga_bedrock.dibujos(BEDROCK, LETRAS.parents[2])
+    for nombre, otra in (("death_screen", muerte_bedrock), ("progress_screen", carga_bedrock)):
+        ruta.with_name(f"{nombre}.json").write_text(json.dumps(otra.pantalla(), ensure_ascii=False, separators=(",", ":")) + "\n")
     print("Menús de Bedrock:", ruta.relative_to(RAIZ))
 
 

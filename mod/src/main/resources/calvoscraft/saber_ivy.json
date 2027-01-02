@@ -331,17 +331,17 @@
 {"id": "flecha_guia", "tema": "seguir la flecha hasta un lugar",
  "preguntas": ["cómo sigo la flecha", "dónde está la flecha que me guía", "no veo la flecha para llegar", "qué flecha tengo que seguir", "hacia dónde me lleva la flecha", "qué es el icono que sale en el minimapa", "qué significa el dibujo del borde del minimapa", "qué son los iconos del minimapa"],
  "respuesta": "La flecha aparece en la parte superior de la pantalla, con los metros que faltan. Con CalvosCraft Launcher, el minimapa señala además el lugar con su icono: si está lejos, lo verás en el borde.",
- "bedrock": "La flecha aparece en la parte superior de la pantalla, con los metros que faltan. Gira hasta que apunte hacia arriba y camina en esa dirección."},
+ "bedrock": "La flecha aparece en la parte superior de la pantalla, con los metros que faltan. Gira hasta que apunte hacia arriba y camina en esa dirección. El estandarte dorado de la barra que hay sobre tus objetos señala el mismo lugar."},
 
 {"id": "mapa_amigos", "tema": "ver a tus amigos en el minimapa",
  "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa", "ocultarme de un solo amigo en el mapa"],
  "respuesta": "Envíales una solicitud con \"/amigos\" y verás su cara en el mapa (tecla M) y, entre 100 y 1000 bloques, en el minimapa. No aparece quien combate o juega. Para ocultarte de todos, pulsa «Me ven» en el mapa; de uno solo, abre sus opciones.",
- "bedrock": "El minimapa es de CalvosCraft Launcher, para Java. Tus amigos de Java sí ven en él dónde estás. Para ocultarte, escribe \"/amigos mapa\"."},
+ "bedrock": "Entre 100 y 1000 bloques de ti, cada amigo es un punto en la barra que hay sobre tus objetos. Su color lo ves en \"/amigos\", al pulsar su nombre. Con «Guíame» lo sigues a cualquier distancia. Para ocultarte, escribe \"/amigos mapa\"."},
 
 {"id": "mapa_sin_amigos", "tema": "quitar a tus amigos del minimapa",
  "preguntas": ["quitar a mis amigos del minimapa", "no quiero ver a mis amigos en el minimapa", "que no salgan mis amigos en el minimapa", "esconder las caras de mis amigos en el minimapa", "las caras del minimapa me molestan", "dejar de ver a los amigos en el minimapa"],
  "respuesta": "Pulsa M y desactiva «Verlos en el minimapa», en el apartado «Amigos». Seguirás viéndolos en el mapa grande, y ellos te seguirán viendo a ti.",
- "bedrock": "En Bedrock, tus amigos no salen en el mapa pequeño de la ciudad. Para que tus amigos de Java no vean dónde estás, escribe \"/amigos mapa\"."},
+ "bedrock": "En Bedrock, tus amigos no salen en el mapa pequeño de la ciudad: son los puntos de la barra que hay sobre tus objetos. Para que no os veáis, escribe \"/amigos mapa\"."},
 
 {"id": "mapa_quitar", "tema": "quitar el minimapa",
  "preguntas": ["cómo quito el minimapa", "ocultar el minimapa", "desactivar el mapa de la esquina", "quitar el mapa de la pantalla"],
@@ -657,7 +657,7 @@
 {"id": "escudos", "tema": "los escudos de Fausto",
  "preguntas": ["he comprado un escudo y no lo encuentro", "dónde está mi escudo", "no encuentro mi escudo", "he perdido mi escudo", "dónde compro un escudo", "escudos especiales", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skins para el escudo", "escudo del dragón", "escudo del creeper", "escudo pirata", "escudo de medusa", "escudo del kraken", "escudo espartano", "pierdo el escudo si muero", "se me ha roto el escudo", "mi escudo se ha gastado", "cómo arreglo mi escudo"],
  "respuesta": "Fausto vende dieciocho escudos en la Armería: \"/arsenal\". El tuyo está en tu inventario o en \"/baul\"; si no, Fausto te lo devuelve gratis. No lo pierdes al morir. Se gasta, pero no se rompe: Roque lo repara en \"/taller\".",
- "bedrock": "Fausto vende dieciocho escudos en la Armería: \"/arsenal\". El tuyo está en tu inventario o en \"/baul\"; si no, Fausto te lo devuelve gratis. No lo pierdes al morir. En Bedrock se ve como un escudo corriente. Roque lo repara en \"/taller\"."},
+ "bedrock": "Fausto vende dieciocho escudos en la Armería: \"/arsenal\". El tuyo está en tu inventario o en \"/baul\"; si no, Fausto te lo devuelve gratis. No lo pierdes al morir. Roque lo repara en \"/taller\"."},
 
 {"id": "aspectos_material", "tema": "los aspectos de espadas, picos y lanzas por material",
  "preguntas": ["aspectos por material", "aspecto para el pico", "skin para el pico", "skins de picos", "cambiar el diseño de mi pico", "aspecto para la espada de netherita", "aspecto para la espada de diamante", "espada del segador", "pico del dragón", "espada del dragón", "espada del cuervo", "espada del bosque", "pico de las runas", "aspecto para la lanza", "skin para la lanza", "katana de diamante", "espada del narval", "pico del volcán", "cuánto cuestan los aspectos de los picos", "he mejorado mi espada a netherita y ha perdido el aspecto"],
@@ -809,7 +809,7 @@
 {"id": "mapa_enviar", "tema": "enviar un sitio del mapa a un amigo",
  "preguntas": ["cómo envío un sitio del mapa a un amigo", "compartir un waypoint", "compartir un sitio del mapa", "mandar unas coordenadas a un amigo", "compartir una marca del mapa", "enseñar un lugar del mapa a un amigo"],
  "respuesta": "Pulsa M, haz clic derecho en el punto del mapa y elige «Enviar a un amigo». Solo lo ve quien lo recibe. Tenéis que ser amigos y estar en línea.",
- "bedrock": "Se envían desde el mapa de CalvosCraft Launcher, para Java. Si un amigo te envía un sitio, pulsa «Guíame» y una flecha te llevará hasta allí."},
+ "bedrock": "Escribe \"/amigos\", pulsa el nombre de tu amigo y elige «Enviarle mi ubicación». Si te envían una a ti, pulsa «Guíame» y sigue la flecha."},
 
 {"id": "amigos", "tema": "añadir a un amigo",
  "preguntas": ["cómo añado a un amigo", "añadir a alguien", "enviar una solicitud de amistad", "jugar con amigos", "aceptar una solicitud de amistad", "dónde veo mis solicitudes de amistad", "para qué sirve tener amigos", "lista de amigos", "no me llega la solicitud de amistad"],
@@ -921,7 +921,8 @@
 
 {"id": "tumba", "tema": "recuperar tus objetos al morir",
  "preguntas": ["he muerto y he perdido mis cosas", "cómo recupero mis objetos al morir", "dónde está mi tumba", "qué pasa si muero", "volver a donde he muerto", "me han matado", "pierdo el inventario al morir", "comando back"],
- "respuesta": "Tus objetos te esperan en una tumba, donde caíste, sin fecha límite. Los 8 primeros minutos, solo la abres tú o el jugador que te haya derrotado. Escribe \"/tumba\" para verla y viajar por 100 monedas. Luego, agáchate y haz clic en ella."},
+ "respuesta": "Tus objetos te esperan en una tumba, donde caíste, sin fecha límite. Los 8 primeros minutos, solo la abres tú o el jugador que te haya derrotado. Escribe \"/tumba\" para verla y viajar por 100 monedas. Luego, agáchate y haz clic en ella.",
+ "bedrock": "Tus objetos te esperan en una tumba, donde caíste, sin fecha límite. Los 8 primeros minutos, solo la abres tú o quien te haya derrotado. Sigue la lápida de la barra que hay sobre tus objetos, o escribe \"/tumba\" para viajar por 100 monedas. Luego, tócala agachado."},
 
 {"id": "pvp", "tema": "los combates entre jugadores",
  "preguntas": ["hay pvp", "me pueden atacar", "dónde se puede pelear", "me pueden matar en la ciudad", "cómo ataco a un jugador", "se puede matar a otros jugadores", "quitar el pvp"],

@@ -815,6 +815,7 @@ final class Concierto {
 		if (v.muestra == null && (!v.vista || Bedrock.es(j))) {
 			j.stopUsingItem();
 		}
+		PosturaBedrock.baja(j);
 		if (v.propia) {
 			mandarCallar(j, v.clave);
 		}
@@ -828,9 +829,13 @@ final class Concierto {
 		int ahora = ahora();
 		empezo = milesimas();
 		PianoDeCola.tick();
+		PosturaBedrock.tick(s.getTickCount());
 		for (UUID id : MUSICOS.keySet().toArray(UUID[]::new)) {
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
 			Musico v = MUSICOS.get(id);
+			if (j != null && v.muestra == null && v.cae < 0 && (v.n >= 0 || ahora < v.hasta)) {
+				PosturaBedrock.toca(j, v.clave);
+			}
 			if (j == null) {
 				MUSICOS.remove(id);
 			} else if (v.cae >= 0) {

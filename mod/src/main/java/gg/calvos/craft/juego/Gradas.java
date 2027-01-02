@@ -143,7 +143,7 @@ final class Gradas {
 		if (j.isPassenger()) {
 			j.stopRiding();
 		}
-		Entity soporte = Vida.deNbt(this.partida.nivel, "{id:\"minecraft:armor_stand\",Invisible:1b,NoGravity:1b,Invulnerable:1b,Silent:1b,Marker:1b,Small:1b}");
+		Entity soporte = Vida.deNbt(this.partida.nivel, Vida.ASIENTO);
 		soporte.setPos(a.cojin);
 		Vida.pasajera(this.partida.nivel, soporte);
 		Juegos.alCentro(j, a.cojin, this.partida.suelo(a.piso));

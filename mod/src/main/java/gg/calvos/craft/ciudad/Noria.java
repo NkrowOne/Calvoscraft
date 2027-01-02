@@ -352,7 +352,7 @@ public final class Noria {
 		j.resetFallDistance();
 		// En Bedrock las cabinas son parte de una sola pieza y no se puede ir sentado en ellas: llevan un asiento invisible aparte.
 		boolean propio = Adorno.esBedrock(j) || !rueda.entera();
-		Entity asiento = propio ? Vida.deNbt(overworld, "{id:\"minecraft:armor_stand\",Invisible:1b,NoGravity:1b,Invulnerable:1b,Silent:1b,Marker:1b,Small:1b}") : rueda.cabinas.get(cabina);
+		Entity asiento = propio ? Vida.deNbt(overworld, Vida.ASIENTO) : rueda.cabinas.get(cabina);
 		if (propio) {
 			asiento.setPos(destino[0], destino[1], destino[2]);
 			Vida.pasajera(overworld, asiento);

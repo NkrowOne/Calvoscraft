@@ -320,8 +320,7 @@ public final class Taller {
 		} else {
 			l.add(boton("gold_ingot", (tiene < a.precio() ? "&7" : "&f") + Compras.rotulo("Comprar aspecto", a.precio()), "&7Tienes ¤" + Texto.numero(tiene), 220, tiene < a.precio() ? null : orden(orden + " comprar")));
 		}
-		String solo = Formularios.usa(j) && !a.enBedrock() ? "\n&7En Minecraft Bedrock verás el de siempre. Los jugadores de Java sí verán este." : "";
-		mostrar(j, Aspectos.TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Aspectos.muestra(a), "&f&l" + a.nombre() + "\n&7Aspecto"), texto("&f" + (suyo ? "" : Aspectos.aclara(h) + " ") + a.que() + solo)), l, "/taller materiales " + arma, 1);
+		mostrar(j, Aspectos.TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Aspectos.muestra(a), "&f&l" + a.nombre() + "\n&7Aspecto"), texto("&f" + (suyo ? "" : Aspectos.aclara(h) + " ") + a.que())), l, "/taller materiales " + arma, 1);
 	}
 
 	private static void preguntarAspecto(ServerPlayer j, String arma, String clave) {

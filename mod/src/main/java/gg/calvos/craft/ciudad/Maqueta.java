@@ -130,7 +130,7 @@ public final class Maqueta {
 
 	/** Un asiento invisible, para quien no puede montarse en una maqueta: en Bedrock no se va sentado en ellas. */
 	public static Entity asiento(ServerLevel nivel, Vec3 p) {
-		Entity e = Vida.deNbt(nivel, "{id:\"minecraft:armor_stand\",Invisible:1b,NoGravity:1b,Invulnerable:1b,Silent:1b,Marker:1b,Small:1b}");
+		Entity e = Vida.deNbt(nivel, Vida.ASIENTO);
 		e.setPos(p);
 		Vida.pasajera(nivel, e);
 		return e;

@@ -61,6 +61,10 @@ public final class Seguimiento {
 	record Meta(String clave, String texto, Vec3 sitio, String icono, float lleno, BossEvent.BossBarColor color, boolean marca) {
 	}
 
+	/** Adónde lleva la flecha. @param exacto si puede saber el punto; si no, solo hacia dónde queda; @param amigo si es uno de ellos, quién */
+	record Destino(Vec3 sitio, boolean exacto, UUID amigo) {
+	}
+
 	private static final class Linea {
 		ServerBossEvent barra;
 		String clave = "";
@@ -73,7 +77,10 @@ public final class Seguimiento {
 		String sitio;
 		ResourceKey<Level> mundo;
 		Vec3 donde;
+		/** Si lo que busca es un amigo: la flecha va con él. */
+		UUID amigo;
 		GuiaPayload mapa = GuiaPayload.NADA;
+		Destino destino;
 	}
 
 	private static final Map<UUID, Linea> LINEAS = new HashMap<>();
@@ -120,6 +127,19 @@ public final class Seguimiento {
 			l.mundo = mundo;
 			l.donde = donde;
 		}
+	}
+
+	/** La flecha lleva hasta ese amigo, aunque se mueva. */
+	static void amigo(ServerPlayer j, UUID id, ServerPlayer q) {
+		Linea l = linea(j);
+		olvidar(l);
+		sitio(j, Parcelas.nombre(id), q.level().dimension(), q.blockPosition());
+		l.amigo = id;
+	}
+
+	/** Lo que se le señala ahora, o null. */
+	static Destino destino(ServerPlayer j) {
+		return linea(j).destino;
 	}
 
 	private static boolean deLugar(Linea l) {
@@ -190,6 +210,7 @@ public final class Seguimiento {
 
 	private static void olvidar(Linea l) {
 		l.busca = null;
+		l.amigo = null;
 		l.puesto = l.llegado = false;
 	}
 
@@ -239,6 +260,9 @@ public final class Seguimiento {
 			l.busca = null;
 		}
 		if (SITIO.equals(l.busca)) {
+			if (l.amigo != null && Amigos.alcanzable(j, l.amigo)) { // Si deja de verse, se queda donde se le vio por última vez.
+				l.donde = Vec3.atCenterOf(Amistades.conectado(l.amigo).blockPosition());
+			}
 			boolean aqui = j.level().dimension() == l.mundo;
 			if (!aqui || Math.hypot(l.donde.x - j.getX(), l.donde.z - j.getZ()) > LLEGA) {
 				return new Meta(SITIO, "&f" + l.sitio, aqui ? l.donde : null, Indicacion.PUNTO, 1, BossEvent.BossBarColor.WHITE, false);
@@ -445,6 +469,7 @@ public final class Seguimiento {
 
 	private static void ocultar(ServerPlayer j, Linea l) {
 		l.mapa = Indicacion.enviar(j, l.mapa, null, null, true);
+		l.destino = null;
 		if (l.barra != null) {
 			l.barra.removeAllPlayers();
 			l.barra = null;
@@ -476,7 +501,9 @@ public final class Seguimiento {
 		}
 		Component dice = Bedrock.es(j) ? Bedrock.tactil(texto) : texto;
 		// El globo, la caza y el tesoro se buscan por el rumbo: quien los sigue no recibe el punto exacto.
-		l.mapa = Indicacion.enviar(j, l.mapa, m.icono, ir ? m.sitio : null, !fuera(l) || SITIO.equals(l.busca));
+		boolean exacto = !fuera(l) || SITIO.equals(l.busca);
+		l.mapa = Indicacion.enviar(j, l.mapa, m.icono, ir ? m.sitio : null, exacto);
+		l.destino = ir ? new Destino(m.sitio, exacto, SITIO.equals(m.clave) ? l.amigo : null) : null;
 		if (l.barra == null) {
 			l.barra = new ServerBossEvent(UUID.randomUUID(), dice, m.color, BossEvent.BossBarOverlay.PROGRESS);
 			l.barra.setProgress(m.lleno);

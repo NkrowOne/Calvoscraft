@@ -32,14 +32,15 @@ def _archivos(cual):
 
 
 def preparar(cual):
-    """La figura recién exportada, con los dos huesos de los que cuelga. Su entidad sobra: nadie la pone en el mundo."""
+    """La figura recién exportada, con los huesos de los que cuelga. Su entidad sobra: nadie la pone en el mundo."""
     from generar_bedrock import BEDROCK, guardar
 
     forma, movimientos = _archivos(cual)
     d = json.loads(forma.read_text())
     for g in d["minecraft:geometry"]:
         g["bones"][0]["parent"] = "cuelga"
-        g["bones"][:0] = [{"name": "recto", "binding": "c.item_slot == 'chest' ? 'body' : q.item_slot_to_bone_name(c.item_slot)", "pivot": [0, 0, 0]}, {"name": "cuelga", "parent": "recto", "pivot": [0, 0, 0]}]
+        # Un hueso con el nombre de uno del jugador lo sigue, como en las armaduras del juego: ver al_cuerpo(), en generar_bedrock.py.
+        g["bones"][:0] = [{"name": "body", "pivot": [0, 24, 0]}, {"name": "recto", "parent": "body", "pivot": [0, 0, 0]}, {"name": "cuelga", "parent": "recto", "pivot": [0, 0, 0]}]
     guardar(forma, {**d, "format_version": "1.16.0"})
     d = json.loads(movimientos.read_text())
     for n, a in d["animations"].items() if cual in PATAS else ():

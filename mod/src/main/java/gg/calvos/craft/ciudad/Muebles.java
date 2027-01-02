@@ -18,6 +18,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -92,6 +94,8 @@ public final class Muebles {
 			case CalvosCraft.ID -> switch (id.getPath()) {
 				case "entrada" -> Blocks.AIR.defaultBlockState();
 				case "obra", "baul_morado", "relleno", "base" -> Blocks.BARRIER.defaultBlockState();
+				// El marco de la pared se toca, pero no estorba.
+				case "expositor" -> mueble.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() ? MuebleBedrock.hueco(mueble) : Blocks.BARRIER.defaultBlockState();
 				default -> normal(mueble);
 			};
 			case "tsa", "polydecorations", "casa" -> {

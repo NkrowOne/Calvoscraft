@@ -8,6 +8,7 @@ import gg.calvos.craft.juego.Coleccion.Apartado;
 import gg.calvos.craft.juego.Coleccion.Estado;
 import gg.calvos.craft.juego.Coleccion.Grupo;
 import gg.calvos.craft.juego.Coleccion.Pieza;
+import gg.calvos.craft.red.VestidorPayload;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -16,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Items;
 
@@ -31,6 +33,7 @@ final class MenuColeccion extends Compras {
 	/** Lo que puede medir un texto en la ficha sin tocar su borde. */
 	private static final int HUECO = 98;
 	private static final int PESTANAS = 3;
+	private static final String[] GRADOS = {"I", "II", "III", "IV", "V"};
 
 	/** Por dónde se abrió, o null si fue por el principio. */
 	private final Apartado desde;
@@ -155,7 +158,7 @@ final class MenuColeccion extends Compras {
 			return this.pieza.que();
 		}
 		Map<String, Boolean> m = Coleccion.todas(this.jugador);
-		return (this.tactil ? "Has reunido " + m.values().stream().filter(x -> x).count() + " de " + m.size() + ". " : "") + "Elige un apartado.";
+		return (this.tactil ? "Has reunido " + m.values().stream().filter(x -> x).count() + " de " + m.size() + ". " : "") + "Elige un apartado." + (this.tactil ? efectos(this.jugador) : "");
 	}
 
 	// --- En Bedrock, con el mismo reparto que una tienda --------------------------------------------------------
@@ -178,7 +181,10 @@ final class MenuColeccion extends Compras {
 			boolean esta = p == this.pieza;
 			Accion a = p.accion();
 			Orden o = this.orden(p, esta && this.seguro);
-			List<Component> que = List.of(linea((p.suya() ? "&a" : "&e") + (a.precio() > 0 ? "En venta" : p.pie())), linea("&7" + VentanaColeccion.que(j, p)));
+			List<Component> que = new ArrayList<>(List.of(linea((p.suya() ? "&a" : "&e") + (a.precio() > 0 ? "En venta" : p.pie())), linea("&7" + VentanaColeccion.que(j, p))));
+			if (p.clave().startsWith("titulo/") || p.clave().equals(VestidorPayload.RANGO)) { // Como sale en el chat.
+				que.addFirst(Component.literal(p.nombre() + " ").withColor(p.color()).append(Component.literal(j.getGameProfile().name() + ": ¡Hola!").withColor(CLARO)));
+			}
 			String avance = a.precio() > 0 ? null : VentanaColeccion.cuanto(j, p);
 			l.articulo(
 				p.suya() ? 't' : a.precio() > this.saldo() ? 'r' : a.precio() > 0 ? 'a' : avance != null ? 'x' : 'i', p.suya() ? l.tuyo(p.estado() == Estado.EN_USO) : a.precio() > 0 ? Texto.numero(a.precio()) : avance != null ? avance : "",
@@ -497,6 +503,16 @@ final class MenuColeccion extends Compras {
 			t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barra").get(MenuPerfil.parte(van, todos)).getAsJsonArray().get(i).getAsString(), 12 + 38 * i, 38, CLARO));
 		}
 		t.append(LAMINA.escribir("coleccion_suma1", 6.6, 12, izquierda, ORO)).append(LAMINA.escribir("coleccion_suma1", 6.6, 164 - LAMINA.ancho(derecha, 6.6), derecha, CLARO));
+	}
+
+	/** «Ahora: Velocidad II, 3 min», que en Java se lee en el inventario. */
+	private static String efectos(ServerPlayer j) {
+		List<String> l = j.getActiveEffects().stream().filter(MobEffectInstance::showIcon).sorted().map(e -> {
+			String grado = e.getAmplifier() > 0 && e.getAmplifier() < GRADOS.length ? " " + GRADOS[e.getAmplifier()] : "";
+			int s = e.getDuration() / 20;
+			return "&e" + Formularios.sinColor(Formularios.texto(j, e.getEffect().value().getDisplayName())) + grado + "&f" + (e.isInfiniteDuration() ? "" : s < 60 ? ", " + s + " s" : ", " + Math.round(s / 60F) + " min");
+		}).toList();
+		return l.isEmpty() ? "" : "\nEfectos: " + String.join("; ", l) + ".";
 	}
 
 	// --- Los botones --------------------------------------------------------------------------------------------

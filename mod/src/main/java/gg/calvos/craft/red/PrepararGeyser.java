@@ -33,6 +33,7 @@ public final class PrepararGeyser implements PreLaunchEntrypoint {
 			return;
 		}
 		nombres();
+		frases();
 		Path jar = FabricLoader.getInstance().getConfigDir().resolve("Geyser-Fabric/extensions/calvoscraft.jar");
 		try {
 			Files.createDirectories(jar.getParent());
@@ -62,6 +63,20 @@ public final class PrepararGeyser implements PreLaunchEntrypoint {
 			Files.writeString(salida, todos.toString());
 		} catch (IOException e) {
 			LoggerFactory.getLogger("CalvosCraft").error("Los jugadores de Bedrock verán sin traducir los objetos de los mods", e);
+		}
+	}
+
+	/** Lo que dice Geyser cuando echa a alguien o no le deja entrar. Sin esto, al reiniciar se leía «Apagando el proxy de Geyser». En inglés también: es el idioma que usa si no conoce el del jugador. */
+	private static void frases() {
+		Path idiomas = FabricLoader.getInstance().getConfigDir().resolve("Geyser-Fabric/languages");
+		try {
+			byte[] frases = Files.readAllBytes(FabricLoader.getInstance().getModContainer("calvoscraft").flatMap(m -> m.findPath("calvoscraft/geyser.properties")).orElseThrow());
+			Files.createDirectories(idiomas);
+			for (String idioma : new String[] {"es_ES", "es_MX", "en_US"}) {
+				Files.write(idiomas.resolve(idioma + ".properties"), frases);
+			}
+		} catch (IOException e) {
+			LoggerFactory.getLogger("CalvosCraft").error("Los jugadores de Bedrock leerán los avisos de Geyser sin adaptar", e);
 		}
 	}
 }

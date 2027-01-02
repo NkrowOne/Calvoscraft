@@ -185,6 +185,9 @@ public final class Vida {
 		}
 	}
 
+	/** Un asiento invisible. Con un solo punto de vida: en Bedrock, los corazones de lo que se monta salen encima de la comida, y así no sale ninguno. */
+	public static final String ASIENTO = "{id:\"minecraft:armor_stand\",Invisible:1b,NoGravity:1b,Invulnerable:1b,Silent:1b,Marker:1b,Small:1b,attributes:[{id:\"minecraft:max_health\",base:1d}]}";
+
 	public static Entity deNbt(ServerLevel nivel, String nbt) {
 		try {
 			return EntityType.loadEntityRecursive(TagParser.parseCompoundFully(nbt), nivel, new EntitySpawnRequest(EntitySpawnReason.STRUCTURE, true), EntityProcessor.NOP);

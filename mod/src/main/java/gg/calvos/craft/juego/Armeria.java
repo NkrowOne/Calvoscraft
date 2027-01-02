@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -342,6 +343,8 @@ public final class Armeria {
 		private static final String COMPRAR = "Comprar", RECOGER = "Recoger de la parcela";
 		/** Cuántas se ven en cada estante de sus armas, y el precio de las que ya tiene. */
 		private static final int CABEN = 8, TUYA = -1;
+		/** La que sale si no tiene ninguna. */
+		private static final String NINGUNA = "ninguna";
 
 		/** Los estantes de sus armas, y lo que se lee en el que no tiene ninguna. */
 		private static final List<String> SUYAS = List.of("Para recuperar", "A tu nombre", "Para registrar"), VACIAS = List.of("No te falta ninguna", "Las que compres aquí serán solo tuyas", "No llevas armas sin registrar");
@@ -684,7 +687,7 @@ public final class Armeria {
 				});
 			}
 			if (this.pestana == Pestana.BASICO || this.pestana == Pestana.ARMAS) {
-				a.directo("blocks/anvil_top_damaged_0", "Taller", () -> this.irse(q -> Mostrador.guiar(q, MenuTaller.CLAVE)));
+				a.directo("ui/calvos/figura-taller", "Taller", () -> this.irse(q -> Mostrador.guiar(q, MenuTaller.CLAVE)));
 			}
 			return this.pestana == Pestana.BASICO ? a.directo("ui/calvos/icono_escudo", "Escudos de Fausto", () -> this.irse(Taller::escudos)) : a;
 		}
@@ -694,8 +697,11 @@ public final class Armeria {
 			Articulo a = GENERO.get(this.pestana).stream().flatMap(f -> f.articulos.stream()).filter(q -> q.ficha.id().equals(v.clave)).findFirst().orElse(null);
 			List<Component> l = new ArrayList<>();
 			if (a != null && a.kit()) {
-				l.add(linea("&7Contiene:"));
-				a.cosas.stream().map(Supplier::get).forEach(i -> l.add(linea("&f- " + this.llamado(i) + (i.getCount() > 1 ? " ×" + i.getCount() : ""))));
+				// Seguido: uno por línea no cabe en el panel, y lo último, que es si está agotado, no se vería.
+				l.add(linea("&7Contiene: &f" + a.cosas.stream().map(Supplier::get).map(i -> {
+					String n = this.llamado(i);
+					return n.substring(0, 1).toLowerCase(Locale.ROOT) + n.substring(1) + (i.getCount() > 1 ? " ×" + i.getCount() : "");
+				}).collect(Collectors.joining(", ")) + "."));
 			} else {
 				l.add(linea("&7" + v.detalle));
 				l.addAll(FichaTactil.detalles(this.jugador, v.ver));
@@ -716,7 +722,7 @@ public final class Armeria {
 				l.add(sitio);
 			}
 			String boton = v.pega != null ? null : v.precio == 0 || !v.verbo.equals(COMPRAR) && this.saldo() >= v.precio ? v.boton() : FichaTactil.comprar(this.jugador, v.precio);
-			return new FichaTactil(v.ver, v.nombre, l, boton, v.precio, v.pega != null ? v.pega.startsWith("Agotado") ? "Agotado" : v.precio == TUYA ? "Tuya" : !v.verbo.equals(COMPRAR) ? "Aún no" : null : v.verbo.equals(RECOGER) ? "Expuesta" : v.precio == 0 ? "Gratis" : null, () -> {
+			return new FichaTactil(v.ver, v.nombre, l, boton, v.precio, v.pega != null ? v.pega.startsWith("Agotado") ? "Agotado" : v.clave.equals(NINGUNA) ? "" : v.precio == TUYA ? "Tuya" : !v.verbo.equals(COMPRAR) ? "Aún no" : null : v.verbo.equals(RECOGER) ? "Expuesta" : v.precio == 0 ? "Gratis" : null, () -> {
 				this.elegida = v.clave;
 				this.confirma = null;
 				v.comprar.run();
@@ -776,7 +782,7 @@ public final class Armeria {
 			Personales.registrables(this.jugador).forEach((n, i) -> this.propia(2, "sin " + n, i, this.entero() ? this.llamado(i) : "Registrar " + Personales.llamada(this.jugador, i), Personales.precio(i),
 				"Nadie más podrá llevarla y, si la pierdes, la recuperarás aquí", null, "Registrar", v -> Personales.registrar(this.jugador, i, v)));
 			if (this.vistas.isEmpty()) {
-				this.suelto("ninguna", new ItemStack(Items.NAME_TAG), "Ninguna registrada", TUYA, "Trae un arma y regístrala: nadie más podrá cogerla", "No llevas armas", "Registrar", v -> "Compra un arma o trae la que quieras registrar.");
+				this.suelto(NINGUNA, new ItemStack(Items.NAME_TAG), "Ninguna registrada", TUYA, "Trae un arma y regístrala: nadie más podrá cogerla", "No llevas armas", "Registrar", v -> "Compra un arma o trae la que quieras registrar.");
 			}
 		}
 

@@ -316,7 +316,7 @@ MARCOS = {
     "fabricador": ("acero", {"redstone_screen": {"panel_crafter/root_panel/common_panel": "ventana"}}),
 }
 #: El espacio de nombres de cada fichero que el paquete no traía todavía.
-ESPACIOS = {"cartography_screen_pocket": "cartography_pocket", "loom_screen_pocket": "loom_pocket", "stonecutter_screen_pocket": "stonecutter_pocket", "trade_2_screen_pocket": "trade2_pocket", "horse_screen": "horse", "horse_screen_pocket": "horse_pocket",
+ESPACIOS = {"book_screen": "book", "cartography_screen_pocket": "cartography_pocket", "loom_screen_pocket": "loom_pocket", "stonecutter_screen_pocket": "stonecutter_pocket", "trade_2_screen_pocket": "trade2_pocket", "horse_screen": "horse", "horse_screen_pocket": "horse_pocket",
             "anvil_screen_pocket": "anvil_pocket", "brewing_stand_screen_pocket": "brewing_stand_pocket", "beacon_screen": "beacon", "furnace_screen_pocket": "furnace_pocket"}
 
 
@@ -340,6 +340,12 @@ def marcos():
                 if forma == "ventana" and figura != "afiladora":
                     f[pieza.rsplit("/", 1)[0]] = añade(fig(figura, 14, layer=6, **en("top_left", 5, 2)))
     d["horse_screen"]["horse_panel/root_panel/horse_section_label"] = {"offset": [22, 5]}
+    # Lo que en español es más largo que en inglés: el nombre del yunque quedaba debajo del aspa y el de la afiladora, sobre la raya de la cabecera. El aspa de la mesa de encantamientos era la mitad que las demás.
+    d["anvil_screen"]["title_label"] = {"offset": [-8, 3]}
+    d["grindstone_screen"]["top_half_panel/title_label"] = {"offset": [4, -1]}
+    d["enchanting_screen"]["enchanting_panel"] = {"$close_button_panel_size": [13, 13]}
+    # El juego pinta de negro el aspa de los libros y de los atriles: con la nuestra quedaba un cuadrado negro.
+    d["book_screen"] = {"close_button_default": {"color": [1, 1, 1]}}
     # Los tratos de un aldeano: translúcidos, en rojo los que no se pueden pagar y más claro el elegido.
     de = lambda *l: {f"${para}": f"{V}boton{cual}" for para, cual in l}
     d["trade_2_screen"].update({

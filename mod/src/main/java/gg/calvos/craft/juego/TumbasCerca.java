@@ -44,7 +44,7 @@ public final class TumbasCerca {
 		}
 	}
 
-	private static List<TumbasPayload.Tumba> de(ServerPlayer j) {
+	static List<TumbasPayload.Tumba> de(ServerPlayer j) {
 		List<TumbasPayload.Tumba> sitios = new ArrayList<>();
 		List.copyOf(GraveManager.INSTANCE.getByUuid(j.getUUID())).stream()
 			.filter(t -> !t.isRemoved() && MuertesSeguidas.hace(t, UN_DIA))

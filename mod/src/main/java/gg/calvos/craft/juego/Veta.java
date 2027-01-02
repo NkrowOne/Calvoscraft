@@ -299,7 +299,7 @@ public final class Veta {
 		}
 		List<DialogBody> cuerpo = List.of(
 			texto("&fSe rompen los grupos de &e" + DESDE[0] + " &fo más bloques iguales que se tocan por un lado. Los de encima caen y, si forman otro grupo, su premio vale el doble; el tercero, el triple, y a partir del cuarto, cinco veces más.", "Ganas si se juntan " + DESDE[0] + " o más bloques iguales. Los de encima caen y, si forman otro grupo, vale más."),
-			Ventanas.vista("veta", "veces=" + Arrays.stream(CAIDAS).mapToObj(String::valueOf).collect(Collectors.joining("/")), Ventanas.tabla("Mineral:210,5 o 6 bloques:160,7 u 8 bloques:160,9 o más", filas)),
+			Ventanas.vista("veta", "veces=" + Arrays.stream(CAIDAS).mapToObj(String::valueOf).collect(Collectors.joining("/")), Ventanas.tabla("Mineral:210,5 o 6 bloques:160,7 u 8:160,9 o más", filas)),
 			Ventanas.cartel("materiales", "materiales_1_3d", DESDE[DESDE.length - 1] + " diamantes o más", mayor(), Maquinas.monedas(j),
 				new Ventanas.Cifra("Grupos seguidos", Arrays.stream(CAIDAS).mapToObj(c -> "x" + c).collect(Collectors.joining(", "))).marca("grupos").nota("Cada grupo multiplica su premio"))
 		);

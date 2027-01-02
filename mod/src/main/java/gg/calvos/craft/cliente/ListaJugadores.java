@@ -1,5 +1,6 @@
 package gg.calvos.craft.cliente;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.red.ListaPayload;
 import gg.calvos.craft.red.ListaPayload.Lugar;
 import java.util.Arrays;
@@ -29,7 +30,8 @@ public final class ListaJugadores {
 	private static final int ESTRECHA = 160;
 	private static final int LUGAR_ICONO = 16, ORIGEN_ICONO = 15, ESCUDO = 14, AMIGO = 17;
 	/** Desde dónde juega cada uno. */
-	private static final Origen LAUNCHER = new Origen("launcher", "Launcher", "CalvosCraft", ORO), BEDROCK = new Origen("bedrock", "Minecraft", "Bedrock", 0xFF8FE0B0);
+	private static final Origen LAUNCHER = new Origen("launcher", "Launcher", "CalvosCraft", ORO);
+	private static final List<Origen> BEDROCK = Arrays.stream(Bedrock.Aparato.TODOS).map(a -> new Origen(a.dibujo, "Minecraft", "Bedrock", BLANCO)).toList();
 	/** Lo que tarda en aparecer, en milisegundos. */
 	private static final float ENTRADA = 220;
 	private static final Map<Lugar, Sitio> SITIOS = Map.of(
@@ -200,7 +202,7 @@ public final class ListaJugadores {
 	}
 
 	private static Origen origen(ListaPayload.Jugador f) {
-		return f.bedrock() ? BEDROCK : f.launcher() ? LAUNCHER : null;
+		return f.bedrock() != null ? BEDROCK.get(f.bedrock().ordinal()) : f.launcher() ? LAUNCHER : null;
 	}
 
 	private static boolean conOrigen() {
@@ -218,7 +220,7 @@ public final class ListaJugadores {
 	/** Quien acaba de llegar puede salir antes de que el servidor cuente algo de él. */
 	private static ListaPayload.Jugador ficha(PlayerInfo j) {
 		UUID id = j.getProfile().id();
-		return fichas.getOrDefault(id, new ListaPayload.Jugador(id, Lugar.NINGUNO, false, false, false, false, false, "", 0));
+		return fichas.getOrDefault(id, new ListaPayload.Jugador(id, Lugar.NINGUNO, false, false, false, null, false, "", 0));
 	}
 
 	/** La barra de desplazamiento, y un velo donde la lista continúa. */
@@ -294,7 +296,8 @@ public final class ListaJugadores {
 		if (origen == null) {
 			fin += columnas.origen(p); // El sitio que no usa sirve para su nombre y su título.
 		} else {
-			p.imagen(origen.icono, fin, centro - ORIGEN_ICONO / 2F, ORIGEN_ICONO, ORIGEN_ICONO, 0xFFFFFFFF);
+			int lado = ORIGEN_ICONO + (origen == LAUNCHER ? 0 : 2); // Un objeto suelto se ve menor que el logotipo, que va en su recuadro.
+			p.imagen(origen.icono, fin - (lado - ORIGEN_ICONO) / 2F, centro - lado / 2F, lado, lado, 0xFFFFFFFF);
 			if (columnas.letrero) {
 				p.texto("gruesa_8", origen.arriba, fin + ORIGEN_ICONO + 5, centro - 1.5F, SUAVE);
 				p.texto("gruesa_8", origen.abajo, fin + ORIGEN_ICONO + 5, centro + 7, origen.color);

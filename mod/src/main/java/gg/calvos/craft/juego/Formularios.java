@@ -120,8 +120,12 @@ public final class Formularios {
 	private static final Map<UUID, Object> ABIERTOS = new HashMap<>();
 	/** Hasta qué tic no se atiende otro toque de cada uno: ver {@link #repetido}. */
 	private static final Map<UUID, Integer> QUIETO = new HashMap<>();
+	/** Lo último que ha tocado cada uno, mientras no cierre la ventana: ver {@link #conFoco}. */
+	private static final Map<UUID, Tocado> TOCADOS = new HashMap<>();
 	/** En tics: lo que puede tardar en verse una ventana, lo que se espera al cerrarla y lo que separa dos avisos de un mismo toque mantenido. */
 	private static final int EN_CAMINO = 60, AL_CERRAR = 10, MANTENIDO = 8;
+	/** Lo que puede tardar en volver la ventana de un juego después de tocarla, en tics. */
+	private static final int SIGUE = 240;
 
 	static {
 		String[][] ordenes = {
@@ -219,6 +223,7 @@ public final class Formularios {
 	public static void salir(UUID id) {
 		ABIERTOS.remove(id);
 		QUIETO.remove(id);
+		TOCADOS.remove(id);
 	}
 
 	/**
@@ -565,16 +570,51 @@ public final class Formularios {
 		}
 	}
 
+	/** @param ventana su título, sin las cifras, que cambian de una vez a otra */
+	private record Tocado(int cual, String ventana, String texto, int tic) {
+	}
+
+	private static String sinCifras(String t) {
+		return t.replaceAll("§.|[\\d\\s|.,]", "");
+	}
+
+	/** El primer renglón de un botón, sin su papel: lo de debajo puede haber cambiado al tocarlo, como en un ajuste que se enciende y se apaga. */
+	private static String nombre(Boton b) {
+		String t = sinCifras(b.texto.lines().findFirst().orElse(""));
+		return t.isEmpty() ? t : t.substring(1);
+	}
+
+	/**
+	 * Cada toque trae una ventana nueva. Si el ratón sigue quieto, o si se juega con un mando, Bedrock da el siguiente toque al primer botón de esa ventana, esté donde esté:
+	 * quien pulsaba dos veces en el mismo sitio, para comprar y confirmar, acababa en la primera pestaña. Se marca el que ocupa el lugar del que se acaba de tocar.
+	 */
+	private static List<Boton> conFoco(UUID id, String titulo, List<Boton> botones) {
+		Tocado t = TOCADOS.get(id);
+		if (t == null || CalvosCraft.servidor().getTickCount() - t.tic > SIGUE || !t.ventana.equals(sinCifras(titulo))) {
+			return botones;
+		}
+		int n = Aspecto.mismoSitio(titulo, t.cual);
+		Boton b = n < botones.size() ? Aspecto.conFoco(titulo, n, botones.get(n), t.texto.equals(nombre(botones.get(n)))) : null;
+		if (b == null) {
+			return botones;
+		}
+		List<Boton> l = new ArrayList<>(botones);
+		l.set(n, b);
+		return l;
+	}
+
 	/** Con el título ya escrito, y en él cómo hay que dibujarla: ver {@link Aspecto}. */
 	static void lista(ServerPlayer j, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
 		Camino.Paso paso = suya != null ? suya : Camino.ventana(j, titulo, q -> lista(q, titulo, texto, botones, vale, alCerrar));
 		UUID id = j.getUUID();
 		Object este = abierto(id);
-		List<String[]> l = botones.stream().map(b -> new String[] {b.texto, b.imagen == null ? null : "textures/" + b.imagen}).toList();
+		List<String[]> l = conFoco(id, titulo, botones).stream().map(b -> new String[] {b.texto, b.imagen == null ? null : "textures/" + b.imagen}).toList();
 		IntConsumer alContestar = n -> contestado(id, este, paso, q -> {
 			if (n >= 0 && n < botones.size() && vale.getAsBoolean()) {
+				TOCADOS.put(id, new Tocado(n, sinCifras(titulo), nombre(botones.get(n)), CalvosCraft.servidor().getTickCount()));
 				botones.get(n).accion.run();
 			} else if (n < 0) {
+				TOCADOS.remove(id);
 				alCerrar.run();
 			}
 		});

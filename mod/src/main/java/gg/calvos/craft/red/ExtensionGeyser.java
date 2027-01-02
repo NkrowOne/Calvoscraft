@@ -1,5 +1,7 @@
 package gg.calvos.craft.red;
 
+import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Criatura;
 import gg.calvos.craft.ciudad.Esbirro;
 import gg.calvos.craft.ciudad.Esqueleto;
@@ -10,15 +12,20 @@ import gg.calvos.craft.ciudad.NoriaBedrock;
 import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.TumbaBedrock;
 import gg.calvos.craft.juego.Formularios;
+import gg.calvos.craft.juego.Localizador;
 import gg.calvos.craft.juego.Musica;
 import gg.calvos.craft.juego.Ropa;
 import gg.calvos.craft.juego.Tapete;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
+import org.cloudburstmc.math.vector.Vector2f;
+import org.geysermc.event.PostOrder;
 import org.geysermc.event.subscribe.Subscribe;
 import org.geysermc.geyser.api.connection.GeyserConnection;
 import org.geysermc.geyser.api.entity.custom.CustomEntityDefinition;
@@ -28,6 +35,7 @@ import org.geysermc.geyser.api.entity.property.type.GeyserFloatEntityProperty;
 import org.geysermc.geyser.api.entity.property.type.GeyserIntEntityProperty;
 import org.geysermc.geyser.api.entity.type.GeyserEntity;
 import org.geysermc.geyser.api.event.bedrock.SessionLoadResourcePacksEvent;
+import org.geysermc.geyser.api.event.connection.SessionDefineCustomWaypointsEvent;
 import org.geysermc.geyser.api.event.java.ServerSpawnEntityEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomBlocksEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntitiesEvent;
@@ -35,7 +43,9 @@ import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntityPropertiesEvent
 import org.geysermc.geyser.api.event.lifecycle.GeyserPostInitializeEvent;
 import org.geysermc.geyser.api.extension.Extension;
 import org.geysermc.geyser.api.util.Identifier;
+import org.geysermc.geyser.api.waypoint.CustomWaypointStyle;
 import org.geysermc.geyser.session.GeyserSession;
+import org.geysermc.floodgate.util.DeviceOs;
 
 /**
  * Enseña a Geyser las entidades propias que dibuja el paquete de servidor/bedrock. La carga Geyser, no Fabric: ver {@link PrepararGeyser}.
@@ -44,8 +54,10 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.concat(Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "cielo", "mueble", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras", "cordel", "avance", "cohete", "torre", "garra", "cubos"), Criatura.TODAS.keySet().stream())
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.concat(Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "expuesto", "cielo", "mueble", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras", "cordel", "avance", "cohete", "torre", "garra", "cubos", "haces", "cartel"), Criatura.TODAS.keySet().stream())
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
+
+	private static final Object PREPARA = new Object();
 
 	private MusicaGeyser musica;
 	private GeyserIntEntityProperty fase;
@@ -92,6 +104,10 @@ public final class ExtensionGeyser implements Extension {
 			this.giro(e, "obra" + talla);
 		}
 		this.decimal(e, "obra_juguete", "cabeceo", 90);
+		this.entera(e, "expuesto", "cual", 1023);
+		this.giro(e, "expuesto");
+		this.decimal(e, "expuesto", "vuelta", 360);
+		this.decimal(e, "expuesto", "escala", 4);
 		this.giro(e, "cordel");
 		this.decimal(e, "cordel", "cabeceo", 90);
 		this.decimal(e, "cordel", "largo", 32);
@@ -107,6 +123,8 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "cielo", "cual", 7);
 		this.entera(e, "mueble", "cual", 4095); // Por encima del tope, Geyser deja el tope: todos saldrían con la misma figura.
 		this.giro(e, "mueble");
+		this.entera(e, "cartel", "cual", 15);
+		this.giro(e, "cartel");
 		this.giro(e, "rotulo");
 		this.giro(e, "zona_ivy");
 		this.entera(e, "ruleta", "premio", 63);
@@ -224,11 +242,57 @@ public final class ExtensionGeyser implements Extension {
 		Formularios.emisor = new FormulariosGeyser(this.geyserApi());
 	}
 
+	private static Bedrock.Aparato aparato(DeviceOs cual) {
+		return switch (cual) {
+			case GOOGLE, IOS, AMAZON, WINDOWS_PHONE -> Bedrock.Aparato.MOVIL;
+			case PS4, NX, XBOX, TVOS -> Bedrock.Aparato.CONSOLA;
+			case UWP, WIN32, OSX, LINUX -> Bedrock.Aparato.ORDENADOR;
+			case null, default -> Bedrock.Aparato.OTRO;
+		};
+	}
+
+	/** Lo que sale en la barra de localización (juego/Localizador.java). */
+	@Subscribe
+	public void marcas(SessionDefineCustomWaypointsEvent e) {
+		// El punto de Minecraft, más pequeño cuanto más lejos esté el amigo.
+		e.register(Identifier.of(CalvosCraft.ID, Localizador.AMIGO), marca("ui/locator_bar_dot_0", d -> d < 300 ? 1F : d < 600 ? 0.8F : 0.6F));
+		for (String dibujo : List.of(Localizador.TUMBA, Localizador.DESTINO)) {
+			e.register(Identifier.of(CalvosCraft.ID, dibujo), marca("ui/calvoscraft/localizador/" + dibujo, d -> 1F));
+		}
+	}
+
+	private static CustomWaypointStyle marca(String dibujo, UnaryOperator<Float> mide) {
+		return new CustomWaypointStyle() {
+			@Override
+			public String texturePath(Identifier estilo, float distancia) {
+				return dibujo;
+			}
+
+			@Override
+			public Vector2f textureSize(Identifier estilo, float distancia) {
+				return Vector2f.from(mide.apply(distancia));
+			}
+		};
+	}
+
 	@Subscribe
 	public void lista(GeyserPostInitializeEvent e) {
 		AvisosGeyser.preparar(this.geyserApi());
 		TeclasGeyser.preparar(this.geyserApi());
+		PosturaGeyser.preparar(this.geyserApi());
+		Bedrock.aparatos = quien -> this.geyserApi().connectionByUuid(quien) instanceof GeyserSession s && s.getClientData() != null ? aparato(s.getClientData().getDeviceOs()) : Bedrock.Aparato.OTRO;
 		HoraGeyser.preparar();
+	}
+
+	/**
+	 * El paquete de los gestos lo prepara Emotecraft cuando alguien lo pide por primera vez, y no admite que se lo pidan dos a la vez: tras un reinicio,
+	 * quien entraba junto a otro se quedaba fuera. Aquí se preparan de uno en uno, antes de enviárselos.
+	 */
+	@Subscribe(postOrder = PostOrder.LAST)
+	public void preparar(SessionLoadResourcePacksEvent e) {
+		synchronized (PREPARA) {
+			e.resourcePacks().forEach(p -> p.codec().size());
+		}
 	}
 
 	@Subscribe

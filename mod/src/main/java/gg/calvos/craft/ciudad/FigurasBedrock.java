@@ -44,7 +44,7 @@ public final class FigurasBedrock {
 	/** Las esculturas mucho mayores que las demás van en otra entidad: Bedrock mide igual todas las de una, y con la medida de las pequeñas las grandes desaparecían al mirar hacia abajo. */
 	public static final String[] TALLAS = {"", "_grande", "_juego", "_rotulo", "_juguete"};
 
-	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, cielo, mueble, ruleta, tragaperras, rueda, bote, mano, plato, fichas, pizarra, marcador, cordel, aro o una de {@link Criatura#TODAS} */
+	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, expuesto, cielo, mueble, ruleta, tragaperras, rueda, bote, mano, plato, fichas, pizarra, marcador, cordel, aro, cartel o una de {@link Criatura#TODAS} */
 	public record Figura(String tipo, Map<String, Float> valores, Map<UUID, Map<String, Float>> propios) {
 		/** El de su talla. Los modelos por los que puede ir cambiando una escultura son de la misma. */
 		@Override
@@ -64,7 +64,13 @@ public final class FigurasBedrock {
 
 	public static Figura de(UUID id) {
 		Figura f = FIGURAS.get(id);
-		return f != null ? f : MuebleBedrock.de(id);
+		if (f == null) {
+			f = MuebleBedrock.de(id);
+		}
+		if (f == null) {
+			f = CartelBedrock.de(id);
+		}
+		return f != null ? f : ObraBedrock.de(id);
 	}
 
 	private static Figura nueva(UUID id, String tipo) {
@@ -97,6 +103,11 @@ public final class FigurasBedrock {
 		return puesto("caras", nombre);
 	}
 
+	/** La madera de una tabla de un poste de cartel, o -1. */
+	static int cartel(String madera) {
+		return DATOS.getAsJsonArray("carteles").contains(new JsonPrimitive(madera)) ? puesto("carteles", madera) : -1;
+	}
+
 	static int pieza(String nombre) {
 		return puesto("piezas", nombre);
 	}
@@ -108,6 +119,16 @@ public final class FigurasBedrock {
 	/** @param modelo el de Java: entrada/arco, monumento/calva5… */
 	public static int obra(String modelo) {
 		return puesto("obras", modelo);
+	}
+
+	/** Dónde está la figura con todas las luces de la pista: se mueve sola, en el aparato de cada uno. */
+	static JsonArray haces() {
+		return DATOS.getAsJsonArray("haces");
+	}
+
+	/** Lo que se puede exponer en una parcela, o -1 si no está dibujado. */
+	public static int expuesto(String modelo) {
+		return DATOS.getAsJsonArray("expuestos").asList().indexOf(new JsonPrimitive(modelo));
 	}
 
 	/** El mismo dibujo en otro fotograma de su animación, o el de siempre si no está animado. */

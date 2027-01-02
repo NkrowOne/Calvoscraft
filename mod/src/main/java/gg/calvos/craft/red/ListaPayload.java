@@ -1,5 +1,6 @@
 package gg.calvos.craft.red;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,14 +21,16 @@ public record ListaPayload(int plazas, List<Jugador> jugadores) implements Custo
 
 	/** Lo ocupa el byte alto del color del título, que estaba libre: así una versión anterior del modpack o del servidor sigue leyendo la lista. */
 	private static final int CON_LAUNCHER = 1 << 24, AMIGO = 1 << 25, BEDROCK = 1 << 26;
+	/** Los dos bits siguientes dicen el aparato. Un modpack anterior no los mira y enseña su icono de Bedrock. */
+	private static final int APARATO = 27;
 
 	/**
 	 * @param amigo si es amigo de quien recibe la lista
 	 * @param launcher si ha abierto el juego con CalvosCraft Launcher
-	 * @param bedrock si juega desde Minecraft Bedrock
+	 * @param bedrock desde qué juega en Minecraft Bedrock, o null si juega en Java
 	 * @param titulo el que lleva en el chat, o vacío
 	 */
-	public record Jugador(UUID id, Lugar lugar, boolean ausente, boolean admin, boolean launcher, boolean bedrock, boolean amigo, String titulo, int color) {
+	public record Jugador(UUID id, Lugar lugar, boolean ausente, boolean admin, boolean launcher, Bedrock.Aparato bedrock, boolean amigo, String titulo, int color) {
 		public Jugador amigo(boolean es) {
 			return es == this.amigo ? this : new Jugador(this.id, this.lugar, this.ausente, this.admin, this.launcher, this.bedrock, es, this.titulo, this.color);
 		}
@@ -45,7 +48,7 @@ public record ListaPayload(int plazas, List<Jugador> jugadores) implements Custo
 			b.writeBoolean(j.ausente);
 			b.writeBoolean(j.admin);
 			b.writeUtf(j.titulo, 64);
-			b.writeInt(j.color & 0xFFFFFF | (j.launcher ? CON_LAUNCHER : 0) | (j.bedrock ? BEDROCK : 0) | (j.amigo ? AMIGO : 0));
+			b.writeInt(j.color & 0xFFFFFF | (j.launcher ? CON_LAUNCHER : 0) | (j.bedrock == null ? 0 : BEDROCK | j.bedrock.ordinal() << APARATO) | (j.amigo ? AMIGO : 0));
 		}
 	}
 
@@ -58,7 +61,7 @@ public record ListaPayload(int plazas, List<Jugador> jugadores) implements Custo
 			boolean ausente = b.readBoolean(), admin = b.readBoolean();
 			String titulo = b.readUtf(64);
 			int color = b.readInt();
-			jugadores.add(new Jugador(id, lugar >= 0 && lugar < Lugar.TODOS.length ? Lugar.TODOS[lugar] : Lugar.NINGUNO, ausente, admin, (color & CON_LAUNCHER) != 0, (color & BEDROCK) != 0, (color & AMIGO) != 0, titulo, color & 0xFFFFFF));
+			jugadores.add(new Jugador(id, lugar >= 0 && lugar < Lugar.TODOS.length ? Lugar.TODOS[lugar] : Lugar.NINGUNO, ausente, admin, (color & CON_LAUNCHER) != 0, (color & BEDROCK) == 0 ? null : Bedrock.Aparato.TODOS[color >>> APARATO & 3], (color & AMIGO) != 0, titulo, color & 0xFFFFFF));
 		}
 		return new ListaPayload(plazas, jugadores);
 	}

@@ -33,6 +33,8 @@ public final class EnCubos {
 	public static final int SUBE = 12;
 	/** Los tics que se espera, como mucho, a que quien llega tenga el terreno en su pantalla; y lo que tarda su ordenador en dibujarlo. */
 	private static final int PACIENCIA = 60, DIBUJA = 3;
+	/** Cada cuántos tics se mira si alguien ha cambiado de skin. */
+	private static final int ROPA = 100;
 	/** Si se acaba de ver salir, no se repite: hay viajes que aún buscan sitio al terminar la espera. */
 	private static final int REPETIR = 40;
 	/** Lo que tarda en verse entero el sitio al que se llega, con margen. */
@@ -173,6 +175,10 @@ public final class EnCubos {
 	}
 
 	public static void tick(int ahora) {
+		if (ahora % ROPA == 0) {
+			// La skin se descarga aparte y, en Bedrock, llega un rato después de entrar: sin esto, los cubos del primer viaje salían grises.
+			CalvosCraft.servidor().getPlayerList().getPlayers().forEach(Ropa::preparar);
+		}
 		if (!SALIDAS.isEmpty()) {
 			SALIDAS.values().removeIf(cuando -> ahora - cuando >= REPETIR);
 		}

@@ -11,6 +11,7 @@ import org.geysermc.geyser.api.bedrock.camera.GuiElement;
 import org.geysermc.geyser.registry.Registries;
 import org.geysermc.geyser.session.GeyserSession;
 import org.geysermc.geyser.shaded.org.cloudburstmc.protocol.bedrock.data.InputMode;
+import org.geysermc.geyser.shaded.org.cloudburstmc.protocol.bedrock.data.definitions.ItemDefinition;
 import org.geysermc.geyser.shaded.org.cloudburstmc.protocol.bedrock.data.inventory.ContainerId;
 import org.geysermc.geyser.shaded.org.cloudburstmc.protocol.bedrock.data.inventory.ItemData;
 import org.geysermc.geyser.shaded.org.cloudburstmc.protocol.bedrock.data.inventory.transaction.InventoryTransactionType;
@@ -91,7 +92,7 @@ record TeclasGeyser(GeyserApi geyser) implements Teclas.Tablero {
 
 	/** Lo que lleva en la mano, en los nueve huecos. */
 	private static void disfraza(GeyserSession s) {
-		ItemData lleva = s.getPlayerInventory().getItemInHand().getItemData(s);
+		ItemData lleva = sinBoton(s, s.getPlayerInventory().getItemInHand().getItemData(s));
 		for (int i = 0; i <= NINGUNA; i++) {
 			InventorySlotPacket p = new InventorySlotPacket();
 			p.setContainerId(ContainerId.INVENTORY);
@@ -100,6 +101,15 @@ record TeclasGeyser(GeyserApi geyser) implements Teclas.Tablero {
 			s.sendUpstreamPacket(p);
 		}
 		elige(s, NINGUNA);
+	}
+
+	/** El mismo instrumento, pero sin el botón «Usar» de {@link BotonTactil}, que quedaría encima de las teclas. Si no tiene doble, el suyo. */
+	private static ItemData sinBoton(GeyserSession s, ItemData lleva) {
+		if (lleva.getDefinition() == null) {
+			return lleva;
+		}
+		ItemDefinition doble = s.getItemMappings().getDefinition(lleva.getDefinition().getIdentifier() + "_suena");
+		return doble == null ? lleva : lleva.toBuilder().definition(doble).build();
 	}
 
 	private static void elige(GeyserSession s, int hueco) {

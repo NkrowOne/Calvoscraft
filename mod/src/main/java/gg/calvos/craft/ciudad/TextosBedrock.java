@@ -49,7 +49,7 @@ public final class TextosBedrock {
 	/** El cristal no tapa. */
 	private static boolean aLaVista(ServerPlayer j, Vec3 donde) {
 		Vec3 ojos = j.getEyePosition();
-		if (ojos.distanceToSqr(donde) > LEJOS * LEJOS) {
+		if (ojos.distanceToSqr(donde) > LEJOS * LEJOS || Senales.tapa(ojos, donde)) {
 			return false;
 		}
 		BlockHitResult r = j.level().clip(new ClipContext(ojos, donde, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, j));

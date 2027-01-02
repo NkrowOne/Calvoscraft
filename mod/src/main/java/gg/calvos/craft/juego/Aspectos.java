@@ -69,11 +69,6 @@ final class Aspectos {
 		boolean exclusivo() {
 			return this.material != null && !this.clave.endsWith("_" + this.material.nombre);
 		}
-
-		/** Bedrock no sabe usar estos objetos con otro dibujo. */
-		boolean enBedrock() {
-			return this.tipo != Armas.Tipo.TRIDENTE && this.tipo != Armas.Tipo.LANZA;
-		}
 	}
 
 	/** Los que sirven para cualquier arma de su tipo, porque no las hay de distintos materiales. */
