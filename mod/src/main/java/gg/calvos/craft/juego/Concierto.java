@@ -910,8 +910,8 @@ final class Concierto {
 		// Con la cantidad a cero, el primer número es el color de la nota.
 		int color = Timbre.de(v.clave).manera() == Timbre.Manera.GOLPES ? j.getRandom().nextInt(25) : Math.floorMod(v.n - 54, 25);
 		for (ServerPlayer q : v.muestra == null ? j.level().players() : List.of(j)) {
-			if (q != j || !v.propia) {
-				// Quien toca con el modpack ya ve la suya, y esta le taparía la vista.
+			if (q != j || v.muestra != null || !v.propia && !Bedrock.es(j)) {
+				// Quien toca con el modpack ya ve la suya, y en Bedrock ve sus teclas: esta le taparía la vista.
 				j.level().sendParticles(q, ParticleTypes.NOTE, false, false, p.x, p.y + 0.5, p.z, 0, color / 24.0, 0, 0, 1);
 			}
 		}

@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import gg.calvos.craft.cliente.Pildoras.Pildora;
 import gg.calvos.craft.cliente.Puntuacion.Cuenta;
 import gg.calvos.craft.cliente.Puntuacion.Juicio;
+import gg.calvos.craft.juego.Elogio;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -69,7 +70,6 @@ final class Repaso {
 	/** Lo que se queda, y desde cuándo se puede leer otra cosa debajo, en milésimas. */
 	static final int SE_VE = 9000, TERMINA = 3300;
 	private static final int COLA = 26;
-	private static final String[] ELOGIOS = {"A la próxima sale", "Le vas cogiendo el punto", "Va sonando", "¡Bien tocada!", "¡Qué bien suena!", "¡De diez!"};
 
 	private static final List<Nota> NOTAS = new ArrayList<>();
 	private static final List<Perla> PERLAS = new ArrayList<>();
@@ -149,11 +149,6 @@ final class Repaso {
 			i += van;
 			PERLAS.add(new Perla(primera.cuando, hasta, larga.alto, larga.acaba, larga.color, larga.fin, bien / van / Juicio.CLAVADA.vale, NOTAS.get(i - 1).cuenta));
 		}
-	}
-
-	/** De 0 a 5. */
-	private static int nivel(int acierta) {
-		return acierta >= 95 ? 5 : acierta >= 85 ? 4 : acierta >= 70 ? 3 : acierta >= 50 ? 2 : acierta >= 25 ? 1 : 0;
 	}
 
 	/** Encima de la barra de objetos o, con la cámara de concierto, a los pies de quien toca: así no lo tapa. @param lleva los segundos que hace que acabó */
@@ -309,7 +304,7 @@ final class Repaso {
 	}
 
 	private static void textos(Pintor p, float medio, float cy, Cuenta c, float lleva, float dt, float ve) {
-		int total = Puntuacion.cuenta().acierta(), nivel = nivel(total);
+		Elogio elogio = Elogio.de(Puntuacion.cuenta().acierta());
 		vistos = Math.abs(c.puntos() - vistos) < 1 ? c.puntos() : vistos + (c.puntos() - vistos) * Math.min(1, dt * 13);
 		// El sitio es el de los puntos del final: si no, bailarían al subir.
 		String cuantos = Puntuacion.conMiles(Math.round(vistos)), dice = "puntos";
@@ -321,12 +316,12 @@ final class Repaso {
 		if (sale > .01F) {
 			if (!fiesta) {
 				fiesta = true;
-				for (int i = 0; i < 9 * nivel; i++) {
+				for (int i = 0; i < 9 * elogio.ordinal(); i++) {
 					MOTAS.salta(medio + (ThreadLocalRandom.current().nextFloat() - .5F) * 190, base - 46, 120, 0, Luces.color(ThreadLocalRandom.current().nextFloat()));
 				}
 			}
 			p.girar(medio, base - 44, .8F + .2F * sale + .07F * (float) Math.sin(Math.PI * sale), 0);
-			Luces.centrado(p, "gruesa_21", ELOGIOS[nivel], 0, 0, nivel >= 3 ? Luces.ORO : Luces.BLANCO, sale * ve);
+			Luces.centrado(p, "gruesa_21", elogio.dice, 0, 0, elogio.celebra() ? Luces.ORO : Luces.BLANCO, sale * ve);
 			p.soltar();
 		}
 

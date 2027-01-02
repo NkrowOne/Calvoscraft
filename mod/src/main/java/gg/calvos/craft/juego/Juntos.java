@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -77,6 +78,8 @@ final class Juntos {
 		/** Cuándo empezó la canción, en nanosegundos de este reloj: los tics no valen, porque a veces van con retraso. */
 		private final long desde;
 		private final List<Musico> musicos = new ArrayList<>();
+		/** Lo que ha acertado quien la ha terminado, mientras acaban los demás. */
+		private final List<Integer> acabaron = new ArrayList<>();
 		private int avisa;
 		/** A quiénes se les ha contado. */
 		private Set<UUID> saben = Set.of();
@@ -302,13 +305,23 @@ final class Juntos {
 		}
 	}
 
+	/** Lo que han acertado entre todos, de cada cien, o -1 si toca a solas. */
+	static int tanto(ServerPlayer j) {
+		Banda b = de(j);
+		return b == null || b.musicos.size() + b.acabaron.size() < 2 ? -1 : (int) Math.round(IntStream.concat(b.musicos.stream().mapToInt(m -> m.tanto), b.acabaron.stream().mapToInt(n -> n)).average().orElse(0));
+	}
+
 	// ------------------------------------------------------------------------------------------------------------
 
 	/** Deja de tocar: su parte vuelve a la grabación y la canción sigue para los demás. */
 	static void salir(ServerPlayer j) {
 		Banda b = de(j);
 		if (b != null) {
-			b.musicos.remove(b.de(j));
+			Musico m = b.de(j);
+			if (b.va() > b.cual.dura() - TIEMPO) {
+				b.acabaron.add(m.tanto);
+			}
+			b.musicos.remove(m);
 			contar(j.level().getServer(), b);
 		}
 	}

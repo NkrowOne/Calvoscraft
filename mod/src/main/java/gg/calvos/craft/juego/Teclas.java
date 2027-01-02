@@ -62,7 +62,7 @@ public final class Teclas {
 
 	public static volatile Tablero tablero;
 
-	private static final String PREFIJO = "teclas:", NADA = PREFIJO + "_";
+	private static final String PREFIJO = "teclas:", NADA = PREFIJO + "_", DIBUJO = "textures/ui/calvos/";
 	private static final int UNIRSE = -2;
 	/** La tecla que toca, sea cual sea: lo que pulsa quien no tiene un botón para cada una. */
 	private static final int ESA = -1;
@@ -71,7 +71,7 @@ public final class Teclas {
 
 	/** Los campos del texto, en orden, y los bytes que ocupa cada uno, entre todas las teclas. Detrás del último va el nombre de la canción. */
 	private enum Campo {
-		REPARTO(1), LUZ(8), AGUDA(8), ROTULO(208), DEDOS(1), CUENTA(27);
+		REPARTO(1), LUZ(8), AGUDA(8), ROTULO(208), DEDOS(1), CUENTA(27), ELOGIO(27), PERLAS(27);
 
 		final int mide;
 
@@ -96,15 +96,15 @@ public final class Teclas {
 	private static final int SEGUIDAS = 6;
 	/** En una con su base, lo mismo, en milésimas: aquí no se puede ir más despacio. Y el silencio que hace que una nota se eche de menos, desde cuánto una nota ya es larga y hasta cuánto van a la vez dos. */
 	private static final int TRECHO = 450, SILENCIO = 250, LARGA = 800, JUNTAS = 30;
-	/** En tics: lo que suenan un redoble y los dos pitidos del silbato, lo que se queda el «¡Muy bien!», cuánto se esperan las teclas sin que nadie las toque y cada cuánto se mira si alguien está tocando cerca. */
-	private static final int REDOBLA = 16, CORTO = 5, LARGO = 24, FIESTA = 60, PACIENCIA = 60 * 20, MIRA = 10;
+	/** En tics: lo que suenan un redoble y los dos pitidos del silbato, lo que se queda la puntuación, cuánto se esperan las teclas sin que nadie las toque y cada cuánto se mira si alguien está tocando cerca. */
+	private static final int REDOBLA = 16, CORTO = 5, LARGO = 24, FIESTA = 100, PACIENCIA = 60 * 20, MIRA = 10;
 	/** En tics, para quien no toca con los dedos: lo que se queda encendida la tecla que ha sonado y lo que se explica cómo se toca. */
 	private static final int BRILLA = 8, EXPLICA = 200;
 	/** Los toques por segundo que se atienden. */
 	private static final int CUOTA = 24;
 	private static final int FUERZA = 80;
-	/** En milésimas: lo más que se cuenta de lo que tarda la red, y lo que se tarda en levantar el dedo, porque Bedrock no avisa hasta entonces. Y, de cada cien, los que hay que acertar para el «¡Muy bien!». */
-	private static final int RED = 400, DEDO = 100, BIEN = 60;
+	/** En milésimas: lo más que se cuenta de lo que tarda la red, y lo que se tarda en levantar el dedo, porque Bedrock no avisa hasta entonces. */
+	private static final int RED = 400, DEDO = 100;
 	/** Los acordes de cada guitarra. Caben más que en una de sus series: así salen también las canciones que no están en do. */
 	private static final Map<String, List<Cuerdas.Acorde>> ACORDES = Map.of(
 		"guitarra", Cuerdas.serie("", "Do .32010 Re ..0232 Rem ..0231 Mi 022100 Mim 022000 Fa 133211 Sol 320003 Lam .02210").acordes(),
@@ -121,6 +121,16 @@ public final class Teclas {
 
 	/** @param pieza lo que sabe tocar {@link Concierto}, que es una melodía, una pieza de guitarra o un ritmo, o una canción de {@link Tema}, con su base */
 	private record Cancion(String nombre, Object pieza, List<Toque> toques) {
+	}
+
+	/** Lo que sale al acabar una canción, en tres dibujos: lo que se ha acertado de cada cien, el {@link Elogio} y una fila de luces encendidas hasta ahí. */
+	private record Logro(String tanto, String elogio, String perlas) {
+		/** El dibujo que no se ve, y el de las canciones que esperan a quien toca: se acaban enteras. */
+		static final Logro NADA = new Logro("cuenta_0", "cuenta_0", "cuenta_0"), ENTERA = new Logro("logro_si", "cuenta_0", "perlas20");
+
+		static Logro de(int tanto) {
+			return new Logro(tanto >= 100 ? "logro100" : String.format("logro_%02d", tanto), "elogio_" + Elogio.de(tanto).ordinal(), String.format("perlas%02d", Math.round(tanto / 5F)));
+		}
 	}
 
 	/**
@@ -148,8 +158,9 @@ public final class Teclas {
 		Object suena;
 		/** Las notas de un teclado que hay que soltar, y cuándo. */
 		final Map<Integer, Integer> sueltan = new HashMap<>();
-		/** Lo que se dice al acabar una canción, y los tics que le quedan. */
+		/** Al acabar una canción, lo que pone arriba y lo que se ha acertado, y los tics que les quedan. */
 		String bravo = "";
+		Logro logro = Logro.NADA;
 		int fiesta;
 		/** Quién está tocando cerca una canción a la que se puede unir, o null. */
 		Juntos.Oferta cerca;
@@ -734,7 +745,7 @@ public final class Teclas {
 		};
 		if (acaba) {
 			if (p.cancion != null) {
-				acaba(p, "¡Muy bien!");
+				acaba(p, p.cancion.nombre, Logro.ENTERA);
 			}
 			p.suena = null;
 		} else if (p.tic >= p.hasta) {
@@ -744,11 +755,12 @@ public final class Teclas {
 		}
 	}
 
-	private static void acaba(Puestas p, String bravo) {
+	private static void acaba(Puestas p, String bravo, Logro logro) {
 		p.cancion = null;
 		p.pulso = null;
 		p.va = 0;
 		p.bravo = bravo;
+		p.logro = logro;
 		p.fiesta = FIESTA;
 	}
 
@@ -757,8 +769,12 @@ public final class Teclas {
 		boolean sigue = p.pulso.tic(j, tarda(j.getUUID()));
 		p.va = p.pulso.va();
 		if (!sigue) {
-			int tanto = p.pulso.tanto();
-			acaba(p, !p.pulso.sigue(j) ? "Te has alejado demasiado y has dejado de tocar con los demás." : tanto >= BIEN ? "¡Muy bien! Has acertado un " + tanto + " %" : "Has acertado un " + tanto + " %");
+			if (p.pulso.sigue(j)) {
+				int juntos = Juntos.tanto(j);
+				acaba(p, p.cancion.nombre + (juntos < 0 ? "" : "\nJuntos: " + juntos + " %"), Logro.de(p.pulso.tanto()));
+			} else {
+				acaba(p, "Te has alejado demasiado y has dejado de tocar con los demás.", Logro.NADA);
+			}
 			Concierto.salir(j);
 		}
 	}
@@ -826,16 +842,17 @@ public final class Teclas {
 			luego = toca;
 			toca = -1;
 		}
+		Logro logro = p.fiesta > 0 ? p.logro : Logro.NADA;
 		StringBuilder luz = new StringBuilder(), aguda = new StringBuilder(), rotulo = new StringBuilder();
 		for (int i = 0; i < CUANTAS; i++) {
 			boolean hay = i < teclas.size();
 			luz.append(p.cancion == null ? i == p.ultima && ahora() < p.brilla ? TOCA : NORMAL : i == toca ? TOCA : i == luego ? PROXIMA : APAGADA);
 			aguda.append(hay && teclas.get(i).aguda ? 's' : 'n');
-			rotulo.append("textures/ui/calvos/nota_").append(String.format("%02d", hay ? teclas.get(i).rotulo : 0));
+			rotulo.append(DIBUJO).append("nota_").append(String.format("%02d", hay ? teclas.get(i).rotulo : 0));
 		}
 		return PREFIJO + campo(Campo.REPARTO, teclas.size() > 4 ? "o" : teclas.size() > 2 ? "c" : "d") + campo(Campo.LUZ, luz.toString()) + campo(Campo.AGUDA, aguda.toString())
 			+ campo(Campo.ROTULO, rotulo.toString()) + campo(Campo.DEDOS, tablero.con(j.getUUID()) == Juega.DEDOS ? "s" : "n")
-			+ campo(Campo.CUENTA, "textures/ui/calvos/cuenta_" + (p.pulso == null ? 0 : p.pulso.cuenta(j))) + titulo(j, p);
+			+ campo(Campo.CUENTA, DIBUJO + (p.pulso == null ? logro.tanto : "cuenta_" + p.pulso.cuenta(j))) + campo(Campo.ELOGIO, DIBUJO + logro.elogio) + campo(Campo.PERLAS, DIBUJO + logro.perlas) + titulo(j, p);
 	}
 
 	/** Lo que pone arriba. */
