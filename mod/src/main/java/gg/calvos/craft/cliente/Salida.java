@@ -81,7 +81,7 @@ final class Salida {
 		}
 		Luces.flota(p, "gruesa_18", f.titulo(), x, y, Luces.BLANCO, titulo);
 		if (ritmo != null) {
-			Luces.etiqueta(p, ritmo, x, y - 21, titulo);
+			Luces.etiqueta(p, ritmo, x, y - 23, titulo);
 		}
 		p.fin();
 	}

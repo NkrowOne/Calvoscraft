@@ -57,15 +57,15 @@ final class Luces {
 
 	/** Lo que mide la etiqueta que dice quién lleva el tiempo. */
 	static float etiqueta(Pintor p, Ritmo r) {
-		return p.mide("gruesa_10", r.nombre) + 14;
+		return p.mide("gruesa_13", r.nombre) + 16;
 	}
 
 	/** @param y la línea del título al que acompaña */
 	static void etiqueta(Pintor p, Ritmo r, float x, float y, float ve) {
 		float ancho = etiqueta(p, r);
-		p.caja(x, y - 13, ancho, 15, 7.5F, opaco(r.color, .2F * ve));
-		p.borde(x, y - 13, ancho, 15, 7.5F, 1, opaco(r.color, .7F * ve));
-		flota(p, "gruesa_10", r.nombre, x + 7, y - 2, r.color, ve);
+		p.caja(x, y - 14.5F, ancho, 19, 9.5F, opaco(r.color, .26F * ve));
+		p.borde(x, y - 14.5F, ancho, 19, 9.5F, 1, opaco(r.color, .8F * ve));
+		flota(p, "gruesa_13", r.nombre, x + 8, y - .8F, claro(r.color, .7F), ve);
 	}
 
 	/** El nombre de lo que se toca y, debajo, una indicación. @param base la de la indicación */
