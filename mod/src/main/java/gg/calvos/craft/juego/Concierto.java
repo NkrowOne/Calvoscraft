@@ -20,6 +20,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -61,9 +63,12 @@ final class Concierto {
 	/** Lo que dura un clic suelto y lo que tarda en bajar el instrumento, en tics; y cuánto puede estar sin dar señales quien mantiene una nota, y quien deja sonar un acorde. */
 	private static final int CLIC = 7, BAJA = 10, SIN_SENAL = 40, RESUENA = 160;
 	/** Lo que dura en Bedrock la nota de un toque, en tics: su juego no cuenta cuándo se levanta el dedo, pero repite el toque mientras no se levanta. Uno que llega tan seguido es ese mismo. */
-	private static final int TOQUE = 12, SEGUIDO = 6;
+	private static final int TOQUE = 12;
+	static final int SEGUIDO = 6;
 	/** Lo que se calla entre dos notas sin ligar y lo que se tarda de una cuerda a la siguiente, en milésimas. */
 	private static final int LENGUA = 45, ENTRE = 11;
+	/** Lo que dura, en tics, la grabación más larga de una cuerda o una tecla; y cuántas de un mismo instrumento se dejan sonar a la vez: Bedrock no pasa de 32 sonidos, entre todos. */
+	private static final int DURAN = 75, JUNTAS = 20;
 	/** Cuántos gestos por segundo se aceptan. */
 	private static final int CUOTA = 150;
 	/** En tics: lo que hay que quedarse en una nota al deslizarse para que la oiga quien no lleva el modpack. Si no, oiría una escala con todas las del camino. */
@@ -83,6 +88,10 @@ final class Concierto {
 	private static final float APARTA = 30;
 	/** Cómo mueve el brazo en cada golpe, para quien no lleva el modpack. */
 	private static final SwingAnimation GOLPEA = new SwingAnimation(SwingAnimationType.WHACK, 5);
+
+	/** @param cuerda la que la ha dado, o -1 si es una tecla */
+	private record Resuena(Identifier cual, int cuerda, int desde) {
+	}
 
 	private static final class Musico {
 		final String clave;
@@ -104,6 +113,8 @@ final class Concierto {
 		/** La grabación que oyen los que no llevan el modpack, para poder pararla; y, en una gaita, cuándo se soltó la última nota. */
 		Identifier suena;
 		int solto;
+		/** De las cuerdas y las teclas, las grabaciones que aún suenan, de la más antigua a la más nueva. */
+		final List<Resuena> resuenan = new ArrayList<>();
 		/** Los que la oyen con el modpack: a quien se aleja a mitad de una nota también hay que decirle que ha acabado. */
 		Set<UUID> oyen = Set.of();
 		/** Cuándo llegó su último toque, en Bedrock. */
@@ -435,6 +446,9 @@ final class Concierto {
 		if (t.manera() == Timbre.Manera.CUERDAS) {
 			List<Cuerdas.Acorde> l = acordes(t);
 			int cual = Feria.altura(j, l.size());
+			if (avisa) {
+				Teclas.mira(j, cual, l.get(cual).nombre());
+			}
 			if (dice) {
 				j.sendSystemMessage(Texto.de("&e♪ &f" + l.get(cual).nombre() + Prueba.queda(j)), true);
 			}
@@ -442,6 +456,9 @@ final class Concierto {
 		}
 		int[] escala = t.aLaVista();
 		int n = escala[Feria.altura(j, escala.length)];
+		if (avisa) {
+			Teclas.mira(j, n, "");
+		}
 		if (dice) {
 			j.sendSystemMessage(Texto.de("&e♪ &f" + Timbre.nombre(n) + (n >= t.desde() + 12 ? " &7agudo" : n < t.desde() ? " &7grave" : "") + Prueba.queda(j)), true);
 		}
@@ -716,13 +733,17 @@ final class Concierto {
 		// Con la melodía en la base, en Bedrock solo se añaden los rasgueos.
 		List<ServerPlayer> notas = v.base != null && v.base.conMelodia() && t.manera() == Timbre.Manera.CUERDAS ? java : sin;
 		boolean sigue = false;
+		v.resuenan.removeIf(r -> ahora() - r.desde > DURAN);
+		// Una cuerda no da dos notas a la vez: al tocarla otra vez, la de antes se calla.
+		calla(v, sin, r -> gestos.stream().anyMatch(g -> g.que() == r.cuerda));
 		for (int i = 0; i < gestos.size(); i++) {
 			Gesto g = gestos.get(i);
 			boolean cuerda = g.que() >= Instrumento.CUERDA && g.que() < Instrumento.TAPA;
 			if (t.manera() == Timbre.Manera.GOLPES) {
 				if (cuerda) {
 					Timbre guitarra = Timbre.de("guitarra");
-					grabada(j, v, sin, guitarra.sonido(g.n(), 'a'), guitarra.tono(g.n()), volumen * .36F * brio(g, 20), -1);
+					grabada(j, v, sin, guitarra.sonido(g.n(), 'a'), guitarra.tono(g.n()), volumen * .42F * brio(g, 20), -1);
+					v.resuenan.add(new Resuena(v.suena, g.que(), ahora()));
 				} else {
 					golpe(j, v, sin, g, volumen);
 				}
@@ -745,16 +766,24 @@ final class Concierto {
 					v.llega = ahora() + SE_QUEDA;
 				}
 			} else if (cuerda || g.que() == Instrumento.NOTA && (g.n() != v.n || t.manera() == Timbre.Manera.TECLAS)) {
-				float suya = cuerda ? volumen * (v.clave.equals("electrica") ? .45F : .27F) * brio(g, 20) : volumen;
+				float suya = cuerda ? volumen * (v.clave.equals("electrica") ? .5F : .33F) * brio(g, 20) : volumen;
 				if (cuerda && v.visto == ahora()) {
 					// Otra cuerda del mismo rasgueo.
 					grabada(j, v, sin, t.sonido(g.n(), 'a'), t.tono(g.n()), suya, g.n());
+					v.resuenan.add(new Resuena(v.suena, g.que(), ahora()));
 					v.n = g.n();
 					continue;
 				}
 				// Al odre de una gaita todavía le queda aire: los bordones no han dejado de sonar.
 				boolean ligada = (v.n >= 0 || sigue || t.fuelle() && v.suena != null && ahora() - v.solto < ODRE) && t.manera() == Timbre.Manera.SOPLO;
 				empieza(j, v, cuerda ? sin : notas, g.n(), ligada ? liga(v.n, g.n()) : j.getRandom().nextBoolean() ? 'a' : 'b', suya);
+				if (cuerda || t.manera() == Timbre.Manera.TECLAS) {
+					v.resuenan.add(new Resuena(v.suena, cuerda ? g.que() : -1, ahora()));
+					if (v.resuenan.size() > JUNTAS) {
+						Resuena vieja = v.resuenan.getFirst();
+						calla(v, sin, r -> r == vieja);
+					}
+				}
 			} else if (g.que() == Instrumento.CALLA && v.n >= 0) {
 				if (t.manera() == Timbre.Manera.SOPLO) {
 					grabada(j, v, sin, t.sonido(v.n, 'c'), t.tono(v.n), volumen, -1);
@@ -766,6 +795,15 @@ final class Concierto {
 					v.hasta = ahora() + BAJA;
 				}
 			}
+		}
+	}
+
+	/** Se callan por su nombre: la que comparte grabación con otra que aún tiene que sonar se queda hasta que se apaga sola. */
+	private static void calla(Musico v, List<ServerPlayer> oyentes, Predicate<Resuena> cuales) {
+		Set<Identifier> van = v.resuenan.stream().filter(cuales).map(Resuena::cual).collect(Collectors.toSet());
+		if (v.resuenan.removeIf(cuales)) {
+			v.resuenan.forEach(r -> van.remove(r.cual));
+			van.forEach(c -> oyentes.stream().filter(q -> PaqueteRecursos.tiene(q) || Bedrock.es(q)).forEach(q -> q.connection.send(new ClientboundStopSoundPacket(c, SoundSource.RECORDS))));
 		}
 	}
 

@@ -458,7 +458,7 @@ public final class Feria {
 				TOCAN.put(j.getUUID(), new Tocando(o.clave, VUELTAS.merge(j.getUUID(), 1, Integer::sum) % piezas, null));
 			}
 		} else if (Timbre.de(o.clave) != null) {
-			if (Teclas.toca(j)) {
+			if (Teclas.usa(j)) {
 				return InteractionResult.FAIL;
 			}
 			Teclas.abrir(j, o.clave);

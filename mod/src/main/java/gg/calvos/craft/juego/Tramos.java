@@ -36,11 +36,13 @@ final class Tramos {
 	private static final int ANTES = 25, TARDE = 150, SE_APARTA = 90;
 	/** En bloques: desde dónde se oye y desde dónde se deja de oír. */
 	private static final double CERCA = 28, LEJOS = 40;
+	/** El volumen con el que se manda. En Bedrock no suena más fuerte a partir de uno, pero cada uno son dieciséis bloques hasta los que se oye. */
+	private static final float SE_OYE = 2;
 
 	private final String pista;
 	private final int[] cuando;
 	/** Quién lo está oyendo, y qué trozo. */
-	private final Map<UUID, Integer> oyen = new HashMap<>();
+	private final Map<UUID, Identifier> oyen = new HashMap<>();
 	/** El siguiente por mandar, y si el último sigue sonando. */
 	private int va;
 	private boolean suena;
@@ -115,11 +117,12 @@ final class Tramos {
 			this.va++;
 		}
 		if (this.va < this.cuando.length && ms >= this.cuando[this.va] - ANTES) {
-			ClientboundSoundPacket p = new ClientboundSoundPacket(Holder.direct(SoundEvent.createVariableRangeEvent(this.nombre(this.va))), SoundSource.RECORDS, de.getX(), de.getEyeY(), de.getZ(), 1, 1, 0);
 			for (ServerPlayer q : de.level().getServer().getPlayerList().getPlayers()) {
 				if (Bedrock.es(q) && q.level() == de.level() && q.distanceToSqr(de) < CERCA * CERCA) {
-					q.connection.send(p);
-					this.oyen.put(q.getUUID(), this.va);
+					// Un sonido de Bedrock se queda donde empezó: el de quien toca no sale de ningún sitio, para que no se apague si echa a andar.
+					Identifier cual = this.nombre(this.va, q == de || Juntos.tocan(q, de));
+					q.connection.send(new ClientboundSoundPacket(Holder.direct(SoundEvent.createVariableRangeEvent(cual)), SoundSource.RECORDS, de.getX(), de.getEyeY(), de.getZ(), SE_OYE, 1, 0));
+					this.oyen.put(q.getUUID(), cual);
 				}
 			}
 			if (!this.suena || ms != ahora - this.desde) {
@@ -159,11 +162,12 @@ final class Tramos {
 		return this.suena;
 	}
 
-	private void calla(ServerPlayer q, int cual) {
-		q.connection.send(new ClientboundStopSoundPacket(this.nombre(cual), SoundSource.RECORDS));
+	private void calla(ServerPlayer q, Identifier cual) {
+		q.connection.send(new ClientboundStopSoundPacket(cual, SoundSource.RECORDS));
 	}
 
-	private Identifier nombre(int cual) {
-		return Identifier.fromNamespaceAndPath(CalvosCraft.ID, "trozos." + this.pista + "_" + cual);
+	/** @param mio si es para quien toca */
+	private Identifier nombre(int cual, boolean mio) {
+		return Identifier.fromNamespaceAndPath(CalvosCraft.ID, "trozos." + (mio ? "mio." : "") + this.pista + "_" + cual);
 	}
 }

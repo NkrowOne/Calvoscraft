@@ -34,6 +34,8 @@ CUERDAS = {"guitarra": range(41, 78, 4), "electrica": range(41, 78, 4), "keytar"
 #: Los de musica/Percusion: 0, abajo; 1, arriba; 2, los dos; 3, redoble. Y lo fuerte que suenan.
 GOLPES = {"tambor": ((0, 1, 2, 3), -21), "maracas": ((0, 1), -23), "pandereta": ((0, 1, 2, 3), -20), "triangulo": ((0, 1), -19), "castanuelas": ((0, 1, 3), -18), "cencerro": ((0, 1), -19), "silbato": ((0,), -16)}
 TECLAS = {"piano": (range(38, 79, 4), 3.6)}
+#: Hasta cuántos bloques se oye en Bedrock: lo mismo que la música de las canciones (trocear_temas.py).
+ALCANCE = 30.
 #: Por cuánto se sube la percusión al comprimirla: unos 5 dB.
 MAS = 1.8
 
@@ -149,7 +151,7 @@ def main():
                 (g.BEDROCK / f"instrumento/{n}.ogg").write_bytes(f.read_bytes())
                 # Se cargan al entrar: si no, la primera llegaría tarde.
                 j[f"instrumento.{n}"] = {"sounds": [{"name": f"calvoscraft:instrumento/{n}", "preload": True}]}
-                b["sound_definitions"][f"calvoscraft:instrumento.{n}"] = {"category": "record", "sounds": [f"sounds/instrumento/{n}"]}
+                b["sound_definitions"][f"calvoscraft:instrumento.{n}"] = {"category": "record", "max_distance": ALCANCE, "sounds": [f"sounds/instrumento/{n}"]}
                 pesa += f.stat().st_size
                 print(f"{n:16} {len(x) / g.HZ:5.2f} s  {f.stat().st_size / 1024:6.1f} KB")
     j, b["sound_definitions"] = (dict(sorted(l.items(), key=lambda e: puesto.get(e[0], len(puesto)))) for l in (j, b["sound_definitions"]))

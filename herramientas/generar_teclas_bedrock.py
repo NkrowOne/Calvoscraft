@@ -216,7 +216,8 @@ def piezas():
             {"sombra": {"type": "image", "texture": "textures/ui/calvos/tecla_sombra", "keep_ratio": False, "size": ["100%", 120], **esquina("bottom_middle"), "layer": 0}},
             {"abajo": {"type": "panel", "size": [ANCHO, ALTO + DEBAJO], **esquina("bottom_middle"), "layer": 1, "controls": [{f"fila_{r}": fila(r, n)} for r, n in REPARTOS.items()]}},
             {"encima": {"type": "panel", "size": [ANCHO, PASTILLA[1]], **esquina("bottom_middle"), "offset": [0, -(ALTO + DEBAJO + 5)], "layer": 2, "controls": [
-                {"canciones@hud.calvos_teclas_canciones": {**esquina("left_middle"), "offset": [ENTRE / 2, 0]}},
+                # Solo se puede pulsar con los dedos: con un teclado o un mando se abre el inventario, y lo dice el texto de arriba.
+                {"canciones@hud.calvos_teclas_canciones": {**esquina("left_middle"), "offset": [ENTRE / 2, 0], "bindings": [vista(es("DEDOS", "s"))]}},
                 {"salida": {"type": "image", "texture": "textures/ui/calvos/tecla_salida", "size": list(SALIDA), **esquina("right_middle")}}]}},
             {"titulo": {"type": "label", "text": "#text", "color": [1.0, 1.0, 1.0], "font_scale_factor": 1.5, "shadow": True, "localize": False, "text_alignment": "center", "size": ["70%", "default"], "max_size": ["70%", 48],
                         "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 44], "layer": 2, "bindings": [vista(trozo("TITULO"), "#text")]}}]},

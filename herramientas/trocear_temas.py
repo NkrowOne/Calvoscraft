@@ -28,7 +28,8 @@ CON_MELODIA = "verbena madrugada".split()
 BASE, TODO, MELODIA = -21, -19, .62 / .53
 # En milésimas: lo que dura más o menos cada trozo, lo que se funde un trozo con el siguiente y lo que se adelanta en las que van por frases, para no comerse el ataque del primer golpe.
 TROZO, FUNDE, ANTES = 42000, 25, 50
-ALCANCE = (16, 30)
+#: Hasta cuántos bloques se oye en Bedrock.
+ALCANCE = 30.
 
 
 def lee(f):
@@ -94,6 +95,18 @@ def guarda(x, nombre, principios, final, carpeta):
     return quedan
 
 
+def definiciones(todas, cuando):
+    """Cada trozo, de dos maneras: desde donde está quien toca, para quien le escucha, y sin sitio, para quien toca, que puede alejarse andando de donde empezó a sonar."""
+    l = {k: v for k, v in todas.items() if not k.startswith("calvoscraft:trozos.")}
+    for nombre, horas in cuando.items():
+        for k in range(len(horas)):
+            trozo = {"name": f"sounds/trozos/{nombre}_{k}", "stream": True}
+            # Un archivo que usan dos sonidos tiene que llevar en los dos la misma distancia.
+            l[f"calvoscraft:trozos.{nombre}_{k}"] = {"category": "record", "max_distance": ALCANCE, "sounds": [trozo]}
+            l[f"calvoscraft:trozos.mio.{nombre}_{k}"] = {"category": "record", "max_distance": ALCANCE, "sounds": [{**trozo, "is3D": False}]}
+    return l
+
+
 def main(temas, salida):
     carpeta = salida / "trozos"
     carpeta.mkdir(parents=True, exist_ok=True)
@@ -120,11 +133,7 @@ def main(temas, salida):
             cuando[f"{f.stem}_{p}"] = guarda(x * sube, f"{f.stem}_{p}", [max(0, a - ANTES) for a in range(0, dura, cada)], len(x) * 1000 / HZ, carpeta)
     (DENTRO / "trozos.json").write_text(json.dumps(cuando, separators=(",", ":")) + "\n", "utf-8")
     d = json.loads(SONIDOS.read_text("utf-8"))
-    suyos = {k: v for k, v in d["sound_definitions"].items() if not k.startswith("calvoscraft:trozos.")}
-    for nombre, l in cuando.items():
-        for k in range(len(l)):
-            suyos[f"calvoscraft:trozos.{nombre}_{k}"] = {"category": "record", "min_distance": ALCANCE[0], "max_distance": ALCANCE[1], "sounds": [{"name": f"sounds/trozos/{nombre}_{k}", "stream": True}]}
-    d["sound_definitions"] = suyos
+    d["sound_definitions"] = definiciones(d["sound_definitions"], cuando)
     SONIDOS.write_text(json.dumps(d, ensure_ascii=False, indent="\t") + "\n", "utf-8")
     sobran = {f.stem for f in carpeta.glob("*.ogg")} - {f"{n}_{k}" for n, l in cuando.items() for k in range(len(l))}
     for s in sobran:

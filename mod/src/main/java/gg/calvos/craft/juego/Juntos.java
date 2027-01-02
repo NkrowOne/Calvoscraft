@@ -18,6 +18,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -129,6 +130,12 @@ final class Juntos {
 	/** Si está en una banda: entonces, lo que toca lo pone el juego de cada uno, a compás. */
 	static boolean toca(ServerPlayer j) {
 		return de(j) != null;
+	}
+
+	/** Si tocan los dos la misma canción, juntos. */
+	static boolean tocan(ServerPlayer j, Entity otro) {
+		Banda b = de(j);
+		return b != null && otro instanceof ServerPlayer o && de(o) == b;
 	}
 
 	/** Lo que cuenta su juego de la canción que toca. Las que no son para tocar entre varios siguen como siempre. @return lo que hay que repartir a los demás */

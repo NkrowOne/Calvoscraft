@@ -30,16 +30,23 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Las teclas de quien toca con los dedos en la pantalla, en Bedrock: ocho notas, ocho acordes o los golpes de cada instrumento, a lo ancho y en el sitio de la barra de objetos.
+ * Las teclas de quien toca en Bedrock: ocho notas, ocho acordes o los golpes de cada instrumento, a lo ancho y en el sitio de la barra de objetos.
+ * Con los dedos se tocan en la pantalla; con un teclado, son los números; y con un mando, los dos botones que cambian de objeto van a la nota de arriba y a la de abajo. Sin dedos, además, el botón de
+ * usar da la nota a la que se mira o, en una canción, la que toca.
  * Salen con el primer toque y se van al agacharse; mientras tanto se puede andar, saltar y mirar alrededor. Con una canción, se ilumina la tecla que toca. Si su base es una grabación, el tiempo lo
  * lleva ella ({@link Pulso}), y así se puede tocar también con otras personas ({@link Juntos}). Si no, cada tecla da su nota y lo que la acompaña hasta la siguiente, y el ritmo lo lleva quien toca.
  * Las dibuja el paquete de Bedrock (herramientas/generar_teclas_bedrock.py, que lee de aquí los rótulos y los campos) y los toques llegan por {@link gg.calvos.craft.red.TeclasGeyser}.
  */
 public final class Teclas {
+	/** Con qué se juega en Bedrock. */
+	public enum Juega {
+		DEDOS, TECLADO, MANDO
+	}
+
 	/** Lo pone {@link gg.calvos.craft.red.ExtensionGeyser}: aquí no se puede nombrar a Geyser, que puede faltar. */
 	public interface Tablero {
-		/** Si juega con los dedos en la pantalla: con un mando o un teclado, las teclas no sirven. */
-		boolean tactil(UUID jugador);
+		/** Con qué está jugando ahora, o null si aún no se sabe o no es de Bedrock. */
+		Juega con(UUID jugador);
 
 		/** Quita de la vista la barra de objetos y deja sus huecos para las teclas. También, cuando ha cambiado lo que lleva. */
 		void pon(UUID jugador);
@@ -57,12 +64,14 @@ public final class Teclas {
 
 	private static final String PREFIJO = "teclas:", NADA = PREFIJO + "_";
 	private static final int UNIRSE = -2;
+	/** La tecla que toca, sea cual sea: lo que pulsa quien no tiene un botón para cada una. */
+	private static final int ESA = -1;
 	/** El de la ventana en la que se elige una. */
 	static final String TITULO = "Canciones";
 
 	/** Los campos del texto, en orden, y los bytes que ocupa cada uno, entre todas las teclas. Detrás del último va el nombre de la canción. */
 	private enum Campo {
-		REPARTO(1), LUZ(8), AGUDA(8), ROTULO(208);
+		REPARTO(1), LUZ(8), AGUDA(8), ROTULO(208), DEDOS(1);
 
 		final int mide;
 
@@ -89,6 +98,8 @@ public final class Teclas {
 	private static final int TRECHO = 450, SILENCIO = 250, LARGA = 800, JUNTAS = 30;
 	/** En tics: lo que suenan un redoble y los dos pitidos del silbato, lo que se queda el «¡Muy bien!», cuánto se esperan las teclas sin que nadie las toque y cada cuánto se mira si alguien está tocando cerca. */
 	private static final int REDOBLA = 16, CORTO = 5, LARGO = 24, FIESTA = 60, PACIENCIA = 60 * 20, MIRA = 10;
+	/** En tics, para quien no toca con los dedos: lo que se queda encendida la tecla que ha sonado y lo que se explica cómo se toca. */
+	private static final int BRILLA = 8, EXPLICA = 200;
 	/** Los toques por segundo que se atienden. */
 	private static final int CUOTA = 24;
 	private static final int FUERZA = 80;
@@ -145,6 +156,11 @@ public final class Teclas {
 		/** Si tiene delante la lista de canciones, y desde cuándo. */
 		boolean elige;
 		int desde, toco, segundo, toques, lleva;
+		/** La última tecla que ha sonado, y cuándo se usó el instrumento por última vez sin tocar ninguna. */
+		int ultima = -1, uso = -Concierto.SEGUIDO - 1;
+		/** Hasta cuándo se queda encendida esa tecla, y cuándo salieron. */
+		int brilla;
+		final int salieron = ahora();
 		/** Cuándo hay que volver a enseñar el instrumento en los huecos: acaba de recibirlo o ha cambiado lo que lleva, y antes aún puede llegarle lo que hay de verdad. */
 		int repasa = ahora() + 2;
 		String dicho = "";
@@ -186,25 +202,57 @@ public final class Teclas {
 		return PUESTAS.containsKey(j.getUUID());
 	}
 
-	/** Si toca con ellas: entonces, tocar fuera no suena. Hasta la primera, sigue sonando como sin teclas. */
+	/** Si toca con ellas. */
 	static boolean toca(ServerPlayer j) {
 		return puestas(j) && SABEN.contains(j.getUUID());
 	}
 
+	/**
+	 * Ha usado el instrumento sin tocar ninguna tecla. Con los dedos, desde la primera tecla eso ya no suena. Con un mando o un ratón es una manera más de tocar: en una canción, la tecla que toca; sin
+	 * ella, la nota a la que se mira.
+	 *
+	 * @return si ya está atendido
+	 */
+	static boolean usa(ServerPlayer j) {
+		Puestas p = PUESTAS.get(j.getUUID());
+		if (p == null || tablero.con(j.getUUID()) == Juega.DEDOS) {
+			return toca(j);
+		}
+		p.toco = ahora();
+		if (p.cancion == null) {
+			return false;
+		}
+		// Mientras no se suelta el botón, Bedrock lo repite.
+		boolean sigue = ahora() - p.uso <= Concierto.SEGUIDO;
+		p.uso = ahora();
+		if (!sigue) {
+			toque(j.getUUID(), ESA);
+		}
+		return true;
+	}
+
 	// --- Ponerlas y quitarlas -----------------------------------------------------------------------------------
 
-	/** Las pone si juega con los dedos. Si ya estaban, no cambia nada. */
+	/** Las pone, en Bedrock. Si ya estaban, no cambia nada. */
 	static void abrir(ServerPlayer j, String clave) {
 		Tablero t = tablero;
-		if (t != null && !puestas(j) && t.tactil(j.getUUID())) {
+		if (t != null && !puestas(j) && t.con(j.getUUID()) != null) {
 			PUESTAS.put(j.getUUID(), new Puestas(j, clave));
 			t.pon(j.getUUID());
 		}
 	}
 
-	/** Sin lo del mando y el ratón, a quien juega con los dedos. */
+	/** Cómo se usa un instrumento en Bedrock, con lo que tiene cada uno para jugar. */
 	static String corto(ServerPlayer j, String como) {
-		return tablero != null && tablero.tactil(j.getUUID()) ? como.replaceFirst("\\. Con mando o ratón, [^.]*", "") : como;
+		Juega con = tablero == null ? null : tablero.con(j.getUUID());
+		if (con == Juega.DEDOS) {
+			return como.replaceFirst("\\. Con mando o ratón, [^.]*", "");
+		}
+		if (con == null) {
+			return como;
+		}
+		String usa = "ulsa el botón " + (con == Juega.TECLADO ? "derecho" : "de usar");
+		return como.replace("Toca la pantalla", "P" + usa).replace("toca la pantalla", "p" + usa).replace(". Con mando o ratón, m", ". M");
 	}
 
 	static void cerrar(ServerPlayer j) {
@@ -511,7 +559,7 @@ public final class Teclas {
 		botones.add(Ventanas.discreto(Ventanas.boton("arrow", "&fDejar de tocar", "&7Vuelve tu barra de objetos", 220, Ventanas.orden("/instrumentos cancion -1"))));
 		p.elige = true;
 		p.desde = ahora();
-		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto("Toca la tecla que se ilumine. En las de «" + Repertorio.Ritmo.SUYO.nombre + "», la canción lleva el tiempo; en las de «" + Repertorio.Ritmo.TUYO.nombre + "», lo llevas tú.")), List.of(), botones, Ventanas.boton("Cerrar", null, 120, null), 1);
+		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto(sigue(tablero.con(j.getUUID())) + " En las de «" + Repertorio.Ritmo.SUYO.nombre + "», la canción lleva el tiempo; en las de «" + Repertorio.Ritmo.TUYO.nombre + "», lo llevas tú.")), List.of(), botones, Ventanas.boton("Cerrar", null, 120, null), 1);
 	}
 
 	/** La orden de los botones de esa lista: el número de la canción, cero para tocar sin ella, -1 para dejar de tocar o -2 para unirse a quien está tocando cerca. */
@@ -550,12 +598,45 @@ public final class Teclas {
 
 	// --- Tocar --------------------------------------------------------------------------------------------------
 
-	/** Ha tocado una tecla. Llega por el hilo de Geyser. */
-	public static void toque(UUID id, int cual) {
+	/** De los huecos de la barra de objetos a las teclas: un mando solo puede ir al de después y al de antes, que desde el último son el primero y el penúltimo. */
+	private static int tecla(Puestas p, int hueco, Juega con) {
+		int cuantas = p.teclas().size();
+		if (hueco == ESA || con == Juega.MANDO && p.cancion != null) {
+			return p.toca(0);
+		}
+		if (con != Juega.MANDO) {
+			return hueco < cuantas ? hueco : -1;
+		}
+		boolean sube = hueco == 0;
+		return p.ultima < 0 ? sube ? 0 : cuantas - 1 : Math.floorMod(p.ultima + (sube ? 1 : -1), cuantas);
+	}
+
+	/** La nota o el acorde que ha elegido con la vista: si es una de las teclas, se enciende. */
+	static void mira(ServerPlayer j, int n, String nombre) {
+		Puestas p = PUESTAS.get(j.getUUID());
+		if (p != null && p.cancion == null) {
+			enciende(j, p, IntStream.range(0, p.libres.size()).filter(i -> p.libres.get(i).acorde == null ? p.libres.get(i).n == n : p.libres.get(i).acorde.nombre().equals(nombre)).findFirst().orElse(-1));
+		}
+	}
+
+	private static void enciende(ServerPlayer j, Puestas p, int cual) {
+		p.ultima = cual;
+		if (p.cancion == null && tablero.con(j.getUUID()) != Juega.DEDOS) {
+			p.brilla = ahora() + BRILLA;
+			decir(j, p);
+		}
+	}
+
+	/** Ha elegido un hueco de la barra, que aquí es una tecla. Llega por el hilo de Geyser. */
+	public static void toque(UUID id, int hueco) {
 		CalvosCraft.servidor().execute(() -> {
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			Puestas p = PUESTAS.get(id);
-			if (j == null || p == null || sobra(j, p) || cual < 0 || cual >= p.teclas().size()) {
+			if (j == null || p == null || sobra(j, p)) {
+				return;
+			}
+			int cual = tecla(p, hueco, tablero.con(id));
+			if (cual < 0) {
 				return;
 			}
 			int ahora = ahora();
@@ -567,6 +648,7 @@ public final class Teclas {
 			p.toco = ahora;
 			SABEN.add(id);
 			Concierto.cuenta(j, p.clave);
+			enciende(j, p, cual);
 			if (p.pulso != null) {
 				Tecla t = p.teclas().get(cual);
 				Pulso.Juicio como = p.pulso.toque(j, cual, ping(id));
@@ -746,12 +828,12 @@ public final class Teclas {
 		StringBuilder luz = new StringBuilder(), aguda = new StringBuilder(), rotulo = new StringBuilder();
 		for (int i = 0; i < CUANTAS; i++) {
 			boolean hay = i < teclas.size();
-			luz.append(p.cancion == null ? NORMAL : i == toca ? TOCA : i == luego ? PROXIMA : APAGADA);
+			luz.append(p.cancion == null ? i == p.ultima && ahora() < p.brilla ? TOCA : NORMAL : i == toca ? TOCA : i == luego ? PROXIMA : APAGADA);
 			aguda.append(hay && teclas.get(i).aguda ? 's' : 'n');
 			rotulo.append("textures/ui/calvos/nota_").append(String.format("%02d", hay ? teclas.get(i).rotulo : 0));
 		}
 		return PREFIJO + campo(Campo.REPARTO, teclas.size() > 4 ? "o" : teclas.size() > 2 ? "c" : "d") + campo(Campo.LUZ, luz.toString()) + campo(Campo.AGUDA, aguda.toString())
-			+ campo(Campo.ROTULO, rotulo.toString()) + titulo(j, p);
+			+ campo(Campo.ROTULO, rotulo.toString()) + campo(Campo.DEDOS, tablero.con(j.getUUID()) == Juega.DEDOS ? "s" : "n") + titulo(j, p);
 	}
 
 	/** Lo que pone arriba. */
@@ -759,7 +841,32 @@ public final class Teclas {
 		if (p.cancion != null) {
 			return p.pulso == null ? p.cancion.nombre : p.pulso.dice(j, p.cancion.nombre);
 		}
-		return p.fiesta > 0 ? p.bravo : p.cerca == null ? " " : p.cerca.quien() + " toca «" + p.cerca.cual().titulo + "»\nÚnete desde «Canciones»";
+		if (p.fiesta > 0) {
+			return p.bravo;
+		}
+		Juega con = tablero.con(j.getUUID());
+		boolean dedos = con == null || con == Juega.DEDOS;
+		if (p.cerca != null) {
+			return p.cerca.quien() + " toca «" + p.cerca.cual().titulo + "»\n" + (dedos ? "Únete desde «Canciones»" : "Abre el inventario para unirte");
+		}
+		return dedos ? " " : (ahora() - p.salieron > EXPLICA ? "" : como(p, con) + "\n") + "Abre el inventario para elegir una canción";
+	}
+
+	/** Cómo toca quien no lo hace con los dedos. */
+	private static String como(Puestas p, Juega con) {
+		if (con == Juega.TECLADO) {
+			return "Toca con los números, del 1 al " + p.libres.size();
+		}
+		return switch (Timbre.de(p.clave).manera()) {
+			case GOLPES -> "Toca con los botones de cambiar de objeto";
+			case CUERDAS -> "Mira más arriba o más abajo para cambiar de acorde";
+			default -> "Mira más arriba o más abajo para cambiar de nota";
+		};
+	}
+
+	/** Y cómo sigue una canción. */
+	private static String sigue(Juega con) {
+		return con == Juega.TECLADO ? "Pulsa el número de la tecla que se ilumine o el botón derecho." : con == Juega.MANDO ? "Pulsa el botón de usar cada vez que se ilumine una tecla." : "Toca la tecla que se ilumine.";
 	}
 
 	private static String campo(Campo c, String s) {
