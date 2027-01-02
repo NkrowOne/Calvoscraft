@@ -121,6 +121,7 @@ import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
 import gg.calvos.craft.juego.Zonas;
+import gg.calvos.craft.red.AciertoPayload;
 import gg.calvos.craft.red.AdemanPayload;
 import gg.calvos.craft.red.CubosPayload;
 import gg.calvos.craft.red.AmigosPayload;
@@ -200,6 +201,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(EsqueletoPayload.TYPE, EsqueletoPayload.STREAM_CODEC);
 		Esqueleto.adelantar();
 		PayloadTypeRegistry.clientboundPlay().register(MareoPayload.TYPE, MareoPayload.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(AciertoPayload.TYPE, AciertoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AdemanPayload.TYPE, AdemanPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(MuestrarioPayload.TYPE, MuestrarioPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CubosPayload.TYPE, CubosPayload.STREAM_CODEC);

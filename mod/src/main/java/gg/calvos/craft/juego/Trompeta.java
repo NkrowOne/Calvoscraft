@@ -89,7 +89,6 @@ public final class Trompeta {
 	}
 
 	static void registrar() {
-		Concierto.alTocar(Vecinos::suena);
 		Concierto.alTocar(Trompeta::nota);
 	}
 
