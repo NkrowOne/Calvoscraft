@@ -6,6 +6,7 @@ import gg.calvos.craft.ciudad.Aros;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
+import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.red.PeticionPayload;
 import gg.calvos.craft.red.RotuloPayload;
 import java.util.ArrayList;
@@ -59,6 +60,7 @@ abstract class Lance {
 	/** La tarjeta que la ofrece y lo que se queda a la vista. */
 	private static final String TARJETA = "prueba";
 	private static final int A_LA_VISTA = 60 * SEGUNDO;
+	private static final String MUERTO = "has muerto";
 	/** Lo que puede alejarse de donde se la han propuesto, de donde ha fallado, para repetirla, y quien ya la está jugando. */
 	private static final double JUNTO = 12, REPITE = 24, LEJOS = 52;
 	private static final int ORO = 0xFFC83C, ROJO = 0xFF3030;
@@ -84,6 +86,22 @@ abstract class Lance {
 	}
 
 	private static final Map<UUID, Oferta> OFERTAS = new HashMap<>();
+
+	/** A esta distancia de quien la propone se entiende que ha vuelto con él, y a esta otra, que se ha ido. */
+	private static final double VUELVE = 5, SE_VA = 8;
+
+	/** La que se ha cancelado sin hacerla: al volver con quien la propone, la tarjeta sale otra vez aunque no se le hable. Se conserva al salir del servidor. */
+	private static final class Vuelta {
+		private final Misiones.Paso de;
+		private boolean fuera;
+
+		private Vuelta(Misiones.Paso de, boolean fuera) {
+			this.de = de;
+			this.fuera = fuera;
+		}
+	}
+
+	private static final Map<UUID, Vuelta> VUELTAS = new HashMap<>();
 
 	/** Cómo se llama a cada animal: uno, con su artículo, y varios. */
 	private static final Map<String, String[]> NOMBRES = Map.ofEntries(
@@ -183,12 +201,25 @@ abstract class Lance {
 	/** Cada medio segundo, con una prueba como paso que toca: enseña la tarjeta pendiente y la retira si se aleja. Sin haber hablado con nadie no hay ninguna. */
 	static void mirar(ServerPlayer j, Misiones.Paso p) {
 		Oferta o = OFERTAS.get(j.getUUID());
-		if (o == null || VIVOS.containsKey(j.getUUID())) {
+		if (VIVOS.containsKey(j.getUUID())) {
 			return;
 		}
-		if (o.de != p || !puede(j) || !o.cerca(j)) {
+		if (o == null) {
+			volver(j, p);
+			return;
+		}
+		if (o.de != p) {
 			olvidar(j);
 			Seguimiento.avisar(j);
+			return;
+		}
+		boolean puede = puede(j);
+		if (!puede || !o.cerca(j)) {
+			cancela(j, p, o.repite, puede || !Proteccion.ciudad(j) ? "te has alejado demasiado" : null);
+			return;
+		}
+		if (o.vista && ahora() >= o.cuando + A_LA_VISTA) {
+			cancela(j, p, o.repite, "se ha agotado el tiempo para responder");
 			return;
 		}
 		if (o.vista || ahora() < o.cuando || Formularios.ocupado(j) || j.containerMenu != j.inventoryMenu) {
@@ -203,8 +234,45 @@ abstract class Lance {
 		}
 	}
 
+	/** La misión sigue en marcha y la prueba se puede hacer al volver con quien la propone: se le dice en el chat, y la línea de arriba lo señala. @param motivo por qué, o null si salta a la vista */
+	private static void cancela(ServerPlayer j, Misiones.Paso p, boolean repite, String motivo) {
+		olvidar(j);
+		VUELTAS.put(j.getUUID(), new Vuelta(p, false));
+		suena(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.6F, 0.8F);
+		j.sendSystemMessage(Texto.aviso("&cPrueba cancelada" + (motivo == null ? ". " : ": " + motivo + ". ") + "&fVuelve con &e" + Misiones.corto(quien(j, p)) + " &fpara " + (repite ? "repetirla." : "hacerla.")));
+		Seguimiento.dejar(j); // Estaba con la prueba: arriba se le señala a quien se la propone, no lo que buscara antes.
+		Seguimiento.avisar(j);
+	}
+
+	/** Se fue sin hacerla y ha vuelto. Quien no se ha movido de al lado tiene que hablarle: si no, la tarjeta saldría sin parar. */
+	private static void volver(ServerPlayer j, Misiones.Paso p) {
+		Vuelta v = VUELTAS.get(j.getUUID());
+		if (v == null) {
+			return;
+		}
+		if (v.de != p) {
+			VUELTAS.remove(j.getUUID());
+			return;
+		}
+		Vec3 sitio = Lugares.quien(quien(j, p));
+		if (sitio == null || !puede(j)) {
+			v.fuera |= sitio != null;
+			return;
+		}
+		double lejos = sitio.distanceTo(j.position());
+		v.fuera |= lejos > SE_VA;
+		if (v.fuera && lejos < VUELVE) {
+			ofrecer(j, p);
+		}
+	}
+
 	private static String grito(Misiones.Paso p) {
 		return p.grito == null ? "&e&l¡Te siguen!" : p.grito;
+	}
+
+	/** Si tiene que volver con quien le propuso la prueba. */
+	static boolean espera(ServerPlayer j) {
+		return VUELTAS.containsKey(j.getUUID());
 	}
 
 	/** Si tiene la tarjeta sin contestar. */
@@ -216,6 +284,7 @@ abstract class Lance {
 	/** Lo que se le ofreciera antes ya no cuenta: la tarjeta puede volver a salir. */
 	static void olvidar(ServerPlayer j) {
 		OFERTAS.remove(j.getUUID());
+		VUELTAS.remove(j.getUUID());
 		Peticiones.quitar(j, TARJETA);
 	}
 
@@ -223,9 +292,8 @@ abstract class Lance {
 	static void luego(ServerPlayer j) {
 		Oferta o = OFERTAS.get(j.getUUID());
 		if (o != null && o.vista) {
-			o.cuando = ahora() - A_LA_VISTA;
-			Peticiones.quitar(j, TARJETA);
-			j.sendSystemMessage(Texto.de("&fCuando quieras empezar, habla con " + Misiones.corto(quien(j, o.de))), true);
+			olvidar(j); // Ha dicho que no: pasar al lado no basta para preguntárselo otra vez.
+			j.sendSystemMessage(Texto.aviso("&cPrueba cancelada. &fCuando quieras " + (o.repite ? "repetirla" : "hacerla") + ", habla con &e" + Misiones.corto(quien(j, o.de)) + "&f."));
 			Seguimiento.avisar(j);
 		}
 	}
@@ -279,13 +347,22 @@ abstract class Lance {
 	}
 
 	static void tick(MinecraftServer s) {
+		for (UUID id : List.copyOf(OFERTAS.keySet())) {
+			ServerPlayer j = s.getPlayerList().getPlayer(id);
+			if (j != null && !j.isAlive()) {
+				Oferta o = OFERTAS.get(id);
+				cancela(j, o.de, o.repite, MUERTO);
+				VUELTAS.get(id).fuera = true;
+			}
+		}
 		for (Lance l : List.copyOf(VIVOS.values())) {
-			if (l.j.hasDisconnected() || l.j.isRemoved() || !puede(l.j) || Misiones.paso(l.id) != l.p) {
+			if (l.j.hasDisconnected() || l.j.isRemoved() || Misiones.paso(l.id) != l.p) {
 				l.quitar();
 				continue;
 			}
-			if (l.lejos()) {
-				l.pierde("Te has alejado demasiado.");
+			boolean lejos = l.lejos() || l.j.isAlive() && !Proteccion.ciudad(l.j);
+			if (lejos || !puede(l.j)) {
+				l.corta(lejos ? "te has alejado demasiado" : l.j.isAlive() ? null : MUERTO);
 				continue;
 			}
 			l.t++;
@@ -347,6 +424,14 @@ abstract class Lance {
 		Seguimiento.avisar(this.j);
 	}
 
+	/** No ha fallado: se ha ido, o no puede seguir. */
+	void corta(String motivo) {
+		this.quitar();
+		Parcelas.cuenta(this.id).avance = 0;
+		cancela(this.j, this.p, true, motivo);
+		VUELTAS.get(this.id).fuera |= !this.j.isAlive();
+	}
+
 	void pierde(String motivo) {
 		this.quitar();
 		Parcelas.cuenta(this.id).avance = 0;
@@ -370,7 +455,18 @@ abstract class Lance {
 		this.aros.clear();
 	}
 
+	/** Ha salido del servidor: cuando vuelva, la tarjeta le espera junto a quien se la propuso. */
+	static void desconecta(UUID id) {
+		Vuelta v = VUELTAS.get(id);
+		Misiones.Paso p = VIVOS.containsKey(id) ? VIVOS.get(id).p : OFERTAS.containsKey(id) ? OFERTAS.get(id).de : v != null ? v.de : null;
+		salir(id);
+		if (p != null) {
+			VUELTAS.put(id, new Vuelta(p, true));
+		}
+	}
+
 	static void salir(UUID id) {
+		VUELTAS.remove(id);
 		Lance l = VIVOS.get(id);
 		if (l != null) {
 			l.quitar();
@@ -1389,6 +1485,14 @@ abstract class Lance {
 		@Override
 		boolean lejos() {
 			return false;
+		}
+
+		@Override
+		void corta(String motivo) {
+			this.quitar();
+			Misiones.parar(this.j);
+			cancela(this.j, this.p, true, motivo);
+			VUELTAS.get(this.id).fuera |= !this.j.isAlive();
 		}
 
 		@Override
