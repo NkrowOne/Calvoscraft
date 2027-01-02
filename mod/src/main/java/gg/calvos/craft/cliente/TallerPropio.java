@@ -36,10 +36,11 @@ final class TallerPropio extends TiendaPropia {
 
 	TallerPropio(VentanaPropia ventana, Map<String, String> marcas) {
 		super(ventana, marcas);
-		if (!Objects.equals(deQuien, marcas.get("sobre"))) {
+		if (!this.sigue || !Objects.equals(deQuien, marcas.get("sobre"))) {
 			deQuien = marcas.get("sobre");
 			encantos = 0;
 		}
+		objetos = this.sigue ? objetos : 0;
 	}
 
 	@Override

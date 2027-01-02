@@ -55,9 +55,15 @@ abstract class VitrinaPropia {
 	/** Cómo se consigue la que se mira, o para qué sirve. */
 	final Parrafo explicacion = new Parrafo();
 
+	/** Si es lo que ha contestado el servidor a un clic en la de antes: sigue por donde iba. Recién abierta, empieza por el principio y de frente. */
+	final boolean sigue = Util.getMillis() - ultima < 1500;
+
 	VitrinaPropia(VentanaPropia ventana, Map<String, String> marcas) {
 		this.ventana = ventana;
 		this.marcas = marcas;
+		if (!this.sigue) {
+			giro = impulso = 0;
+		}
 	}
 
 	/** @return la que toca, o null si la ventana no es de estas */
@@ -272,23 +278,32 @@ abstract class VitrinaPropia {
 	static float tarima(Pintor p, float x, float y, float w, float h, float medio, float bloque, int luz) {
 		float tw = TARIMA * bloque, th = tw * 146 / 512, pies = y + h - th * .72F - 26;
 		ciudad(p, x, y, w, h, medio, pies - .28F * bloque, pies, bloque, luz);
-		float pulso = .5F + .5F * Mth.sin(Util.getMillis() / 900F);
-		// La tarima, con su reflejo en el suelo.
+		podio(p, medio, pies, bloque, luz);
+		return pies;
+	}
+
+	/** La tarima, con su reflejo en el suelo. */
+	static void podio(Pintor p, float medio, float pies, float bloque, int luz) {
+		float tw = TARIMA * bloque, th = tw * 146 / 512, pulso = .5F + .5F * Mth.sin(Util.getMillis() / 900F);
 		p.imagenDe("escena/brillo", medio - tw * .78F, pies - th * .1F, Math.round(tw * 1.56F), Math.round(th * 1.5F), ARGB.color(96, luz));
 		p.imagenDe("escena/tarima", medio - tw / 2, pies - th * .28F, Math.round(tw), Math.round(th), ARGB.srgbLerp(.28F, 0xFFD8DCF0, luz));
 		p.imagenDe("escena/tarima_luz", medio - tw / 2, pies - th * .28F, Math.round(tw), Math.round(th), ARGB.srgbLerp(.25F + .2F * pulso, luz, 0xFFFFFFFF));
 		p.imagenDe("escena/brillo", medio - tw * .42F, pies - th * .36F, Math.round(tw * .84F), Math.round(th * .72F), ARGB.color(Math.round(70 + 40 * pulso), luz));
-		return pies;
 	}
 
 	/** El fondo de una escena: la ciudad, el suelo y la luz. Deja recortado lo que se dibuje después, hasta {@link #enmarcar}. @param suelo dónde está el horizonte. @param pies dónde pisa quien esté en ella */
 	static void ciudad(Pintor p, float x, float y, float w, float h, float medio, float suelo, float pies, float bloque, int luz) {
+		fondo(p, "ciudad", .716F, x, y, w, h, medio, suelo, pies, bloque, luz);
+	}
+
+	/** @param cual el paisaje, de gui/escena. @param centro qué parte de él queda en medio, de 0 a 1 */
+	static void fondo(Pintor p, String cual, float centro, float x, float y, float w, float h, float medio, float suelo, float pies, float bloque, int luz) {
 		p.caja(x - 1, y - 1, w + 2, h + 2, 13, VentanaPropia.FILO);
 		p.caja(x, y, w, h, 12, ARGB.srgbLerp(.16F, 0xFF0E1230, luz), ARGB.srgbLerp(.34F, 0xFF141838, luz), false);
 		p.recortar(x + 1, y + 1, w - 2, h - 2);
 		int cw = Math.round(Math.max(w * 2.1F, 780)), ch = Math.round(cw * 72 / 780F);
 		p.alfa = .5F;
-		p.imagenDe("escena/ciudad", medio - cw * .716F, suelo - ch + 1, cw, ch, ARGB.srgbLerp(.35F, 0xFFFFFFFF, luz));
+		p.imagenDe("escena/" + cual, medio - cw * centro, suelo - ch + 1, cw, ch, ARGB.srgbLerp(.35F, 0xFFFFFFFF, luz));
 		p.alfa = 1;
 		p.caja(x, suelo, w, y + h - suelo - 12, 0, ARGB.srgbLerp(.20F, 0xFF12152E, luz), 0xFF0B0E20, false);
 		p.caja(x, y + h - 24, w, 24, 12, 0xFF0B0E20);

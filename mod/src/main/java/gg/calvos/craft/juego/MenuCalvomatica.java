@@ -7,11 +7,11 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,7 +42,7 @@ final class MenuCalvomatica extends Botonera {
 	}
 
 	static void abrir(ServerPlayer j, Capsula capsula) {
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuCalvomatica(id, inventario, j, capsula), dibujo(j, capsula)));
+		mostrar(j, "", (id, inventario) -> new MenuCalvomatica(id, inventario, j, capsula));
 	}
 
 	private static Parcelas.Cuenta cuenta(ServerPlayer j) {
@@ -111,6 +111,61 @@ final class MenuCalvomatica extends Botonera {
 	@Override
 	protected int primero() {
 		return TIRAR;
+	}
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	/** Con el modpack, su ventana (cliente/CalvomaticaPropia.java). */
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		ServerPlayer j = this.jugador;
+		Parcelas.Cuenta c = cuenta(j);
+		Capsula k = this.capsula;
+		int faltan = faltan(j, k), varias = k.precio * Calvomatica.SEGUIDAS;
+		VentanaDeMenu v = new VentanaDeMenu(j, "calvomatica", "calvomatica", "Calvomática").dato("monedas", c.monedas).dato("capsula", k.ordinal()).dato("quedan", Calvomatica.SEGURO - Calvomatica.sinOro(c, k)).dato("de", Calvomatica.SEGURO)
+			.dato("niveles", niveles(r -> r.nivel)).dato("tintes", niveles(r -> String.valueOf(r.tinte))).dato("pesos", niveles(r -> String.valueOf(r.peso))).dato("vales", niveles(r -> String.valueOf(r.vales)))
+			.dato("a0", faltan > 0 ? "GRIS Te faltan ¤" + Texto.numero(faltan) : "ORO " + (gratis(j, k) ? "Usar una tirada gratis" : Compras.rotulo("Tirar", k.precio))).hace("tirar", () -> {
+				if (faltan(j, k) > 0) {
+					this.irse(MenuMonedas::abrir);
+				} else {
+					this.irse(q -> Calvomatica.tirar(q, k, false));
+				}
+			})
+			.hace("coleccion", () -> this.irse(MenuColeccion::abrir)).hace("ayuda", () -> this.irse(VentanaCalvomatica::ayuda));
+		if (!frase.isEmpty()) {
+			v.dato("dice", frase);
+		}
+		if (c.monedas >= varias) {
+			v.dato("a1", "OTRO " + Compras.rotulo(Calvomatica.SEGUIDAS + " veces", varias)).hace("varias", () -> this.irse(q -> Calvomatica.tirar(q, k, true)));
+		}
+		for (Capsula q : Capsula.values()) {
+			v.cosa("c" + q.ordinal(), q.nombre, q.que, ItemStack.EMPTY, VentanaDeMenu.marcas("capsula", q.ordinal(), "corto", q.corto, "cuesta", q.precio, "gratis", q == Capsula.CLASICA && c.fichas > 0 ? c.fichas : null), List.of(() -> {
+				this.capsula = q;
+				this.contestar("");
+			}));
+		}
+		List<Premios.Premio> dentro = dentro(k);
+		for (int n = 0; n < dentro.size(); n++) {
+			Premios.Premio p = dentro.get(n);
+			ItemStack i = p.icono().get();
+			v.cosa("p" + n, p.nombre(), que(p, i), i, VentanaDeMenu.marcas(
+				"nivel", p.rareza().ordinal(), "cada", Premios.cada(k, p.rareza()), "aura", p.aura() == null ? null : p.aura().clave(), "gorro", Premios.esGorro(p) ? i.get(DataComponents.ITEM_MODEL).getPath() : null, "tuyo", Coleccion.repetido(j, p) ? 1 : null
+			), List.of());
+		}
+		return v;
+	}
+
+	private static String niveles(java.util.function.Function<Premios.Rareza, String> que) {
+		return Arrays.stream(Premios.Rareza.values()).map(que).collect(Collectors.joining("/"));
+	}
+
+	/** Lo que se dice de él, sin su nivel, que va aparte. */
+	private static String que(Premios.Premio p, ItemStack i) {
+		return p.aura() != null ? p.aura().que() : i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream().map(Component::getString).filter(l -> !l.isBlank() && !l.startsWith(p.rareza().nivel)).limit(2)
+			.map(l -> ".?!".indexOf(l.charAt(l.length() - 1)) < 0 ? l + "." : l).collect(Collectors.joining(" "));
 	}
 
 	/** En Bedrock, como en Java: arriba, las tres cápsulas; en el estante, sus premios, cada uno con lo que puede salir, y a un lado, tirar. */
