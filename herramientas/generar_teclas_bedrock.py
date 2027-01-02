@@ -199,8 +199,11 @@ def piezas():
             # Las mismas casillas, transparentes: son los primeros huecos de la barra de objetos.
             {"dedos": {"type": "grid", "size": ["100%", "100%"], **esquina("top_middle"), "grid_dimensions": [cuantas, 1], "collection_name": "hotbar_items", "grid_item_template": f"hud.calvos_tecla_{cuantas}", "layer": 8}}]}
 
+    # Sin esto, con los dedos Bedrock solo atiende lo que cae dentro de su barra de objetos: lo demás mueve la vista. Visto en un Bedrock real (1.26).
+    DEDO = {"prevent_touch_input": True}
+
     def boton(cuantas):
-        return {"type": "button", "size": [f"{100 / cuantas}%", "100%"], "layer": 2, "focus_enabled": False, "default_control": "nada", "hover_control": "nada", "pressed_control": "pulsa",
+        return {"type": "button", "size": [f"{100 / cuantas}%", "100%"], "layer": 2, "focus_enabled": False, **DEDO, "default_control": "nada", "hover_control": "nada", "pressed_control": "pulsa",
                 "button_mappings": [{"from_button_id": "button.menu_select", "to_button_id": "button.hotbar_select", "mapping_type": "pressed", "button_up_right_of_first_refusal": True}],
                 "bindings": [{"binding_collection_name": "hotbar_items", "binding_type": "collection_details"}],
                 "controls": [{"nada": {"type": "panel", "size": ["100%", "100%"]}},
@@ -217,6 +220,7 @@ def piezas():
             {"titulo": {"type": "label", "text": "#text", "color": [1.0, 1.0, 1.0], "font_scale_factor": 1.5, "shadow": True, "localize": False, "text_alignment": "center", "size": ["70%", "default"], "max_size": ["70%", 32],
                         "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 44], "layer": 2, "bindings": [vista(trozo("TITULO"), "#text")]}}]}
 
+    letras = "".join(REPARTOS)
     return {
         "calvos_teclas_dato": {"type": "panel", "size": [0, 0], "bindings": [
             {"binding_name": "#tip_text", "binding_condition": "always"},
@@ -224,9 +228,11 @@ def piezas():
             {"binding_type": "view", "source_property_name": f"((not (#tip_text = {dato})) and (not ((#tip_text - '{PREFIJO}') = #tip_text)))", "target_property_name": "#visible"}]},
         "calvos_teclas": {"type": "panel", "size": ["100%", "100%"], "layer": 24, "controls": [{f"con_{n}": puesto(r, n)} for r, n in REPARTOS.items()]},
         # Pide el inventario, como los tres puntos de la barra de objetos: mientras se toca, el servidor contesta con la lista de canciones.
-        "calvos_teclas_canciones": {"type": "button", "size": list(PASTILLA), "layer": 4, "focus_enabled": False, "default_control": "quieta", "hover_control": "quieta", "pressed_control": "pulsada",
+        "calvos_teclas_canciones": {"type": "button", "size": list(PASTILLA), "layer": 4, "focus_enabled": False, **DEDO, "default_control": "quieta", "hover_control": "quieta", "pressed_control": "pulsada",
                                     "button_mappings": [{"from_button_id": "button.menu_select", "to_button_id": "button.hotbar_inventory_button", "mapping_type": "pressed"}],
                                     "controls": [{"quieta": {"type": "image", "texture": "textures/ui/calvos/tecla_cancion", "size": ["100%", "100%"]}},
                                                  {"pulsada": {"type": "image", "texture": "textures/ui/calvos/tecla_cancion_pulsa", "size": ["100%", "100%"]}}]},
         **{f"calvos_tecla_{n}": boton(n) for n in REPARTOS.values()},
+        # Los tres puntos del inventario, que salían encima de una tecla. En una sola igualdad: quitarle la letra del reparto a todas las letras las deja igual si no se toca.
+        **{f"hotbar_elipses_panel_{lado}_art": {"bindings": [vista(f"(('{letras}' - {trozo('REPARTO')}) = '{letras}')")]} for lado in ("left", "right")},
     }
