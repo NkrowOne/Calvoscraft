@@ -3,12 +3,14 @@ package gg.calvos.craft.ciudad;
 import com.mojang.math.Transformation;
 import gg.calvos.craft.Terreno;
 import gg.calvos.craft.juego.Visible;
+import gg.calvos.craft.red.CubosPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -27,9 +29,9 @@ import org.joml.Quaternionf;
  * Es una figura (herramientas/generar_aro_viaje.py) y no partículas, para que no se confunda con un aura. En Bedrock la mueve su propio paquete (aro_viaje() en generar_bedrock.py).
  * De quien no está a la vista (un administrador en modo invisible, una poción) solo lo ve y lo oye él mismo.
  */
-public final class AroViaje {
+public final class EnCubos {
 	/** Lo que tarda en recorrer el cuerpo: la espera lo pide con esta antelación, para que salga justo cuando llega arriba. */
-	public static final int SUBE = 7;
+	public static final int SUBE = 12;
 	private static final int ENTRA = 8, CIERRA = 4, ABRE = 2, BAJA = 7, SE_VA = 7;
 	/** Por encima de la cabeza, y lo que mide el velo al recorrer el cuerpo y al final de la espera. */
 	private static final float ALTO = 2.05F, FILO = 0.24F, CRECIDO = 0.55F;
@@ -39,6 +41,8 @@ public final class AroViaje {
 	private static final int PACIENCIA = 60, DIBUJA = 3;
 	/** Si se acaba de ver salir, no se repite: hay viajes que aún buscan sitio al terminar la espera. */
 	private static final int REPETIR = 40;
+	/** Hasta dónde se ve, en bloques. */
+	private static final int LEJOS = 96;
 	private static final Brightness PLENA = new Brightness(15, 15);
 
 	/** En este orden los conoce el paquete de Bedrock. */
@@ -46,7 +50,7 @@ public final class AroViaje {
 		ESPERA, SALE, LLEGA, CANCELA
 	}
 
-	private static final List<AroViaje> PUESTOS = new ArrayList<>();
+	private static final List<EnCubos> PUESTOS = new ArrayList<>();
 	/** Cuándo se vio salir a cada uno por última vez. */
 	private static final Map<UUID, Integer> SALIDAS = new HashMap<>();
 
@@ -66,7 +70,7 @@ public final class AroViaje {
 	/** Antes de ponerla: lo que lleva esperando al terreno y lo que falta para que esté dibujado. */
 	private int paciencia, faltan;
 
-	private AroViaje(ServerPlayer de, ServerLevel nivel, Vec3 p, Fase fase, int dura, Predicate<ServerPlayer> ve, boolean suyo) {
+	private EnCubos(ServerPlayer de, ServerLevel nivel, Vec3 p, Fase fase, int dura, Predicate<ServerPlayer> ve, boolean suyo) {
 		this.de = de;
 		this.nivel = nivel;
 		this.p = p;
@@ -76,10 +80,27 @@ public final class AroViaje {
 		this.suyo = suyo;
 		this.oculto = oculto(de);
 		PUESTOS.add(this);
+		if (!suyo) {
+			this.avisar(fase);
+		}
 	}
 
 	private static boolean oculto(ServerPlayer j) {
 		return Visible.oculto(j) || j.isInvisible();
+	}
+
+	/** A quien juega con el modpack se lo dibuja su ordenador, con la ropa de verdad (cliente/Cubos). */
+	private static boolean propio(ServerPlayer j) {
+		return ServerPlayNetworking.canSend(j, CubosPayload.TYPE);
+	}
+
+	private void avisar(Fase f) {
+		CubosPayload c = new CubosPayload(this.de.getId(), f.ordinal(), this.dura, this.p.x, this.p.y, this.p.z);
+		for (ServerPlayer j : this.nivel.players()) {
+			if (j.position().distanceToSqr(this.p) < LEJOS * LEJOS && this.ve.test(j) && propio(j)) {
+				ServerPlayNetworking.send(j, c);
+			}
+		}
 	}
 
 	private static Predicate<ServerPlayer> quienes(ServerPlayer de) {
@@ -89,8 +110,8 @@ public final class AroViaje {
 	// --- Lo que se pide desde fuera --------------------------------------------------------------------
 
 	/** @param tics lo que dura la espera */
-	public static AroViaje espera(ServerPlayer j, int tics) {
-		return new AroViaje(j, (ServerLevel) j.level(), j.position(), Fase.ESPERA, tics, quienes(j), false);
+	public static EnCubos espera(ServerPlayer j, int tics) {
+		return new EnCubos(j, (ServerLevel) j.level(), j.position(), Fase.ESPERA, tics, quienes(j), false);
 	}
 
 	/** Ha terminado la espera: recorre a quien se va y se apaga sobre su cabeza. */
@@ -115,16 +136,20 @@ public final class AroViaje {
 		int ahora = nivel.getServer().getTickCount();
 		boolean aqui = nivel == j.level() && j.position().distanceToSqr(desde) < 3 * 3;
 		if (!aqui && ahora - SALIDAS.getOrDefault(j.getUUID(), -REPETIR) >= REPETIR) {
-			new AroViaje(j, nivel, desde, Fase.SALE, 0, quienes(j), false);
+			new EnCubos(j, nivel, desde, Fase.SALE, 0, oculto(j) ? q -> false : q -> q != j, false);
 		}
 		SALIDAS.remove(j.getUUID());
 		if (!oculto(j)) {
 			if (!aqui) {
 				nivel.playSound(j, desde.x, desde.y, desde.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.5F, 0.8F);
 			}
-			new AroViaje(j, (ServerLevel) j.level(), j.position(), Fase.LLEGA, 0, q -> q != j, false);
+			new EnCubos(j, (ServerLevel) j.level(), j.position(), Fase.LLEGA, 0, q -> q != j, false);
 		}
-		new AroViaje(j, (ServerLevel) j.level(), j.position(), Fase.LLEGA, 0, q -> q == j, true);
+		if (propio(j)) {
+			ServerPlayNetworking.send(j, new CubosPayload(j.getId(), Fase.LLEGA.ordinal(), 0, j.getX(), j.getY(), j.getZ()));
+		} else {
+			new EnCubos(j, (ServerLevel) j.level(), j.position(), Fase.LLEGA, 0, q -> q == j, true);
+		}
 		sonar(j, SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F, 1.1F);
 	}
 
@@ -153,6 +178,7 @@ public final class AroViaje {
 	private void pasar(Fase nueva) {
 		this.fase = nueva;
 		this.t = 0;
+		this.avisar(nueva);
 		if (this.bedrock != null) {
 			this.bedrock.con("fase", nueva.ordinal());
 		}
@@ -224,7 +250,7 @@ public final class AroViaje {
 	private void poner() {
 		boolean sale = this.fase == Fase.SALE; // Sin espera: ya está abierto.
 		this.t = 0;
-		this.java = new Adorno.Figura(this.nivel, "viaje/aro", j -> Adorno.conGraficos(j) && this.ve.test(j));
+		this.java = new Adorno.Figura(this.nivel, "viaje/aro", j -> Adorno.conGraficos(j) && !propio(j) && this.ve.test(j));
 		this.java.setBrightnessOverride(PLENA);
 		this.java.setViewRange(0.75F);
 		this.java.setPos(this.p);

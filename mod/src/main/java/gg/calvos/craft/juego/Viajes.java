@@ -1,7 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
-import gg.calvos.craft.ciudad.AroViaje;
+import gg.calvos.craft.ciudad.EnCubos;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -30,7 +30,7 @@ public final class Viajes {
 	private static final int REPETIR = 15 * 20;
 
 	/** @param con con quién se reúne, si es una petición aceptada; si no, null */
-	private record Espera(Vec3 sitio, float vida, int cuando, Runnable salida, Acuerdo con, AroViaje aro) {
+	private record Espera(Vec3 sitio, float vida, int cuando, Runnable salida, Acuerdo con, EnCubos aro) {
 	}
 
 	/** Una petición de teletransporte aceptada. Según cuál sea, viaja quien la pidió o quien la aceptó. */
@@ -66,7 +66,7 @@ public final class Viajes {
 			viajar(j, salida);
 		} else {
 			decir(j, "&fNo te muevas: viajas en &e5");
-			Espera nueva = new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida, con, AroViaje.espera(j, QUIETO)), antes = ESPERAS.put(j.getUUID(), nueva);
+			Espera nueva = new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida, con, EnCubos.espera(j, QUIETO)), antes = ESPERAS.put(j.getUUID(), nueva);
 			if (antes != null) {
 				antes.aro.cancela();
 			}
@@ -83,7 +83,7 @@ public final class Viajes {
 		salida.run();
 		// Algunos destinos se preparan en segundo plano: esos lo animan al llegar (Salvaje, ViajeTumba).
 		if (j.level() != nivel || j.position().distanceToSqr(desde) > 1) {
-			AroViaje.viaja(j, nivel, desde);
+			EnCubos.viaja(j, nivel, desde);
 		}
 	}
 
@@ -223,12 +223,12 @@ public final class Viajes {
 				llega(j, v.con);
 				return; // La salida puede haber apuntado otra espera.
 			}
-			if (faltan == AroViaje.SUBE) {
+			if (faltan == EnCubos.SUBE) {
 				v.aro.sale();
 			}
 			if (faltan % 20 == 0) {
 				decir(j, "&fNo te muevas: viajas en &e" + faltan / 20);
-				AroViaje.sonar(j, SoundEvents.NOTE_BLOCK_HAT.value(), 0.4F, 1.4F);
+				EnCubos.sonar(j, SoundEvents.NOTE_BLOCK_HAT.value(), 0.4F, 1.4F);
 				contar(j, v, faltan / 20);
 			}
 		}

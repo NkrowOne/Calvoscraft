@@ -1,7 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
-import gg.calvos.craft.ciudad.AroViaje;
+import gg.calvos.craft.ciudad.EnCubos;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.Map;
@@ -136,7 +136,7 @@ public final class Salvaje {
 			ServerLevel antes = (ServerLevel) j.level();
 			Vec3 desde = j.position();
 			j.teleportTo(nivel, sitio.getX() + 0.5, sitio.getY(), sitio.getZ() + 0.5, Set.of(), j.getYRot(), 0, true);
-			AroViaje.viaja(j, antes, desde);
+			EnCubos.viaja(j, antes, desde);
 			alLlegar.accept(sitio);
 		});
 	}
