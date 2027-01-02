@@ -134,7 +134,6 @@ def piezas():
             {"texto": {"type": "panel", "size": ["fill", FINA], "controls": [{"titulo": letra("TITULO", DORADO["titulo"], **esquina("left_middle"), offset=[0, 1], size=["100%", 10], max_size=["100%", 10])}]}},
             {"final": hueco(MARGEN)}]}},
         {"final": hueco("100%", 3)}]
-    baja = [f"({es('BARRAS', 'c')} or {es('BARRAS', 'd')})", es("BARRAS", "d")]
     return {
         # El juego olvida el texto al poco de llegar o al llegar otro: se guarda el último de los nuestros, como hace el indicador de ataque de Geyser con los suyos.
         "calvos_aviso_dato": {"type": "panel", "size": [0, 0], "bindings": [
@@ -142,8 +141,9 @@ def piezas():
             {"binding_name": "#tip_text", "binding_name_override": dato, "binding_condition": "visibility_changed"},
             suya(f"((not (#tip_text = {dato})) and (not ((#tip_text - '{PREFIJO}') = #tip_text)))", "#visible")]},
         "calvos_avisos": {"type": "stack_panel", "orientation": "vertical", "size": [ANCHO + EFECTOS, "100%c"], **esquina("top_right"), "offset": [-2, ARRIBA], "layer": 22, "controls": [
-            {"jefe_2": {**hueco(1, BARRAS[0]), "bindings": [vista(baja[0])]}},
-            {"jefe_3": {**hueco(1, BARRAS[1]), "bindings": [vista(baja[1])]}},
+            # Con dos barras arriba, y con tres. Una igualdad en cada una: unidas con «or», Bedrock no hace caso.
+            {"jefes_2": {**hueco(1, BARRAS[0]), "bindings": [vista(es("BARRAS", "c"))]}},
+            {"jefes_3": {**hueco(1, BARRAS[0] + BARRAS[1]), "bindings": [vista(es("BARRAS", "d"))]}},
             {"sitio": {"type": "panel", "size": ["100%", "100%c"], "controls": [
                 {"fila": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"], **esquina("top_right"), "controls": [
                     *({nombre: tarjeta(f"aviso{final}", tipo, con_banda(final, barra, tintas))} for nombre, (tipo, final, _, _, barra, tintas) in BANDAS.items()), {"dorada": tarjeta("aviso_oro", "o", dorada)}, {"fina": tarjeta("aviso_oro", "f", fina)},
