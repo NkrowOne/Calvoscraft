@@ -1,9 +1,5 @@
-package gg.calvos.craft.cliente;
+package gg.calvos.craft.juego;
 
-import gg.calvos.craft.juego.Acompanamiento;
-import gg.calvos.craft.juego.Cuerdas;
-import gg.calvos.craft.juego.Tema;
-import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.musica.Coro.Toque;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Percusion;
@@ -11,8 +7,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Lo que hace un instrumento al tocar su parte sin fallar ni una nota: con eso suena la de otra persona en cada juego ({@link Banda}), a compás aunque lo que toca tarde en llegar. */
-final class Toques {
+/** Lo que hace un instrumento al tocar su parte sin fallar ni una nota: con eso suena la de otra persona en cada juego, a compás aunque lo que toca tarde en llegar. */
+public final class Toques {
 	/** La fuerza de una nota y de un acorde de piano, y la de un rasgueo hacia abajo y hacia arriba; los flojos, menos. */
 	private static final float NOTA = .68F, TECLA = .6F, ABAJO = .68F, ARRIBA = .56F, FLOJO = .62F;
 	/** Lo que tarda la púa de una cuerda a la siguiente, cuántas coge hacia arriba y cada cuánto se repite un golpe en un redoble, en milésimas. */
@@ -26,12 +22,18 @@ final class Toques {
 	private Toques() {
 	}
 
-	static List<Toque> de(Tema tema, Timbre t) {
+	public static List<Toque> de(Tema tema, Timbre t) {
 		Toques suyos = new Toques();
 		switch (t.manera()) {
 			case SOPLO -> suyos.canta(tema, tema.baja(t.aguda()));
 			case TECLAS -> suyos.teclea(tema);
-			case CUERDAS -> suyos.rasguea(Acompanamiento.de(tema));
+			case CUERDAS -> {
+				if (tema.acordes()) {
+					suyos.rasguea(Acompanamiento.de(tema));
+				} else {
+					suyos.puntea(tema);
+				}
+			}
 			case GOLPES -> suyos.golpea(tema);
 		}
 		suyos.l.sort(Comparator.comparingInt(Toque::muestra));
@@ -39,7 +41,7 @@ final class Toques {
 	}
 
 	private void pon(float ms, byte que, int n, float fuerza, float tarda) {
-		this.l.add(new Toque(Banda.muestras(ms), que, n, fuerza, tarda));
+		this.l.add(new Toque(Math.round(ms * Instrumento.HZ / 1000), que, n, fuerza, tarda));
 	}
 
 	private void canta(Tema t, int baja) {
@@ -55,6 +57,14 @@ final class Toques {
 		for (int i = 0; i < t.cuantas(); i++) {
 			this.pon(t.empieza(i), Instrumento.NOTA, t.nota(i), TECLA, 0);
 			this.pon(t.acaba(i), Instrumento.SUELTA, t.nota(i), 0, 0);
+		}
+	}
+
+	/** La misma cuerda puede sonar dos veces seguidas: antes se para. */
+	private void puntea(Tema t) {
+		for (int i = 0; i < t.cuantas(); i++) {
+			this.pon(t.empieza(i), Instrumento.NOTA, t.nota(i), NOTA, 0);
+			this.pon(i + 1 == t.cuantas() ? t.acaba(i) : Math.min(t.acaba(i), t.empieza(i + 1) - 1), Instrumento.CALLA, 0, 0, 0);
 		}
 	}
 

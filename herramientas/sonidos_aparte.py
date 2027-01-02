@@ -85,8 +85,8 @@ if __name__ == "__main__":
         print(f"{len(guardados())} en {a.sitio}")
     else:
         lleva = dict(dentro(a.sitio.read_bytes()))
-        # Las canciones solo las toca quien lleva el modpack: en Bedrock no van.
-        todos = {n: f for n, f in guardados().items() if a.sitio.suffix != ".mcpack" or not n.startswith("temas/")}
+        # Las canciones enteras son para quien lleva el modpack; a trozos, para Bedrock.
+        todos = {n: f for n, f in guardados().items() if not n.startswith("temas/" if a.sitio.suffix == ".mcpack" else "trozos/")}
         faltan = [n for n, f in todos.items() if lleva.get(n) != abre(n, f.read_bytes())]
         print("\n".join(f"✗ {n}" for n in faltan) or f"✓ Lleva los {len(todos)}")
         sys.exit(bool(faltan))

@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import org.geysermc.floodgate.util.UiProfile;
 import org.geysermc.geyser.api.GeyserApi;
 import org.geysermc.geyser.api.bedrock.camera.GuiElement;
+import org.geysermc.geyser.api.connection.GeyserConnection;
 import org.geysermc.geyser.registry.Registries;
 import org.geysermc.geyser.session.GeyserSession;
 import org.geysermc.geyser.shaded.org.cloudburstmc.protocol.bedrock.data.InputMode;
@@ -71,6 +72,12 @@ record TeclasGeyser(GeyserApi geyser) implements Teclas.Tablero {
 				disfraza(s);
 			}
 		});
+	}
+
+	@Override
+	public int ping(UUID jugador) {
+		GeyserConnection c = this.geyser.connectionByUuid(jugador);
+		return c == null ? 0 : c.ping();
 	}
 
 	@Override

@@ -1,11 +1,13 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.red.BandaPayload;
 import gg.calvos.craft.red.GestosPayload.Gesto;
 import gg.calvos.craft.red.JuntosPayload;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Tocar entre varios una canción que lo admite ({@link Conjunta}). Nadie espera a nadie: quien la empieza ya es una banda de uno, y los demás se unen cuando quieren, al principio de una frase.
  * Aquí solo se guarda cuándo empezó, quién toca cada parte y si acierta. La canción la pone cada juego en el suyo (cliente/Banda), así que lo que tarde un mensaje no descoloca a nadie.
+ * A quien no lleva el modpack se la pone el servidor: en Bedrock, a trozos ({@link Tramos}), y las partes que lleva alguien, nota a nota y a compás ({@link Atril}).
  */
 final class Juntos {
 	/** Cuántos caben, a cuántos bloques de uno de ellos hay que estar para unirse, a cuántos de los demás se deja de tocar y hasta dónde se cuenta que están tocando. */
@@ -31,6 +34,8 @@ final class Juntos {
 	private static final int TIEMPO = 1500, COLETILLA = 1500;
 	/** Cuántas veces por segundo se acepta que alguien pase de acertar a fallar. */
 	private static final int CUOTA = 30;
+	/** En milésimas: hasta cuánto antes de la parte de alguien suena todavía la grabación, y lo que tiene que durar un fallo para que se calle en Bedrock. */
+	private static final int ANTES = 60, SE_NOTA = 400;
 
 	private static final class Musico {
 		private final UUID quien;
@@ -42,12 +47,26 @@ final class Juntos {
 		private long visto = ahora();
 		private final Vec3 sitio;
 		private int segundo, avisos;
+		/** Lo que oye de él quien no lleva el modpack, y desde cuándo falla. */
+		private Atril atril;
+		private long falla;
 
 		private Musico(ServerPlayer j, Tema tema, int entra) {
 			this.quien = j.getUUID();
+			this.sitio = j.position();
+			this.lleva(tema, entra);
+		}
+
+		private void lleva(Tema tema, int entra) {
 			this.tema = tema;
 			this.entra = entra;
-			this.sitio = j.position();
+			this.bien = true;
+			this.atril = null;
+		}
+
+		/** Con qué instrumento toca. */
+		private String instrumento(ServerPlayer j) {
+			return this.tema.instrumentos().stream().filter(i -> Feria.enMano(j, i)).findFirst().orElse(this.tema.instrumentos().getFirst());
 		}
 	}
 
@@ -60,10 +79,20 @@ final class Juntos {
 		private int avisa;
 		/** A quiénes se les ha contado. */
 		private Set<UUID> saben = Set.of();
+		/** Lo que suena en Bedrock: la base, que no se calla nunca, y las partes que tienen su grabación. */
+		private final Tramos base;
+		private final Map<Conjunta.Parte, Tramos> partes = new EnumMap<>(Conjunta.Parte.class);
 
 		private Banda(Conjunta cual, long desde) {
 			this.cual = cual;
 			this.desde = desde;
+			this.base = Tramos.de(cual, "base");
+			for (Conjunta.Parte p : Conjunta.Parte.values()) {
+				Tramos t = Tramos.de(cual, p.pista());
+				if (t != null) {
+					this.partes.put(p, t);
+				}
+			}
 		}
 
 		private int va() {
@@ -145,31 +174,37 @@ final class Juntos {
 		Musico m = b.de(j);
 		if (p.que() == JuntosPayload.ACIERTA) {
 			if (m != null) {
-				acierta(j, b, m, p);
+				acierta(j, b, m, p.bien(), p.tanto());
 			}
 			return;
 		}
 		Tema quiere = Tema.de(p.valor());
-		String lleva = quiere == null || Conjunta.de(quiere) != b.cual ? null : quiere.instrumentos().stream().filter(i -> Feria.enMano(j, i)).findFirst().orElse(null);
-		int entra = b.cual.siguiente(b.va() + TIEMPO);
-		if (lleva == null || entra >= b.cual.dura()) {
-			return;
+		if (m == null && p.que() == JuntosPayload.UNIRSE) {
+			unirse(j, b, quiere);
+		} else if (m != null && p.que() == JuntosPayload.PARTE && m.tema != quiere && lleva(j, b, quiere) != null && libre(b, b.cual.parte(quiere)) && b.cual.siguiente(b.va() + TIEMPO) < b.cual.dura()) {
+			m.lleva(quiere, b.cual.siguiente(b.va() + TIEMPO));
+			contar(j.level().getServer(), b);
 		}
-		if (m != null) {
-			if (p.que() == JuntosPayload.PARTE && m.tema != quiere && libre(b, b.cual.parte(quiere))) {
-				m.tema = quiere;
-				m.entra = entra;
-				m.bien = true;
-				contar(j.level().getServer(), b);
-			}
-			return;
+	}
+
+	/** Con cuál de los instrumentos de esa parte va a tocar. @return null si no lo tiene en la mano o la parte no es de esa canción */
+	private static String lleva(ServerPlayer j, Banda b, Tema quiere) {
+		return quiere == null || Conjunta.de(quiere) != b.cual ? null : quiere.instrumentos().stream().filter(i -> Feria.enMano(j, i)).findFirst().orElse(null);
+	}
+
+	/** Si está cerca, hay sitio y queda canción. */
+	private static boolean cabe(ServerPlayer j, Banda b) {
+		return b.cual.siguiente(b.va() + TIEMPO) < b.cual.dura() && b.musicos.size() < CABEN
+			&& b.musicos.stream().map(x -> jugador(j.level().getServer(), x)).anyMatch(q -> q != null && q.level() == j.level() && q.distanceToSqr(j) <= (CERCA + 2) * (CERCA + 2));
+	}
+
+	private static void unirse(ServerPlayer j, Banda b, Tema quiere) {
+		String lleva = lleva(j, b, quiere);
+		if (lleva != null && cabe(j, b)) {
+			salir(j);
+			b.musicos.add(new Musico(j, reparte(b, quiere, lleva), b.cual.siguiente(b.va() + TIEMPO)));
+			contar(j.level().getServer(), b);
 		}
-		if (p.que() != JuntosPayload.UNIRSE || b.musicos.size() >= CABEN || b.musicos.stream().map(x -> jugador(j.level().getServer(), x)).noneMatch(q -> q != null && q.level() == j.level() && q.distanceToSqr(j) <= (CERCA + 2) * (CERCA + 2))) {
-			return;
-		}
-		salir(j);
-		b.musicos.add(new Musico(j, reparte(b, quiere, lleva), entra));
-		contar(j.level().getServer(), b);
 	}
 
 	private static boolean libre(Banda b, Conjunta.Parte p) {
@@ -181,7 +216,7 @@ final class Juntos {
 		return libre(b, b.cual.parte(quiere)) ? quiere : b.cual.para(lleva).stream().filter(t -> libre(b, b.cual.parte(t))).findFirst().orElse(quiere);
 	}
 
-	private static void acierta(ServerPlayer j, Banda b, Musico m, JuntosPayload p) {
+	private static void acierta(ServerPlayer j, Banda b, Musico m, boolean bien, int tanto) {
 		int segundo = (int) (ahora() / 1000);
 		m.avisos = m.segundo == segundo ? m.avisos + 1 : 0;
 		m.segundo = segundo;
@@ -189,8 +224,9 @@ final class Juntos {
 		if (m.avisos > CUOTA) {
 			return;
 		}
-		m.bien = p.bien();
-		m.tanto = p.tanto();
+		m.falla = bien || m.bien ? ahora() : m.falla;
+		m.bien = bien;
+		m.tanto = tanto;
 		JuntosPayload aviso = new JuntosPayload(JuntosPayload.ACIERTA, b.id, j.getId(), JuntosPayload.acierta(m.bien, m.tanto));
 		for (UUID id : b.saben) {
 			ServerPlayer q = j.level().getServer().getPlayerList().getPlayer(id);
@@ -199,6 +235,67 @@ final class Juntos {
 			}
 		}
 	}
+
+	// --- Con las teclas de la pantalla ({@link Pulso}) ------------------------------------------------------------
+
+	/** Una en la que cabe alguien más, para decírselo. @param quien quién la está tocando; @param parte la que le toca a quien se una */
+	record Oferta(int banda, String quien, Conjunta cual, Tema parte) {
+	}
+
+	/** La más cercana a la que se puede unir con ese instrumento, o null. */
+	static Oferta cerca(ServerPlayer j, String instrumento) {
+		MinecraftServer s = j.level().getServer();
+		return toca(j) ? null : BANDAS.values().stream().filter(b -> !b.cual.para(instrumento).isEmpty() && cabe(j, b))
+			.min(Comparator.comparingDouble(b -> jugador(s, b.musicos.getFirst()) == null ? Double.MAX_VALUE : jugador(s, b.musicos.getFirst()).distanceToSqr(j)))
+			.filter(b -> jugador(s, b.musicos.getFirst()) != null)
+			.map(b -> new Oferta(b.id, jugador(s, b.musicos.getFirst()).getGameProfile().name(), b.cual, reparte(b, b.cual.para(instrumento).getFirst(), instrumento))).orElse(null);
+	}
+
+	/** Empieza esa canción. Si su parte entra enseguida, el principio lo pone la grabación. @param primera cuándo es su primera nota */
+	static void empieza(ServerPlayer j, Tema t, int primera) {
+		salir(j);
+		Conjunta c = Conjunta.de(t);
+		Banda b = new Banda(c, System.nanoTime());
+		b.musicos.add(new Musico(j, t, primera < TIEMPO ? c.frase() : 0));
+		BANDAS.put(b.id, b);
+		contar(j.level().getServer(), b);
+	}
+
+	static void unirse(ServerPlayer j, int banda, Tema parte) {
+		Banda b = BANDAS.get(banda);
+		if (b != null) {
+			unirse(j, b, parte);
+		}
+	}
+
+	/** La parte que lleva, o null si ya no toca con nadie. */
+	static Tema parte(ServerPlayer j) {
+		Banda b = de(j);
+		return b == null ? null : b.de(j).tema;
+	}
+
+	/** Desde qué momento de la canción lleva su parte. */
+	static int entra(ServerPlayer j) {
+		return de(j).de(j).entra;
+	}
+
+	/** Por dónde va la canción. Cada vez que se pregunta, cuenta como que sigue tocando. */
+	static int va(ServerPlayer j) {
+		Banda b = de(j);
+		b.de(j).visto = ahora();
+		return b.va();
+	}
+
+	/** Desde ahora acierta o falla, y se oye ya. */
+	static void acierta(ServerPlayer j, boolean bien, int tanto) {
+		Banda b = de(j);
+		if (b != null) {
+			acierta(j, b, b.de(j), bien, tanto);
+			lee(j.level().getServer(), b, b.de(j), j);
+		}
+	}
+
+	// ------------------------------------------------------------------------------------------------------------
 
 	/** Deja de tocar: su parte vuelve a la grabación y la canción sigue para los demás. */
 	static void salir(ServerPlayer j) {
@@ -222,7 +319,66 @@ final class Juntos {
 			if (b.musicos.size() != antes || ++b.avisa >= CADA) {
 				contar(s, b);
 			}
+			suena(s, b);
 		}
+	}
+
+	/** Un tic de lo que oye quien no lleva el modpack. */
+	private static void suena(MinecraftServer s, Banda b) {
+		ServerPlayer primero = b.musicos.isEmpty() ? null : jugador(s, b.musicos.getFirst());
+		if (primero == null) {
+			calla(b);
+			return;
+		}
+		int ms = b.va();
+		if (b.base != null) {
+			b.base.va(primero, ms);
+		}
+		b.partes.forEach((p, t) -> {
+			List<Musico> suyos = b.musicos.stream().filter(m -> b.cual.parte(m.tema) == p && ms >= m.entra - ANTES).toList();
+			// La grabación vale también para quien toca ese mismo instrumento, mientras acierta.
+			if (suyos.isEmpty() || suyos.stream().anyMatch(m -> deGrabacion(s, b, m))) {
+				t.va(primero, ms);
+			} else {
+				t.para();
+			}
+		});
+		for (Musico m : List.copyOf(b.musicos)) {
+			ServerPlayer j = jugador(s, m);
+			if (j != null) {
+				lee(s, b, m, j);
+			}
+		}
+	}
+
+	/** Lo que le toca ya a la parte de alguien. */
+	private static void lee(MinecraftServer s, Banda b, Musico m, ServerPlayer j) {
+		String con = m.instrumento(j);
+		if (m.atril == null) {
+			m.atril = new Atril(Toques.de(m.tema, Timbre.de(con)), Timbre.de(con));
+		}
+		int ms = b.va();
+		boolean suya = ms >= m.entra - ANTES, graba = suya && deGrabacion(s, b, m) && b.partes.get(b.cual.parte(m.tema)).suena();
+		List<Gesto> g = m.atril.lee(ms, suya && m.bien);
+		if (Bedrock.es(j)) {
+			Concierto.lee(j, con, g, graba);
+		} else {
+			Concierto.leen(j, con, g, graba);
+		}
+	}
+
+	/** Si lo suyo puede salir, en Bedrock, de la grabación de esa parte: es de su instrumento y no lleva un rato fallando. */
+	private static boolean deGrabacion(MinecraftServer s, Banda b, Musico m) {
+		ServerPlayer j = jugador(s, m);
+		Conjunta.Parte p = b.cual.parte(m.tema);
+		return j != null && b.partes.containsKey(p) && b.cual.grabada(p, m.instrumento(j)) && (m.bien || ahora() - m.falla < SE_NOTA);
+	}
+
+	private static void calla(Banda b) {
+		if (b.base != null) {
+			b.base.para();
+		}
+		b.partes.values().forEach(Tramos::para);
 	}
 
 	private static boolean sigue(MinecraftServer s, Banda b, Musico m) {
@@ -247,7 +403,7 @@ final class Juntos {
 		List<ServerPlayer> tocan = b.musicos.stream().map(m -> jugador(s, m)).filter(Objects::nonNull).toList();
 		List<BandaPayload.Uno> l = b.musicos.stream().filter(m -> jugador(s, m) != null).map(m -> {
 			ServerPlayer j = jugador(s, m);
-			return new BandaPayload.Uno(j.getId(), j.getGameProfile().name(), m.tema.instrumentos().stream().filter(i -> Feria.enMano(j, i)).findFirst().orElse(m.tema.instrumentos().getFirst()), m.tema.numero(), m.entra, m.bien, m.tanto);
+			return new BandaPayload.Uno(j.getId(), j.getGameProfile().name(), m.instrumento(j), m.tema.numero(), m.entra, m.bien, m.tanto);
 		}).toList();
 		Set<UUID> saben = new HashSet<>();
 		for (ServerPlayer q : s.getPlayerList().getPlayers()) {
@@ -261,6 +417,7 @@ final class Juntos {
 		}
 		b.saben = saben;
 		if (b.musicos.isEmpty()) {
+			calla(b);
 			BANDAS.remove(b.id);
 		}
 	}

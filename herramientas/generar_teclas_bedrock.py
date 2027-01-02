@@ -218,7 +218,7 @@ def piezas():
             {"encima": {"type": "panel", "size": [ANCHO, PASTILLA[1]], **esquina("bottom_middle"), "offset": [0, -(ALTO + DEBAJO + 5)], "layer": 2, "controls": [
                 {"canciones@hud.calvos_teclas_canciones": {**esquina("left_middle"), "offset": [ENTRE / 2, 0]}},
                 {"salida": {"type": "image", "texture": "textures/ui/calvos/tecla_salida", "size": list(SALIDA), **esquina("right_middle")}}]}},
-            {"titulo": {"type": "label", "text": "#text", "color": [1.0, 1.0, 1.0], "font_scale_factor": 1.5, "shadow": True, "localize": False, "text_alignment": "center", "size": ["70%", "default"], "max_size": ["70%", 32],
+            {"titulo": {"type": "label", "text": "#text", "color": [1.0, 1.0, 1.0], "font_scale_factor": 1.5, "shadow": True, "localize": False, "text_alignment": "center", "size": ["70%", "default"], "max_size": ["70%", 48],
                         "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 44], "layer": 2, "bindings": [vista(trozo("TITULO"), "#text")]}}]},
         # Pide el inventario, como los tres puntos de la barra de objetos: mientras se toca, el servidor contesta con la lista de canciones.
         "calvos_teclas_canciones": {"type": "button", "size": list(PASTILLA), "layer": 4, "focus_enabled": False, "default_control": "quieta", "hover_control": "quieta", "pressed_control": "pulsada",

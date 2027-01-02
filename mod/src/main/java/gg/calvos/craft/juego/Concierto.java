@@ -75,6 +75,8 @@ final class Concierto {
 	private static final int REPITE = 4, SE_VE = 4, REDOBLE = 9, PITIDO = 10;
 	/** Cada cuántos tics vuelve a coger el teclado electrónico quien lo toca: así lo ve en sus manos también quien llega después. */
 	private static final int SUJETA = 40;
+	/** En tics, lo que sigue una base sin noticias de quien la toca; y, en milésimas, lo que tiene que apartarse de donde se esperaba para pensar que ha vuelto a empezar, y lo que se corrige como mucho cada vez. */
+	private static final int SIN_NOTICIAS = 70, SALTO = 900, CORRIGE = 10;
 	/** En tics: hasta cuánto después de la última nota se cuenta que alguien ha muerto tocando. */
 	private static final int AUN_TOCA = 40;
 	/** A partir de cuántos grados hacia arriba o hacia abajo se da con las dos manos. */
@@ -99,8 +101,9 @@ final class Concierto {
 		int segundo, gestos;
 		/** Cuándo se ha visto la última nota: un rasgueo cuenta como una. Y, en la percusión, cuándo sonó el último redoble grabado y con qué mano ha dado el último golpe. */
 		int visto, redobla, mano = Percusion.ARRIBA;
-		/** La grabación que oyen los que no llevan el modpack, para poder pararla. */
+		/** La grabación que oyen los que no llevan el modpack, para poder pararla; y, en una gaita, cuándo se soltó la última nota. */
 		Identifier suena;
+		int solto;
 		/** Los que la oyen con el modpack: a quien se aleja a mitad de una nota también hay que decirle que ha acabado. */
 		Set<UUID> oyen = Set.of();
 		/** Cuándo llegó su último toque, en Bedrock. */
@@ -110,6 +113,12 @@ final class Concierto {
 		float tono = 1;
 		/** Si no está tocando: ha dado un golpe con el instrumento. */
 		boolean pega;
+		/** La canción con base que toca, lo que se oye de ella en Bedrock, cuándo empezó, en milésimas, y cuándo se supo por última vez por dónde iba, en tics. */
+		Tema tema;
+		Tramos base;
+		int desde, sabe;
+		/** Si, en Bedrock, su parte sale de la grabación: entonces sus notas sobran ({@link Juntos}). */
+		boolean deGrabacion;
 
 		Musico(String clave) {
 			this.clave = clave;
@@ -119,6 +128,8 @@ final class Concierto {
 	private static final Map<UUID, Musico> MUSICOS = new HashMap<>();
 	/** En tics: lo que se espera entre dos golpes con una guitarra, porque uno solo puede dar a varios a la vez, y lo que se quedan vibrando las cuerdas. */
 	private static final int ENTRE_GOLPES = 4, VIBRA = 9;
+	/** En tics: lo que aguantan los bordones de una gaita después de soltar (musica/Gaita). */
+	private static final int ODRE = 18;
 	/** Cómo sonó el último. */
 	private static int guitarrazo;
 	/** Cuándo empezó el último tic, en milésimas. */
@@ -347,6 +358,27 @@ final class Concierto {
 		v.hasta = ahora() + (soplo ? TOQUE : RESUENA);
 	}
 
+	/** Un tic de quien toca una canción con su base desde las teclas de la pantalla ({@link Pulso}), o entre varios ({@link Juntos}). @param gestos lo que le toca, que puede ser nada; @param deGrabacion si en Bedrock lo suyo sale de la grabación */
+	static void lee(ServerPlayer j, String clave, List<Gesto> gestos, boolean deGrabacion) {
+		Musico v = musico(j, clave);
+		v.vista = false;
+		v.deGrabacion = deGrabacion;
+		if (!gestos.isEmpty()) {
+			sonar(j, v, gestos, justo());
+		}
+		v.hasta = ahora() + SIN_SENAL;
+	}
+
+	/** Lo que le toca a quien está en una banda y lleva el modpack, para los que no lo llevan: lo demás ya lo cuenta su juego. */
+	static void leen(ServerPlayer j, String clave, List<Gesto> gestos, boolean deGrabacion) {
+		Musico v = MUSICOS.get(j.getUUID());
+		if (v != null && v.clave.equals(clave)) {
+			v.deGrabacion = deGrabacion;
+			grabadas(j, v, gestos);
+			v.deGrabacion = false;
+		}
+	}
+
 	/** Levanta el dedo de una de las notas de un teclado. */
 	static void suelta(ServerPlayer j, String clave, int n) {
 		Musico v = MUSICOS.get(j.getUUID());
@@ -439,7 +471,9 @@ final class Concierto {
 		int espera = ahora() + (t.manera() == Timbre.Manera.CUERDAS || t.manera() == Timbre.Manera.GOLPES ? RESUENA : SIN_SENAL);
 		v.hasta = espera;
 		List<Gesto> gestos = Juntos.aparta(j, p.gestos());
-		if (!gestos.isEmpty()) {
+		if (!gestos.isEmpty() && Juntos.toca(j)) {
+			cuenta(j, v, gestos, p.reloj());
+		} else if (!gestos.isEmpty()) {
 			sonar(j, v, gestos, p.reloj());
 		}
 		if (v.n >= 0) {
@@ -624,6 +658,13 @@ final class Concierto {
 
 	/** Lo hace sonar para los de alrededor: quien lleva el modpack recibe los gestos y los demás, grabaciones. */
 	private static void sonar(ServerPlayer j, Musico v, List<Gesto> gestos, int reloj) {
+		cuenta(j, v, gestos, reloj);
+		gestos.stream().filter(g -> g.que() == Instrumento.TEMA).forEach(g -> acompana(v, g));
+		grabadas(j, v, gestos);
+	}
+
+	/** A quienes llevan el modpack: el sonido lo hace el juego de cada uno. */
+	private static void cuenta(ServerPlayer j, Musico v, List<Gesto> gestos, int reloj) {
 		Timbre t = Timbre.de(v.clave);
 		float volumen = volumen(j);
 		if (v.propia || v.vista || v.muestra == null && Teclas.toca(j)) {
@@ -641,7 +682,39 @@ final class Concierto {
 		}
 		antes.stream().filter(id -> !v.oyen.contains(id)).map(CalvosCraft.servidor().getPlayerList()::getPlayer).filter(q -> q != null && ServerPlayNetworking.canSend(q, GestosPayload.TYPE))
 			.forEach(q -> ServerPlayNetworking.send(q, new GestosPayload(quien, v.clave, volumen, reloj, List.of(calla(0)))));
-		List<ServerPlayer> sin = cerca(j, v, false);
+	}
+
+	/** La base de la canción que toca. La de quien lleva el modpack la pone su juego; la de quien juega en Bedrock sale de aquí, a trozos. */
+	private static void acompana(Musico v, Gesto g) {
+		Tema t = v.muestra == null && g.n() != Tema.NINGUNO ? Tema.de(g.n()) : null;
+		int desde = milesimas() - Tema.momento(g.fuerza(), g.dobla()), cambia = desde - v.desde;
+		if (t != v.tema) {
+			sinBase(v);
+			v.tema = t;
+			v.base = t == null ? null : Tramos.de(t);
+			v.desde = desde;
+		} else {
+			// Cada aviso tarda lo suyo en llegar: se corrige poco a poco, para que no se note.
+			v.desde = Math.abs(cambia) > SALTO ? desde : v.desde + Math.clamp(cambia / 4, -CORRIGE, CORRIGE);
+		}
+		v.sabe = ahora();
+	}
+
+	private static void sinBase(Musico v) {
+		if (v.base != null) {
+			v.base.para();
+		}
+		v.base = null;
+		v.tema = null;
+	}
+
+	/** A los demás, la grabación de cada nota. */
+	private static void grabadas(ServerPlayer j, Musico v, List<Gesto> gestos) {
+		Timbre t = Timbre.de(v.clave);
+		float volumen = volumen(j);
+		List<ServerPlayer> todos = cerca(j, v, false), java = todos.stream().filter(q -> !Bedrock.es(q)).toList(), sin = v.deGrabacion ? java : todos;
+		// Con la melodía en la base, en Bedrock solo se añaden los rasgueos.
+		List<ServerPlayer> notas = v.base != null && v.base.conMelodia() && t.manera() == Timbre.Manera.CUERDAS ? java : sin;
 		boolean sigue = false;
 		for (int i = 0; i < gestos.size(); i++) {
 			Gesto g = gestos.get(i);
@@ -679,14 +752,16 @@ final class Concierto {
 					v.n = g.n();
 					continue;
 				}
-				boolean ligada = (v.n >= 0 || sigue) && t.manera() == Timbre.Manera.SOPLO;
-				empieza(j, v, sin, g.n(), ligada ? liga(v.n, g.n()) : j.getRandom().nextBoolean() ? 'a' : 'b', suya);
+				// Al odre de una gaita todavía le queda aire: los bordones no han dejado de sonar.
+				boolean ligada = (v.n >= 0 || sigue || t.fuelle() && v.suena != null && ahora() - v.solto < ODRE) && t.manera() == Timbre.Manera.SOPLO;
+				empieza(j, v, cuerda ? sin : notas, g.n(), ligada ? liga(v.n, g.n()) : j.getRandom().nextBoolean() ? 'a' : 'b', suya);
 			} else if (g.que() == Instrumento.CALLA && v.n >= 0) {
 				if (t.manera() == Timbre.Manera.SOPLO) {
 					grabada(j, v, sin, t.sonido(v.n, 'c'), t.tono(v.n), volumen, -1);
 				}
 				v.n = v.va = -1;
-				v.suena = null;
+				v.suena = t.fuelle() ? v.suena : null;
+				v.solto = ahora();
 				if (v.propia) {
 					v.hasta = ahora() + BAJA;
 				}
@@ -851,6 +926,7 @@ final class Concierto {
 		if (v.n >= 0) {
 			sonar(j, v, List.of(calla(0)), reloj(v));
 		}
+		sinBase(v);
 		Juntos.salir(j);
 		PianoDeCola.recoger(j);
 		if (v.muestra == null && (!v.vista || Bedrock.es(j))) {
@@ -873,6 +949,11 @@ final class Concierto {
 		for (UUID id : MUSICOS.keySet().toArray(UUID[]::new)) {
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
 			Musico v = MUSICOS.get(id);
+			if (j == null || v.base != null && ahora - v.sabe > SIN_NOTICIAS) {
+				sinBase(v);
+			} else if (v.base != null) {
+				v.base.va(quien(j, v), empezo - v.desde);
+			}
 			if (j == null) {
 				MUSICOS.remove(id);
 			} else if (v.cae >= 0) {

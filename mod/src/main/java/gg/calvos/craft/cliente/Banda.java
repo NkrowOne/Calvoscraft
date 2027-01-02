@@ -5,6 +5,7 @@ import gg.calvos.craft.juego.Conjunta;
 import gg.calvos.craft.juego.Conjunta.Parte;
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
+import gg.calvos.craft.juego.Toques;
 import gg.calvos.craft.musica.Coro;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.red.BandaPayload;
