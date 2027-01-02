@@ -153,7 +153,7 @@ public final class Creativo {
 		}
 		float cx = a + w / 2, cy = b + h / 2 + (arriba ? 1 : -1);
 		if (PestanasPropias.es(t)) {
-			p.imagenDe("recipiente/calvos", cx - 19, cy - 19, 38, 0xFFFFFFFF);
+			p.imagenDe("recipiente/emblema", cx - 17, cy - 17, 34, 0xFFFFFFFF);
 		} else {
 			p.objeto(t.getIconItem(), cx, cy, 32);
 		}
