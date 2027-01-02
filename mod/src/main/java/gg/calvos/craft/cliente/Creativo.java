@@ -12,25 +12,30 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.Type;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
- * El modo creativo. Las clases de objetos, que Minecraft saca por fuera en pestañas, van en dos filas dentro de la ventana, debajo de la cabecera; y el buscador, en la cabecera.
+ * El modo creativo. Las clases de objetos, que Minecraft saca por fuera en pestañas, van en dos filas dentro de la ventana, debajo de la cabecera y en el mismo orden que allí: a la izquierda, las clases; a la derecha, detrás de una raya, las barras guardadas, la búsqueda, los objetos de la ciudad y el inventario. El buscador, en la cabecera.
  * Las medidas van en puntos de la interfaz del juego y cuentan desde donde empieza el dibujo de Minecraft (leftPos, topPos).
  */
 public final class Creativo {
 	/** Dónde empieza y acaba la franja de las clases; cuánto baja lo del jugador para que se distinga de la lista, y cuánto van a la derecha las casillas de los dos, para que queden en el centro y una columna debajo de la otra. */
-	static final int FRANJA = -34, CONTENIDO = 12, BAJA = 6, LATERAL = 9;
+	static final int FRANJA = -34, CONTENIDO = 12, BAJA = 8, LATERAL = 9;
 	/** Los márgenes de dentro. */
 	static final float IZQUIERDA = 7.5F, DERECHA = 187.5F;
-	/** Lo que mide cada clase y lo que hay de una a la siguiente. */
-	private static final float ANCHO = 24, ALTO = 19, PASO = 26, FILA = 21;
+	/** Lo que mide cada clase de alto, lo que hay de una fila a la siguiente y de una clase a otra, y lo que ocupa la raya. */
+	private static final float ALTO = 20, FILA = 21.5F, AIRE = 2, RAYA = 5;
+	/** Las columnas de clases y las que hay en total. */
+	private static final int CLASES = 5, COLUMNAS = 7;
 	/** El buscador: lo que mide y dónde empieza a escribirse. */
 	private static final float BUSCA = 84, RENGLON = 16, LUPA = 18;
 	/** Lo que ocupan las flechas para pasar de página, si algún mod añade tantas clases que no caben en una. */
@@ -69,17 +74,91 @@ public final class Creativo {
 		return elegida(r).getType() == Type.SEARCH && objetos(r).isEmpty();
 	}
 
+	/** Si hay clases de otros mods en una página a la que no lleva el botón de la ciudad. */
 	private static boolean hojas(AbstractContainerScreen<?> s) {
-		return ((FabricCreativeModeInventoryScreen) s).hasAdditionalPages();
+		FabricCreativeModeInventoryScreen f = (FabricCreativeModeInventoryScreen) s;
+		CreativeModeTab nuestra = PestanasPropias.primera();
+		return f.hasAdditionalPages() && CreativeModeTabs.tabs().stream().anyMatch(t -> !t.isAlignedRight() && f.getPage(t) > 0 && (nuestra == null || f.getPage(t) != f.getPage(nuestra)));
 	}
 
 	// ---- Las clases de objetos ----
 
-	/** Izquierda, arriba y ancho. El inventario ocupa dos sitios si no están las herramientas de administración, que van a su lado. */
+	/** Lo que hay de una columna a la siguiente. Con las herramientas de administración a la vista hace falta una más: su sitio es el de los objetos de la ciudad. */
+	private static float paso() {
+		return (DERECHA - IZQUIERDA - RAYA + AIRE) / (COLUMNAS + (PestanasPropias.primera() != null && administra() ? 1 : 0));
+	}
+
+	/** Izquierda, arriba y ancho. El inventario ocupa dos sitios si al lado no hay nada. */
 	private static float[] sitio(CreativeModeTab t) {
-		float x = IZQUIERDA + PASO * t.column(), y = FRANJA + 3 + (t.row() == CreativeModeTab.Row.TOP ? 0 : FILA);
-		boolean solo = t.getType() == Type.INVENTORY && t.column() > 0 && CreativeModeTabs.tabs().stream().noneMatch(o -> o.row() == t.row() && o.isAlignedRight() && o.column() == t.column() - 1);
-		return new float[]{solo ? x - PASO : x, y, solo ? ANCHO + PASO : ANCHO};
+		boolean suya = t.isAlignedRight() && t.getType() == Type.CATEGORY, solo = t.getType() == Type.INVENTORY && !administra() && PestanasPropias.primera() == null;
+		float[] m = sitio(suya && PestanasPropias.primera() != null ? COLUMNAS : t.column(), t.row() == CreativeModeTab.Row.TOP ? 0 : 1);
+		return solo ? new float[]{m[0] - paso(), m[1], m[2] + paso()} : m;
+	}
+
+	private static float[] sitio(int columna, int fila) {
+		return new float[]{IZQUIERDA + paso() * columna + (columna < CLASES ? 0 : RAYA), FRANJA + 2.5F + FILA * fila, paso() - AIRE};
+	}
+
+	private static boolean en(float[] m, double x, double y) {
+		return m != null && x >= m[0] - 1 && x < m[0] + m[2] + 1 && y >= m[1] - .75F && y < m[1] + ALTO + .75F;
+	}
+
+	/** Si están a la vista las herramientas de administración. */
+	private static boolean administra() {
+		return CreativeModeTabs.tabs().stream().anyMatch(t -> t.isAlignedRight() && t.getType() == Type.CATEGORY);
+	}
+
+	// ---- La puerta a los objetos de la ciudad ----
+
+	/** Junto al inventario. Null si no hay nada nuestro que enseñar. */
+	private static float[] puerta() {
+		return PestanasPropias.primera() == null ? null : sitio(CLASES, 1);
+	}
+
+	private static boolean enLaPuerta(double x, double y) {
+		return en(puerta(), x, y);
+	}
+
+	private static boolean enLoNuestro(AbstractContainerScreen<?> s) {
+		FabricCreativeModeInventoryScreen f = (FabricCreativeModeInventoryScreen) s;
+		return f.getCurrentPage() == f.getPage(PestanasPropias.primera());
+	}
+
+	/** Lleva de las pestañas de Minecraft a las nuestras, y al revés. @return si el clic era para ella */
+	public static boolean cruzar(AbstractContainerScreen<?> s, double raton, double altura) {
+		if (!Recipiente.lleva(s) || !enLaPuerta(raton - ((AbstractContainerScreenAccessor) s).calvoscraft$izquierda(), altura - ((AbstractContainerScreenAccessor) s).calvoscraft$arriba())) {
+			return false;
+		}
+		CreativeModeTab a = enLoNuestro(s) ? CreativeModeTabs.getDefaultTab() : PestanasPropias.primera();
+		FabricCreativeModeInventoryScreen f = (FabricCreativeModeInventoryScreen) s;
+		f.switchToPage(f.getPage(a));
+		f.setSelectedTab(a);
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+		return true;
+	}
+
+	private static void puerta(GuiGraphicsExtractor g, AbstractContainerScreen<?> s, int raton, int altura) {
+		float[] m = puerta();
+		if (m == null) {
+			return;
+		}
+		int x = ((AbstractContainerScreenAccessor) s).calvoscraft$izquierda(), y = ((AbstractContainerScreenAccessor) s).calvoscraft$arriba();
+		boolean encima = enLaPuerta(raton - x, altura - y), nuestro = enLoNuestro(s);
+		float a = 2 * (x + m[0]), b = 2 * (y + m[1]), w = 2 * m[2];
+		Pintor p = Pintor.enPuntos(g);
+		if (encima) {
+			Recipiente.pestana(p, Recipiente.color(), a, b, w, 2 * ALTO, false, true);
+		}
+		// Redonda, a diferencia de las clases: no enseña objetos, lleva a los de la ciudad y, desde allí, a los del juego.
+		p.imagenDe(nuestro ? "recipiente/aro" : "recipiente/emblema", a + w / 2 - 17, b + ALTO - 17, 34, 0xFFFFFFFF);
+		if (nuestro) {
+			p.objeto(new ItemStack(Items.GRASS_BLOCK), a + w / 2, b + ALTO, 20);
+		}
+		p.fin();
+		if (encima) {
+			g.requestCursor(CursorTypes.POINTING_HAND);
+			g.setComponentTooltipForNextFrame(Minecraft.getInstance().font, List.of(Component.literal(nuestro ? "Minecraft" : "CalvosCraft"), Component.literal(nuestro ? "Vuelve a los bloques y objetos del juego" : "Armas, instrumentos, juguetes, gorros y tus fotos").withColor(0xB4BED6)), raton, altura);
+		}
 	}
 
 	/** Si esa clase está en la página que se ve. */
@@ -99,8 +178,7 @@ public final class Creativo {
 
 	/** @param x desde donde empieza la ventana, e y, igual */
 	public static boolean encima(CreativeModeTab t, double x, double y) {
-		float[] m = sitio(t);
-		return x >= m[0] - 1 && x < m[0] + m[2] + 1 && y >= m[1] - 1 && y < m[1] + ALTO + 1;
+		return en(sitio(t), x, y);
 	}
 
 	static String nombre(CreativeModeTab t) {
@@ -113,16 +191,22 @@ public final class Creativo {
 		float a = 2 * (x + m[0]), b = 2 * (y + m[1]), w = 2 * m[2];
 		boolean encima = !elegida && encima(t, raton - x, altura - y);
 		Pintor p = Pintor.enPuntos(g);
-		Recipiente.pestana(p, Recipiente.color(), a, b, w, 2 * ALTO, elegida, encima);
-		if (m[2] > ANCHO) {
-			p.objeto(t.getIconItem(), a + 17, b + 17.5F, 24);
-			p.texto("gruesa_13", nombre(t), a + 32, b + 22.5F, elegida || encima ? Recipiente.BLANCO : Recipiente.color().rotulo);
+		// Sin recuadro en las demás: se ven antes los dibujos, y la elegida destaca.
+		if (elegida || encima) {
+			Recipiente.pestana(p, Recipiente.color(), a, b, w, 2 * ALTO, elegida, encima);
+		}
+		if (m[2] > 30) {
+			p.objeto(t.getIconItem(), a + 17, b + 18.5F, 24);
+			p.texto("gruesa_13", nombre(t), a + 32, b + 23.5F, elegida || encima ? Recipiente.BLANCO : Recipiente.color().rotulo);
 		} else {
-			p.objeto(t.getIconItem(), a + w / 2, b + 17.5F, 32);
+			p.objeto(t.getIconItem(), a + w / 2, b + 18.5F, 32);
 		}
 		p.fin();
 		if (encima) {
 			g.requestCursor(CursorTypes.POINTING_HAND);
+		}
+		if (t.getType() == Type.INVENTORY) {
+			puerta(g, s, raton, altura);
 		}
 	}
 
@@ -166,6 +250,7 @@ public final class Creativo {
 		for (AbstractWidget b : Screens.getWidgets(s)) {
 			if (b.getClass().getSimpleName().equals("CreativeModeTabButton")) {
 				b.setPosition(x + Math.round(DERECHA) - 10 - 12 * n++, medio - 6);
+				b.visible = hojas(s);
 			}
 		}
 	}
@@ -191,6 +276,7 @@ public final class Creativo {
 		float x = -Recipiente.LADO, w = r.ancho() + 2 * Recipiente.LADO;
 		r.caja(x, FRANJA, w, CONTENIDO - FRANJA, 0, ARGB.color(120, t.pie2));
 		r.caja(x, CONTENIDO - .5F, w, .5F, 0, ARGB.color(120, t.filo));
+		r.caja(sitio(CLASES, 0)[0] - (RAYA + AIRE + .5F) / 2, FRANJA + 6, .5F, CONTENIDO - FRANJA - 12, 0, ARGB.color(130, t.filo));
 		if (elegida(r).getType() == Type.SEARCH) {
 			float ancho = BUSCA - (hojas(r.pantalla) ? HOJAS : 0);
 			Recipiente.buscador(r.p, t, r.u(DERECHA - BUSCA, true), r.u(FRANJA - (Recipiente.CABECERA + RENGLON) / 2, false), 2 * ancho, 2 * RENGLON, true, nada(r));

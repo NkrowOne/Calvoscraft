@@ -1175,7 +1175,7 @@ enum Estacion {
 
 		@Override
 		float corte(Recipiente r, float y) {
-			return r.mio() - (Creativo.inventario(r) ? 5.5F : 4.5F);
+			return r.mio() - (Creativo.inventario(r) ? 5.5F : 6.5F);
 		}
 
 		@Override

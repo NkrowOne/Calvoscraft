@@ -186,10 +186,18 @@ final class Bazar {
 			return new Accion("Probar suerte", Tono.AZUL, j -> this.irse(q -> Calvomatica.ir(q, cual)));
 		}
 
+		/** Lo que está expuesto en una de sus parcelas. */
+		protected final Accion recoger(Expositor.Expuesto e) {
+			return new Accion(e.sitio == null ? "De camino a tu baúl" : "Recoger de tu parcela " + e.parcela(), e.sitio == null ? Tono.GRIS : Tono.ORO, j -> this.contestar(Expositor.recoger(j, e)));
+		}
+
 		protected final List<Accion> delArma(Armas.Arma a) {
 			String clave = a.clave();
 			if (!Armas.tiene(this.jugador.getUUID(), a)) {
 				return a.como() != null ? List.of(new Accion(Taller.progreso(this.jugador, a), Tono.GRIS, j -> this.contestar(a.como()))) : a.escudo() ? List.of(this.conMonedas(clave)) : List.of(this.conMonedas(clave), this.conVales(clave), this.capsula(Premios.Capsula.ARMAS));
+			}
+			if (Expositor.cual(this.jugador, a) != null) {
+				return List.of(this.recoger(Expositor.cual(this.jugador, a)));
 			}
 			boolean la = Armas.laTiene(this.jugador, a);
 			return List.of(new Accion(la ? a.escudo() ? "Ya lo tienes" : "Ya la tienes" : "Recuperar gratis", la ? Tono.GRIS : Tono.ORO, j -> this.contestar(Taller.recuperar(j, a))));
@@ -213,7 +221,7 @@ final class Bazar {
 				return List.of(espalda);
 			}
 			boolean lo = Taller.loTiene(this.jugador, o);
-			Accion recuperar = new Accion(lo ? "Ya lo tienes" : "Recuperar gratis", lo ? Tono.GRIS : Tono.ORO, j -> this.contestar(lo ? "Está en tu inventario o en tu baúl." : Taller.devolver(j, o)));
+			Accion recuperar = Expositor.cual(this.jugador, o) != null ? this.recoger(Expositor.cual(this.jugador, o)) : new Accion(lo ? "Ya lo tienes" : "Recuperar gratis", lo ? Tono.GRIS : Tono.ORO, j -> this.contestar(lo ? "Está en tu inventario o en tu baúl." : Taller.devolver(j, o)));
 			return lista(recuperar, espalda, suena);
 		}
 	}
