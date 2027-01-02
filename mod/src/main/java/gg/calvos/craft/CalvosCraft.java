@@ -183,6 +183,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Guardado.registrar();
 		Autoguardado.registrar();
 		Alivio.registrar();
+		Lejania.registrar();
 		Memoria.registrar();
 		Plantillas.registrar();
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);

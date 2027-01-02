@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Terreno;
 import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
@@ -743,13 +744,16 @@ public final class Obra {
 		}
 	}
 
-	/** Mientras el juego reparte sus apariciones especiales. */
+	/** Mientras el juego reparte sus apariciones especiales. El gato buscaba sitio en un trozo a medio crear y detuvo el servidor 23 s. */
 	public static void visitas(Runnable hace) {
 		visita = true;
+		boolean antes = Terreno.sinCrear;
+		Terreno.sinCrear = true;
 		try {
 			hace.run();
 		} finally {
 			visita = false;
+			Terreno.sinCrear = antes;
 		}
 	}
 
