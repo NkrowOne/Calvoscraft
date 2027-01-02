@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntFunction;
 import net.minecraft.core.Holder;
@@ -195,8 +196,11 @@ public final class Ventanas {
 
 	/** Los premios de una máquina grande del Casino: con el modpack, dentro de la máquina en pequeño (cliente/TableroPremios); sin él, la tabla. @param datos lo que no está en la tabla, como «clave=valor» */
 	static DialogBody vista(String cual, String datos, DialogBody tabla) {
-		return new PlainMessage(Marca.poner(((PlainMessage) tabla).contents().copy(), "vista=" + cual + (datos.isEmpty() ? "" : ";" + datos)), 320);
+		return new PlainMessage(Marca.poner(((PlainMessage) tabla).contents().copy(), (VISTAS.contains(cual) ? "vista=" : "maqueta=") + cual + (datos.isEmpty() ? "" : ";" + datos)), 320);
 	}
+
+	/** Las que dibujaba el modpack de la 2.3, que falla con cualquier otra «vista». Las demás van en «maqueta», y quien no conozca alguna ve la tabla. */
+	private static final Set<String> VISTAS = Set.of("mega", "veta", "caida");
 
 	/** Los tres primeros, en un podio, y debajo los demás. Quien no es de los diez primeros se ve al final, en su puesto. */
 	static DialogBody podio(ServerPlayer j, String que, List<Map.Entry<UUID, Integer>> todos) {

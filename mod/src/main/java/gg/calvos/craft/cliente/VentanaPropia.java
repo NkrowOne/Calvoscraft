@@ -767,8 +767,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					if (filas.size() > 3) {
 						l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 3));
 					}
-				} else if (q.containsKey("vista")) {
-					l.add(new TableroPremios(q.get("vista"), q, hijos(m.contents(), "fila").stream().map(f -> hijos(f, "celda")).toList()));
+				} else if (q.containsKey("vista") || q.containsKey("maqueta") && TableroPremios.MAQUETAS.contains(q.get("maqueta"))) {
+					l.add(new TableroPremios(q.getOrDefault("maqueta", q.get("vista")), q, hijos(m.contents(), "fila").stream().map(f -> hijos(f, "celda")).toList()));
 				} else if (q.containsKey("tabla")) {
 					l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 0));
 				} else if (q.containsKey("cartel")) {

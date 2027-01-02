@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
@@ -20,6 +21,8 @@ import net.minecraft.world.item.Items;
 final class TableroPremios implements VentanaPropia.Pieza {
 	/** Lo que mide el tablero con sitio de sobra, y lo menos en lo que cabe. Los marcos están hechos para ALTO. */
 	private static final int ALTO = 206, MINIMO = 172, ESTRECHO = 560, ENCENDIDAS = 420;
+	/** Las que sabe dibujar de las que llegan en «maqueta» (Ventanas.vista); de las demás se ve la tabla. */
+	static final Set<String> MAQUETAS = Set.of("cohete", "torre", "garra");
 
 	private final String cual;
 	private final Map<String, String> marcas;
