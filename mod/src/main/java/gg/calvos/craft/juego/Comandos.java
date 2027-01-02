@@ -13,6 +13,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.AroViaje;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Noria;
@@ -33,6 +34,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public final class Comandos {
 	static final int ENVIAR_AL_DIA = 500;
@@ -492,7 +494,10 @@ public final class Comandos {
 
 	static void ir(ServerPlayer j, Plano.Parcela p) {
 		BlockPos e = p.entrada();
+		ServerLevel antes = (ServerLevel) j.level();
+		Vec3 desde = j.position();
 		j.teleportTo(ciudad(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, Set.of(), 180, 0, true);
+		AroViaje.viaja(j, antes, desde);
 		Paseo.llega(j, p);
 	}
 
