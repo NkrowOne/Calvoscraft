@@ -88,14 +88,15 @@ public final class RuletaPropia extends Screen {
 
 	private static void recibir(RuletaPayload m) {
 		Minecraft mc = Minecraft.getInstance();
-		if (m.que() == RuletaPayload.ABRE) {
-			mc.gui.setScreen(new RuletaPropia(m));
-		} else if (mc.gui.screen() instanceof RuletaPropia r) {
+		if (mc.gui.screen() instanceof RuletaPropia r) {
+			// Si llega dos veces que se abra, sigue la que hay: al cambiarla por otra, se le diría al servidor que se ha cerrado.
 			if (m.que() == RuletaPayload.CIERRA) {
 				r.onClose();
 			} else {
 				r.poner(m);
 			}
+		} else if (m.que() == RuletaPayload.ABRE) {
+			mc.gui.setScreen(new RuletaPropia(m));
 		}
 	}
 
