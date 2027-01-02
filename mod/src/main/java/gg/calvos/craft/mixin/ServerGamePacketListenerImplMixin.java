@@ -5,11 +5,14 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import gg.calvos.craft.juego.Escritura;
+import gg.calvos.craft.juego.Expositor;
 import gg.calvos.craft.juego.MenuTumba;
+import gg.calvos.craft.juego.Muestrario;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Ordenes;
 import gg.calvos.craft.juego.Pirateo;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +20,7 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -58,6 +62,12 @@ abstract class ServerGamePacketListenerImplMixin {
 		}
 	}
 
+	/** Una copia de adorno llega con lo que diga el cliente: vale la de nuestro catálogo. */
+	@ModifyExpressionValue(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/game/ServerboundSetCreativeModeSlotPacket;itemStack()Lnet/minecraft/world/item/ItemStack;"))
+	private ItemStack calvoscraft$copiaDeVerdad(ItemStack i) {
+		return Muestrario.es(i) ? Muestrario.deVerdad(i) : i;
+	}
+
 	/** Un menú que se abre justo al cerrar otro no se cierra con el aviso atrasado del primero: se quedaría a la vista sin que nadie lo atienda. */
 	@Inject(method = "handleContainerClose", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;doCloseContainer()V"), cancellable = true)
 	private void calvoscraft$soloElSuyo(ServerboundContainerClosePacket paquete, CallbackInfo ci) {
@@ -70,6 +80,12 @@ abstract class ServerGamePacketListenerImplMixin {
 	@WrapOperation(method = "handleUseItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendBuildLimitMessage(ZI)V", ordinal = 5))
 	private void calvoscraft$tumbaAjena(ServerPlayer j, boolean arriba, int limite, Operation<Void> original, ServerboundUseItemOnPacket paquete) {
 		MenuTumba.ajena(j, paquete.hitResult().getBlockPos());
+	}
+
+	/** El clic izquierdo, también donde no se puede construir: allí el juego no dice qué bloque se golpea. */
+	@Inject(method = "handlePunch", at = @At("TAIL"))
+	private void calvoscraft$clicIzquierdo(ServerboundPunchPacket paquete, CallbackInfo ci) {
+		Expositor.golpe(this.player);
 	}
 
 	@ModifyVariable(method = "parseCommand", at = @At("HEAD"), argsOnly = true)

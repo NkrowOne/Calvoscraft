@@ -18,7 +18,6 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Interaction;
-import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -187,31 +186,6 @@ final class Adorno {
 		@Override
 		public boolean broadcastToPlayer(ServerPlayer j) {
 			return this.ve.test(j) && super.broadcastToPlayer(j);
-		}
-
-		@Override
-		public boolean shouldBeSaved() {
-			return false;
-		}
-	}
-
-	/** El gato blanco de Minecraft, que solo hace lo que se le manda. */
-	static final class Gato extends Cat {
-		Gato(ServerLevel nivel, String etiqueta) {
-			super(EntityTypes.CAT, nivel);
-			try {
-				this.load(TagValueInput.create(ProblemReporter.DISCARDING, nivel.registryAccess(), TagParser.parseCompoundFully(
-					"{variant:\"minecraft:white\",NoAI:1b,Invulnerable:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"" + etiqueta + "\"]}"
-				)));
-			} catch (CommandSyntaxException e) {
-				throw new IllegalStateException(e);
-			}
-		}
-
-		void mirar(float giro) {
-			this.setYRot(giro);
-			this.setYHeadRot(giro);
-			this.setYBodyRot(giro);
 		}
 
 		@Override

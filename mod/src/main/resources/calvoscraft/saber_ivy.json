@@ -161,6 +161,7 @@
 	"comida": "comida*, comer, como carne, pan, alimento*, pizz*, vito, hamburguesa*",
 	"inmobiliaria": "inmobiliari*, amparo",
 	"dinero_real": "dinero real, euros, paypal, vip, donar, donacion*, donativo*, rango de pago, rangos de pago, comprar rangos, comprar un rango, comprar el rango, pagar de verdad, con tarjeta",
+	"exponer": "expon*, exposi*, expuest*, exhib*, vitrina*, peana*, expositor*, museo, colgar mi, cuelgo mi",
 	"mueble": "mueble*, silla*, sofa*, mesa, mesas, decora*, estanteria*, cocina, lampara*, adorno*",
 	"sentarse": "sentar*, siento, sentado, sit, asiento*",
 	"musica": "music*, cancion*, disco, discos, tocadiscos, mp3, jukebox",
@@ -334,8 +335,13 @@
 
 {"id": "mapa_amigos", "tema": "ver a tus amigos en el minimapa",
  "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa", "ocultarme de un solo amigo en el mapa"],
- "respuesta": "Envíales una solicitud con \"/amigos\" y verás su cara en el minimapa y en el mapa grande. No aparece quien combate o juega. Para ocultarte de todos, pulsa «Me ven» en el mapa de la tecla M; para ocultarte de uno, abre sus opciones.",
+ "respuesta": "Envíales una solicitud con \"/amigos\" y verás su cara en el mapa (tecla M) y, entre 100 y 1000 bloques, en el minimapa. No aparece quien combate o juega. Para ocultarte de todos, pulsa «Me ven» en el mapa; de uno solo, abre sus opciones.",
  "bedrock": "El minimapa es de CalvosCraft Launcher, para Java. Tus amigos de Java sí ven en él dónde estás. Para ocultarte, escribe \"/amigos mapa\"."},
+
+{"id": "mapa_sin_amigos", "tema": "quitar a tus amigos del minimapa",
+ "preguntas": ["quitar a mis amigos del minimapa", "no quiero ver a mis amigos en el minimapa", "que no salgan mis amigos en el minimapa", "esconder las caras de mis amigos en el minimapa", "las caras del minimapa me molestan", "dejar de ver a los amigos en el minimapa"],
+ "respuesta": "Pulsa M y desactiva «Verlos en el minimapa», en el apartado «Amigos». Seguirás viéndolos en el mapa grande, y ellos te seguirán viendo a ti.",
+ "bedrock": "En Bedrock, tus amigos no salen en el mapa pequeño de la ciudad. Para que tus amigos de Java no vean dónde estás, escribe \"/amigos mapa\"."},
 
 {"id": "mapa_quitar", "tema": "quitar el minimapa",
  "preguntas": ["cómo quito el minimapa", "ocultar el minimapa", "desactivar el mapa de la esquina", "quitar el mapa de la pantalla"],
@@ -522,7 +528,7 @@
  "bedrock": "Escribe \"/gestos\" y elige uno: saludar, bailar, señalar y muchos más. Muévete para terminar."},
 
 {"id": "recetas", "tema": "ver cómo se fabrica algo",
- "preguntas": ["cómo se fabrica", "ver las recetas", "cómo crafteo esto", "dónde veo los crafteos", "receta de un objeto", "cómo se hace un pico"],
+ "preguntas": ["cómo fabrico cohetes para los élitros", "cómo se fabrica", "ver las recetas", "cómo crafteo esto", "dónde veo los crafteos", "receta de un objeto", "cómo se hace un pico"],
  "respuesta": ["Escribe \"/recetas\" y el nombre del objeto, por ejemplo \"/recetas silla\". Verás qué materiales necesita y cómo se colocan.", "Con \"/recetas\" ves todos los objetos y cómo se fabrican. Con CalvosCraft Launcher, pulsa R sobre cualquiera del inventario."],
  "bedrock": "Escribe \"/recetas\" y el nombre del objeto, por ejemplo \"/recetas silla\". Verás qué materiales necesita y cómo se colocan."},
 
@@ -934,7 +940,7 @@
  "respuesta": "Escribe \"/noria\" y sigue la flecha hasta ella, en el Barrio Oeste. Haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
 
 {"id": "calvomatica", "tema": "la Calvomática",
- "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],
+ "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo se tira en la calvomática", "conseguir la corona"],
  "respuesta": ["Es la máquina de bolas gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\" y sigue la flecha hasta ella.", "Escribe \"/calvomatica\" y sigue la flecha. Junto a la máquina, haz clic en ella para conseguir gorros y auras. El premio más buscado es la Corona del Rey Calvo."]},
 
 {"id": "vales", "tema": "los vales de la Calvomática",
@@ -943,7 +949,7 @@
 
 {"id": "tragaperras_gratis", "tema": "las tiradas gratis de las tragaperras",
  "preguntas": ["cómo consigo tiradas gratis para las tragaperras", "dónde uso las tiradas gratis de las tragaperras", "se puede jugar gratis a las tragaperras"],
- "respuesta": "La Calvomática puede darte dos tiradas gratis para las tragaperras. Valen en cualquiera de ellas y se usan antes que tus monedas. Escribe \"/casino\" para llegar."},
+ "respuesta": "Salen en las tres cápsulas de la Calvomática, y completar las misiones de la semana te da tres. Valen en cualquier tragaperras y se usan antes que tus monedas. Escribe \"/casino\" para llegar."},
 {"id": "suerte", "tema": "el Casino",
  "preguntas": ["dónde está el casino", "dónde está la sala de la suerte", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta girar la rueda", "dónde puedo apostar monedas", "girar la rueda de la suerte", "qué tragaperras da diamantes", "en qué tragaperras ganas objetos", "qué máquinas hay en el casino"],
  "respuesta": "Está al sur, en el Barrio de las Artes. La rueda es gratis una vez al día; después, 50 monedas. Las tragaperras cuestan 10, 25 o 50; la de la mina da materiales. Para ver los premios de cada una, haz clic en su placa. Escribe \"/casino\"."},
@@ -956,26 +962,45 @@
 {"id": "caida", "tema": "La Caída del Casino",
  "preguntas": ["qué es la caída", "cómo se juega a la caída", "cuánto cuesta la caída", "máquina de la bola y los clavos", "el juego de la bola que rebota", "plinko"],
  "respuesta": "Es una máquina del Casino: por 20 monedas sueltas una bola que rebota entre clavos hasta una casilla con premio. Las de los extremos son las mejores, hasta 500 monedas. En el centro recuperas la mitad. Escribe \"/casino\"."},
+{"id": "cohete", "tema": "El Cohete del Casino",
+ "preguntas": ["qué es el cohete", "cómo se juega al cohete", "cuánto cuesta el cohete", "cuándo cobro en el cohete", "la máquina del cohete que sube a la luna", "el juego del cohete que explota", "crash"],
+ "respuesta": "Es una máquina del Casino: por 25 monedas despega un cohete y el premio crece mientras sube. Haz clic para cobrar antes de que explote. Si llega a la Luna, ganas 2500 monedas. Escribe \"/casino\"."},
+{"id": "torre", "tema": "La Torre del Casino",
+ "preguntas": ["cómo se juega a la torre del casino", "cuánto cuesta la torre del casino", "la máquina de los cofres y el creeper", "cuándo cobro en la torre", "el juego de subir plantas abriendo cofres", "cuánto se gana en la torre del casino"],
+ "respuesta": "Es una máquina del Casino: cuesta 50 monedas y tiene ocho plantas. En cada una eliges entre tres cofres: dos te dejan subir y uno esconde un creeper. Cobra cuando quieras; arriba del todo hay 1150 monedas. Escribe \"/casino\"."},
+{"id": "garra", "tema": "La Garra del Casino",
+ "preguntas": ["cómo se juega a la garra", "cuánto cuesta la garra", "la máquina de los peluches", "el gancho de los peluches", "cómo cojo el peluche del dragón", "máquina de gancho"],
+ "respuesta": "Es una máquina del Casino: por 30 monedas mueves la pinza y haces clic para soltarla sobre un peluche. Los que más valen se escurren más a menudo. La gallina da 45 monedas y el dragón, 1500. Escribe \"/casino\"."},
 {"id": "veintiuna", "tema": "jugar a la Veintiuna",
  "preguntas": ["cómo se juega a la veintiuna", "dónde está la veintiuna", "hay blackjack", "cómo juego al blackjack", "cuánto paga la veintiuna", "jugar a las cartas en el casino"],
  "respuesta": "Está en el Casino: tres mesas en el ala este y dos en la terraza oeste. Apuesta de 10 a 100 monedas y acércate a 21 sin pasarte. Si ganas, recibes el doble; con 21 en dos cartas, algo más. Escribe \"/casino\"."},
 {"id": "ruleta", "tema": "la ruleta del Casino",
- "preguntas": ["dónde está la ruleta", "cómo se juega a la ruleta", "cuánto cuesta la ruleta", "cuánto paga la ruleta", "apostar a rojo o negro", "apostar a un número"],
- "respuesta": "Hay una en el ala este del Casino y otra en cada terraza. Pon fichas de 10 a 100 monedas: un número da 36 veces lo apostado; una docena, el triple; rojo, negro, par o impar, el doble. Escribe \"/casino\"."},
+ "preguntas": ["dónde está la ruleta", "cómo se juega a la ruleta", "cuánto cuesta la ruleta", "cuánto paga la ruleta", "apostar a rojo o negro", "apostar a un número", "apostar a varios números en la ruleta", "apostar entre dos números"],
+ "respuesta": "Hay tres en el Casino (\"/casino\"). Un número da 36 veces lo apostado; dos juntos, 18; tres, 12; cuatro, 9; seis, 6; una docena o una fila, el triple; rojo, par o del 1 al 18, por ejemplo, el doble. Fichas de 10 a 100."},
+{"id": "barra_casino", "tema": "la barra del Casino",
+ "preguntas": ["dónde está la barra del casino", "qué venden en el casino", "se puede beber en el casino", "cómo me emborracho", "cuánto cuesta una copa en el casino", "quién es manoli", "cómo se me pasa la borrachera", "dónde hay tapas", "qué sirve manoli"],
+ "respuesta": "Está en el ala este del Casino y la atiende Manoli. Hay copas de 10, 20 y 30 monedas y, si bebes varias, te mareas. Las tapas, de 5 a 10, bajan el mareo; el agua lo quita y es gratis. Escribe \"/casino\"."},
 {"id": "carreras", "tema": "las carreras de cerdos",
  "preguntas": ["dónde están las carreras de cerdos", "cómo se apuesta en la carrera de cerdos", "apostar por un cerdo", "hay carreras", "cómo se llaman los cerdos", "quién es salchichón"],
  "respuesta": "En el jardín del Casino corren Torrezno, Salchichón, Doña Panceta, Lomo Plateado, Secreto Ibérico y Butifarra. Apuesta de 10 a 100 monedas en la taquilla. Si gana tu cerdo, recibes de 3 a 14 veces tu apuesta. Escribe \"/casino\"."},
+{"id": "carreras_cierre", "tema": "hasta cuándo se apuesta en las carreras",
+ "preguntas": ["por qué no puedo apostar por un cerdo", "apuestas cerradas", "hasta cuándo se puede apostar en la carrera", "cuándo se cierran las apuestas"],
+ "respuesta": "En las carreras de cerdos puedes apostar hasta cinco segundos antes de la salida. Después, un aviso indica que las apuestas están cerradas: espera a que termine esa carrera y apuesta en la siguiente."},
 {"id": "carreras_orden", "tema": "cuándo corren los cerdos y quién va primero",
  "preguntas": ["cuándo es la carrera de cerdos", "cuánto falta para la próxima carrera", "quién va ganando la carrera", "en qué puesto va mi cerdo", "cuál es mi cerdo en la carrera", "qué es la flecha sobre el cerdo"],
  "respuesta": "Las carreras salen una detrás de otra mientras haya alguien en el jardín del Casino. Arriba, en la pantalla, ves cuánto falta para la próxima y cómo va el tuyo. Cada cerdo lleva encima su puesto, y una flecha señala el que has elegido."},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
- "respuesta": "Recoge mi regalo cada día en la plaza: algunos traen una tirada gratis. También las dan la rueda del Casino, los eventos, la semana completa de misiones, cada diez tipos de lugar que descubres y algunos rangos (\"/rango\")."},
+ "respuesta": "Recoge mi regalo cada día en la plaza: muchos traen una tirada gratis. También las dan la rueda, las tragaperras, La Veta y La Caída del Casino, los eventos, las misiones de la semana y algunos rangos (\"/rango\")."},
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
  "respuesta": ["Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Si pierdes un gorro que ya te habías puesto, recupéralo ahí gratis.", "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Con CalvosCraft Launcher, el título y el aura se cambian también en el inventario."]},
+
+{"id": "auras", "tema": "conseguir un aura",
+ "preguntas": ["cómo consigo auras", "cómo consigo un aura", "comprar un aura", "cuánto cuesta un aura", "qué auras hay", "cómo consigo las alas de luz", "quiero partículas a mi alrededor"],
+ "respuesta": "Escribe \"/perfil\", entra en «Progreso» y «Mi colección» y abre Auras. De las 18, doce se compran ahí, desde 1000 monedas; cinco salen en la Calvomática y una es del último rango."},
 
 {"id": "titulo", "tema": "conseguir un título",
  "preguntas": ["cómo consigo un título", "comprar un título", "cómo pongo algo junto a mi nombre", "título en el chat", "cuánto cuesta un título"],
@@ -987,7 +1012,7 @@
 
 {"id": "rango_premios", "tema": "los premios de los rangos",
  "preguntas": ["qué dan los rangos", "premio por subir de rango", "qué gano al subir de rango", "cómo consigo el aura de estrellas", "el rango da ventajas"],
- "respuesta": "Cada rango da un título para llevar sobre la cabeza. Algunos dan también tiradas gratis en la Calvomática, y el último, el Aura de estrellas. No dan ventaja en combate. Míralos en \"/rango\"."},
+ "respuesta": "Cada rango da un título para llevar sobre la cabeza. Algunos dan también tiradas gratis en la Calvomática, y el último, el aura «Estrellas». No dan ventaja en combate. Míralos en \"/rango\"."},
 
 {"id": "rango_titulo", "tema": "quitar o poner el título del rango",
  "preguntas": ["cómo quito lo que pone sobre mi nombre", "quitar el título del rango", "poner el título de mi rango", "no quiero que se vea mi rango"],
@@ -997,6 +1022,11 @@
  "preguntas": ["cómo veo mi progreso", "qué misiones me faltan", "abrir mi perfil", "ver mis estadísticas", "qué tengo pendiente", "los logros"],
  "respuesta": "Escribe \"/perfil\": la pestaña «Hoy» muestra las tareas pendientes y «Progreso», tus logros. Arriba ves tu rango de vecino. También tienes ahí tus parcelas, las tiendas, tus amigos y los ajustes.",
  "bedrock": "Agáchate y abre el inventario, o escribe \"/perfil\": «Hoy» muestra las tareas pendientes y «Progreso», tus logros. Arriba ves tu rango de vecino. También tienes ahí tus parcelas, las tiendas y tus amigos."},
+
+{"id": "progresos", "tema": "qué hay que hacer en cada progreso",
+ "preguntas": ["qué hay que hacer en un progreso", "cómo consigo un progreso", "la lista de progresos de minecraft", "cuánto paga un progreso", "qué progresos me faltan"],
+ "respuesta": "Escribe \"/perfil\", entra en «Progreso» y «Progresos» y elige una página. Haz clic en uno para ver qué hay que hacer y cuánto paga: 20, 50 o 150 monedas, la primera vez.",
+ "bedrock": "Escribe \"/perfil\", entra en «Progreso» y «Progresos» y elige una página: cada uno dice qué hay que hacer y cuánto paga, 20, 50 o 150 monedas la primera vez."},
 
 {"id": "monedas", "tema": "ganar monedas",
  "preguntas": ["cómo consigo monedas", "cómo gano dinero", "ganar monedas rápido", "cómo me hago rico", "conseguir dinero", "farmear monedas"],
@@ -1086,6 +1116,13 @@
  "preguntas": ["cómo consigo muebles", "dónde compro una silla", "poner muebles en mi casa", "decorar mi casa", "cómo pongo un sofá", "hay muebles", "comprar decoración"],
  "respuesta": "En el modo creativo de tu parcela, escribe \"/muebles\" y elige los que quieras, gratis. Para tu casa de fuera de la ciudad, Candela los vende en el Mercado: escribe \"/mercado\"."},
 
+{"id": "copias", "tema": "los objetos de la ciudad en el modo creativo",
+ "preguntas": ["hay armas en el modo creativo", "objetos de la ciudad en el creativo", "coger una guitarra en el modo creativo", "coger una espada en el modo creativo", "decorar con copias de armas", "poner instrumentos en creativo", "colgar fotos en el modo creativo", "se han retirado mis copias de adorno"],
+ "respuesta": "En el modo creativo de tu parcela, abre tu inventario y pulsa \"CalvosCraft\" o, sin el modpack, escribe \"/muebles\". Coloca con clic derecho copias de armas, instrumentos o gorros. Al salir se retiran de tu inventario."},
+{"id": "exponer", "tema": "exponer tus objetos",
+ "preguntas": ["cómo expongo mis armas", "cómo expongo mi espada", "exponer un instrumento en mi parcela", "poner una espada en una vitrina", "colgar mi guitarra en la pared", "hacer un museo en mi parcela", "me pueden quitar lo que tengo expuesto", "recoger un objeto expuesto"],
+ "respuesta": "Escribe \"/exponer\", elige un arma, un instrumento, un juguete o un gorro y colócalo en tu parcela, en una peana, en una vitrina o en la pared. Nadie más puede cogerlo. Para recogerlo, haz clic en él."},
+
 {"id": "sentarse", "tema": "sentarte",
  "preguntas": ["cómo me siento", "sentarme en una silla", "cómo uso el comando para sentarse", "cómo me levanto de la silla"],
  "respuesta": "Haz clic derecho en una silla, un banco o una escalera con la mano vacía, o escribe \"/sentarse\" para sentarte donde estés. Para levantarte, agáchate."},
@@ -1174,8 +1211,8 @@
 
 {"id": "mareo", "tema": "el mareo por beber muchas copas",
  "preguntas": ["por qué se me mueve la pantalla en el party club", "por qué estoy mareado", "cómo se quita el mareo", "por qué salen burbujas al beber", "qué pasa si bebo muchas copas", "mi personaje se mueve solo"],
- "respuesta": "Has bebido varias copas seguidas. No hace daño: se pasa solo en un minuto y medio como mucho, o al instante si sales del local. Para que la pantalla no se mueva, baja «Efectos de distorsión» en las opciones de accesibilidad.",
- "bedrock": "Has bebido varias copas seguidas. No hace daño: se pasa solo en un minuto y medio como mucho, o al instante si sales del local."},
+ "respuesta": "Has bebido varias copas seguidas. Se pasa en un minuto y medio como mucho, al salir del local o con el agua de la barra del Casino. Si la pantalla te molesta, baja «Efectos de distorsión» en accesibilidad.",
+ "bedrock": "Has bebido varias copas seguidas. No hace daño: se pasa solo en un minuto y medio como mucho, o al instante si sales del local o bebes un vaso de agua en la barra del Casino."},
 
 {"id": "pinchar", "tema": "pinchar en La Pista del Party Club Sahur",
  "preguntas": ["cómo pincho en la pista", "cómo puedo ser dj", "puedo pinchar en el party club", "cómo uso la cabina del dj", "cuánto dura el turno de dj", "cómo tiro confeti en la discoteca"],
@@ -1204,7 +1241,19 @@
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],
- "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Participar da 300 monedas; derrotarlo, 600 y una tirada gratis. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires."},
+ "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Participar da 300 monedas y objetos; derrotarlo, 600 y mejor botín. Pulsa Participar en el aviso o escribe \"/juegos\". Golpea sus TNT con el escudo puesto."},
+
+{"id": "botin_rey", "tema": "el botín del Rey Creeper",
+ "preguntas": ["qué objetos da el asalto", "cómo consigo el petardazo", "cómo consigo el manto real", "cómo consigo el trono del rey", "cómo consigo a mechita", "qué piezas exclusivas hay en el asalto", "cuál es el botín del asalto"],
+ "respuesta": "Por participar, 2 diamantes y 8 botellas de experiencia. Si vencéis, el doble, 2 manzanas doradas, un objeto al azar y, a veces, una pieza exclusiva: El Petardazo, el Manto real, el Trono del rey o Mechita."},
+
+{"id": "trono_rey", "tema": "el Trono del rey",
+ "preguntas": ["cómo coloco el trono", "cómo me siento en el trono", "cómo muevo el trono del rey", "dónde está mi trono"],
+ "respuesta": "Está en «Mi colección», en Estatuas, pestaña Rey Creeper: colócalo desde ahí en tu parcela. Haz clic derecho en él para sentarte. Para moverlo o guardarlo, agáchate y haz clic derecho."},
+
+{"id": "tormenta_rey", "tema": "la tormenta del Rey Creeper",
+ "preguntas": ["qué son los círculos azules del rey creeper", "qué hago en la tormenta del rey creeper", "cómo descargo al rey creeper"],
+ "respuesta": "Al final, el rey se carga de electricidad y recibe la mitad de daño. Persigue a un jugador: si eres tú, llévalo a un círculo azul y apártate antes de que caiga el rayo. El rayo lo descarga y lo marea."},
 
 {"id": "esbirros", "tema": "la pelea contra los esbirros",
  "preguntas": ["qué son los esbirros", "cómo venzo a los esbirros", "cuántos jugadores hacen falta para los esbirros", "cómo se juega a los esbirros", "quiénes son el alcaide la saetera y el verdugo", "cómo derroto al verdugo", "cómo peleo contra los jefes de la guardia"],

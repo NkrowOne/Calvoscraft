@@ -100,6 +100,11 @@ public final class Texto {
 		return Component.empty().append(Chat.icono(cual, "§6§lCC §7» ")).append(de(texto));
 	}
 
+	/** Lo que explica algo a quien juega, sin ser un aviso: una (i) azul. */
+	static MutableComponent info(String texto) {
+		return Component.empty().append(Chat.icono("info", "§9§l(i) §r")).append(de(texto));
+	}
+
 	/** Una corona posada en el centro de un botón y un resplandor a su alrededor. Va detrás de su texto y está medida para «Descargar CalvosCraft Launcher» en negrita: ver generar_recursos.py. */
 	static MutableComponent corona() {
 		return Component.translatableWithFallback("calvoscraft.corona", "").withStyle(Style::withoutShadow);

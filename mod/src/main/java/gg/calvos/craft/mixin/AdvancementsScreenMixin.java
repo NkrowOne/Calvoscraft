@@ -39,6 +39,9 @@ abstract class AdvancementsScreenMixin {
 	private Map<AdvancementHolder, AdvancementTab> tabs;
 	@Shadow
 	private AdvancementTab selectedTab;
+	@Shadow
+	@Final
+	private Screen lastScreen;
 
 	/** El título va en la cabecera del marco. */
 	@WrapWithCondition(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/HeaderAndFooterLayout;addTitleHeader(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/Font;)V"))
@@ -52,7 +55,7 @@ abstract class AdvancementsScreenMixin {
 		if (!Progresos.deSerie()) {
 			return suya.call(l, hecho);
 		}
-		Progresos.cerrar((Screen) (Object) this);
+		Progresos.cerrar((Screen) (Object) this, this.lastScreen != null);
 		return hecho;
 	}
 

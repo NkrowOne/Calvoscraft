@@ -1,5 +1,6 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.brigadier.CommandDispatcher;
@@ -8,8 +9,11 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Administradores;
+import gg.calvos.craft.juego.Camino;
 import gg.calvos.craft.juego.Combate;
+import gg.calvos.craft.juego.Consejos;
 import gg.calvos.craft.juego.Escritura;
 import gg.calvos.craft.juego.Fallos;
 import gg.calvos.craft.juego.Juegos;
@@ -40,6 +44,16 @@ abstract class CommandsMixin {
 		throw new AssertionError();
 	}
 
+	/** De la ventana que abra se sabrá con qué orden se ha abierto. */
+	@WrapMethod(method = "performCommand")
+	private void calvoscraft$camino(ParseResults<CommandSourceStack> orden, String texto, Operation<Void> original) {
+		if (orden.getContext().getSource().getEntity() instanceof ServerPlayer j && CalvosCraft.servidor() != null && CalvosCraft.servidor().isSameThread()) {
+			Camino.orden(j, texto, () -> original.call(orden, texto));
+		} else {
+			original.call(orden, texto);
+		}
+	}
+
 	@Inject(method = "performCommand", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$viajes(ParseResults<CommandSourceStack> orden, String texto, CallbackInfo ci) {
 		CommandSourceStack quien = orden.getContext().getSource();
@@ -51,6 +65,7 @@ abstract class CommandsMixin {
 		String raiz = partes.isEmpty() ? Commands.trimOptionalPrefix(texto).split(" ", 2)[0] : partes.getFirst().getNode().getName();
 		raiz = raiz.substring(raiz.indexOf(':') + 1);
 		String parte = partes.size() > 1 ? partes.get(1).getNode().getName() : "";
+		Consejos.usar(j, raiz, parte);
 		if (Ordenes.atender(j, quien, raiz, parte)) {
 			ci.cancel();
 			return;

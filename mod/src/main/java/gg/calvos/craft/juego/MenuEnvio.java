@@ -39,6 +39,8 @@ final class MenuEnvio extends ChestMenu {
 
 	private final ServerPlayer jugador;
 	private final UUID para;
+	/** De dónde viene: su botón de salir vuelve allí. */
+	private final Camino.Paso paso;
 	/** Lo que se está preparando, casilla a casilla de las libres. */
 	private final SimpleContainer dentro = new SimpleContainer(CAJA.length);
 	/** Cuántas casillas ocupa ya lo enviado antes, y cuántas quedan para este paquete. */
@@ -48,10 +50,11 @@ final class MenuEnvio extends ChestMenu {
 	/** Las casillas de todo el cofre: detrás van las del inventario. */
 	private final int huecos;
 
-	private MenuEnvio(int id, Inventory inventario, ServerPlayer j, UUID para) {
+	private MenuEnvio(int id, Inventory inventario, ServerPlayer j, UUID para, Camino.Paso paso) {
 		super(Formularios.usa(j) ? MenuType.GENERIC_9x3 : MenuType.GENERIC_9x6, id, inventario, new SimpleContainer(Formularios.usa(j) ? HUECOS_TACTIL : HUECOS), Formularios.usa(j) ? 3 : 6);
 		this.jugador = j;
 		this.para = para;
+		this.paso = paso;
 		List<Paqueteria.Hueco> suyos = Paqueteria.suyos(j.getUUID(), para);
 		this.antes = Math.min(CAJA.length, suyos.size());
 		this.libres = Math.min(CAJA.length - this.antes, Paqueteria.caben(j.getUUID(), para));
@@ -89,10 +92,15 @@ final class MenuEnvio extends ChestMenu {
 	}
 
 	static void abrir(ServerPlayer j, UUID para) {
-		j.openMenu(new SimpleMenuProvider((id, inventario, q) -> new MenuEnvio(id, inventario, j, para), titulo(j, para)));
+		Camino.Paso paso = Camino.menu(j, "Paquete", q -> abrir(q, para));
+		j.openMenu(new SimpleMenuProvider((id, inventario, q) -> new MenuEnvio(id, inventario, j, para, paso), titulo(j, para, paso)));
 	}
 
-	private static Component titulo(ServerPlayer j, UUID para) {
+	private static String salida(Camino.Paso paso) {
+		return paso.vuelve() ? "Volver" : "Cerrar";
+	}
+
+	private static Component titulo(ServerPlayer j, UUID para, Camino.Paso paso) {
 		int suyos = Math.min(CAJA.length, Paqueteria.suyos(j.getUUID(), para).size()), caben = Paqueteria.caben(j.getUUID(), para), libres = Paqueteria.libres(para);
 		String nombre = Parcelas.nombre(para);
 		if (!dibujado(j)) {
@@ -110,7 +118,7 @@ final class MenuEnvio extends ChestMenu {
 		return t.append(LAMINA.centrar("paquetes_para", 8, 88, quien, CLARO))
 			.append(LAMINA.centrar("paquetes_cuenta_envio", 10, 32, suyos + " de " + Paqueteria.POR_REMITENTE, CLARO))
 			.append(LAMINA.centrar("paquetes_cuenta_envio", 10, 144, libres + " de " + Paqueteria.BUZON, CLARO))
-			.append(MenuMisiones.inventario()).append(Pie.volver(false)).append(Pie.principal(false, Pie.ACEPTAR, "Enviar paquete"));
+			.append(MenuMisiones.inventario()).append(Pie.salir(false, paso.vuelve(), Titulos.color(Paqueteria.FIGURA))).append(Pie.principal(false, Pie.ACEPTAR, "Enviar paquete"));
 	}
 
 	/** Cuál de las casillas de este paquete es ese hueco del cofre, o -1. */
@@ -142,14 +150,14 @@ final class MenuEnvio extends ChestMenu {
 			}
 		}
 		if (this.tactil) {
-			this.getContainer().setItem(VOLVER_TACTIL, Botonera.enCofre(Items.ARROW, "Volver", false));
+			this.getContainer().setItem(VOLVER_TACTIL, Botonera.enCofre(Items.ARROW, salida(this.paso), false));
 			this.getContainer().setItem(ENVIAR_TACTIL, Botonera.enCofre(Items.DYE.pick(DyeColor.LIME), "Enviar paquete", true));
 			return;
 		}
 		if (!this.dibujado) {
 			this.getContainer().setItem(4, Botonera.icono(Items.CHEST, "&fPara &e" + Parcelas.nombre(this.para), "&7Tus huecos ocupados: &f" + this.antes + " de " + Paqueteria.POR_REMITENTE, "&7Libres en su buzón: &f" + Paqueteria.libres(this.para) + " de " + Paqueteria.BUZON));
 		}
-		this.boton(VOLVER, 3, 5, 53, Botonera.icono(Items.ARROW, "&fVolver", "&7Tus objetos vuelven a tu inventario"));
+		this.boton(VOLVER, 3, 5, 53, Botonera.icono(Items.ARROW, "&f" + salida(this.paso), "&7Tus objetos vuelven a tu inventario"));
 		this.boton(ENVIAR, 6, 61.5, 109.5, Botonera.icono(Items.DYE.pick(DyeColor.LIME), "&f&lEnviar paquete", "&7Para " + Parcelas.nombre(this.para)));
 	}
 
@@ -185,7 +193,7 @@ final class MenuEnvio extends ChestMenu {
 		if (tipo == ContainerInput.PICKUP && this.getCarried().isEmpty()) {
 			if (this.pulsado(hueco, VOLVER, 3)) {
 				this.jugador.closeContainer();
-				Paqueteria.destinatario(this.jugador, "", null);
+				Camino.volver(this.jugador, this.paso);
 				return;
 			}
 			if (this.pulsado(hueco, ENVIAR, 6)) {

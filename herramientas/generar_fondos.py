@@ -54,6 +54,9 @@ FOTOS = {
     "parcela": ("mapa/ciudad-pulida/6-entrada-de-parcela.jpg", 0.6, 0.39, 0.80),
     "cama": ("web:ayuda-salon.webp", 0.45, 0.62, 0.88),
     "salvaje": ("web:ayuda-salvaje.webp", 0.62, 0.45, 0.76),
+    # Detrás del amigo que está en otra dimensión (cliente/AmigosPropio.java)
+    "nether": ("auditoria-menus/fondos/nether.jpg",),
+    "end": ("auditoria-menus/fondos/end.jpg",),
     "paquetes": ("mapa/paqueteria/puesto.jpg", 0.47, 0.47, 0.80),
     "busca": ("mapa/ciudad-pulida/10-avenida-de-noche.jpg", 0.5, 0.45, 0.90),
     "coleccion": ("web:ayuda-trofeos.webp", 0.5, 0.45, 0.90),

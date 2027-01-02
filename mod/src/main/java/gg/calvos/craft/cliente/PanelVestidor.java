@@ -30,10 +30,11 @@ final class PanelVestidor {
 	static final int COLUMNA = 76, TITULO_Y = 7, AURA_Y = 25, MOCHILA_Y = 43, CASILLA = 18;
 	/** El sitio de la fabricación, que pasa a ser el de la lista. */
 	static final float X = 97.5F, Y = 7.5F, ANCHO = 71, ALTO = 71;
-	private static final int NADA = -1, CASILLA_TITULO = -2, CASILLA_AURA = -3, CERRAR = -4, TODOS = -5;
+	private static final int NADA = -1, CASILLA_TITULO = -2, CASILLA_AURA = -3, CERRAR = -4, TODOS = -5, RANGO = -6;
 	/** La cuadrícula de las auras y los renglones de los títulos. */
 	private static final float LADO = 22.33F, AIRE = 2, REJILLA_Y = 18, RENGLON = 11, PIE_Y = 67.5F, PIE = 11;
 	private static final int COLUMNAS = 3, FILAS = 2, RENGLONES = 4;
+	private static final int ORO = 0xFFCC4D, GRIS = 0xB8C4DE;
 	private static VestidorPayload tiene = VestidorPayload.NADA;
 	/** Lo que se está eligiendo: VestidorClic.AURA, VestidorClic.TITULO o NADA. */
 	private static int eligiendo = NADA, fila;
@@ -79,7 +80,7 @@ final class PanelVestidor {
 	}
 
 	/** En otro servidor, o sin nuestro marco, no hay nada que elegir. */
-	private static boolean hay(InventoryScreen p) {
+	static boolean hay(InventoryScreen p) {
 		return Recipiente.lleva(p) && !tiene.auras().isEmpty() && ClientPlayNetworking.canSend(VestidorClic.TYPE);
 	}
 
@@ -113,8 +114,13 @@ final class PanelVestidor {
 		return a == null ? null : Escenario.Aura.de(a.clave());
 	}
 
-	private static Pieza titulo() {
-		return eligiendo == VestidorClic.TITULO && senalada != null ? senalada : puesta(tiene.titulos());
+	/** Su rango de vecino, aunque aún no tenga ninguno, o null en otro servidor. */
+	static Pieza rango() {
+		return tiene.titulos().stream().filter(q -> q.clave().equals(VestidorPayload.RANGO)).findFirst().orElse(null);
+	}
+
+	static boolean enElRango() {
+		return cerca == RANGO;
 	}
 
 	/** Lo que se puede elegir: las auras, todas; los títulos, solo los suyos, que los demás están en «Mi colección». */
@@ -154,7 +160,7 @@ final class PanelVestidor {
 			return CASILLA_AURA;
 		}
 		if (!eligiendo()) {
-			return NADA;
+			return Recipiente.enElRango(raton, altura) ? RANGO : NADA;
 		}
 		if (en(x, y, X + ANCHO - 10, Y - 1, 11, 10)) {
 			return CERRAR;
@@ -191,24 +197,24 @@ final class PanelVestidor {
 				elegir(p, eligiendo == que ? NADA : que);
 			}
 			case CERRAR -> elegir(p, NADA);
-			case TODOS -> coleccion("titulos");
+			case TODOS -> ordenar("perfil titulos");
+			case RANGO -> ordenar("rango");
 			default -> {
 				Pieza q = lista().get(d);
 				if (q.suya()) {
 					ClientPlayNetworking.send(new VestidorClic(eligiendo, q.clave()));
 				} else {
-					coleccion("auras");
+					// Lo que aún no tiene se consigue en «Mi colección», con su precio y su premio a la vista.
+					ordenar("perfil auras " + q.clave());
 				}
 			}
 		}
 		return true;
 	}
 
-	/** Lo que aún no tiene se consigue en «Mi colección», con su precio y su premio a la vista. */
-	private static void coleccion(String apartado) {
-		if (Minecraft.getInstance().getConnection() != null) {
-			Minecraft.getInstance().getConnection().sendCommand("perfil " + apartado);
-		}
+	/** Lo que sigue está en una ventana del servidor. */
+	private static void ordenar(String orden) {
+		Pantallas.orden(Pantallas.Cual.INVENTARIO, orden);
 	}
 
 	private static boolean rueda(InventoryScreen p, double x, double y, double cuanto) {
@@ -235,7 +241,7 @@ final class PanelVestidor {
 		cerca = d;
 		Pintor p = Pintor.enPuntos(g);
 		Tinte t = Recipiente.color();
-		Escenario.delante(p, x0, y0, aura(), titulo());
+		Escenario.delante(p, x0, y0, aura());
 		if (hay(pantalla)) {
 			casilla(p, x0 + COLUMNA, y0 + TITULO_Y, puesta(tiene.titulos()), d == CASILLA_TITULO, eligiendo == VestidorClic.TITULO, true);
 			casilla(p, x0 + COLUMNA, y0 + AURA_Y, puesta(tiene.auras()), d == CASILLA_AURA, eligiendo == VestidorClic.AURA, false);
@@ -247,8 +253,8 @@ final class PanelVestidor {
 		if (!eligiendo()) {
 			Efectos.dentro(g, x0, y0, raton, altura);
 		}
-		if (!eligiendo() && (d == CASILLA_AURA || d == CASILLA_TITULO) && pantalla.getMenu().getCarried().isEmpty()) {
-			g.setComponentTooltipForNextFrame(Minecraft.getInstance().font, explicar(d == CASILLA_AURA), raton, altura);
+		if (!eligiendo() && (d == CASILLA_AURA || d == CASILLA_TITULO || d == RANGO) && pantalla.getMenu().getCarried().isEmpty()) {
+			g.setComponentTooltipForNextFrame(Minecraft.getInstance().font, d == RANGO ? explicarRango() : explicar(d == CASILLA_AURA), raton, altura);
 		}
 	}
 
@@ -278,18 +284,7 @@ final class PanelVestidor {
 		}
 		int brillo = Math.round(lado * 1.7F);
 		p.imagenDe("escena/brillo", cx - brillo / 2F, cy - brillo / 2F, brillo, ARGB.color(ARGB.alpha(color) * 150 / 255, a.color));
-		if (a == Escenario.Aura.PETALOS) {
-			// Un pétalo solo mide tres puntos: se dibujan tres.
-			p.particula(a.dibujo(), cx - lado * .2F, cy - lado * .17F, lado * .42F, .3F, color);
-			p.particula(a.dibujo(), cx + lado * .23F, cy - lado * .02F, lado * .36F, 1.1F, color);
-			p.particula(a.dibujo(), cx - lado * .05F, cy + lado * .27F, lado * .38F, -.5F, color);
-		} else if (a == Escenario.Aura.ESTRELLAS) {
-			p.particula(a.dibujo(), cx - lado * .1F, cy + lado * .08F, lado * .7F, 0, color);
-			p.particula(a.dibujo(), cx + lado * .34F, cy - lado * .28F, lado * .36F, 0, color);
-			p.particula(a.dibujo(), cx + lado * .3F, cy + lado * .36F, lado * .26F, 0, color);
-		} else {
-			p.particula(a.dibujo(), cx, cy, lado, 0, a == Escenario.Aura.MUSICA ? ARGB.color(ARGB.alpha(color), a.color) : color);
-		}
+		p.particula(a.icono, cx, cy, lado, 0, color);
 	}
 
 	/** La lista, en el sitio de la fabricación. */
@@ -307,7 +302,7 @@ final class PanelVestidor {
 				int n = i - fila * COLUMNAS;
 				float cx = x + 2 * (n % COLUMNAS) * (LADO + AIRE), cy = y + 2 * (REJILLA_Y + n / COLUMNAS * (LADO + AIRE));
 				ficha(p, t, cx, cy, 2 * LADO, 2 * LADO, a, encima == i);
-				dibujo(p, Escenario.Aura.de(a.clave()), cx + LADO, cy + LADO, 26, a.suya() ? 0xFFFFFFFF : 0xA8FFFFFF);
+				dibujo(p, Escenario.Aura.de(a.clave()), cx + LADO, cy + LADO, 32, a.suya() ? 0xFFFFFFFF : 0xA8FFFFFF);
 				if (!a.suya()) {
 					p.figura("candado", cx + 2 * LADO - 19, cy + 2 * LADO - 19, 17);
 				}
@@ -343,21 +338,30 @@ final class PanelVestidor {
 		p.borde(x, y, w, h, 6, a.puesta() || encima ? 2 : 1, a.puesta() ? Recipiente.ORO : encima ? 0xFFFFFFFF : ARGB.color(80, t.contorno));
 	}
 
-	/** Lo que se lee en la cabecera mientras se elige: así no hay un cartel encima del personaje ni de la lista. */
+	/** Lo que se lee en la cabecera mientras se elige: así no hay un cartel encima del personaje ni de la lista. Con los dos botones de la derecha caben unas veinticinco letras. */
 	static String frase() {
 		boolean aura = eligiendo == VestidorClic.AURA;
 		Pieza q = senalada;
 		if (q == null) {
-			return cerca == CERRAR ? "Volver a la fabricación" : cerca == TODOS ? "Los títulos que existen y cómo conseguirlos" : aura ? "Las partículas que te acompañan" : "Lo que se lee junto a tu nombre";
+			return cerca == CERRAR ? "Volver a la fabricación" : cerca == TODOS ? "Ver todos los títulos" : aura ? "Partículas a tu alrededor" : "Se lee junto a tu nombre";
 		}
-		return !q.suya() ? "Aún no la tienes: haz clic para verla" : q.puesta() ? "Haz clic para " + (aura ? "quitártela" : "quitártelo") : "Haz clic para " + (aura ? "ponértela" : "ponértelo");
+		return !q.suya() ? "Aún no es " + (aura ? "tuya" : "tuyo") + ": haz clic" : q.puesta() ? "Haz clic para " + (aura ? "quitártela" : "quitártelo") : "Haz clic para " + (aura ? "ponértela" : "ponértelo");
 	}
 
 	/** Las dos casillas, con la lista cerrada. */
 	private static List<Component> explicar(boolean aura) {
 		Pieza q = puesta(aura ? tiene.auras() : tiene.titulos());
-		return List.of(q == null ? texto(aura ? "Tu aura" : "Tu título", 0xFFCC4D) : texto(q.nombre(), q.color()), texto(aura ? "Las partículas que te acompañan" : "Se lee junto a tu nombre", 0xB8C4DE),
-			texto(q == null ? aura ? "Haz clic para elegirla" : "Haz clic para elegirlo" : "Haz clic para cambiar", 0xFFCC4D));
+		String que = aura ? "Las partículas que te acompañan" : "Se lee junto a tu nombre";
+		return q == null ? List.of(texto(aura ? "Tu aura" : "Tu título", ORO), texto(que, GRIS), texto(aura ? "Haz clic para elegirla" : "Haz clic para elegirlo", ORO))
+			: List.of(Component.literal(aura ? "Tu aura: " : "Tu título: ").append(texto(q.nombre(), q.color())), texto(que, GRIS), texto(aura ? "Haz clic para cambiarla" : "Haz clic para cambiarlo", ORO));
+	}
+
+	private static List<Component> explicarRango() {
+		Pieza q = rango();
+		return List.of(
+			q.suya() ? texto(q.nombre(), q.color()) : texto("Rango de vecino", ORO), texto(q.suya() ? "Tu rango de vecino en la ciudad" : "Sube con las misiones y los lugares que descubres", GRIS), texto(q.que(), 0xFFFFFF),
+			texto(q.suya() ? "Haz clic para ver cómo subir" : "Haz clic para ver cómo conseguirlo", ORO)
+		);
 	}
 
 	/** Un texto largo, en renglones de unas treinta y cuatro letras. */

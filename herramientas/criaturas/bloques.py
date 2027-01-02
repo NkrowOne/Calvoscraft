@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from escultor import Escultura, giro
+from escultor import SOL, Escultura, giro
 from modelador import RES
 
 #: Hacia dónde mira cada cara, y los lados de su dibujo: derecha y abajo.
@@ -10,13 +10,18 @@ LADOS = {"north": ((0, 0, -1), (-1, 0, 0), (0, -1, 0)), "south": ((0, 0, 1), (1,
          "east": ((1, 0, 0), (0, 0, -1), (0, -1, 0)), "up": ((0, 1, 0), (1, 0, 0), (0, 0, 1)), "down": ((0, -1, 0), (1, 0, 0), (0, 0, -1))}
 
 
-def con_los_colores(trozo, entera):
-    """Un trozo esculpido aparte, pintado como cuando forma parte de la figura: así no se nota dónde se ha partido. Lo que la figura entera tapaba se queda como está.
-    @param entera la misma escultura, en el mismo lienzo y ya tallada, con todos sus trozos juntos"""
+def con_los_colores(trozo, entera, sombra=1.0, pareja=False):
+    """Un trozo esculpido aparte, pintado como cuando forma parte de la figura: así no se nota dónde se ha partido.
+    @param entera la misma escultura, en el mismo lienzo y ya tallada, con todos sus trozos juntos @param sombra cuánto se oscurece lo que la figura entera tapaba, que solo asoma al moverse
+    @param pareja lo tapado, con la misma luz por todas partes: para la bola de una articulación gruesa, que al doblarse enseña lo de abajo"""
     nombres, suyos = np.array([*entera.materiales, ""]), np.array([*trozo.materiales, ""])
     dentro = np.logical_and.reduce([entera._detras(entera.lleno, eje, s) for eje in range(3) for s in (1, -1)])
     igual = entera.lleno & ~dentro & trozo.lleno & (nombres[entera.m] == suyos[trozo.m])
-    trozo.color = np.where(igual[..., None], entera.color, trozo.color)
+    if pareja:
+        g = np.stack(np.gradient(trozo._borroso(trozo._borroso(np.minimum(trozo.d, 4), 1), 1), trozo.dado), -1)
+        luz = (g / np.maximum(np.linalg.norm(g, axis=-1, keepdims=True), 1e-6)) @ SOL
+        sombra = np.concatenate([np.repeat((sombra * 0.72 / (np.maximum(0.62 + 0.42 * luz, 0.24) + 0.1))[..., None], 3, -1), np.ones((*trozo.n, 1))], -1)
+    trozo.color = np.where(igual[..., None], entera.color, np.where((entera.lleno & dentro)[..., None], np.minimum(trozo.color * sombra, 255), trozo.color))
     return trozo
 
 

@@ -53,11 +53,44 @@ public final class Mareo {
 
 	/** Una copa más. @param local si el jugador sigue en el sitio donde se bebe: al salir se le pasa */
 	static void beber(ServerPlayer j, Predicate<ServerPlayer> local) {
+		beber(j, local, 1);
+	}
+
+	/** @param copas las que cuenta: más de una, si es fuerte */
+	static void beber(ServerPlayer j, Predicate<ServerPlayer> local, int copas) {
 		Estado e = ESTADOS.computeIfAbsent(j.getUUID(), id -> new Estado(local));
 		double antes = e.copas;
-		e.copas = Math.min(TOPE, Math.ceil(e.copas) + 1); // La última no se ha pasado aún: cuenta entera.
+		e.copas = Math.min(TOPE, Math.ceil(e.copas) + copas); // La última no se ha pasado aún: cuenta entera.
 		if (Math.ceil(antes) < EMPIEZA && e.copas >= EMPIEZA) {
 			j.sendSystemMessage(Texto.aviso("&eEmpiezas a marearte. &fSi dejas de beber, se te pasará enseguida."));
+		}
+	}
+
+	/** Las copas que lleva encima, contando entera la última. */
+	static int lleva(ServerPlayer j) {
+		Estado e = ESTADOS.get(j.getUUID());
+		return e == null ? 0 : (int) Math.ceil(e.copas);
+	}
+
+	/** Si aún admite una bebida así. */
+	static boolean cabe(ServerPlayer j, int copas) {
+		return lleva(j) + copas <= TOPE;
+	}
+
+	/** Algo que le quita parte del mareo, o todo. */
+	static void despejar(ServerPlayer j, int copas) {
+		Estado e = ESTADOS.get(j.getUUID());
+		if (e == null) {
+			return;
+		}
+		if (e.copas <= copas) {
+			quitar(j);
+			return;
+		}
+		e.copas -= copas;
+		if (e.vueltas && e.cuanto() <= 0.6F) {
+			j.removeEffect(MobEffects.NAUSEA);
+			e.vueltas = false;
 		}
 	}
 
@@ -113,7 +146,7 @@ public final class Mareo {
 		Input i = j.getLastClientInput();
 		double x = (i.left() ? 1 : 0) - (i.right() ? 1 : 0), z = (i.forward() ? 1 : 0) - (i.backward() ? 1 : 0);
 		boolean anda = x != 0 || z != 0;
-		if (!anda && n < 0.75F || !j.onGround() || j.isPassenger() || i.shift() || Fiesta.ocupado(j)) {
+		if (!anda && n < 0.75F || !j.onGround() || j.isPassenger() || i.shift() || Fiesta.ocupado(j) || Formularios.ocupado(j)) { // Con un menú delante no anda: el empujón lo sacaría de su sitio.
 			return;
 		}
 		double a = Math.toRadians(j.getYRot()) + (anda ? Math.atan2(-x, z) : j.getRandom().nextDouble() * Math.PI) + e.lado * Math.PI / 2;

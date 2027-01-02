@@ -27,6 +27,7 @@ public final class Caja {
 		private int apostado;
 		private int debe;
 		private boolean objeto;
+		private int tiradas;
 		private Runnable alIrse;
 
 		private Jugada(UUID quien, String juego) {
@@ -64,6 +65,20 @@ public final class Caja {
 			return true;
 		}
 
+		/** Puede dar además, por sorpresa, una tirada de la Calvomática. Solo en La Veta y La Caída: los demás juegos ya devuelven lo más que pueden. */
+		Jugada sorpresa() {
+			this.tiradas = Suerte.sorpresa(this.apostado);
+			if (this.tiradas > 0) {
+				Parcelas.cambiar(this.quien, c -> c.suerteFichas += this.tiradas);
+			}
+			return this;
+		}
+
+		/** Si ha salido la sorpresa. */
+		boolean conSorpresa() {
+			return this.tiradas > 0;
+		}
+
 		/** Lo que pasa si se va a mitad: el juego resuelve la jugada como si siguiera. Sin esto, recibe lo que se le deba. */
 		public void alIrse(Runnable que) {
 			this.alIrse = que;
@@ -75,8 +90,8 @@ public final class Caja {
 				return;
 			}
 			ABIERTAS.remove(this.quien);
-			if (this.debe > 0) {
-				Suerte.entregar(this.quien, "Premios del Casino: " + this.juego, this.debe);
+			if (this.debe > 0 || this.tiradas > 0) {
+				Suerte.entregar(this.quien, "Premios del Casino: " + this.juego, this.debe, this.tiradas);
 			}
 			ServerPlayer j = gg.calvos.craft.CalvosCraft.servidor().getPlayerList().getPlayer(this.quien);
 			if (j != null) {

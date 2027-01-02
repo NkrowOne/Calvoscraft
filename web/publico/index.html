@@ -166,7 +166,7 @@
           <p><i class="aqui">Ejecutar de todas formas</i><i>No ejecutar</i></p>
         </div>
         <h3>Pulsa «Ejecutar de todas formas»</h3>
-        <p>Se abre el instalador, en español. Pulsa «Siguiente» hasta terminar.</p>
+        <p>Se abre el instalador. Pulsa «Instalar» y, cuando termine, «Abrir».</p>
       </li>
     </ol>
     <ul class="motivos">
@@ -174,6 +174,9 @@
       <li><b>Por qué aparece</b> El instalador no lleva firma digital. Windows no puede comprobar quién lo ha creado y por eso te avisa.</li>
       <li><b>Qué debes comprobar</b> Que lo has descargado de esta web. No desactives el antivirus ni SmartScreen: no hace falta.</li>
       <li><b>Cuándo parar</b> Si el aviso es distinto o tu antivirus detecta una amenaza, no continúes y <a href="{{DISCORD}}">escríbenos en Discord</a>.</li>
+      <!--si:descargas-->
+      <li class="entero"><b>¿Prefieres no abrir nuestro programa?</b> Instala el modpack <a href="#modpack">desde Prism Launcher</a>, un lanzador conocido que sí lleva firma digital. Necesitas una cuenta oficial de Minecraft.</li>
+      <!--fin:descargas-->
     </ul>
     <details>
       <summary>El navegador no guarda el archivo</summary>
@@ -522,10 +525,24 @@
         </div>
         <p><a class="boton verde" href="#inicio" data-bajar>Descargar launcher</a></p>
         <!--si:descargas-->
+        <!-- Aquí llega el aviso del juego a quien lleva un modpack viejo -->
+        <div class="instalar directo" id="actualizar-modpack">
+          <div class="principal">
+            <p class="firmado">Sin abrir ningún programa nuestro</p>
+            <h3>Desde Prism Launcher</h3>
+            <p>Es un lanzador gratuito, de código abierto y con firma digital. Carga nuestro modpack y lo mantiene aparte de tus otras partidas.</p>
+            <a class="boton grande verde" id="prism" href="{{PRISM}}" data-paquete="{{PAQUETE_URL}}">Añadir a Prism</a>
+            <p class="menor">Necesitas una cuenta oficial de Minecraft. Se descargan unos {{MEGAS}}&nbsp;MB.</p>
+          </div>
+          <ol>
+            <li><b>Instala Prism Launcher.</b> <a href="https://prismlauncher.org/download/">Descárgalo de su web oficial</a>. Si ya lo tienes, pasa al siguiente punto.</li>
+            <li><b>Ábrelo una vez</b> e inicia sesión con tu cuenta de Microsoft.</li>
+            <li><b>Pulsa «Añadir a Prism»</b> en esta página y confirma en Prism. Te avisará de que nuestro mod no está en Modrinth: marca «Confío en este modpack» para seguir.</li>
+            <li><b>Inicia CalvosCraft.</b> El servidor ya figura en la lista.</li>
+          </ol>
+        </div>
   <details class="otras">
-    <summary>Instalarlo en otro lanzador</summary>
-    <!-- Aquí llega el aviso del juego a quien lleva un modpack viejo: dentro del desplegable, el navegador lo abre solo -->
-    <span id="actualizar-modpack"></span>
+    <summary>Otras formas de instalarlo</summary>
     <div class="instalar" id="i-programa">
       <div class="principal">
         <h3>Lanzador oficial de Minecraft, en Windows</h3>
@@ -535,19 +552,6 @@
       <ol>
         <li><b>Abre el archivo.</b> Instala, actualiza y repara los mods, y añade el perfil CalvosCraft al lanzador oficial.</li>
         <li><b>Pulsa Instalar y luego Jugar.</b> Se abre el lanzador de Minecraft con el perfil preparado.</li>
-      </ol>
-    </div>
-
-    <div class="instalar" id="i-prism">
-      <div class="principal">
-        <h3>Prism Launcher</h3>
-        <a class="boton grande" id="prism" href="{{PRISM}}" data-paquete="{{PAQUETE_URL}}">Añadir a Prism</a>
-        <p class="menor">Requiere la versión 11 o posterior. <a href="https://prismlauncher.org/download/">Descargar Prism Launcher</a>, gratuito.</p>
-      </div>
-      <ol>
-        <li><b>Abre Prism Launcher</b> e inicia sesión con tu cuenta.</li>
-        <li><b>Pulsa «Añadir a Prism»</b> y confirma la importación. Se descargan unos {{MEGAS}} MB.</li>
-        <li><b>Inicia CalvosCraft.</b> El servidor ya figura en la lista.</li>
       </ol>
     </div>
 

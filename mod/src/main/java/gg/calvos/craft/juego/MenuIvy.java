@@ -28,6 +28,7 @@ public final class MenuIvy {
 
 	private static final Map<UUID, Integer> CURA = new HashMap<>();
 	private static final Lamina LAMINA = new Lamina("menu_ivy.json", "menu");
+	private static final int COLOR = Titulos.color("ivy");
 	private static final Map<Item, String> NOMBRES = Map.of(
 		Items.BREAD, "panes", Items.IRON_INGOT, "lingotes de hierro", Items.EXPERIENCE_BOTTLE, "frascos con experiencia", Items.GOLD_INGOT, "lingotes de oro", Items.GOLDEN_CARROT, "zanahorias doradas",
 		Items.DIAMOND, "diamantes", Items.NETHERITE_SCRAP, "restos de netherita"
@@ -61,18 +62,21 @@ public final class MenuIvy {
 		Encargos.Encargo e = Encargos.hoy();
 		int llevo = Encargos.cobrado(id) ? e.cuanto() : Encargos.llevo(j);
 		String cuenta = Encargos.cobrado(id) ? "Hecho" : llevo >= e.cuanto() ? "Listo" : llevo + "/" + e.cuanto();
-		return Component.empty()
-			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
+		return cabecera(j, frase)
 			.append(LAMINA.pieza(LAMINA.datos.get("principal").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.get(Economia.pendiente(id) ? "recoger" : "vuelve").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("progreso").get(llevo * 10 / e.cuanto()).getAsString()))
-			.append(Monedero.cabecera(Parcelas.cuenta(id).monedas))
-			.append(LAMINA.escribir("frase", 8, 45, frase, 0xDDD3FF))
 			.append(LAMINA.escribir("encargo", 6.4, 30, e.que(), 0xDCE4F7))
 			.append(LAMINA.escribir("cuenta", 6.4, 30, cuenta, llevo >= e.cuanto() ? 0x7FE09A : 0xA5B4D4))
 			.append(LAMINA.escribir("paga", 10, 142, String.valueOf(Encargos.PAGA), 0xFFD66E))
 			.append(Pie.rotulo("Otras ayudas", ""))
-			.append(parcelas(id)).append(cura(j));
+			.append(parcelas(id)).append(cura(j))
+			.append(Pie.tercio(true, 0, Pie.OTRO, "Salvaje", COLOR)).append(Pie.tercio(true, 1, Pie.OTRO, "Combates", COLOR)).append(Pie.tercio(true, 2, Pie.OTRO, "Ayuda", COLOR));
+	}
+
+	/** La de los demás menús, con su retrato. */
+	private static MutableComponent cabecera(ServerPlayer j, String frase) {
+		return MenuMisiones.cabecera(j, 45, frase, 126, COLOR, Titulos.escena("ivy"), true).append(LAMINA.pieza(LAMINA.datos.get("busto").getAsString())).append(MenuMisiones.titular(j, 45, "Ivy"));
 	}
 
 	/** Qué parcela viene ahora y cuánto cuesta. */
@@ -112,13 +116,9 @@ public final class MenuIvy {
 			return Texto.de("&5&l" + r.motivo().split(" ")[0] + " &8· &0+¤" + r.regalo().monedas());
 		}
 		List<Pieza> piezas = piezas(r.regalo());
-		MutableComponent t = Component.empty()
-			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
-			.append(LAMINA.pieza(LAMINA.datos.get("recibo").getAsString()));
+		MutableComponent t = cabecera(j, r.frase()).append(LAMINA.pieza(LAMINA.datos.get("recibo").getAsString()));
 		LAMINA.datos.getAsJsonArray("premios").get(piezas.size() - 1).getAsJsonArray().forEach(x -> t.append(LAMINA.pieza(x.getAsString())));
-		t.append(Monedero.cabecera(saldo))
-			.append(LAMINA.escribir("frase", 8, 45, r.frase(), 0xDDD3FF))
-			.append(LAMINA.centrar("recibo_titulo", 9.6, 88, r.titulo(), r.extra() ? 0xFFD66E : 0xFFFFFF))
+		t.append(LAMINA.centrar("recibo_titulo", 9.6, 88, r.titulo(), r.extra() ? 0xFFD66E : 0xFFFFFF))
 			.append(Pie.rotulo("Tu monedero", ""))
 			.append(LAMINA.escribir("recibo_saldo", 14, 52, Texto.numero(saldo), 0xFFD66E))
 			.append(LAMINA.escribir("recibo_pie", 6.8, 62, r.pie(), 0xDCE4F7))
@@ -166,6 +166,11 @@ public final class MenuIvy {
 			if (this.recibo == null) {
 				ivy(this.jugador, frase);
 			}
+		}
+
+		@Override
+		protected String alVolver() {
+			return saludo(this.jugador);
 		}
 
 		/** Enseña lo cobrado; si no había nada que cobrar, lo dice Ivy. */
@@ -219,7 +224,7 @@ public final class MenuIvy {
 			this.semana();
 			boolean pendiente = Economia.pendiente(quien);
 			if (pendiente) {
-				this.boton(19, 7, 1, this.callado(icono(Items.CHEST, "&6&lRecoger el regalo de hoy")), x -> this.regalo(), 26, 55, 126, 14);
+				this.boton(19, 7, 1, this.callado(icono(Items.CHEST, "&6&lRecoger el regalo de hoy")), x -> this.regalo(), 25, 55, 126, 16);
 			}
 			// Sin el dibujo, cada botón es una casilla y no puede haber dos en la misma.
 			boolean entero = this.entero();

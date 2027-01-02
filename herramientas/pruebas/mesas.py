@@ -23,15 +23,21 @@ def dice(que, devuelve, mas=""):
 
 # --- La ruleta --------------------------------------------------------------------------------------------------------------------
 
-R = lee("MesaRuleta")
-orden, rojos = lista(R, "ORDEN"), set(lista(R, "ROJOS"))
-assert sorted(orden) == list(range(37)) and len(rojos) == 18, "la ruleta no tiene los números que toca"
-print("Ruleta")
-dice("un número", numero(R, "PAGA_NUMERO") / 37)
-dice("una docena", 12 * numero(R, "PAGA_DOCENA") / 37)
-dice("rojo, negro, par o impar", 18 * numero(R, "PAGA_SENCILLA") / 37)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import tapete
+
+R = lee("Tapete")
+orden, reparte = lista(R, "ORDEN"), numero(R, "REPARTE")
 casilla, tirada = numero(R, "POR_CASILLA"), numero(R, "POR_TIRADA")
-print(f"  como mucho, ¤{casilla} en una casilla y ¤{tirada} en una tirada: lo más que se puede ganar de una vez son ¤{casilla * numero(R, 'PAGA_NUMERO') + (casilla * numero(R, 'PAGA_DOCENA') + 2 * casilla * numero(R, 'PAGA_SENCILLA')) - 4 * casilla}")
+cubren = [set(n) for n, *_ in tapete.casillas()]
+assert sorted(orden) == list(range(37)) and len(tapete.ROJOS) == 18, "la ruleta no tiene los números que toca"
+assert len(cubren) == numero(R, "CASILLAS") == len({frozenset(c) for c in cubren}), "el tapete no tiene las casillas que toca"
+print("Ruleta")
+for cuantos in sorted({len(c) for c in cubren}):
+    dice(f"{cuantos} números" if cuantos > 1 else "un número", cuantos * (reparte // cuantos) / 37, f"; {reparte // cuantos} veces lo puesto")
+# Las fichas más caras, en las casillas que más pagan de las que incluyen el mismo número.
+mas = max(sum(sorted((casilla * (reparte // len(c)) for c in cubren if n in c), reverse=True)[:tirada // casilla]) for n in range(37))
+print(f"  como mucho, ¤{casilla} en una casilla y ¤{tirada} en una tirada: lo más que se puede ganar de una vez son ¤{mas - tirada}")
 
 # --- La carrera -------------------------------------------------------------------------------------------------------------------
 

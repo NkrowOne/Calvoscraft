@@ -113,6 +113,7 @@ public final class Bienvenida {
 		LLEGADAS.remove(j.getUUID());
 		CALMA.remove(j.getUUID());
 		Recordatorio.salir(j.getUUID());
+		Consejos.salir(j.getUUID());
 		if (RECIBIDOS.remove(j.getUUID())) {
 			Discord.ivy("🔴 **" + j.getGameProfile().name() + "** se ha ido");
 		}
@@ -295,6 +296,7 @@ public final class Bienvenida {
 		Antiguedad.alEntrar(j.getUUID());
 		Amistades.llega(j);
 		Vinculos.entra(j);
+		Consejos.entrar(j);
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fHola de nuevo, &b" + nombre)));
 		j.connection.send(new ClientboundSetTitleTextPacket(Texto.titulo()));

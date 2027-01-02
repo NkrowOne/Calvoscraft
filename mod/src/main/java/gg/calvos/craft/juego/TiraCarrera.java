@@ -53,15 +53,15 @@ final class TiraCarrera {
 		}
 	}
 
-	/** @param orden los cerdos, del primero al último @param van por dónde va cada uno, de 0 a 1 @param faltan los segundos para la próxima */
-	static void poner(Fase fase, List<Integer> orden, double[] van, int faltan) {
+	/** @param orden los cerdos, del primero al último @param van por dónde va cada uno, de 0 a 1 @param faltan los segundos para la próxima @param cerradas si ya no se admiten apuestas */
+	static void poner(Fase fase, List<Integer> orden, double[] van, int faltan, boolean cerradas) {
 		BARRAS.values().forEach(barra -> barra.getPlayers().forEach(j -> {
 			CarreraCerdos.Apuesta a = CarreraCerdos.de(j.getUUID());
 			int c = a != null ? a.cerdo : orden.getFirst();
 			barra.setName(switch (fase) {
 				case SALIDA -> Texto.de("&e¡Preparados!");
 				case CARRERA -> cerdo(j, c, orden.getFirst() == c ? "va en cabeza" : "va " + (orden.indexOf(c) + 1) + ".º");
-				default -> a != null ? cerdo(j, c, "corre en &e" + faltan + " s") : Texto.de("&fPróxima carrera en &e" + faltan + " s");
+				default -> a != null ? cerdo(j, c, "corre en &e" + faltan + " s") : Texto.de((cerradas ? "&eApuestas cerradas. &fSalen en &e" : "&fPróxima carrera en &e") + faltan + " s");
 			});
 			barra.setProgress((float) Math.clamp(fase == Fase.CARRERA ? van[c] : fase == Fase.SALIDA ? 0 : faltan / LLENA, 0, 1));
 		}));

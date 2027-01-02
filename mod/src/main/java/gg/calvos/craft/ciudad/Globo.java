@@ -109,6 +109,11 @@ public final class Globo {
 		return todo;
 	}
 
+	/** Ese texto, con el signo de la moneda dibujado para quien tiene los gráficos del servidor y sin él para los demás. */
+	static Component cifra(Component texto, boolean graficos) {
+		return conMonedas(texto, graficos ? DIBUJO_MONEDA : Component.empty());
+	}
+
 	private static Component blanco(List<String> lineas) {
 		return Component.literal(String.join("\n", lineas)).withColor(0xFFFFFF);
 	}

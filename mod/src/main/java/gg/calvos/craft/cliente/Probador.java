@@ -57,7 +57,10 @@ public final class Probador {
 		float u = (ahora - desde) % (long) VUELTA / VUELTA;
 		s.bodyRot = (c != null && c.y() < 0 ? 180 : 0) + 360 * u - 32 * Mth.sin(u * Mth.TWO_PI);
 		s.ageInTicks = ahora % 3_600_000 / 50F;
-		g.entity(s, BLOQUE, new Vector3f(0, (PISA - Y - ALTO / 2F) / BLOQUE, 0), new Quaternionf().rotateZ(Mth.PI).rotateX(-CABECEO * Mth.DEG_TO_RAD), null, izquierda + X, arriba + Y, izquierda + X + ANCHO, arriba + Y + ALTO);
+		// Lo que crece la escena cuando no hay botones debajo: el jugador se ve más grande.
+		int alto = ALTO + (q.length > 3 ? Integer.parseInt(q[3]) : 0);
+		float bloque = BLOQUE * alto / ALTO;
+		g.entity(s, bloque, new Vector3f(0, (PISA - Y - ALTO + alto / 2F) / bloque, 0), new Quaternionf().rotateZ(Mth.PI).rotateX(-CABECEO * Mth.DEG_TO_RAD), null, izquierda + X, arriba + Y, izquierda + X + ANCHO, arriba + Y + alto);
 		return true;
 	}
 }

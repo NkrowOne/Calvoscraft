@@ -1,6 +1,7 @@
 package gg.calvos.craft.red;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Esqueleto;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -14,7 +15,8 @@ import net.minecraft.resources.Identifier;
  * @param mira a qué entidad, o -1 @param suma el último gesto añadido, como encajar un golpe, y en {@code sumas}, cuántos van
  */
 public record EsqueletoPayload(String figura, int[] piezas, int gesto, int vez, float va, float ritmo, int mira, int suma, int sumas, float[] valores) implements CustomPacketPayload {
-	public static final Type<EsqueletoPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "esqueleto"));
+	/** Un modpack con otros esqueletos no conoce este canal: a su jugador se los mueve el servidor, como a quien no lo tiene. */
+	public static final Type<EsqueletoPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "esqueletos_" + Esqueleto.huella()));
 	public static final StreamCodec<FriendlyByteBuf, EsqueletoPayload> STREAM_CODEC = StreamCodec.of(EsqueletoPayload::escribir, EsqueletoPayload::leer);
 
 	private static void escribir(FriendlyByteBuf b, EsqueletoPayload p) {

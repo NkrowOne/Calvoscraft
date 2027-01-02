@@ -48,6 +48,8 @@ public final class Mercado {
 	private static final int REBAJA = 25;
 	/** Los de la primera fila, que cambian de madera cada día. */
 	private static final List<String> DE_MADERA = List.of("silla_cojin", "mesa", "mesita", "vitrina", "comoda", "estanteria", "banco", "mesa_campo");
+	/** Los mismos, por su identificador, con «*» en lugar de la madera, y lo que cuestan. */
+	private static final List<String> MADERA = List.of("*_chair_with_cushion 90", "*_table 90", "*_sidetable 120", "*_cabinet 135", "*_dresser 135", "*_shelf 90", "*_park_bench 120", "wooden_*_picnic_table 135");
 	/** Lo que vende y no es para construir. Lo demás se coge gratis en la parcela, en el modo creativo, y se dice antes de comprarlo. */
 	private static final Set<String> PARA_LLEVAR = Set.of("mercado_cofre_ender", "mercado_cabeza", "mercado_cohetes", "mercado_etiqueta", "mercado_montura", "mercado_shulker");
 	private static final String TENDERA = "candela";
@@ -170,6 +172,13 @@ public final class Mercado {
 		}
 	}
 
+	/** Los de otros mods que se venden algún día, en todas sus maderas y colores: su dibujo grande se prepara al arrancar. */
+	static List<String> muebles() {
+		Stream<String> madera = MADERA.stream().flatMap(d -> MADERAS.stream().map(m -> "tsa:" + d.split(" ")[0].replace("*", m)));
+		Stream<String> casa = Stream.of(CASA).flatMap(Stream::of).map(d -> "casa:" + d.split(" ")[0]).flatMap(d -> d.contains("*") ? CASA_COLORES.stream().map(c -> d.replace("*", c)) : Stream.of(d));
+		return Stream.of(madera, casa, Stream.of("polydecorations:globe", "polydecorations:brazier")).flatMap(x -> x).toList();
+	}
+
 	/** Los dos muebles rebajados de hoy: uno de la primera página y otro de las demás. */
 	private static boolean enOferta(Articulo a) {
 		Random azar = new Random(Economia.hoy() * 6361L);
@@ -207,14 +216,10 @@ public final class Mercado {
 		if (deHoy == null || diaDeHoy != Economia.hoy()) {
 			List<Articulo> l = new ArrayList<>();
 			String m = MADERAS.get(madera());
-			mueble(l, "silla_cojin", "tsa:" + m + "_chair_with_cushion", 90);
-			mueble(l, "mesa", "tsa:" + m + "_table", 90);
-			mueble(l, "mesita", "tsa:" + m + "_sidetable", 120);
-			mueble(l, "vitrina", "tsa:" + m + "_cabinet", 135);
-			mueble(l, "comoda", "tsa:" + m + "_dresser", 135);
-			mueble(l, "estanteria", "tsa:" + m + "_shelf", 90);
-			mueble(l, "banco", "tsa:" + m + "_park_bench", 120);
-			mueble(l, "mesa_campo", "tsa:wooden_" + m + "_picnic_table", 135);
+			for (int n = 0; n < MADERA.size(); n++) {
+				String[] d = MADERA.get(n).split(" ");
+				mueble(l, DE_MADERA.get(n), "tsa:" + d[0].replace("*", m), Integer.parseInt(d[1]));
+			}
 			// Ni cristal ni bloque de cuarzo corrientes: con ellos se hacen paneles, botellas y cuarzo, que los aldeanos pagan con esmeraldas.
 			objeto(l, "hormigon", Items.CONCRETE.pick(DyeColor.WHITE), 64, 120);
 			objeto(l, "cuarzo", Items.SMOOTH_QUARTZ, 32, 180);
@@ -478,7 +483,7 @@ public final class Mercado {
 
 		/** Lo que se está viendo o, mientras se elige un color, el que hay puesto. */
 		private void ficha(MutableComponent t) {
-			t.append(Pie.cerrar(true));
+			t.append(this.pieSalir());
 			if (this.eligiendo) {
 				String color = COLORES.get(this.color);
 				Toldo.ficha(t, "mercado", Character.toUpperCase(color.charAt(0)) + color.substring(1), "El color de los muebles de salón y cocina.", "", "");
@@ -510,11 +515,18 @@ public final class Mercado {
 			switch (this.pestana) {
 				case COMPRAR -> {
 					List<Articulo> l = this.genero();
+					Vista esta = this.entero() && !this.eligiendo ? this.vista() : null;
 					for (int n = 0; n < l.size(); n++) {
 						if (l.get(n) != null) {
 							int precio = precio(l.get(n));
 							Toldo.precio(t, n / 8, 1 + n % 8, precio, tengo < precio ? Toldo.GRIS : enOferta(l.get(n)) ? VERDE : ORO);
+							if (esta != null && this.vistas.get(l.get(n).ficha.id()) == esta) {
+								Toldo.elegido(t, n / 8, 1 + n % 8);
+							}
 						}
+					}
+					if (this.eligiendo) {
+						Toldo.elegido(t, this.color / 8, 1 + this.color % 8);
 					}
 				}
 				case VENDER -> {
@@ -552,17 +564,32 @@ public final class Mercado {
 			this.jugador.sendSystemMessage(Chat.vecino("candela", frase));
 		}
 
+		@Override
+		protected int tono() {
+			return Toldo.color("mercado");
+		}
+
+		@Override
+		protected void soltar() {
+			this.armado = null;
+			this.eligiendo = false;
+		}
+
+		@Override
+		protected String alVolver() {
+			return switch (this.pestana) {
+				case COMPRAR -> this.pagina == 1 ? "Salón y cocina en " + COLORES.get(this.color) + "." : this.pagina == 2 ? "Baño, jardín y decoración." : "Hoy tienes dos muebles en oferta.";
+				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Candela ya no compra más hoy." : "Estos son los objetos que busco hoy.";
+				case JUGADORES -> this.tactil ? Puestos.hay(this.jugador.getUUID()) ? "Artículos de otros jugadores." : "No hay artículos a la venta." : Economia.veterano(this.jugador) ? "Haz clic en un objeto tuyo para venderlo." : "Podrás vender tras " + Economia.HORAS + " horas de juego.";
+			};
+		}
+
 		private void pasar(Pestana p, int pagina) {
 			this.pestana = p;
 			this.pagina = pagina;
-			this.armado = null;
 			this.elegida = null;
-			this.eligiendo = false;
-			this.contestar(switch (p) {
-				case COMPRAR -> pagina == 1 ? "Salón y cocina en " + COLORES.get(this.color) + "." : pagina == 2 ? "Baño, jardín y decoración." : "Hoy tienes dos muebles en oferta.";
-				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Candela ya no compra más hoy." : "Estos son los objetos que busco hoy.";
-				case JUGADORES -> this.tactil ? Puestos.hay(this.jugador.getUUID()) ? "Artículos de otros jugadores." : "No hay artículos a la venta." : Economia.veterano(this.jugador) ? "Haz clic en un objeto tuyo para venderlo." : "Podrás vender tras " + Economia.HORAS + " horas de juego.";
-			});
+			this.soltar();
+			this.contestar(this.alVolver());
 		}
 
 		/** Lo caro pide un segundo clic; con la ficha a la vista, elegirlo ya ha sido el primero. */
@@ -733,7 +760,7 @@ public final class Mercado {
 		private void escaparate() {
 			this.vistas.clear();
 			if (this.entero()) {
-				this.boton(PIE, 3, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar());
+				this.boton(PIE, 3, 1, this.iconoSalir(), x -> this.salir());
 			}
 			if (this.pagina == 1) {
 				this.bote(0);
@@ -741,7 +768,7 @@ public final class Mercado {
 				if (this.eligiendo) {
 					this.paleta();
 					if (this.entero()) {
-						this.poner(Toldo.PEANA, this.callado(icono(Items.DYE.pick(TINTES.get(this.color)), "")));
+						this.poner(Toldo.PEANA, this.callado(Vitrina.poner(icono(Items.DYE.pick(TINTES.get(this.color)), ""))));
 						this.boton(PIE + 3, 6, 1, icono(Items.EMERALD, "&fVer los muebles"), x -> this.pasar(Pestana.COMPRAR, 1));
 					}
 					return;
@@ -786,7 +813,7 @@ public final class Mercado {
 			}
 			if (this.entero()) {
 				Vista v = this.vista();
-				this.poner(Toldo.PEANA, v.ver.copy());
+				this.poner(Toldo.PEANA, Vitrina.poner(v.ver));
 				this.boton(PIE + 3, 6, 1, icono(Items.EMERALD, "&f&l" + v.nombre), x -> v.comprar.run());
 			}
 		}

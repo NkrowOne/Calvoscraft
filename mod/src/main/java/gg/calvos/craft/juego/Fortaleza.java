@@ -7,7 +7,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -17,7 +20,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +43,15 @@ public final class Fortaleza extends Oleadas {
 	/** Salud del rey: una parte fija y otra por cada jugador. */
 	private static final int AGUANTE = 60, POR_JUGADOR = 45;
 	private static final double EXPLOSION = 6.5, CARTUCHO = 2.8;
+	/** Lo que le quita al rey cada cartucho devuelto, y desde dónde se puede golpear. */
+	private static final double DEVUELTO = 5, CUBRE = 3, ALCANCE = 4.5;
+	/** La tormenta: lo que tarda en cargarse, lo que avisa cada rayo antes de caer, cuántas tandas caen como mucho y lo que se descansa después. */
+	private static final int CARGA = 40, AVISA = 110, TANDAS = 5, CALMA = 30 * 20;
+	/** Lo que mide cada círculo azul y lo que le quita el rayo al rey. */
+	private static final double CIRCULO = 3.4, DESCARGA = 8;
+	private static final ParticleOptions AZUL = new DustParticleOptions(0x4FC3FF, 1.8F), CELESTE = new DustParticleOptions(0xD6F4FF, 1.2F);
+	/** Para probar solo el final: con «tormenta» o «dinamita», el rey baja sin oleadas y ya en esa parte. */
+	private static final String PRUEBA = System.getProperty("calvoscraft.rey", "");
 	private static final double[] FASES = {0.66, 0.33};
 	private static final String[] PROVOCA = {
 		"¿Venís a mi casa sin invitación? Soltad a los muertos.", "¿Y los arqueros? ¡Que alguien despierte a los putos arqueros!", "Bonito escudo. A ver si aguanta ocho patas.",
@@ -52,7 +66,7 @@ public final class Fortaleza extends Oleadas {
 
 	/** Lo que hace, con su gesto. */
 	private enum Hace {
-		RUGE("ruge"), ANDA(null), HINCHA("hincha"), APUNTA("apunta"), EMBISTE("embiste"), MAREO("mareo"), BRILLO("brilla"), REVIENTA("revienta"), POSA("posa"), DINAMITA("dinamita"), GUARDIA("llama");
+		RUGE("ruge"), CARGA("ruge"), ANDA(null), HINCHA("hincha"), APUNTA("apunta"), EMBISTE("embiste"), MAREO("mareo"), BRILLO("brilla"), REVIENTA("revienta"), POSA("posa"), DINAMITA("dinamita"), GUARDIA("llama");
 
 		private final String gesto;
 
@@ -68,6 +82,11 @@ public final class Fortaleza extends Oleadas {
 	private final Set<Mob> escolta = new HashSet<>();
 	private final Set<Jugador> embestidos = new HashSet<>();
 	private final List<Bomba> bombas = new ArrayList<>();
+	/** Lleva electricidad encima. */
+	private boolean cargado;
+	/** Dónde va a caer cada rayo, cuándo, cuántas tandas van y desde cuándo puede empezar otra tormenta. */
+	private final List<Vec3> circulos = new ArrayList<>();
+	private int rayo, tandas, tormenta;
 	private Etapa etapa = Etapa.OLEADAS;
 	/** Cuándo empezó la etapa. */
 	private int entra;
@@ -151,6 +170,9 @@ public final class Fortaleza extends Oleadas {
 			this.total = this.vida = AGUANTE + POR_JUGADOR * this.son;
 			this.decir("Anda, si han venido a morirse a mi patio. Qué detalle.");
 		}
+		if (this.t == 1 && !PRUEBA.isEmpty()) {
+			this.probar();
+		}
 		switch (this.etapa) {
 			case OLEADAS -> this.oleadas();
 			case SALIDA -> this.entrar(this.t - this.entra);
@@ -162,6 +184,14 @@ public final class Fortaleza extends Oleadas {
 		this.bombas.removeIf(this::caer);
 		this.jefe.mirar(this.objetivo == null || this.etapa != Etapa.REY ? null : this.objetivo.j);
 		this.jefe.tick();
+	}
+
+	private void probar() {
+		this.oleada = OLEADAS;
+		this.fase = PRUEBA.equals("tormenta") ? FASES.length : 0;
+		this.vida = this.total * (this.fase == 0 ? 1 : FASES[FASES.length - 1]);
+		this.rejas.getFirst().abierta = true;
+		this.pasar(Etapa.SALIDA);
 	}
 
 	@Override
@@ -277,8 +307,12 @@ public final class Fortaleza extends Oleadas {
 		if (this.objetivo == null) {
 			return;
 		}
+		if (this.cargado) {
+			this.chispear();
+		}
 		int va = this.t - this.desde;
 		switch (this.hace) {
+			case CARGA -> this.cargar(va);
 			case RUGE -> this.rugir(va);
 			case ANDA -> this.andar(va);
 			case HINCHA -> this.hinchar(va);
@@ -339,7 +373,7 @@ public final class Fortaleza extends Oleadas {
 	/** Si acaba de lanzar la dinamita, antes se recoloca. */
 	private void andar(int va) {
 		this.mirar(this.objetivo.j.getX(), this.objetivo.j.getZ(), 9);
-		double d = this.hasta(this.objetivo), v = d < 2.4 || this.jefe.haciendo() != null ? 0 : this.furioso() ? 0.2 : 0.15, a = Math.toRadians(this.giro);
+		double d = this.hasta(this.objetivo), v = d < (this.cargado ? 1.4 : 2.4) || this.jefe.haciendo() != null ? 0 : this.furioso() ? 0.2 : 0.15, a = Math.toRadians(this.giro);
 		this.llevar(this.jefe.x() - Math.sin(a) * v, this.jefe.z() + Math.cos(a) * v);
 		if (v > 0 && va % 8 == 0) {
 			this.sonido(SoundEvents.IRON_GOLEM_STEP, 0.9F, 0.7F);
@@ -352,7 +386,7 @@ public final class Fortaleza extends Oleadas {
 				}
 			}
 		}
-		if (va >= this.dura) {
+		if (va >= this.dura && !this.cargado) {
 			this.atacar();
 		}
 	}
@@ -363,6 +397,13 @@ public final class Fortaleza extends Oleadas {
 	}
 
 	private void atacar() {
+		if (this.furioso() && this.t >= this.tormenta) {
+			this.avisar("&b&l¡Tormenta! &fEl rey se carga de electricidad", CARGA);
+			this.decir("¿Oís eso? Es mi factura de la luz. Y la vais a pagar vosotros.");
+			this.cielo(true);
+			this.pasar(Hace.CARGA, CARGA);
+			return;
+		}
 		List<Hace> l = new ArrayList<>(List.of(Hace.HINCHA, Hace.APUNTA, Hace.BRILLO, Hace.DINAMITA));
 		l.remove(this.antes);
 		Hace h = l.get(this.azar.nextInt(l.size()));
@@ -385,7 +426,7 @@ public final class Fortaleza extends Oleadas {
 				this.pasar(h, 38);
 			}
 			default -> {
-				this.avisar("&d&l¡Dinamita! &fSal de los círculos rojos", 40);
+				this.avisar("&d&l¡Dinamita! &fGolpea los TNT con el escudo puesto y rebotarán contra él", 55);
 				this.pasar(h, 20);
 			}
 		}
@@ -494,9 +535,12 @@ public final class Fortaleza extends Oleadas {
 
 	/** Un cartucho por el aire. En las dos ediciones se ve como dinamita encendida. */
 	private static final class Bomba extends PrimedTnt {
-		private static final int VUELO = 34;
-		private final Vec3 de, a;
-		private final int sale;
+		private static final int VUELO = 40, VUELTA = 12;
+		private final Vec3 a;
+		private Vec3 de;
+		private int sale;
+		/** Quién se la ha devuelto al rey, o null. */
+		private ServerPlayer devuelta;
 
 		Bomba(ServerLevel nivel, Vec3 de, Vec3 a, int sale) {
 			super(EntityTypes.TNT, nivel);
@@ -521,10 +565,16 @@ public final class Fortaleza extends Oleadas {
 
 	/** @return si ya ha explotado */
 	private boolean caer(Bomba b) {
+		if (b.devuelta != null) {
+			return this.volver(b);
+		}
 		double k = Mth.clamp((double) (this.t - b.sale) / Bomba.VUELO, 0, 1);
 		Vec3 p = b.de.lerp(b.a, k);
 		b.setPos(p.x, p.y + 5 * 4 * k * (1 - k), p.z);
 		b.needsSync = true;
+		if (k < 1 && this.devolver(b)) {
+			return false;
+		}
 		if (this.t % 5 == 0) {
 			this.circulo(ROJO, b.a.x, b.a.z, CARTUCHO, 16);
 		}
@@ -536,6 +586,181 @@ public final class Fortaleza extends Oleadas {
 		this.nivel.playSound(null, b.a.x, b.a.y, b.a.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 0.8F, 1.4F);
 		b.discard();
 		return true;
+	}
+
+	/** Con el escudo puesto, rebota si se golpea cerca de ella o si se espera con él en alto, mirando hacia ella y sin más puntería: en el móvil sería muy difícil. El escudo es prestado y no se gasta. @return si se la ha devuelto alguien */
+	private boolean devolver(Bomba b) {
+		Vec3 c = b.position().add(0, 0.5, 0);
+		for (Jugador p : this.vivos()) {
+			Vec3 d = c.subtract(p.j.getEyePosition());
+			double mira = d.normalize().dot(p.j.getLookAngle());
+			boolean golpea = conEscudo(p.j) && p.j.isSwinging() && p.j.getSwingAnimation(1) < 0.5F && d.length() < ALCANCE && mira > 0.75;
+			if (golpea || p.j.isBlocking() && d.length() < CUBRE && mira > 0.5) {
+				this.devolver(b, p.j);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean conEscudo(ServerPlayer j) {
+		return j.getOffhandItem().is(Items.SHIELD) || j.getMainHandItem().is(Items.SHIELD);
+	}
+
+	private void devolver(Bomba b, ServerPlayer j) {
+		b.devuelta = j;
+		b.de = b.position();
+		b.sale = this.t;
+		b.setFuse(Bomba.VUELTA + 10);
+		this.nivel.playSound(null, j.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1, 0.8F);
+		this.polvo(ParticleTypes.CRIT, b.position().add(0, 0.5, 0), 20, 0.3, 0.3, 0.4);
+	}
+
+	/** De vuelta al rey. El primero lo marea; los que llegan mientras lo está le hacen el doble de daño, pero no alargan el mareo. @return si ya ha llegado */
+	private boolean volver(Bomba b) {
+		double k = Mth.clamp((double) (this.t - b.sale) / Bomba.VUELTA, 0, 1);
+		Vec3 p = b.de.lerp(this.cabeza().add(0, -1, 0), k).add(0, 4 * k * (1 - k), 0);
+		b.setPos(p);
+		b.needsSync = true;
+		this.polvo(ParticleTypes.FLAME, p.add(0, 0.5, 0), 3, 0.1, 0.1, 0.02);
+		if (k < 1) {
+			return false;
+		}
+		b.discard();
+		this.polvo(ParticleTypes.EXPLOSION, p, 4, 0.8, 0.8, 0);
+		this.sonido(SoundEvents.GENERIC_EXPLODE.value(), 1.4F, 1.2F);
+		this.danar(b.devuelta, this.hace == Hace.MAREO ? 2 * DEVUELTO : DEVUELTO);
+		if (this.vida > 0 && !this.cargado && !Set.of(Hace.GUARDIA, Hace.RUGE, Hace.CARGA, Hace.MAREO).contains(this.hace)) {
+			this.avisar("&a&l¡Dinamita devuelta! &e" + Parcelas.nombre(b.devuelta.getUUID()) + " &flo ha mareado: el doble de daño", 60);
+			this.jefe.valor("hincha", 0);
+			this.pasar(Hace.MAREO, this.furioso() ? 55 : MAREADO);
+		}
+		return true;
+	}
+
+	// --- La tormenta ----------------------------------------------------------------------------------------------
+
+	/** Ruge mientras le cae la electricidad encima. */
+	private void cargar(int va) {
+		this.quieto();
+		if (va % 2 == 0) {
+			this.polvo(ParticleTypes.ELECTRIC_SPARK, this.pies().add(0, 2.4, 0), 14, 1.1, 1.6, 0.3);
+		}
+		if (va == ABRE) {
+			this.relampago(this.pies());
+			this.sonido(SoundEvents.RAVAGER_ROAR, 2, 0.5F);
+		}
+		if (va >= this.dura) {
+			this.cargado = true;
+			this.tandas = 0;
+			this.perseguir();
+			this.pasar(Hace.ANDA, 0);
+			this.nuevosCirculos();
+		}
+	}
+
+	/** Cargado no hace otra cosa que ir detrás de uno, que lo sabe. */
+	private void perseguir() {
+		this.elegir();
+		if (this.objetivo != null) {
+			Juegos.titulo(this.objetivo.j, "&b&l¡Va a por ti!", "&fLlévalo a un círculo azul", 0, 50, 10);
+		}
+	}
+
+	/** Dos, lejos del rey y del borde, para que haya que llevarlo; con mucha gente, tres. */
+	private void nuevosCirculos() {
+		this.circulos.clear();
+		this.tandas++;
+		for (int i = 0; i < 80 && this.circulos.size() < (this.son > 8 ? 3 : 2); i++) {
+			double a = this.azar.nextDouble() * Math.PI * 2, r = Math.sqrt(this.azar.nextDouble()) * (RADIO - 4);
+			Vec3 c = new Vec3(this.cx + 0.5 + Math.cos(a) * r, this.suelo + 1, 0.5 + Math.sin(a) * r);
+			double d = Math.hypot(c.x - this.jefe.x(), c.z - this.jefe.z());
+			if (d > 6 && d < 15 && this.circulos.stream().noneMatch(o -> o.distanceTo(c) < CIRCULO * 2.5)) {
+				this.circulos.add(c);
+			}
+		}
+		this.rayo = this.t + AVISA;
+		this.avisar("&b&l¡Al círculo azul! &fLleva allí al rey antes de que caiga el rayo", AVISA);
+	}
+
+	private void chispear() {
+		if (!this.objetivo.vivo || this.t % 200 == 0) {
+			this.perseguir();
+		}
+		if (this.t % 3 == 0) {
+			this.polvo(ParticleTypes.ELECTRIC_SPARK, this.pies().add(0, 2.4, 0), 6, 0.9, 1.5, 0.15);
+			this.polvo(CELESTE, this.pies().add(0, 2.4, 0), 3, 1, 1.5, 0);
+		}
+		if (this.t % 20 == 0) {
+			this.sonido(SoundEvents.BEACON_AMBIENT, 1, 1.8F);
+		}
+		int queda = this.rayo - this.t;
+		for (Vec3 c : this.circulos) {
+			if (this.t % 4 == 0) {
+				this.circulo(AZUL, c.x, c.z, CIRCULO, 26);
+				// El de dentro se cierra: cuando llega al centro, cae.
+				this.circulo(CELESTE, c.x, c.z, Math.max(0.2, CIRCULO * queda / AVISA), 14);
+			}
+			if (this.t % 6 == 0) {
+				this.polvo(ParticleTypes.ELECTRIC_SPARK, c.add(0, 1 + this.azar.nextDouble() * 5, 0), 3, 0.15, 0.8, 0.02);
+			}
+			if (queda == 20) {
+				this.sonido(c.x, c.z, SoundEvents.TRIDENT_THUNDER.value(), 0.5F, 1.8F);
+			}
+		}
+		if (queda > 0) {
+			return;
+		}
+		boolean dentro = false;
+		for (Vec3 c : this.circulos) {
+			this.relampago(c);
+			this.reventar(c, CIRCULO, 6, 0.6);
+			dentro |= Math.hypot(c.x - this.jefe.x(), c.z - this.jefe.z()) < CIRCULO + 0.4;
+		}
+		if (dentro) {
+			this.descargar();
+		} else if (this.tandas < TANDAS) {
+			this.nuevosCirculos();
+		} else {
+			this.avisar("&fLa tormenta se aleja", 50);
+			this.despejar();
+			this.seguir();
+		}
+	}
+
+	/** El rayo se lleva la electricidad y lo deja mareado. */
+	private void descargar() {
+		this.despejar();
+		this.polvo(ParticleTypes.EXPLOSION, this.pies().add(0, 2, 0), 6, 1, 1.4, 0);
+		this.polvo(ParticleTypes.ELECTRIC_SPARK, this.pies().add(0, 2.4, 0), 90, 1.2, 1.8, 0.9);
+		this.avisar("&a&l¡Descargado! &fEstá mareado: el doble de daño", 70);
+		this.decir("¡Me cago en la compañía eléctrica!");
+		this.pasar(Hace.MAREO, MAREADO);
+		this.danar(this.objetivo.j, DESCARGA);
+	}
+
+	private void despejar() {
+		this.cargado = false;
+		this.circulos.clear();
+		this.tormenta = this.t + CALMA;
+		this.cielo(false);
+	}
+
+	/** Solo el resplandor y el trueno: ni prende nada ni hace daño. */
+	private void relampago(Vec3 p) {
+		LightningBolt r = EntityTypes.LIGHTNING_BOLT.create(this.nivel, EntitySpawnReason.EVENT);
+		r.setVisualOnly(true);
+		r.setPos(p);
+		this.nivel.addFreshEntity(r);
+	}
+
+	/** Se nubla, solo para los que están aquí. Quien se va antes cambia de mundo, y allí tiene su tiempo. */
+	private void cielo(boolean cubierto) {
+		for (Jugador p : this.dentro()) {
+			p.j.connection.send(new ClientboundGameEventPacket(cubierto ? ClientboundGameEventPacket.START_RAINING : ClientboundGameEventPacket.STOP_RAINING, 0));
+			p.j.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, cubierto ? 1 : 0));
+			p.j.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, cubierto ? 1 : 0));
+		}
 	}
 
 	// --- La guardia -----------------------------------------------------------------------------------------------
@@ -613,6 +838,10 @@ public final class Fortaleza extends Oleadas {
 		if (e.entityTags().contains(TROPA)) {
 			return true;
 		}
+		if (e instanceof Bomba b && b.devuelta == null && conEscudo(a.j)) {
+			this.devolver(b, a.j);
+			return false;
+		}
 		if (this.jefe.es(e) && this.t - a.golpea >= 8) {
 			a.golpea = this.t;
 			this.danar(a.j, this.hace == Hace.MAREO || this.hace == Hace.POSA || this.hace == Hace.REVIENTA ? 2 : 1);
@@ -634,6 +863,10 @@ public final class Fortaleza extends Oleadas {
 		if (this.hace == Hace.GUARDIA) {
 			Juegos.sonar(j, SoundEvents.SHIELD_BLOCK.value(), 0.7F, 1.2F);
 			return;
+		}
+		if (this.cargado) {
+			cuanto /= 2;
+			this.polvo(ParticleTypes.ELECTRIC_SPARK, j.getEyePosition().add(j.getLookAngle()), 6, 0.2, 0.2, 0.1);
 		}
 		this.vida -= cuanto;
 		this.jefe.encajar();
@@ -660,7 +893,7 @@ public final class Fortaleza extends Oleadas {
 		if (this.etapa == Etapa.OLEADAS) {
 			return this.atacan() || this.oleada > 0 && this.sigue() ? super.barra() : this.oleada == 0 ? "&fEl Rey Creeper" : "&fEl portón se mueve";
 		}
-		return "&aRey Creeper" + (this.hace == Hace.GUARDIA ? " &7· &eProtegido por " + this.escolta.size() + (this.escolta.size() == 1 ? " guardia" : " guardias") : "")
+		return "&aRey Creeper" + (this.hace == Hace.GUARDIA ? " &7· &eProtegido por " + this.escolta.size() + (this.escolta.size() == 1 ? " guardia" : " guardias") : this.cargado ? " &7· &bCargado: recibe la mitad de daño" : "")
 			+ (this.t > DURA - 60 * 20 ? " &7· &c" + Math.max(0, (DURA - this.t) / 20) + " s" : "");
 	}
 
@@ -676,6 +909,9 @@ public final class Fortaleza extends Oleadas {
 
 	@Override
 	void rematar() {
+		if (this.cargado || this.hace == Hace.CARGA) {
+			this.despejar();
+		}
 		this.bombas.forEach(Entity::discard);
 		this.bombas.clear();
 		this.cola.clear();

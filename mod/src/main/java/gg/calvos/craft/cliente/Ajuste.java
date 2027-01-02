@@ -160,10 +160,10 @@ final class Ajuste {
 		}
 	}
 
-	/** Las que van juntas. @param titulo su nombre, o null @param rotulo la frase que llevan encima, o null @param columnas 0, una debajo de otra; si no, botones, tantos por fila */
-	record Grupo(Component titulo, Component rotulo, List<? extends Pieza> piezas, int columnas) {
+	/** Las que van juntas. @param titulo su nombre, o null @param rotulo la frase que llevan encima, o null; si cabe en una línea, puede cambiar con la ventana abierta @param columnas 0, una debajo de otra; si no, botones, tantos por fila */
+	record Grupo(Component titulo, Supplier<Component> rotulo, List<? extends Pieza> piezas, int columnas) {
 		Grupo(Component rotulo, List<? extends Pieza> piezas, int columnas) {
-			this(null, rotulo, piezas, columnas);
+			this(null, () -> rotulo, piezas, columnas);
 		}
 
 		Grupo(List<? extends Pieza> piezas) {

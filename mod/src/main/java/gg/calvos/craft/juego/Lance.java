@@ -277,6 +277,10 @@ abstract class Lance {
 		return p.grito == null ? "&e&l¡Te siguen!" : p.grito;
 	}
 
+	static boolean vivo(UUID id) {
+		return VIVOS.containsKey(id);
+	}
+
 	/** Si tiene que volver con quien le propuso la prueba. */
 	static boolean espera(ServerPlayer j) {
 		return VUELTAS.containsKey(j.getUUID());

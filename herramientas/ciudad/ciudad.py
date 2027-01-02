@@ -799,12 +799,14 @@ corte = lineas.index("---")
 clave = {l[0]: l.split(":")[1] for l in lineas[:corte] if l}
 filas = [f for f in lineas[corte + 1:] if f]
 TY, ancho = CN + 1, len(filas[0])
+L.apunta = {}  # los bloques de los dos carteles y del globo: arboledas.py no deja que los toque ningún árbol
 for f, fila in enumerate(filas):
     for c, ch in enumerate(fila):
         if ch != ".":
             for k in range(4):
                 L.pon(c - ancho // 2, TY + len(filas) - 1 - f, TZ - k, clave[ch] if k in (0, 3) else "gray_concrete" if c > ancho // 2 else "brown_concrete")
 ancho_web = md.cartel(L, "Calvos.gg", 0, CS + 9, CZ - 1, 20)
+letreros, L.apunta = L.apunta, None
 for x in range(-ancho // 2, ancho // 2 + 1, 5):
     for y in (TY + 4, TY + 14):
         L.si_libre(x, y, TZ + 3, "light[level=14]")

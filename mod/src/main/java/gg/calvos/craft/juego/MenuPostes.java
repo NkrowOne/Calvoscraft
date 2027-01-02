@@ -54,6 +54,11 @@ final class MenuPostes extends Compras {
 	}
 
 	@Override
+	protected int tono() {
+		return Titulos.color("poste");
+	}
+
+	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&lViajar por la ciudad");
@@ -62,7 +67,7 @@ final class MenuPostes extends Compras {
 		if (this.aqui != PLAZA) {
 			t.append(LAMINA.pieza(arte("marcos", this.aqui)));
 		}
-		return t.append(Pie.cerrar(this.entero())).append(this.dibujar(this.orden()));
+		return t.append(this.pie(this.orden()));
 	}
 
 	static Inmobiliaria.Zona zona(Poste m) {
@@ -101,9 +106,9 @@ final class MenuPostes extends Compras {
 			);
 		}
 		if (this.tactil || this.entero()) {
-			this.abajo("Cerrar", q -> this.cerrar(), this::orden); // En la lista de Bedrock, volver a la plaza va lo primero.
+			this.abajo(this::orden); // En la lista de Bedrock, volver a la plaza va lo primero.
 		} else {
-			this.boton(45, 3, 1, icono(Items.ARROW, "&fCerrar"), q -> this.cerrar());
+			this.boton(45, 3, 1, this.iconoSalir(), q -> this.salir());
 		}
 	}
 }

@@ -35,7 +35,7 @@ public final class Rumbo {
 	}
 
 	private static Waypoint destino() {
-		return MapaPropio.disponible() ? Puntos.todos().stream().filter(Puntos::esDestino).findFirst().orElse(null) : null;
+		return MapaPropio.disponible() ? Puntos.destino() : null;
 	}
 
 	/**

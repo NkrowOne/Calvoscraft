@@ -245,6 +245,11 @@ public final class Misiones {
 		return Parcelas.cuenta(id).capitulos.getOrDefault(vecino, 0);
 	}
 
+	/** Está en plena prueba de acción: nadie debe distraerle con un comentario. */
+	public static boolean enPrueba(ServerPlayer j) {
+		return Lance.vivo(j.getUUID());
+	}
+
 	public static boolean terminada(UUID id, String vecino) {
 		return tiene(vecino) && hechos(id, vecino) >= HISTORIAS.get(vecino).capitulos.size();
 	}

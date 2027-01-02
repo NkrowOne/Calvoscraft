@@ -87,6 +87,10 @@ final class MenuJuegos {
 
 	/** @param aviso lo que acaba de pasar, o null */
 	static void abrir(ServerPlayer j, String aviso) {
+		Camino.orden(j, "juegos", () -> ahora(j, aviso));
+	}
+
+	private static void ahora(ServerPlayer j, String aviso) {
 		List<ActionButton> botones = new ArrayList<>();
 		List<DialogBody> cuerpo = new ArrayList<>();
 		Partida p = Juegos.actual();
@@ -281,7 +285,7 @@ final class MenuJuegos {
 					"Tres juegos seguidos, desde &e" + Torneo.MINIMO + " jugadores&f. Gana &e¤" + Torneo.participar() + " &fpor participar.", "Podio: &e¤" + Torneo.total(0) + "&f, &e¤" + Torneo.total(1) + " &fy &e¤" + Torneo.total(2) + "&f, y &euna tirada gratis &fen la Calvomática."
 				)),
 				Novedades.apartado("creeper_head;dibujo=juego_creeper;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
-					"Gana &e¤" + Asalto.PARTICIPAR + " &fpor participar.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Si lo derrotáis, &e¤" + Asalto.GANAR + " &fy &euna tirada gratis &fen la Calvomática."
+					"Gana &e¤" + Asalto.PARTICIPAR + "&f, 2 diamantes y experiencia por participar.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Si lo derrotáis, &e¤" + Asalto.GANAR + "&f, &euna tirada gratis&f, más objetos y quizá una &epieza exclusiva&f."
 				)),
 				Novedades.apartado("crossbow;dibujo=arsenal;fondo=caza", "Noche de caza · " + Caza.fecha(), List.of(
 					"Tres criaturas gigantes. Gana &e¤" + Caza.PARTICIPAR + " &fpor participar.", "Por cada una que ayudes a vencer, &e¤" + Caza.MONEDAS + " &fmás.",
