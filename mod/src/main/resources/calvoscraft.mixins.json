@@ -24,6 +24,7 @@
     "MerchantScreenMixin",
     "BeaconScreenMixin",
     "CreativeModeInventoryScreenMixin",
+    "CreativeModeTabsAccessor",
     "EffectsInInventoryMixin",
     "InventoryScreenMixin",
     "GuiMixin",

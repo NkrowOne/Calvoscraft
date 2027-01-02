@@ -336,6 +336,10 @@ public final class Formularios {
 		return SUELTO.matcher(s.toString().strip()).replaceAll("$1").replace(" · ", " - ").replace('•', '-');
 	}
 
+	static String texto(UUID quien, Component c) {
+		return texto(quien, c, false);
+	}
+
 	static String texto(ServerPlayer j, Component c) {
 		return texto(j.getUUID(), c, false);
 	}

@@ -265,6 +265,33 @@
    "chars": [
     "\ue31a"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/armeria_expuesta0.png",
+   "height": 9,
+   "ascent": -40,
+   "chars": [
+    "\ue31b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/armeria_expuesta1.png",
+   "height": 9,
+   "ascent": -76,
+   "chars": [
+    "\ue31c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/armeria_expuesta2.png",
+   "height": 9,
+   "ascent": -112,
+   "chars": [
+    "\ue31d"
+   ]
   }
  ]
 }

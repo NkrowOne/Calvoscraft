@@ -277,6 +277,15 @@ public final class Armas {
 		Baul.entregar(j, i);
 	}
 
+	/** Antes de exponerla: apunta lo gastada que está, y solo vale esta. */
+	static void renovar(ServerPlayer j, ItemStack i) {
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.desgaste.put(puesto(i), i.getDamageValue());
+			int n = c.ejemplares.merge(puesto(i), 1, Integer::sum);
+			CustomData.update(DataComponents.CUSTOM_DATA, i, t -> t.putInt(EJEMPLAR, n));
+		});
+	}
+
 	/** Lo gastadas que están las que lleva, por si hay que volver a entregarle alguna. */
 	private static void apuntarDesgaste(ServerPlayer j) {
 		if (!lleva(j)) {

@@ -323,11 +323,11 @@ public final class Armeria {
 			}
 
 			String boton() {
-				return this.precio == 0 ? this.verbo.equals(COMPRAR) ? "Llevármelo" : this.verbo + " gratis" : this.verbo + " por ¤" + Texto.numero(this.precio);
+				return this.verbo.equals(RECOGER) ? RECOGER : this.precio == 0 ? this.verbo.equals(COMPRAR) ? "Llevármelo" : this.verbo + " gratis" : this.verbo + " por ¤" + Texto.numero(this.precio);
 			}
 		}
 
-		private static final String COMPRAR = "Comprar";
+		private static final String COMPRAR = "Comprar", RECOGER = "Recoger de la parcela";
 		/** Cuántas se ven en cada estante de sus armas, y el precio de las que ya tiene. */
 		private static final int CABEN = 8, TUYA = -1;
 
@@ -475,6 +475,8 @@ public final class Armeria {
 						Toldo.hecho(t, h[0], h[1]);
 					} else if (v.pega != null) {
 						t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("tumbas").get(h[0]).getAsString(), 7 + 18 * h[1], 18, 0xFFFFFF));
+					} else if (v.verbo.equals(RECOGER)) {
+						t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("expuestas").get(h[0]).getAsString(), 7 + 18 * h[1], 18, 0xFFFFFF));
 					} else if (v.precio == 0) {
 						Toldo.gratis(t, h[0], h[1]);
 					} else {
@@ -484,7 +486,7 @@ public final class Armeria {
 			}
 			Vista v = this.vista();
 			int falta = v.precio - this.saldo();
-			Toldo.ficha(t, CLAVE, v.nombre, v.detalle, v.precio == TUYA ? "" : v.precio == 0 ? "Gratis" : "¤" + Texto.numero(v.precio), v.queda);
+			Toldo.ficha(t, CLAVE, v.nombre, v.detalle, v.precio == TUYA || v.verbo.equals(RECOGER) ? "" : v.precio == 0 ? "Gratis" : "¤" + Texto.numero(v.precio), v.queda);
 			String pega = v.pega != null ? v.corta() : falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : null;
 			return t.append(Pie.cerrar(this.entero())).append(Pie.principal(this.entero(), pega != null ? Pie.DEJAR : Pie.ACEPTAR, pega != null ? pega : v.boton()));
 		}
@@ -601,7 +603,7 @@ public final class Armeria {
 				l.add(sitio);
 			}
 			String boton = v.pega != null ? null : v.precio == 0 || !v.verbo.equals(COMPRAR) && this.saldo() >= v.precio ? v.boton() : FichaTactil.comprar(this.jugador, v.precio);
-			return new FichaTactil(v.ver, v.nombre, l, boton, v.precio, v.pega != null ? v.pega.startsWith("Agotado") ? "Agotado" : v.precio == TUYA ? "Tuya" : !v.verbo.equals(COMPRAR) ? "Aún no" : null : v.precio == 0 ? "Gratis" : null, () -> {
+			return new FichaTactil(v.ver, v.nombre, l, boton, v.precio, v.pega != null ? v.pega.startsWith("Agotado") ? "Agotado" : v.precio == TUYA ? "Tuya" : !v.verbo.equals(COMPRAR) ? "Aún no" : null : v.verbo.equals(RECOGER) ? "Expuesta" : v.precio == 0 ? "Gratis" : null, () -> {
 				this.elegida = v.clave;
 				this.confirma = null;
 				v.comprar.run();
@@ -650,7 +652,11 @@ public final class Armeria {
 					q.activa() ? espera.isEmpty() ? "Está en tu tumba" : "Disponible en " + espera : null, "Recuperar", v -> Personales.recuperar(this.jugador, q.numero(), v));
 			}
 			this.rotuloFila(Toldo.PRIMERO + Toldo.PASO, Items.CHEST, "&fA tu nombre");
-			Personales.suyas(this.jugador).forEach((n, i) -> this.propia(1, "" + n, i, this.llamado(i), TUYA, "Es solo tuya. Si la pierdes, recupérala aquí por ¤" + Texto.numero(Personales.precio(i)), "Ya la tienes", "Recuperar",
+			for (Expositor.Expuesto e : Expositor.armas(this.jugador)) {
+				Armas.Arma a = Armas.de(Armas.puesto(e.visto()));
+				this.propia(1, a != null ? a.clave() : "" + Personales.numero(e.visto()), e.visto(), this.llamado(e.visto()), 0, "Está " + e.donde(), null, RECOGER, v -> Expositor.recoger(this.jugador, e));
+			}
+			Personales.suyas(this.jugador).entrySet().stream().filter(s -> Expositor.cual(this.jugador, s.getKey()) == null).forEach(s -> this.propia(1, "" + s.getKey(), s.getValue(), this.llamado(s.getValue()), TUYA, "Es solo tuya. Si la pierdes, recupérala aquí por ¤" + Texto.numero(Personales.precio(s.getValue())), "Ya la tienes", "Recuperar",
 				v -> "Ya la tienes: mira en tu inventario o en tu baúl."));
 			this.rotuloFila(Toldo.PRIMERO + Toldo.PASO * 2, Items.NAME_TAG, "&fPara registrar");
 			Personales.registrables(this.jugador).forEach((n, i) -> this.propia(2, "sin " + n, i, this.entero() ? this.llamado(i) : "Registrar " + Personales.llamada(this.jugador, i), Personales.precio(i),

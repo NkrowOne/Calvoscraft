@@ -1017,6 +1017,35 @@ def coctelera():
     return p
 
 
+def foto():
+    """El dibujo de una foto del fotomatón en el inventario (juego/Fotomaton.java): en la mano y en el marco se ve la de verdad."""
+    k = 16
+    g = Image.new("RGBA", (64 * k, 64 * k))
+    d = ImageDraw.Draw(g)
+    p = lambda *v: [round(q * k) for q in v]
+    d.rounded_rectangle(p(11, 5, 53, 59), 2 * k, (40, 34, 58, 255))
+    d.rounded_rectangle(p(12, 6, 52, 58), 1.5 * k, (253, 250, 243, 255))
+    d.rectangle(p(16, 10, 48, 46), (92, 44, 138, 255))
+    for x in range(16, 48, 8):  # el telón
+        d.rectangle(p(x, 10, x + 4, 46), (112, 56, 160, 255))
+    for x, y, r, c in ((21, 16, 2.5, (250, 196, 90)), (42, 15, 3, (70, 196, 214)), (44, 28, 2, (244, 112, 140)), (20, 30, 2, (126, 226, 170))):
+        d.ellipse(p(x - r, y - r, x + r, y + r), c + (255,))
+    d.rounded_rectangle(p(22, 35, 42, 46.9), 3 * k, (232, 96, 84, 255))
+    d.rectangle(p(22, 42, 42, 46), (232, 96, 84, 255))
+    d.rounded_rectangle(p(25, 20, 39, 36), 2.5 * k, (240, 184, 140, 255))
+    d.rounded_rectangle(p(24, 17, 40, 24), 2.5 * k, (74, 44, 32, 255))
+    for x in (29, 35):
+        d.ellipse(p(x - 1.2, 26.5, x + 1.2, 29.5), (40, 30, 44, 255))
+    d.arc(p(28.5, 27, 35.5, 33), 25, 155, (150, 60, 50, 255), round(1.2 * k))
+    d.rectangle(p(16, 46, 48, 47), (222, 214, 200, 255))
+    d.rounded_rectangle(p(22, 51, 42, 53.2), k, (214, 76, 92, 255))
+    im = g.rotate(-9, Image.BICUBIC).resize((64, 64), Image.LANCZOS)
+    (RES / "textures/item").mkdir(parents=True, exist_ok=True)
+    im.save(RES / "textures/item/foto.png")
+    (RES / "models/item/foto.json").write_text('{"parent": "minecraft:item/generated", "textures": {"layer0": "calvoscraft:item/foto"}}\n')
+    (RES / "items/foto.json").write_text('{"model": {"type": "minecraft:model", "model": "calvoscraft:item/foto"}}\n')
+
+
 def burbuja():
     """La de quien ha bebido de más (ciudad/Burbujas.java): casi todo es aire, con el borde claro, un brillo y un reflejo."""
     p, f = Pieza("burbuja"), Cara(1, 1, px=32)
@@ -1042,6 +1071,7 @@ def main():
         haz(n, c)
     pista()
     ecualizador()
+    foto()
     total = sum(Image.open(f).width * Image.open(f).height for f in (RES / "textures/item/fiesta").glob("*.png"))
     for n, d in datos.items():
         print(f"{n:15} {d['caras']:4} caras  {d['puntos']:7} puntos  escala {d['e']}")
